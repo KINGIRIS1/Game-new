@@ -6394,9 +6394,11 @@ body.man-vao-on #hud > * {
 }
 
 /* ==========================================================================
-   KHUNG ĐỒNG THAU (ui/khungDong.ts): khung ngoài màn hình và khung các bảng, hoa văn trống đồng.
-   Chỉ có hiệu lực khi thẻ gốc có `data-khung` (mặc định bật, tắt ở Cài đặt). Ảnh từng mảnh nằm ở biến `--kd-<mảnh>`
-   do `apKhung` gán. Tắt khung thì không luật nào dưới đây áp dụng, giao diện trơn như cũ.
+   KHUNG ĐỒNG THAU (ui/khungDong.ts): khung ngoài màn hình và khung các bảng, hoa văn trống đồng, rồng chầu.
+   Chỉ có hiệu lực khi thẻ gốc có `data-khung` (mặc định bật, tắt ở Cài đặt). Mảnh SVG nằm ở biến `--kd-<mảnh>`, ảnh
+   Meshy (mặt trời góc, rồng; public/anh-khung/) ở `--kd-anh-<tên>`, do `apKhung` gán. Số đo `--kd-g`, `--kd-v`,
+   `--kd-c`, `--kd-h`, lề bảng `--kd-le` cùng công thức với `khungDo` (ui/khungDong.ts, `Hud.buildGrid` dùng). Tắt khung
+   thì không luật nào dưới đây áp dụng, giao diện trơn như cũ.
    ========================================================================== */
 
 :root[data-khung] {
@@ -6416,10 +6418,13 @@ body.man-vao-on #hud > * {
   --kd-x: rgba(90, 59, 20, 0.2);
   --kd-chon: linear-gradient(180deg, #c8963a, #8a5a14);
   --kd-chon-vien: #6b4410;
+  /* Lề trái, phải của bảng trượt: đặt giữa, lọt giữa đôi hươu và chim Lạc, không hẹp hơn cột Dock. */
+  --kd-le: max(98px, calc(var(--kd-c) * 1.6 + 6px));
 }
 
-/* Khung ngoài màn hình: bốn dải viền, hai góc trên, đôi hươu góc dưới trái, chim tiên góc dưới phải. Nằm dưới mọi nút,
-   không nhận chạm. Bản đồ phó bản (phủ kín màn) vẽ lại khung này trên chính nó. */
+/* Khung ngoài màn hình: bốn dải viền, mặt trời trống đồng hai góc trên, đôi hươu góc dưới trái, chim tiên góc dưới phải.
+   Nằm dưới mọi nút, không nhận chạm; dải tài nguyên, bảng trượt thu vào trong khung (cuối khối) nên khung không bị che.
+   Bản đồ phó bản (phủ kín màn) vẽ lại khung này trên chính nó. */
 #hud > .khung-ngoai {
   position: absolute;
   inset: 0;
@@ -6430,8 +6435,8 @@ body.man-vao-on #hud > * {
 
 :root[data-khung] #hud > .khung-ngoai {
   background:
-    var(--kd-tt) left top / var(--kd-g) var(--kd-g) no-repeat,
-    var(--kd-tp) right top / var(--kd-g) var(--kd-g) no-repeat,
+    var(--kd-anh-mat-troi) left calc(var(--kd-g) * 0.01) top calc(var(--kd-g) * 0.01) / calc(var(--kd-g) * 0.6) calc(var(--kd-g) * 0.6) no-repeat,
+    var(--kd-anh-mat-troi) right calc(var(--kd-g) * 0.01) top calc(var(--kd-g) * 0.01) / calc(var(--kd-g) * 0.6) calc(var(--kd-g) * 0.6) no-repeat,
     var(--kd-dt) left bottom / calc(var(--kd-c) * 1.6) var(--kd-c) no-repeat,
     var(--kd-dp) right bottom / calc(var(--kd-c) * 1.6) var(--kd-c) no-repeat,
     var(--kd-vt) left top / auto var(--kd-v) repeat-x,
@@ -6441,12 +6446,13 @@ body.man-vao-on #hud > * {
 }
 
 :root[data-khung] #hud > .campaign::after {
-  /* Bản đồ phó bản phủ kín màn: khung vẽ đè lên nội dung, nên hai góc dưới là nút góc nhỏ thay cho hươu, chim. */
+  /* Bản đồ phó bản phủ kín màn: khung vẽ đè lên nội dung, nên hai góc dưới là mặt trời như góc trên thay cho hươu,
+     chim. */
   background:
-    var(--kd-tt) left top / var(--kd-g) var(--kd-g) no-repeat,
-    var(--kd-tp) right top / var(--kd-g) var(--kd-g) no-repeat,
-    var(--kd-nt) left bottom / var(--kd-g) var(--kd-g) no-repeat,
-    var(--kd-np) right bottom / var(--kd-g) var(--kd-g) no-repeat,
+    var(--kd-anh-mat-troi) left calc(var(--kd-g) * 0.01) top calc(var(--kd-g) * 0.01) / calc(var(--kd-g) * 0.6) calc(var(--kd-g) * 0.6) no-repeat,
+    var(--kd-anh-mat-troi) right calc(var(--kd-g) * 0.01) top calc(var(--kd-g) * 0.01) / calc(var(--kd-g) * 0.6) calc(var(--kd-g) * 0.6) no-repeat,
+    var(--kd-anh-mat-troi) left calc(var(--kd-g) * 0.01) bottom calc(var(--kd-g) * 0.01) / calc(var(--kd-g) * 0.6) calc(var(--kd-g) * 0.6) no-repeat,
+    var(--kd-anh-mat-troi) right calc(var(--kd-g) * 0.01) bottom calc(var(--kd-g) * 0.01) / calc(var(--kd-g) * 0.6) calc(var(--kd-g) * 0.6) no-repeat,
     var(--kd-vt) left top / auto var(--kd-v) repeat-x,
     var(--kd-vd) left bottom / auto var(--kd-v) repeat-x,
     var(--kd-vl) left top / var(--kd-v) auto repeat-y,
@@ -6499,6 +6505,11 @@ body.man-vao-on #hud > * {
   background: var(--kd-huy) center / 100% 100% no-repeat;
 }
 
+/* Huy hiệu đè lên đầu bảng (đầu bảng có `position` cho hai rồng nên vẽ sau huy hiệu nếu không nâng). */
+:root[data-khung] .sheet::before {
+  z-index: 2;
+}
+
 /* Bảng phủ màn: huy hiệu nằm trong mép trên (mép trên sát đỉnh màn hình). */
 :root[data-khung] .sheet.tg-full::before,
 :root[data-khung] #hud > .campaign::before {
@@ -6507,11 +6518,63 @@ body.man-vao-on #hud > * {
 }
 
 :root[data-khung] .sheet-head {
+  /* Có vị trí, tách lớp vẽ riêng (hai rồng nằm dưới chữ, trên nền đầu bảng) và là khung đo cho rồng ẩn khi bảng hẹp. */
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
   background:
     var(--kd-vd) left bottom / auto 7px repeat-x,
     var(--kd-dau);
   color: var(--kd-dau-chu);
   border-radius: 9px 9px 0 0;
+}
+
+/* Hai rồng chầu huy hiệu ở đầu bảng: rồng trái quay sang phải, rồng phải quay sang trái, sát hai bên huy hiệu. */
+:root[data-khung] .sheet-head::before,
+:root[data-khung] .sheet-head::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 10%;
+  height: 80%;
+  aspect-ratio: 2.68;
+  pointer-events: none;
+  background: center / contain no-repeat;
+}
+
+:root[data-khung] .sheet-head::before {
+  right: calc(50% + var(--kd-h) * 120 / 56 + 8px);
+  background-image: var(--kd-anh-rong-trai);
+}
+
+:root[data-khung] .sheet-head::after {
+  left: calc(50% + var(--kd-h) * 120 / 56 + 8px);
+  background-image: var(--kd-anh-rong-phai);
+}
+
+/* Tiêu đề dài, có chip số lấn tới chỗ rồng trái (`xetRongDau`), hay bảng hẹp: thôi rồng cho khỏi đè tiêu đề. */
+:root[data-khung] .sheet-head.rong-an::before,
+:root[data-khung] .sheet-head.rong-an::after {
+  display: none;
+}
+
+@container (max-width: 520px) {
+  :root[data-khung] .sheet-head::before,
+  :root[data-khung] .sheet-head::after {
+    display: none;
+  }
+}
+
+/* Dải hai rồng chầu mặt trời ở mép trên, dưới dải viền trên; chỗ và cỡ do `choRongTren` (ui/khungDong.ts) gán. */
+#hud > .khung-rong {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  background: var(--kd-anh-rong-tren) center / contain no-repeat;
+}
+
+#hud > .khung-rong[hidden] {
+  display: none;
 }
 
 :root[data-khung] .sheet-head h2 {
@@ -6547,4 +6610,39 @@ body.man-vao-on #hud > * {
 
 :root[data-khung] .dien-level {
   background: linear-gradient(180deg, #b8862f, #7a5420);
+}
+
+/* Thu giao diện vào trong khung: dải tài nguyên lùi khỏi mặt trời góc trên phải; bảng trượt, dòng tin đặt giữa, lọt
+   giữa đôi hươu và chim Lạc, sát trên dải viền dưới (bảng tướng phủ màn giữ chỗ cũ). Cao bảng Xây dựng như `bangCao` của
+   `khungDo`: huy hiệu không lấn dải tài nguyên. */
+:root[data-khung] .topbar {
+  right: calc(var(--kd-g) + 4px);
+  top: calc(var(--kd-v) + 6px + var(--safe-top));
+  max-width: calc(100vw - 110px - var(--kd-g));
+}
+
+:root[data-khung] .top-area {
+  right: calc(var(--kd-g) + 4px);
+}
+
+/* Dòng tin lọt giữa đôi hươu và chim Lạc như bảng trượt. */
+:root[data-khung] .ticker {
+  left: var(--kd-le);
+  right: var(--kd-le);
+}
+
+:root[data-khung] .sheet:not(.tg-full) {
+  left: var(--kd-le);
+  right: var(--kd-le);
+  bottom: calc(var(--kd-v) + 4px + var(--safe-bottom));
+}
+
+:root[data-khung] .sheet.build {
+  height: min(300px, calc(100vh - 2 * var(--kd-v) - var(--kd-h) / 2 - 56px - var(--safe-top) - var(--safe-bottom)));
+}
+
+@media (max-height: 520px) {
+  :root[data-khung] .sheet.trai {
+    height: min(300px, calc(100vh - 2 * var(--kd-v) - var(--kd-h) / 2 - 56px - var(--safe-top) - var(--safe-bottom)));
+  }
 }

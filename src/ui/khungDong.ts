@@ -1,22 +1,24 @@
 // Khung đồng thau hoa văn trống đồng (đã chốt; docs/thiet-ke.md mục Khung giao diện ở kinh đô): khung ngoài màn hình
-// và khung các bảng, đồng thau đúc nổi như bộ nút đồng (`nutNoi.ts`). Hai góc trên là mặt trời trống đồng, góc dưới
-// trái đôi hươu (vành hươu trên mặt trống), góc dưới phải chim tiên (chim Lạc), huy hiệu đầu bảng hai chim Lạc chầu
-// mặt trời. Bản đề xuất đầu là Rồng Tiên; chủ dự án bỏ hình rồng, thay bằng hình trên mặt trống đồng, rồi chọn khung
-// đồng thau trong ba khung thử (sơn mài, núi biển bỏ). Đừng thêm lại rồng.
-// Mỗi mảnh hình là một SVG trọn vẹn (màu, bộ lọc nổi khối) dựng một lần thành ảnh data URI, như `nutNoi.ts`: trình
-// duyệt vẽ bộ lọc một lần rồi dùng lại như ảnh thường. CSS ở cuối `style.css` (khối KHUNG ĐỒNG THAU) đọc các ảnh qua
-// biến `--kd-<mảnh>` mà `apKhung` gán lên thẻ gốc. Mặc định bật, tắt ở Cài đặt (lưu từng máy); tắt thì giao diện
-// trơn như trước khi có khung.
+// và khung các bảng, đồng thau đúc nổi như bộ nút đồng (`nutNoi.ts`). Bốn góc là mặt trời trống đồng, góc dưới trái
+// đôi hươu (vành hươu trên mặt trống), góc dưới phải chim tiên (chim Lạc), huy hiệu đầu bảng hai chim Lạc chầu mặt
+// trời. Rồng: bản đề xuất đầu (Rồng Tiên) bị chủ dự án bỏ, sau đó chủ dự án cho thêm lại rồng ở đúng hai chỗ: hai rồng
+// chầu huy hiệu ở đầu bảng, hai rồng chầu mặt trời ở mép trên giữa màn hình. Rồng là rồng thần thú trong game.
+// Hai loại hình:
+//   - SVG dựng bằng code (dải viền, hươu, chim Lạc, góc bảng, huy hiệu): mỗi mảnh một SVG trọn vẹn (màu, bộ lọc nổi
+//     khối) dựng một lần thành ảnh data URI, như `nutNoi.ts`, gán vào biến `--kd-<mảnh>`;
+//   - ảnh đồng đúc vẽ bằng Meshy (mặt trời góc, rồng) ở `public/anh-khung/` (nguồn ở `NGUON.md`), gán vào biến
+//     `--kd-anh-<tên>`.
+// CSS ở cuối `style.css` (khối KHUNG ĐỒNG THAU) đọc các biến ấy, thu dải tài nguyên và bảng trượt vào trong khung (cùng
+// công thức với `khungDo`). Mặc định bật, tắt ở Cài đặt (lưu từng máy); tắt thì giao diện trơn như trước khi có khung.
 
 /**
  * Các mảnh hình của khung:
- * - khung ngoài màn hình: góc trên trái `tt`, góc trên phải `tp` (vuông), góc dưới trái `dt` có đôi hươu, góc dưới phải `dp`
- *   có chim tiên (rộng 1,6 lần cao), dải viền trên `vt`, dưới `vd`, trái `vl`, phải `vr` (ảnh lặp); bảng phủ kín màn (bản
- *   đồ phó bản) không có chỗ cho hai góc ấy nên hai góc dưới dùng nút góc như góc trên: `nt`, `np`;
+ * - khung ngoài màn hình: góc dưới trái `dt` có đôi hươu, góc dưới phải `dp` có chim tiên (rộng 1,6 lần cao), dải viền
+ *   trên `vt`, dưới `vd`, trái `vl`, phải `vr` (ảnh lặp); mặt trời bốn góc là ảnh Meshy (`ANH_KHUNG`);
  * - khung bảng: bốn góc `bt1` (trên trái), `bt2` (trên phải), `bt3` (dưới trái), `bt4` (dưới phải), huy hiệu đầu bảng
  *   `huy` (hai chim Lạc chầu mặt trời trống đồng).
  */
-export const MANH = ['tt', 'tp', 'dt', 'dp', 'nt', 'np', 'vt', 'vd', 'vl', 'vr', 'bt1', 'bt2', 'bt3', 'bt4', 'huy'] as const;
+export const MANH = ['dt', 'dp', 'vt', 'vd', 'vl', 'vr', 'bt1', 'bt2', 'bt3', 'bt4', 'huy'] as const;
 export type Manh = (typeof MANH)[number];
 
 type P = [number, number];
@@ -186,11 +188,6 @@ function vienNgang(ve: Ve): string {
 const svgBoc = (w: number, h: number, ve: Ve, noi: string) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w * 2}" height="${h * 2}" preserveAspectRatio="none"><defs>${ve.defs}</defs><g filter="url(#f)">${noi}</g></svg>`;
 
-/** Góc trên trái khung ngoài (100×100; dải viền dày BV theo mép trên và mép trái): mặt trời trống đồng. */
-function gocTren(ve: Ve): string {
-  return `<path d="M0 0 H100 V${BV} H${BV} V100 H0Z" fill="url(#gb)"/>` + matTroi(ve, 30, 30, 28);
-}
-
 /** Góc dưới trái (160×100): đôi hươu như vành hươu trên mặt trống (hươu cái đi sau) đứng trên dải viền dưới. */
 function gocTrai(ve: Ve): string {
   const bc = (BV * 100) / 140; // dải viền ở mảnh này mỏng hơn vì mảnh cao 1,4 lần góc trên
@@ -232,16 +229,8 @@ function huy(ve: Ve): string {
 export function svgManh(m: Manh): string {
   const ve = VE;
   switch (m) {
-    case 'tt':
-      return svgBoc(100, 100, ve, gocTren(ve));
-    case 'tp':
-      return svgBoc(100, 100, ve, xoay(100, 100, gocTren(ve), 'lat'));
     case 'dt':
       return svgBoc(160, 100, ve, gocTrai(ve));
-    case 'nt':
-      return svgBoc(100, 100, ve, xoay(100, 100, gocTren(ve), 'doc'));
-    case 'np':
-      return svgBoc(100, 100, ve, xoay(100, 100, gocTren(ve), 'nguoc'));
     case 'dp':
       return svgBoc(160, 100, ve, gocChim(ve));
     case 'vt':
@@ -279,22 +268,154 @@ export function urlManh(m: Manh): string {
   return u;
 }
 
+// ---------------------------------------------------------------------------------------------------------------
+// Ảnh đồng đúc vẽ bằng Meshy (public/anh-khung/, nguồn ở NGUON.md).
+
+/** Mặt trời bốn góc khung ngoài, hai rồng chầu huy hiệu ở đầu bảng, dải hai rồng chầu mặt trời ở mép trên. */
+export const ANH_KHUNG = ['mat-troi', 'rong-trai', 'rong-phai', 'rong-tren'] as const;
+export type AnhKhung = (typeof ANH_KHUNG)[number];
+/** Tăng khi vẽ lại ảnh, cho trình duyệt khỏi giữ ảnh cũ. */
+const ANH_KHUNG_V = 1;
+/** Rộng chia cao của ảnh rồng đầu bảng và dải rồng mép trên (CSS `aspect-ratio` của rồng đầu bảng dùng cùng số). */
+export const TI_LE = { rongDau: 2.68, rongTren: 6.257 } as const;
+
+export function anhKhungUrl(ten: AnhKhung): string {
+  return `${import.meta.env.BASE_URL}anh-khung/${ten}.webp?v=${ANH_KHUNG_V}`;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Số đo khung theo cỡ màn hình: cùng công thức với biến `--kd-*` ở style.css (khối KHUNG ĐỒNG THAU), cho `hud.ts` tính
+// lưới bảng Xây dựng và cho test.
+
+export interface KhungDo {
+  /** Cạnh góc trên (`--kd-g`). */
+  g: number;
+  /** Dải viền dày (`--kd-v`). */
+  v: number;
+  /** Cao góc dưới có hươu, chim (`--kd-c`; rộng 1,6 lần). */
+  c: number;
+  /** Cao huy hiệu đầu bảng (`--kd-h`). */
+  h: number;
+  /** Lề trái, phải của bảng trượt: bảng đặt giữa, lọt giữa đôi hươu và chim Lạc, không hẹp hơn cột Dock (`--kd-le`). */
+  le: number;
+  /** Cao bảng Xây dựng (và bảng doanh trại ở màn thấp): sát trên dải viền dưới, huy hiệu không lấn dải tài nguyên. */
+  bangCao: number;
+}
+
+const kep = (lo: number, x: number, hi: number) => Math.min(hi, Math.max(lo, x));
+
+/** Số đo khung ở màn hình cao `cao` điểm (bề ngang không đổi số nào). */
+export function khungDo(cao: number): KhungDo {
+  const g = kep(34, cao * 0.1, 64);
+  const v = g * 0.16;
+  const c = g * 1.4;
+  const h = kep(30, cao * 0.095, 50);
+  return { g, v, c, h, le: Math.max(98, c * 1.6 + 6), bangCao: Math.min(300, cao - 2 * v - h / 2 - 56) };
+}
+
+/** Hộp trên màn hình (như `DOMRect`, chỉ cần mép trái, phải). */
+interface Mep {
+  left: number;
+  right: number;
+}
+
 /**
- * Bật (hay tắt) khung: ghi `data-khung` lên thẻ gốc, gán ảnh từng mảnh vào biến CSS `--kd-<mảnh>`, chèn lớp khung
- * ngoài (không nhận chạm) vào đầu `hud` để nằm dưới mọi nút. Tắt thì gỡ hết, giao diện trơn như cũ.
+ * Chỗ dải hai rồng chầu mặt trời ở mép trên (ngay dưới dải viền trên): cao 0,72 cạnh góc, giữa màn hình; dải tài
+ * nguyên (`bar`) lấn chỗ ấy (màn thấp) thì vào khoảng trống giữa chip thợ (`chip`) và dải tài nguyên, thu nhỏ cho vừa;
+ * khoảng trống hẹp quá thì ẩn (`null`).
+ */
+export function choRongTren(
+  chip: Mep | null,
+  bar: Mep | null,
+  rong: number,
+  g: number,
+): { left: number; top: number; width: number; height: number } | null {
+  const top = g * 0.16;
+  let width = g * 0.72 * TI_LE.rongTren;
+  let left = (rong - width) / 2;
+  const khe = 8;
+  if (bar && bar.left < left + width + khe) {
+    const tu = (chip ? chip.right : 0) + khe;
+    const den = bar.left - khe;
+    width = Math.min(width, den - tu);
+    if (width < 60) return null;
+    left = tu + (den - tu - width) / 2;
+  }
+  return { left, top, width, height: width / TI_LE.rongTren };
+}
+
+/** Theo dõi dải tài nguyên, chip thợ để dời rồng mép trên; gỡ khi tắt khung. */
+/**
+ * Rồng trái đầu bảng có lấn chữ tiêu đề không. Đầu bảng rộng `dauRong`, cao `dauCao`, mép trái ở 0; chữ tiêu đề (kể cả
+ * chip trong tiêu đề) hết ở `chuPhai`; `h` là cỡ huy hiệu (`khungDo`). Số đo như `.sheet-head::before` trong CSS: rồng
+ * cao 80% đầu bảng, mép phải cách tâm nửa huy hiệu thêm 8 điểm.
+ */
+export function rongLanChu(chuPhai: number, dauRong: number, dauCao: number, h: number): boolean {
+  const rongTrai = dauRong / 2 - ((h * 120) / 56 + 8) - 0.8 * dauCao * TI_LE.rongDau;
+  return chuPhai + 6 > rongTrai;
+}
+
+/** Đầu bảng có tiêu đề dài (hay chip số) lấn chỗ rồng trái thì ẩn cả hai rồng (lớp `rong-an`), giữ cân đối hai bên. */
+export function xetRongDau(head: Element | null | undefined): void {
+  if (!(head instanceof HTMLElement)) return;
+  const h2 = head.querySelector('h2');
+  const hop = head.getBoundingClientRect();
+  if (!h2 || !document.documentElement.dataset.khung || !hop.width) return;
+  const r = document.createRange();
+  r.selectNodeContents(h2);
+  const chu = r.getBoundingClientRect().right - hop.left;
+  head.classList.toggle('rong-an', rongLanChu(chu, hop.width, hop.height, khungDo(innerHeight).h));
+}
+
+let goRong: (() => void) | null = null;
+
+function datRongTren(hud: HTMLElement, el: HTMLElement): void {
+  const dat = () => {
+    const g = khungDo(innerHeight).g;
+    const bar = hud.querySelector<HTMLElement>(':scope > .topbar');
+    const chip = hud.querySelector<HTMLElement>(':scope > .tho-chip');
+    const hien = (e: HTMLElement | null) => (e && !e.hidden && e.offsetWidth ? e.getBoundingClientRect() : null);
+    const cho = choRongTren(hien(chip), hien(bar), innerWidth, g);
+    el.hidden = !cho;
+    if (cho) Object.assign(el.style, { left: `${cho.left}px`, top: `${cho.top}px`, width: `${cho.width}px`, height: `${cho.height}px` });
+    for (const head of hud.querySelectorAll('.sheet-head')) xetRongDau(head);
+  };
+  const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(dat);
+  for (const e of hud.querySelectorAll(':scope > .topbar, :scope > .tho-chip')) ro?.observe(e);
+  addEventListener('resize', dat);
+  dat();
+  goRong = () => {
+    ro?.disconnect();
+    removeEventListener('resize', dat);
+  };
+}
+
+/**
+ * Bật (hay tắt) khung: ghi `data-khung` lên thẻ gốc, gán ảnh từng mảnh vào biến CSS `--kd-<mảnh>` và ảnh Meshy vào
+ * `--kd-anh-<tên>`, chèn lớp khung ngoài và dải rồng mép trên (không nhận chạm) vào đầu `hud` để nằm dưới mọi nút. Tắt
+ * thì gỡ hết, giao diện trơn như cũ.
  */
 export function apKhung(hud: HTMLElement, bat: boolean): void {
   const goc = document.documentElement;
   hud.querySelector(':scope > .khung-ngoai')?.remove();
+  hud.querySelector(':scope > .khung-rong')?.remove();
+  goRong?.();
+  goRong = null;
   if (!bat) {
     delete goc.dataset.khung;
     for (const m of MANH) goc.style.removeProperty(`--kd-${m}`);
+    for (const t of ANH_KHUNG) goc.style.removeProperty(`--kd-anh-${t}`);
     return;
   }
   goc.dataset.khung = 'dong';
   for (const m of MANH) goc.style.setProperty(`--kd-${m}`, `url("${urlManh(m)}")`);
-  const el = document.createElement('div');
-  el.className = 'khung-ngoai';
-  el.setAttribute('aria-hidden', 'true');
-  hud.prepend(el);
+  for (const t of ANH_KHUNG) goc.style.setProperty(`--kd-anh-${t}`, `url("${anhKhungUrl(t)}")`);
+  const ngoai = document.createElement('div');
+  ngoai.className = 'khung-ngoai';
+  ngoai.setAttribute('aria-hidden', 'true');
+  const rongTren = document.createElement('div');
+  rongTren.className = 'khung-rong';
+  rongTren.setAttribute('aria-hidden', 'true');
+  hud.prepend(ngoai, rongTren);
+  datRongTren(hud, rongTren);
 }
