@@ -20,6 +20,8 @@ import {
   dotNay,
   heBac,
   kieuTang,
+  soNguoi,
+  tuongThuTai,
   laLoiTuong,
   laMoc,
   loiDaiMo,
@@ -39,6 +41,7 @@ import {
   type LoiTuong,
   type LoiUnit,
 } from '../game/loiDai';
+import { ttVe } from '../game/tuongTt';
 import { chapterOf } from '../game/manVao';
 import { vi } from '../text/vi';
 import { skillIconUrl } from './format';
@@ -70,8 +73,9 @@ export function iconLoi(kind: LoiKind): string {
 const THU_ICON: Record<ThanThuId, string> = { thuLac: '🕊️', thuNgua: '🐎', thuGa: '🐓', thuRua: '🐢', thuRong: '🐉' };
 
 /** Một câu luật của kiểu tầng (rỗng với tầng thường). */
-export function kieuLuat(k: KieuTang, chuong = 1): string {
+export function kieuLuat(k: KieuTang, chuong = 1, tang = 0): string {
   const L = T().kieuLuat;
+  if (k === 'thuTai') return L.thuTai(soNguoi(tang));
   if (k === 'toc') return L.toc(LOI_KIEU.toc.vong);
   if (k === 'trum') return L.trum(Math.round(LOI_KIEU.trum.nguong * 100), Math.round(LOI_KIEU.trum.danh * 100));
   if (k === 'thienThoi') return L.thienThoi(chuong);
@@ -134,7 +138,12 @@ export function loiDaiHtml(s: GameState, chon: number | null): string {
       ? Array.from({ length: soDotMay }, (_, i) => `<div class="loi-dot"><small>${L.dot(i + 1, soDotMay)}</small>${may.doi.filter((d) => (d.dot ?? 0) === i).map(chip).join('')}</div>`).join('') + thuChip
       : may.doi.map(chip).join('') + thuChip;
   const kieu = kieuTang(tang);
-  const kieuDong = kieu !== 'thuong' ? `<p class="loi-kieu-dong"><b>${L.kieuIcon[kieu]} ${L.kieu[kieu]}</b> · ${kieuLuat(kieu, chuongTang(tang))}</p>` : '';
+  // Thử tài: ai thử sức, đã về chưa.
+  const thuSuc =
+    kieu === 'thuTai'
+      ? ` <span class="loi-tt-ai">${L.thuTaiAi(tuongThuTai(tang).map((k) => vi.ui.tuongNames[k]).join(', '))}${tuongThuTai(tang).every((k) => ttVe(s, k)) ? ` · ✓ ${L.ttDaVe}` : ''}</span>`
+      : '';
+  const kieuDong = kieu !== 'thuong' ? `<p class="loi-kieu-dong"><b>${L.kieuIcon[kieu]} ${L.kieu[kieu]}</b> · ${kieuLuat(kieu, chuongTang(tang), tang)}${thuSuc}</p>` : '';
   const pham = vi.trangBi.pham[Math.min(laMoc(tang) ? 3 : 2, PHAM_TRAN[chuong])];
   const thuong = daQua
     ? `<p class="muted small">${L.thuongDa}</p>`
@@ -156,10 +165,13 @@ export function loiDaiHtml(s: GameState, chon: number | null): string {
 export function loiKetQuaHtml(b: LoiTran, thuong: LoiThuong | null, sau: number | null, dem = 0, than: ThanGhi[] = []): string {
   const L = T();
   const thang = b.kq === 'thang';
+  // Thử tài: tướng truyền thuyết vừa về.
+  const ve = (thuong?.ve ?? []).map((k) => `<p class="loi-tt-ve">${L.ttVe(vi.ui.tuongNames[k])}</p>`).join('');
   const body = thang
-    ? thuong
-      ? `<p class="loi-ban">👑 ${L.vuaBan}</p><div class="stat"><span>${vi.resources.sat.icon} ${vi.resources.sat.name}</span><b>+${thuong.sat}</b></div>${roiHtml(thuong.roi ?? undefined)}`
-      : `<p class="muted">${L.khongThuong}</p>`
+    ? ve +
+      (thuong && thuong.sat > 0
+        ? `<p class="loi-ban">👑 ${L.vuaBan}</p><div class="stat"><span>${vi.resources.sat.icon} ${vi.resources.sat.name}</span><b>+${thuong.sat}</b></div>${roiHtml(thuong.roi ?? undefined)}`
+        : `<p class="muted">${L.khongThuong}</p>`)
     : `<p class="muted">${b.units.some((u) => u.npc && u.nga) ? `${L.thuaLacHau}. ` : b.tg >= vongMax(b) ? `${L.thuaHet(vongMax(b))}. ` : ''}${L.thuaNote}</p>`;
   const lk = thanHtml(than);
   const qua = dem > 0 ? `<p class="loi-qua">⏩ ${L.tuQuaDem(sau!)} <b class="loi-dem">${dem}</b>… <button class="btn small ghost" data-act="loiDung">${L.dung}</button></p>` : '';
@@ -290,16 +302,19 @@ export class LoiTranUi {
    * Thanh dưới lúc xếp đội: chip mọi tướng đã về (chạm để thêm, bớt; số là thứ tự đứng), chip thần thú, nút Bắt đầu.
    * `co`: các tướng đã về, `doi`: đội đang chọn, `thuCo`: thần thú đã về, `thu`: con mang theo.
    */
-  veXep(o: { co: LoiTuong[]; doi: LoiTuong[]; thuCo: ThanThuId[]; thu: ThanThuId | null; tuDanh: boolean; tuQua: boolean; nhanh: boolean; lk?: LkBat[] }): void {
+  veXep(o: { co: LoiTuong[]; doi: LoiTuong[]; n?: number; thuCo: ThanThuId[]; thu: ThanThuId | null; tuDanh: boolean; tuQua: boolean; nhanh: boolean; lk?: LkBat[] }): void {
     const L = T();
-    const du = o.doi.length >= LOI_DAI.doi;
-    const luot = `<b class="p0">${L.xepDoi(o.doi.length, LOI_DAI.doi)}</b>`;
+    // Tầng Thử tài một, hai người: chạm tướng ngoài đội thì đổi người, không khóa chip.
+    const n = o.n ?? LOI_DAI.doi;
+    const it = n < LOI_DAI.doi;
+    const du = o.doi.length >= n;
+    const luot = `<b class="p0">${it ? L.thuTaiChon(n) : L.xepDoi(o.doi.length, n)}</b>`;
     if (this.luot.innerHTML !== luot) this.luot.innerHTML = luot;
     const tuong = o.co
       .map((k) => {
         const i = o.doi.indexOf(k);
         const src = this.anh?.(k) ?? null;
-        return `<button class="loi-xep-o ${i >= 0 ? 'on' : ''}" data-act="loiDoi" data-hero="${k}" title="${vi.ui.tuongNames[k]}" aria-label="${vi.ui.tuongNames[k]}" ${i < 0 && du ? 'disabled' : ''}>
+        return `<button class="loi-xep-o ${i >= 0 ? 'on' : ''}" data-act="loiDoi" data-hero="${k}" title="${vi.ui.tuongNames[k]}" aria-label="${vi.ui.tuongNames[k]}" ${i < 0 && du && !it ? 'disabled' : ''}>
           <span class="av">${src ? `<img src="${src}" alt="" draggable="false">` : vi.ui.tuongIcons[k]}</span>${i >= 0 ? `<i>${i + 1}</i>` : ''}</button>`;
       })
       .join('');

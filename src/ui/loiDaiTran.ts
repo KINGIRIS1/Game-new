@@ -6,7 +6,7 @@
 // chọn chiêu rồi chạm mục tiêu (đòn thường được chọn sẵn: chạm thẳng một địch là đánh).
 
 import type { GameState } from '../game/game';
-import type { ThanThuId } from '../game/defs';
+import { LOI_DAI, type ThanThuId } from '../game/defs';
 import {
   CHIEU,
   canDanhTang,
@@ -14,6 +14,8 @@ import {
   chonDuoc,
   chonThuLoi,
   datDoiLoi,
+  datDoiThu,
+  soNguoi,
   doiLoi,
   loiNay,
   moTran,
@@ -104,8 +106,9 @@ export class LoiDau {
   /** Dựng người của trận `this.b` và hàng tướng đứng chầu (tướng đã về mà không lên đài). */
   private datCanh(): void {
     const s = this.d.state();
-    const doi = doiLoi(s);
-    this.canh.dat(this.b, tuongLoi(s).filter((k) => !doi.includes(k)).slice(0, CHAU_MAX), nuTuongList(s));
+    // Người đang đứng trên sân (cả tướng truyền thuyết đang thử tài) không đứng chầu.
+    const tren = new Set<string>(this.b.units.map((u) => u.kind));
+    this.canh.dat(this.b, tuongLoi(s).filter((k) => !tren.has(k)).slice(0, CHAU_MAX), nuTuongList(s));
   }
 
   private datLai(): void {
@@ -273,7 +276,8 @@ export class LoiDau {
       this.d.play(b.kq === 'thang' ? 'claim' : 'error');
       this.d.commit();
       const sau = this.tangSau();
-      this.qua = b.kq === 'thang' && this.tuQua && sau ? { con: QUA_CHO, tang: sau } : null;
+      // Tự qua màn dừng trước tầng Thử tài (đội ít người, người chơi tự chọn).
+      this.qua = b.kq === 'thang' && this.tuQua && sau && soNguoi(sau) === LOI_DAI.doi ? { con: QUA_CHO, tang: sau } : null;
       this.ui.ketQua(loiKetQuaHtml(b, thuong, sau, this.qua ? QUA_CHO : 0, than));
       this.ban = true;
       return;
@@ -317,7 +321,8 @@ export class LoiDau {
     if (this.xep) {
       const s = this.d.state();
       this.ui.veTopXep(b);
-      this.ui.veXep({ co: tuongLoi(s), doi: doiLoi(s), thuCo: thuCo(s), thu: thuLoi(s), tuDanh: this.tuDanh, tuQua: this.tuQua, nhanh: this.nhanh, lk: lienKetBat(s, doiLoi(s), 'doi') });
+      const doi = doiLoi(s, b.tang);
+      this.ui.veXep({ co: tuongLoi(s), doi, n: soNguoi(b.tang), thuCo: thuCo(s), thu: thuLoi(s), tuDanh: this.tuDanh, tuQua: this.tuQua, nhanh: this.nhanh, lk: lienKetBat(s, doi, 'doi') });
       this.canh.chi(null, []);
       return;
     }
@@ -362,10 +367,18 @@ export class LoiDau {
     if (this.qua) this.dungQua();
     switch (act) {
       case 'loiDoi': {
-        // Xếp đội: chạm chip tướng để thêm vào đội hay bỏ ra (đội còn ít nhất một tướng).
+        // Xếp đội: chạm chip tướng để thêm vào đội hay bỏ ra (đội còn ít nhất một tướng). Tầng Thử tài ít người: chạm
+        // tướng ngoài đội thì đưa vào, đẩy người vào trước nhất ra; đội thường giữ nguyên.
         if (!this.xep) return;
         const hero = el.dataset.hero as LoiTuong;
-        const doi = doiLoi(s);
+        const n = soNguoi(b.tang);
+        const doi = doiLoi(s, b.tang);
+        if (n < LOI_DAI.doi) {
+          if (doi.includes(hero)) return;
+          if (!datDoiThu(s, [...doi, hero].slice(-n)).ok) return this.d.play('error');
+          this.d.play('tap');
+          return this.xepLai();
+        }
         const next = doi.includes(hero) ? doi.filter((k) => k !== hero) : [...doi, hero];
         if (!next.length || !datDoiLoi(s, next).ok) return this.d.play('error');
         this.d.play('tap');

@@ -134,6 +134,12 @@ const HERO_SKILLS: Record<HeroKind, SkillId[]> = {
   maiThucLoan: ['hacDe'],
   ngoQuyen: ['cocBachDang'],
   lyThuongKiet: ['namQuoc'],
+  thachSanh: ['danThan'],
+  coTam: ['chimVangAnh'],
+  chuDongTu: ['gayThan'],
+  lieuHanh: ['quatTien'],
+  lacLongQuan: ['dietNgu'],
+  auCo: ['tramTrung'],
 };
 
 /** Bộ của tướng `kind`. */

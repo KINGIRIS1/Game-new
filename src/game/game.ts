@@ -335,7 +335,13 @@ export type StoryId =
   /** Hạ Lưu Hoằng Tháo ở map 9 lần đầu: Ngô Quyền về. */
   | 'ngoQuyen'
   /** Hạ Quách Quỳ ở map 10 lần đầu: Lý Thường Kiệt về. */
-  | 'lyThuongKiet';
+  | 'lyThuongKiet'
+  /** Thắng tầng Thử tài của Lôi đài lần đầu: tướng truyền thuyết về (tầng 49: Lạc Long Quân và Âu Cơ cùng về). */
+  | 'thachSanh'
+  | 'coTam'
+  | 'chuDongTu'
+  | 'lieuHanh'
+  | 'lacLongQuan';
 
 /** Một lời mời đổi hàng của thuyền buôn: đưa `give`, nhận `get`. */
 export interface Offer {

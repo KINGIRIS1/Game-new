@@ -1269,7 +1269,7 @@ export const canHem = (a: BuildingType, b: BuildingType): boolean =>
  * rước Mị Nương, An Dương Vương khi có nỏ thần, Cao Lỗ khi thắng màn 25, Hai Bà khi vào chương 5 (về trời, về núi,
  * xuống biển rồi vẫn tính). Mỗi doanh thêm chỗ quân theo cấp trại, tối đa `DOANH_MAX` doanh.
  */
-export type TuongId = 'lacTuong' | 'giong' | 'sonTinh' | 'anDuong' | 'caoLo' | 'trungTrac' | 'trungNhi' | TuongDaId;
+export type TuongId = 'lacTuong' | 'giong' | 'sonTinh' | 'anDuong' | 'caoLo' | 'trungTrac' | 'trungNhi' | TuongDaId | TuongTtId;
 /**
  * Tướng của dã ngoại (`docs/thiet-ke.md` mục Kế hoạch: năm tướng mới): về khi hạ boss map của mình lần đầu, chỉ đánh ở
  * dã ngoại; không nhận doanh, không ra phó bản, thử thách, đồn, giữ kinh đô, Đấu thành.
@@ -1302,8 +1302,10 @@ export const NU_TUONG_BONUS = 0.12;
  * Sáu tướng truyền thuyết (`docs/thiet-ke.md` mục Kế hoạch: liên kết tướng, kiểu trận Lôi đài, tướng truyền thuyết):
  * về khi thắng tầng Thử tài của Lôi đài lần đầu, đánh ở dã ngoại và Lôi đài, đứng ở Đền Rồng Tiên.
  */
-export type TuongTtId = 'thachSanh' | 'chuDongTu' | 'tienDung' | 'lyOngTrong' | 'auCo' | 'lacLongQuan';
-export const TUONG_TT_IDS: TuongTtId[] = ['thachSanh', 'chuDongTu', 'tienDung', 'lyOngTrong', 'auCo', 'lacLongQuan'];
+export type TuongTtId = 'thachSanh' | 'coTam' | 'chuDongTu' | 'lieuHanh' | 'lacLongQuan' | 'auCo';
+export const TUONG_TT_IDS: TuongTtId[] = ['thachSanh', 'coTam', 'chuDongTu', 'lieuHanh', 'lacLongQuan', 'auCo'];
+/** Tầng Thử tài của mỗi tướng truyền thuyết: thắng lần đầu thì về (tầng 49 hai người cùng thử, hai đấu hai). */
+export const TT_TANG: Record<TuongTtId, number> = { thachSanh: 9, coTam: 19, chuDongTu: 29, lieuHanh: 39, lacLongQuan: 49, auCo: 49 };
 
 /**
  * Liên kết tướng: mỗi liên kết có những người `ai`, cần `can` người (cùng trong đội ở Lôi đài, dã ngoại; đã về với
@@ -1320,11 +1322,11 @@ export type LienKetId =
   | 'songNui'
   | 'rongTien'
   | 'conLac'
-  | 'nhatDa'
+  | 'meNghi'
   | 'mongRong'
   | 'truYeu'
-  | 'khongLo';
-export const LIEN_KET_IDS: LienKetId[] = ['chiEm', 'coLoa', 'phaAn', 'batTu', 'anhThu', 'haoKiet', 'songNui', 'rongTien', 'conLac', 'nhatDa', 'mongRong', 'truYeu', 'khongLo'];
+  | 'oHien';
+export const LIEN_KET_IDS: LienKetId[] = ['chiEm', 'coLoa', 'phaAn', 'batTu', 'anhThu', 'haoKiet', 'songNui', 'rongTien', 'conLac', 'meNghi', 'mongRong', 'truYeu', 'oHien'];
 /** Người có thể thuộc liên kết: tướng truyện, tướng dã ngoại, tướng truyền thuyết. */
 export type LkTuong = TuongId | TuongTtId;
 export interface LienKetDef {
@@ -1336,16 +1338,16 @@ export const LIEN_KET: Record<LienKetId, LienKetDef> = {
   chiEm: { ai: ['trungTrac', 'trungNhi'], can: 2, chiSo: ['mau', 'giap'] },
   coLoa: { ai: ['anDuong', 'caoLo'], can: 2, chiSo: ['uy', 'danh'] },
   phaAn: { ai: ['lacTuong', 'giong'], can: 2, chiSo: ['danh', 'toc'] },
-  batTu: { ai: ['sonTinh', 'giong', 'chuDongTu'], can: 2, chiSo: ['mau', 'hoi'] },
+  batTu: { ai: ['sonTinh', 'giong', 'chuDongTu', 'lieuHanh'], can: 2, chiSo: ['mau', 'hoi'] },
   anhThu: { ai: ['trungTrac', 'trungNhi', 'baTrieu'], can: 3, chiSo: ['danh', 'mau'] },
   haoKiet: { ai: ['baTrieu', 'trieuQuangPhuc', 'maiThucLoan'], can: 2, chiSo: ['danh', 'hoi'] },
   songNui: { ai: ['ngoQuyen', 'lyThuongKiet'], can: 2, chiSo: ['giap', 'uy'] },
   rongTien: { ai: ['lacLongQuan', 'auCo'], can: 2, chiSo: ['mau', 'hoi'] },
   conLac: { ai: ['lacTuong', 'lacLongQuan'], can: 2, chiSo: ['giap', 'danh'] },
-  nhatDa: { ai: ['chuDongTu', 'tienDung'], can: 2, chiSo: ['uy', 'hoi'] },
+  meNghi: { ai: ['auCo', 'lieuHanh'], can: 2, chiSo: ['uy', 'hoi'] },
   mongRong: { ai: ['chuDongTu', 'trieuQuangPhuc'], can: 2, chiSo: ['danh', 'toc'] },
   truYeu: { ai: ['thachSanh', 'anDuong'], can: 2, chiSo: ['danh', 'uy'] },
-  khongLo: { ai: ['lyOngTrong', 'giong'], can: 2, chiSo: ['mau', 'danh'] },
+  oHien: { ai: ['thachSanh', 'coTam'], can: 2, chiSo: ['mau', 'toc'] },
 };
 export const LIEN_KET_SO = {
   /** Điểm thân để lên cấp 2, cấp 3. */
@@ -1972,6 +1974,35 @@ export const LY_THUONG_KIET: FighterStats = { hp: 600, dmg: 20, range: 1.2, spee
  */
 export const NAM_QUOC = { tam: 6, hoi: 0.2, yeu: 0.3, t: 6 };
 
+// Sáu tướng truyền thuyết (về qua tầng Thử tài của Lôi đài; đánh ở dã ngoại và Lôi đài).
+/** Thạch Sanh cầm búa, đánh gần. */
+export const THACH_SANH: FighterStats = { hp: 640, dmg: 22, range: 1.2, speed: 1.9, cooldown: 1.0 };
+/** Đàn thần (Thạch Sanh): tiếng đàn làm giặc trong `tam` ô ngừng đánh (choáng) `t` giây. */
+export const DAN_THAN = { tam: 4, t: 2 };
+/** Cô Tấm: chim vàng anh bay ra mổ thay nàng, đánh xa vừa. */
+export const CO_TAM: FighterStats = { hp: 540, dmg: 16, range: 3.5, speed: 2.0, cooldown: 0.9 };
+/** Chim vàng anh (Cô Tấm): đàn chim mổ giặc trong `tam` ô quanh nàng, mỗi tên mất `dmg` máu và đi chậm `t` giây. */
+export const CHIM_VANG_ANH = { tam: 5, dmg: 70, t: 3 };
+/** Chử Đồng Tử chống gậy thần, đánh gần, hỗ trợ. */
+export const CHU_DONG_TU: FighterStats = { hp: 580, dmg: 16, range: 1.2, speed: 1.8, cooldown: 1.05 };
+/**
+ * Gậy thần (Chử Đồng Tử): người ít máu nhất của đội ta hồi `hoi` phần máu; tướng, thần thú đã ngã thì đứng dậy với `day`
+ * phần máu (chỉ ở dã ngoại, nơi tướng truyền thuyết ra trận).
+ */
+export const GAY_THAN = { hoi: 0.4, day: 0.3 };
+/** Mẫu Liễu Hạnh cầm quạt tiên, đánh xa bằng phép. */
+export const LIEU_HANH: FighterStats = { hp: 560, dmg: 18, range: 4, speed: 1.8, cooldown: 1.05 };
+/** Quạt tiên (Liễu Hạnh): luồng gió quét một dải dài `len`, rộng `rong` ô về phía giặc gần nhất: mất `dmg` máu, lùi `day` ô. */
+export const QUAT_TIEN = { len: 6, rong: 3, dmg: 100, day: 2 };
+/** Lạc Long Quân giáp vảy rồng, đánh gần mà với xa. */
+export const LAC_LONG_QUAN: FighterStats = { hp: 700, dmg: 23, range: 1.6, speed: 1.9, cooldown: 1.0 };
+/** Diệt Ngư Tinh (Lạc Long Quân): sóng thần dâng thành vòng `r` ô quanh ông: giặc mất `dmg` máu, đi chậm `t` giây; thuyền mất gấp `thuyen`. */
+export const DIET_NGU = { r: 4.5, dmg: 110, t: 3, thuyen: 2 };
+/** Âu Cơ đánh xa bằng lông chim tiên, hồi máu đội. */
+export const AU_CO: FighterStats = { hp: 540, dmg: 15, range: 4, speed: 1.8, cooldown: 1.1 };
+/** Bọc trăm trứng (Âu Cơ): quân ta trong `tam` ô hồi `hoi` phần máu, gọi thêm cho đủ `n` nghĩa binh. */
+export const TRAM_TRUNG = { tam: 6, hoi: 0.25, n: 4 };
+
 // ---------- Thần thú (docs/thiet-ke.md mục Kế hoạch: nuôi thần thú) ----------
 
 /** Năm thần thú trong truyện: chỉ đánh ở dã ngoại, mỗi lần một con đi theo đội. */
@@ -2453,8 +2484,8 @@ export const HUAN_COST = [3, 5, 8, 8];
 export const HUAN_BONUS = 0.04;
 
 /** Kỹ năng bấm tay trong trận: Trống trận của Lạc tướng, hai kỹ năng của mỗi tướng Gióng, Sơn Tinh, An Dương Vương, Cao Lỗ. */
-export type SkillId = 'trongTran' | 'phunLua' | 'nhoTre' | 'bocDoi' | 'doiNon' | 'noThan' | 'ruaVang' | 'lienChau' | 'lenhBan' | 'voiXung' | 'hieuTrieu' | 'chemCaKinh' | 'ngayAn' | 'hacDe' | 'cocBachDang' | 'namQuoc';
-export const SKILL_IDS: SkillId[] = ['trongTran', 'phunLua', 'nhoTre', 'bocDoi', 'doiNon', 'noThan', 'ruaVang', 'lienChau', 'lenhBan', 'voiXung', 'hieuTrieu', 'chemCaKinh', 'ngayAn', 'hacDe', 'cocBachDang', 'namQuoc'];
+export type SkillId = 'trongTran' | 'phunLua' | 'nhoTre' | 'bocDoi' | 'doiNon' | 'noThan' | 'ruaVang' | 'lienChau' | 'lenhBan' | 'voiXung' | 'hieuTrieu' | 'chemCaKinh' | 'ngayAn' | 'hacDe' | 'cocBachDang' | 'namQuoc' | 'danThan' | 'chimVangAnh' | 'gayThan' | 'quatTien' | 'dietNgu' | 'tramTrung';
+export const SKILL_IDS: SkillId[] = ['trongTran', 'phunLua', 'nhoTre', 'bocDoi', 'doiNon', 'noThan', 'ruaVang', 'lienChau', 'lenhBan', 'voiXung', 'hieuTrieu', 'chemCaKinh', 'ngayAn', 'hacDe', 'cocBachDang', 'namQuoc', 'danThan', 'chimVangAnh', 'gayThan', 'quatTien', 'dietNgu', 'tramTrung'];
 export const SKILLS: Record<SkillId, { cooldown: number; duration: number }> = {
   trongTran: { cooldown: 20, duration: 6 },
   phunLua: { cooldown: 15, duration: 0 },
@@ -2472,6 +2503,12 @@ export const SKILLS: Record<SkillId, { cooldown: number; duration: number }> = {
   hacDe: { cooldown: 16, duration: 8 },
   cocBachDang: { cooldown: 14, duration: 6 },
   namQuoc: { cooldown: 18, duration: 6 },
+  danThan: { cooldown: 16, duration: 2 },
+  chimVangAnh: { cooldown: 14, duration: 3 },
+  gayThan: { cooldown: 20, duration: 0 },
+  quatTien: { cooldown: 14, duration: 0 },
+  dietNgu: { cooldown: 15, duration: 3 },
+  tramTrung: { cooldown: 24, duration: 0 },
 };
 /** Trống trận thúc quân: quân ta đánh mạnh hơn và chạy nhanh hơn trong một lúc. */
 export const RALLY = { dmg: 1.5, speed: 1.3 };
@@ -2764,10 +2801,19 @@ export const DAU_THANH = {
 export type ODo = 'vuKhi' | 'giap' | 'phucSuc' | 'baoVat';
 export const O_DO: ODo[] = ['vuKhi', 'giap', 'phucSuc', 'baoVat'];
 /** Mỗi tướng một bộ: sáu bộ của tướng truyện, rồi bộ của tướng dã ngoại (`BO_DA`). */
-export type BoDo = 'phuDong' | 'tanVien' | 'coLoa' | 'caoLo' | 'trungTrac' | 'trungNhi' | 'nuiNua' | 'daTrach' | 'vanAn' | 'bachDang' | 'nhuNguyet';
-export const BO_DO: BoDo[] = ['phuDong', 'tanVien', 'coLoa', 'caoLo', 'trungTrac', 'trungNhi', 'nuiNua', 'daTrach', 'vanAn', 'bachDang', 'nhuNguyet'];
+export type BoDo =
+  | 'phuDong' | 'tanVien' | 'coLoa' | 'caoLo' | 'trungTrac' | 'trungNhi'
+  | 'nuiNua' | 'daTrach' | 'vanAn' | 'bachDang' | 'nhuNguyet'
+  | 'thachSanh' | 'coTam' | 'chuDongTu' | 'lieuHanh' | 'lacLongQuan' | 'auCo';
+export const BO_DO: BoDo[] = ['phuDong', 'tanVien', 'coLoa', 'caoLo', 'trungTrac', 'trungNhi', 'nuiNua', 'daTrach', 'vanAn', 'bachDang', 'nhuNguyet', 'thachSanh', 'coTam', 'chuDongTu', 'lieuHanh', 'lacLongQuan', 'auCo'];
 /** Bộ của tướng dã ngoại: chỉ rơi ở map của tướng ấy (khi tướng đã về), không rơi ở phó bản, đồn, giữ kinh đô. */
 export const BO_DA: BoDo[] = ['nuiNua', 'daTrach', 'vanAn', 'bachDang', 'nhuNguyet'];
+/**
+ * Bộ của tướng truyền thuyết (mỗi bộ tên theo tướng): chỉ rơi ở Lôi đài khi tướng đã về, ở tầng Thử tài của tướng ấy trở
+ * lên (`TT_TANG`). Máy chủ nhận từ chương của tầng Thử tài (`BO_TT_CHUONG`).
+ */
+export const BO_TT: BoDo[] = ['thachSanh', 'coTam', 'chuDongTu', 'lieuHanh', 'lacLongQuan', 'auCo'];
+export const BO_TT_CHUONG: Partial<Record<BoDo, Chapter>> = { thachSanh: 1, coTam: 2, chuDongTu: 3, lieuHanh: 4, lacLongQuan: 5, auCo: 5 };
 /** Sáu chỉ số tướng: máu, sức đánh, tốc đánh, uy lực kỹ năng, giáp, hồi kỹ năng. */
 export type ChiSo = 'mau' | 'danh' | 'toc' | 'uy' | 'giap' | 'hoi';
 export const CHI_SO: ChiSo[] = ['mau', 'danh', 'toc', 'uy', 'giap', 'hoi'];
@@ -2788,6 +2834,12 @@ export const BO_CUA: Record<BoDo, Exclude<TuongId, 'lacTuong'>> = {
   vanAn: 'maiThucLoan',
   bachDang: 'ngoQuyen',
   nhuNguyet: 'lyThuongKiet',
+  thachSanh: 'thachSanh',
+  coTam: 'coTam',
+  chuDongTu: 'chuDongTu',
+  lieuHanh: 'lieuHanh',
+  lacLongQuan: 'lacLongQuan',
+  auCo: 'auCo',
 };
 /** Phó bản, thử thách rơi bộ của chương màn ấy (chương 5: một trong hai bộ của Hai Bà). */
 export const BO_CHUONG: Record<Chapter, BoDo[]> = { 1: ['phuDong'], 2: ['tanVien'], 3: ['coLoa'], 4: ['caoLo'], 5: ['trungTrac', 'trungNhi'] };
@@ -2854,10 +2906,17 @@ export const BO_HAI: Record<BoDo, { k: ChiSo; v: number }> = {
   vanAn: { k: 'giap', v: 0.08 },
   bachDang: { k: 'uy', v: 0.1 },
   nhuNguyet: { k: 'hoi', v: 0.08 },
+  thachSanh: { k: 'danh', v: 0.1 },
+  coTam: { k: 'toc', v: 0.08 },
+  chuDongTu: { k: 'hoi', v: 0.08 },
+  lieuHanh: { k: 'uy', v: 0.1 },
+  lacLongQuan: { k: 'giap', v: 0.08 },
+  auCo: { k: 'mau', v: 0.1 },
 };
 /**
  * Hiệu ứng bốn món: đúng tướng của bộ mặc đủ bốn món bộ mình thì kỹ năng mạnh hơn (số thay cho số gốc của kỹ năng ở
- * `FIRE`, `SMASH`, `HILL`, `ROCKS`, `NO_THAN`, `KIM_QUY`, `LIEN_CHAU`, `SKILLS.lenhBan`, `VOI_XUNG`, `HIEU_TRIEU`, `CA_KINH`, `NGAY_AN`, `HAC_DE`, `COC_BACH_DANG`, `NAM_QUOC`).
+ * `FIRE`, `SMASH`, `HILL`, `ROCKS`, `NO_THAN`, `KIM_QUY`, `LIEN_CHAU`, `SKILLS.lenhBan`, `VOI_XUNG`, `HIEU_TRIEU`, `CA_KINH`, `NGAY_AN`, `HAC_DE`, `COC_BACH_DANG`, `NAM_QUOC`, `DAN_THAN`, `CHIM_VANG_ANH`, `GAY_THAN`, `QUAT_TIEN`,
+ * `DIET_NGU`, `TRAM_TRUNG`).
  */
 export const BO_BON = {
   phunLua: { length: 9 },
@@ -2875,6 +2934,12 @@ export const BO_BON = {
   hacDe: { danh: 0.4, t: 10 },
   cocBachDang: { r: 3.2, t: 8 },
   namQuoc: { hoi: 0.25, yeu: 0.4 },
+  danThan: { t: 3 },
+  chimVangAnh: { dmg: 100, t: 4 },
+  gayThan: { hoi: 0.55, day: 0.45 },
+  quatTien: { len: 8, dmg: 130 },
+  dietNgu: { r: 5.5, dmg: 140 },
+  tramTrung: { hoi: 0.32, n: 6 },
 };
 
 // ---------- Dã ngoại (`daNgoai.ts`, `daNgoaiMap.ts`, `daNgoaiTran.ts`; docs/thiet-ke.md mục Kế hoạch: dã ngoại) ----------
@@ -3111,6 +3176,8 @@ export const LOI_KIEU = {
   thienThoi: { i: 6, trong: 0.3, nuoc: 0.04, dem: 0.3, mua: 0.05, lua: 1 },
   toc: { i: 8, vong: 8, mau: 0.7, danh: 1.3 },
   trum: { nguong: 0.5, danh: 0.25 },
+  /** Thử tài: tầng thứ 9 mỗi chương, tướng truyền thuyết thử sức (`TT_TANG`), mỗi bên chừng ấy người. */
+  thuTai: { i: 9 },
 };
 
 /** Lạc tướng trên lôi đài (ở trận thường ông chỉ đánh trống, không có chỉ số). */
@@ -3180,11 +3247,11 @@ export const LOI_THU = {
  * `node scripts/tim-loi-he.mjs` (chuẩn ở `loiChuan.ts`). Bậc khó nhân thêm `1 + LOI_DAI.bacHe × bậc` (`heBac`).
  */
 export const LOI_HE: number[] = [
-  1.73, 1.01, 1.08, 1.12, 1.17, 1.18, 1.28, 1.22, 1.39, 1.54,
-  1.02, 0.79, 0.82, 1, 0.99, 1.03, 1.14, 1.06, 1.15, 1.55,
-  1.04, 1.12, 1.18, 1.08, 1.07, 1.34, 1.39, 1.47, 1.31, 1.69,
-  1.25, 1.27, 1.18, 1.3, 1.21, 1.38, 1.37, 1.85, 1.61, 1.35,
-  1.31, 1.32, 1.05, 1.06, 1.39, 1.49, 1.41, 1.12, 1.11, 1.44,
+  1.73, 1.01, 1.08, 1.12, 1.17, 1.18, 1.28, 1.22, 0.98, 1.54,
+  1.02, 0.79, 0.82, 1, 0.99, 1.03, 1.14, 1.06, 1.34, 1.55,
+  1.04, 1.12, 1.18, 1.08, 1.07, 1.34, 1.39, 1.47, 2.14, 1.69,
+  1.25, 1.27, 1.18, 1.3, 1.21, 1.38, 1.37, 1.85, 1.9, 1.35,
+  1.31, 1.32, 1.05, 1.06, 1.39, 1.49, 1.41, 1.12, 1.53, 1.44,
 ];
 
 /**

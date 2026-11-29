@@ -3,8 +3,7 @@
 import { initHuongDan, markHuongDan, nextHuongDan, type HuongDanId } from './game/huongDan';
 import { ChiTay, huongDanBat, luuHuongDan } from './ui/huongDan';
 import './style.css';
-import { LOI_DAI } from './game/defs';
-import { canDanhTang, capNhatTuan, chuongTang, doiLoi, laLoiTuong, loiNay, tuanCua, type LoiKind } from './game/loiDai';
+import { canDanhTang, capNhatTuan, chuongTang, doiLoi, laLoiTuong, loiNay, soNguoi, tuanCua, type LoiKind } from './game/loiDai';
 import { KIEU_CHUONG, taoChau, taoNguoi } from './render/loiDai';
 import { LoiDau } from './ui/loiDaiTran';
 import { play, setMuted, stopRally, unlockAudio } from './audio/sfx';
@@ -1337,7 +1336,7 @@ async function start(): Promise<void> {
     const check = canDanhTang(state, tang);
     if (!check.ok) return fail(check.reason);
     // Lên đài thì xếp đội ngay trên sân; `thang` (chụp thử) vào trận luôn nên phải đủ ba tướng.
-    if (thang && doiLoi(state).length < LOI_DAI.doi) return fail('loiDoiSai');
+    if (thang && doiLoi(state, tang).length < soNguoi(tang)) return fail('loiDoiSai');
     if (mode.kind !== 'view') exitMode();
     select(null);
     hud.closeCampaign();

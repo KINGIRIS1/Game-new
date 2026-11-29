@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CH2_QUEST_START, GIFT_IDS, LOI_DAI, LOI_HE, LOI_MOC, TUONG_DA_IDS } from './defs';
+import { CH2_QUEST_START, GIFT_IDS, LOI_DAI, LOI_HE, LOI_MOC, TUONG_DA_IDS, TUONG_TT_IDS } from './defs';
 import { createInitialState } from './game';
 import { GEAR_IDS, GIONG_FEED } from './defs';
 
@@ -24,6 +24,7 @@ import {
   heBac,
   isLoiDaiState,
   kieuTang,
+  tuongThuTai,
   soDot,
   vongNay,
   laMoc,
@@ -64,18 +65,18 @@ function coBaTuong() {
 const doi2 = (a: LoiTuong[], b: LoiTuong[]) => taoTran(1, a.map((kind) => ({ kind })), b.map((kind) => ({ kind })));
 
 describe('Lôi đài: tướng và chiêu', () => {
-  it('mười hai tướng, mỗi tướng đánh thường và hai chiêu riêng không trùng ai', () => {
-    expect(LOI_TUONG).toHaveLength(12);
+  it('mười tám tướng, mỗi tướng đánh thường và hai chiêu riêng không trùng ai', () => {
+    expect(LOI_TUONG).toHaveLength(18);
     const all = LOI_TUONG.flatMap((k) => CHIEU_TUONG[k]);
-    expect(new Set(all).size).toBe(24);
+    expect(new Set(all).size).toBe(36);
     for (const k of LOI_TUONG) expect(chieuCua(k)).toEqual(['danh', ...CHIEU_TUONG[k]]);
     for (const c of all) expect(CHIEU[c].cho).toBeGreaterThanOrEqual(3);
   });
 
-  it('tám tướng một kỹ năng được thêm đúng tám chiêu mới', () => {
-    expect(CHIEU_MOI).toHaveLength(8);
+  it('mười bốn tướng một kỹ năng được thêm đúng mười bốn chiêu mới', () => {
+    expect(CHIEU_MOI).toHaveLength(14);
     const co = LOI_TUONG.filter((k) => CHIEU_TUONG[k].some((c) => CHIEU_MOI.includes(c)));
-    expect(co).toEqual(['lacTuong', 'trungTrac', 'trungNhi', ...TUONG_DA_IDS]);
+    expect(co).toEqual(['lacTuong', 'trungTrac', 'trungNhi', ...TUONG_DA_IDS, ...TUONG_TT_IDS]);
   });
 
   it('tối đa tám hiệu ứng trạng thái', () => {
@@ -250,10 +251,15 @@ describe('Lôi đài: luật lượt', () => {
 });
 
 describe('Lôi đài: 50 tầng', () => {
-  it('đủ 50 tầng, mỗi tầng (mỗi đợt) một đội ba người; tầng mốc là tướng giặc, từ tầng 20 có thú bóng', () => {
+  it('đủ 50 tầng, mỗi tầng (mỗi đợt) một đội ba người, tầng Thử tài một hai người; tầng mốc là tướng giặc, từ tầng 20 có thú bóng', () => {
     expect(LOI_HE).toHaveLength(LOI_DAI.tang);
     for (let t = 1; t <= LOI_DAI.tang; t++) {
       const may = doiTang(t);
+      if (kieuTang(t) === 'thuTai') {
+        expect(may.doi.map((d) => d.kind)).toEqual(tuongThuTai(t));
+        expect(may.thu).toBeNull();
+        continue;
+      }
       expect(may.doi).toHaveLength(kieuTang(t) === 'xaLuan' ? 6 : 3);
       expect(new Set(may.doi.map((d) => d.kind)).size).toBeGreaterThanOrEqual(2);
       if (laMoc(t)) {
@@ -304,14 +310,15 @@ describe('Lôi đài: 50 tầng', () => {
 describe('Lôi đài: kiểu trận', () => {
   const doiTa = (tang: number) => doiChuan(tang, 'tot');
 
-  it('kiểu theo tầng thứ mấy trong chương: 3 xa luân, 5 hộ giá, 6 thiên thời, 8 tốc chiến, 10 đánh trùm, còn lại thường', () => {
+  it('kiểu theo tầng thứ mấy trong chương: 3 xa luân, 5 hộ giá, 6 thiên thời, 8 tốc chiến, 9 thử tài, 10 đánh trùm, còn lại thường', () => {
     for (let c = 0; c < 5; c++) {
       expect(kieuTang(c * 10 + 3)).toBe('xaLuan');
       expect(kieuTang(c * 10 + 5)).toBe('hoGia');
       expect(kieuTang(c * 10 + 6)).toBe('thienThoi');
       expect(kieuTang(c * 10 + 8)).toBe('toc');
+      expect(kieuTang(c * 10 + 9)).toBe('thuTai');
       expect(kieuTang(c * 10 + 10)).toBe('trum');
-      for (const i of [1, 2, 4, 7, 9]) expect(kieuTang(c * 10 + i)).toBe('thuong');
+      for (const i of [1, 2, 4, 7]) expect(kieuTang(c * 10 + i)).toBe('thuong');
     }
   });
 

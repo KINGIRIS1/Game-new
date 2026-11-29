@@ -4469,20 +4469,20 @@ Mỗi tướng tính tối đa 2 liên kết (cấp cao trước); cộng xong v
 | 0 | `chiEm` | Chị em họ Trưng | Trưng Trắc, Trưng Nhị | 2 | Máu, Giáp |
 | 0 | `coLoa` | Vua tôi Cổ Loa | An Dương Vương, Cao Lỗ | 2 | Uy lực, Sức đánh |
 | 0 | `phaAn` | Phá giặc Ân | Lạc tướng, Gióng | 2 | Sức đánh, Tốc đánh |
-| 0 | `batTu` | Tứ bất tử | Sơn Tinh, Gióng, Chử Đồng Tử | 2 | Máu, Hồi kỹ năng |
+| 0 | `batTu` | Tứ bất tử | Sơn Tinh, Gióng, Chử Đồng Tử, Mẫu Liễu Hạnh | 2 | Máu, Hồi kỹ năng |
 | 0 | `anhThu` | Anh thư nước Việt | Trưng Trắc, Trưng Nhị, Bà Triệu | 3 | Sức đánh, Máu |
 | 0 | `haoKiet` | Hào kiệt dựng cờ | Bà Triệu, Triệu Quang Phục, Mai Thúc Loan | 2 | Sức đánh, Hồi kỹ năng |
 | 0 | `songNui` | Sông núi nước Nam | Ngô Quyền, Lý Thường Kiệt | 2 | Giáp, Uy lực |
 | 1 | `rongTien` | Con Rồng cháu Tiên | Lạc Long Quân, Âu Cơ | 2 | Máu, Hồi kỹ năng |
 | 1 | `conLac` | Con Lạc cháu Hồng | Lạc tướng, Lạc Long Quân | 2 | Giáp, Sức đánh |
-| 1 | `nhatDa` | Nhất dạ trạch | Chử Đồng Tử, Tiên Dung | 2 | Uy lực, Hồi kỹ năng |
+| 1 | `meNghi` | Mẫu nghi thiên hạ | Âu Cơ, Mẫu Liễu Hạnh | 2 | Uy lực, Hồi kỹ năng |
 | 1 | `mongRong` | Móng rồng Dạ Trạch | Chử Đồng Tử, Triệu Quang Phục | 2 | Sức đánh, Tốc đánh |
 | 1 | `truYeu` | Trừ yêu diệt quái | Thạch Sanh, An Dương Vương | 2 | Sức đánh, Uy lực |
-| 1 | `khongLo` | Tráng sĩ khổng lồ | Lý Ông Trọng, Gióng | 2 | Máu, Sức đánh |
+| 1 | `oHien` | Ở hiền gặp lành | Thạch Sanh, Cô Tấm | 2 | Máu, Tốc đánh |
 
-- Đợt 0 dùng được ngay với 12 tướng hiện có; `batTu` bật với Sơn Tinh và Gióng, Chử Đồng Tử về thì đủ ba. Đợt 1 bật khi tướng truyền thuyết về.
+- Đợt 0 dùng được ngay với 12 tướng hiện có; `batTu` bật với Sơn Tinh và Gióng, Chử Đồng Tử và Liễu Hạnh về thì đủ bốn. Đợt 1 bật khi tướng truyền thuyết về.
 - Lạc tướng không đánh trên bãi (không có trong `HERO_KINDS`), nên `phaAn`, `conLac` chỉ bật ở Lôi đài và ở phó bản (Gióng hay Lạc Long Quân ra trận, bạn đã về).
-- Tứ bất tử trong dân gian có cả Liễu Hạnh; game chưa có Liễu Hạnh nên liên kết ghi ba người.
+- Chủ dự án đổi (khi làm PR 4): Cô Tấm, Mẫu Liễu Hạnh thay Tiên Dung, Lý Ông Trọng, nên Tứ bất tử ghi đủ bốn vị như trong dân gian; bỏ `nhatDa` (Chử Đồng Tử, Tiên Dung) và `khongLo` (Lý Ông Trọng, Gióng), thêm `oHien` và `meNghi`, vẫn mười ba liên kết.
 
 **Chuẩn cân bằng**: như huân công và nữ tướng, chuẩn mọi màn, thử thách và Lôi đài tính không có liên kết. Chặn trên: đội đồ vừa có liên kết cấp 3 vẫn thua tầng mốc. Đội ở đây là đội chuẩn của `loiDai.test.ts`, chỉ lấy người đã có ở chương ấy (chương 1 là Lạc tướng, Gióng: chưa có Sơn Tinh); liên kết là mọi liên kết đội ấy bật được, đều cấp 3.
 
@@ -4610,18 +4610,19 @@ Tầng thứ i trong 10 tầng của mỗi chương:
 | Tầng | Tướng | Thử tài | Vai | Kỹ năng ở dã ngoại | Hai chiêu ở Lôi đài |
 |---|---|---|---|---|---|
 | 9 | Thạch Sanh (`thachSanh`) | 1 đấu 1 | Đánh gần, cầm búa | **Đàn thần**: giặc trong 4 ô ngừng đánh 2 giây | Đàn thần (chậm cả ba); Búa diệt chằn tinh (đòn mạnh, gấp đôi vào địch đang choáng hay chậm) |
-| 19 | Chử Đồng Tử (`chuDongTu`), Tiên Dung (`tienDung`) | 2 đấu 2 | Chử Đồng Tử hỗ trợ, Tiên Dung giữ đội | **Gậy thần**: hồi nhiều máu cho người ít máu nhất, dựng dậy tướng đã ngã; **Thành một đêm**: vùng quanh bà, quân ta bên trong chịu ít hơn 30% sát thương | Gậy thần (hồi một người, hay dựng dậy với 30% máu), Nón thần (khiên cả đội); Thành một đêm (khiên cả đội), Bãi Tự Nhiên (xóa hiệu ứng xấu một người, đẩy thanh hành động người ấy) |
-| 29 | Lý Ông Trọng (`lyOngTrong`) | 1 đấu 1 | Đỡ đòn, người khổng lồ | **Uy chấn**: gầm lên, giặc trong 4 ô yếu đòn, bị đẩy lùi | Uy chấn (yếu đòn cả ba); Quật ngã (đòn mạnh, choáng) |
-| 39 | Âu Cơ (`auCo`) | 1 đấu 1 | Hồi máu | **Bọc trăm trứng**: quân ta trong 6 ô hồi 25% máu, gọi 4 nghĩa binh (`nghiaBinh` sẵn có) | Trăm trứng (hồi cả đội); Mẫu nghi (xóa hiệu ứng xấu, khiên một người) |
-| 49 | Lạc Long Quân (`lacLongQuan`) | 1 đấu 1 | Đánh vùng | **Diệt Ngư Tinh**: sóng quét một dải, giặc chậm và bị đẩy lùi, thuyền mất gấp đôi | Sóng thần (đánh cả ba, chậm); Khí rồng (tăng sức đánh cả đội) |
+| 19 | Cô Tấm (`coTam`) | 1 đấu 1 | Đánh xa (chim vàng anh mổ), khống chế | **Chim vàng anh**: đàn chim mổ giặc trong 5 ô quanh nàng, giặc mất máu và đi chậm 3 giây | Chim vàng anh (một địch, mất máu dần); Quả thị (hồi máu, xóa hiệu ứng xấu một đồng đội) |
+| 29 | Chử Đồng Tử (`chuDongTu`) | 1 đấu 1 | Hỗ trợ | **Gậy thần**: hồi nhiều máu cho người ít máu nhất, dựng dậy tướng đã ngã | Gậy thần (dựng dậy người đã ngã với 30% máu, không ai ngã thì hồi người ít máu nhất); Nón thần (khiên cả đội) |
+| 39 | Mẫu Liễu Hạnh (`lieuHanh`) | 1 đấu 1 | Đánh xa, phép tiên | **Quạt tiên**: luồng gió từ quạt quét một dải trước mặt, giặc mất máu và bị đẩy lùi | Quạt tiên (đánh cả ba, đẩy lùi thanh hành động); Giáng phúc (tăng sức đánh, hồi chút máu cả đội) |
+| 49 | Lạc Long Quân (`lacLongQuan`) và Âu Cơ (`auCo`) | 2 đấu 2 | Lạc Long Quân đánh vùng; Âu Cơ hồi máu | Lạc Long Quân **Diệt Ngư Tinh**: sóng thần dâng thành vòng quanh ông, giặc mất máu và đi chậm, thuyền mất gấp đôi. Âu Cơ **Bọc trăm trứng**: quân ta trong 6 ô hồi 25% máu, gọi 4 nghĩa binh (`nghiaBinh` sẵn có) | Lạc Long Quân: Sóng thần (đánh cả ba, chậm), Khí rồng (tăng sức đánh cả đội). Âu Cơ: Trăm trứng (hồi cả đội), Mẫu nghi (xóa hiệu ứng xấu, khiên một người) |
 
+- **Chủ dự án đổi khi làm PR 4**: Cô Tấm, Mẫu Liễu Hạnh thay Tiên Dung, Lý Ông Trọng; Lạc Long Quân và Âu Cơ cùng thử tài ở tầng 49 (2 đấu 2, trận cuối), các tầng kia 1 đấu 1. Diệt Ngư Tinh đổi từ dải sang vòng quanh ông cho khác Quạt tiên.
 - Không thêm loại hiệu ứng trạng thái nào (vẫn tám loại); "dựng dậy" là tác dụng tức thời như "xóa hiệu ứng xấu".
 - **Đánh ở đâu**: như tướng dã ngoại, đánh ở dã ngoại và Lôi đài; ở phó bản chỉ góp vào liên kết (đã thu nạp là đủ); không ra Đấu thành.
 - **Bản lưu**: `GameState.truyenThuyet` tùy chọn riêng (`ve`: tướng đã về), có `isTruyenThuyetState`. Không để trong `loiDai` (sai dạng thì cả phần bị bỏ, mất tướng), không suy từ tầng đã qua (tầng làm mới mỗi tuần).
-- **Thử tài**: đội ta lấy n người đầu của đội lưu làm gợi ý, người chơi đổi ở bước xếp đội. Chuẩn: người mạnh nhất của đội chuẩn chương ấy mặc đồ vừa thắng ở mức (62 + 3,7 × 9)% ngưỡng thua. Đánh lại trong tuần chỉ có thưởng thường.
-- **Mỗi tướng làm đủ như tướng dã ngoại** (danh sách việc theo PR Lý Thường Kiệt): chỉ số, kỹ năng, `SKILLS`, bộ đồ bốn món rơi ở Lôi đài khi tướng đã về (`BO_TT`, `BO_HAI`, `BO_BON`); `HeroKind`, `HERO_KINDS`, `statsOf`, `heroSkills`, `allSkillsOf`, nhánh `useSkill`; `HERO_STATS` ở `trangBi.ts`; `tuongGoc`; `TAM_KY`; `CHIEU_TUONG`; đoạn truyện; dáng có xương ở `heroes.ts` (Lạc Long Quân, Âu Cơ dựng từ `drawLacLongQuan`, `drawAuCo` của tượng Đền Rồng Tiên), kỹ năng ở `battleView.ts`, nặn sẵn, hình tướng, ảnh món, ảnh kỹ năng; `kiemMon` nhận bộ mới nên đóng gói lại `luat.js`.
+- **Thử tài**: đội ta lấy n người đầu của đội lưu làm gợi ý, người chơi đổi ở bước xếp đội. Chuẩn: người mạnh nhất (tầng 49: hai người mạnh nhất) của đội chuẩn chương ấy mặc đồ vừa thắng ở mức (62 + 3,7 × 9)% ngưỡng thua. Đánh lại trong tuần chỉ có thưởng thường.
+- **Mỗi tướng làm đủ như tướng dã ngoại** (danh sách việc theo PR Lý Thường Kiệt): chỉ số, kỹ năng, `SKILLS`, bộ đồ bốn món rơi ở Lôi đài khi tướng đã về (`BO_TT`, `BO_HAI`, `BO_BON`); `HeroKind`, `HERO_KINDS`, `statsOf`, `heroSkills`, `allSkillsOf`, nhánh `useSkill`; `HERO_STATS` ở `trangBi.ts`; `tuongGoc`; `TAM_KY`; `CHIEU_TUONG`; đoạn truyện; dáng có xương ở `heroes.ts` (Lạc Long Quân, Âu Cơ dựng từ `drawLacLongQuan`, `drawAuCo` của tượng Đền Rồng Tiên; Liễu Hạnh, Cô Tấm đội búp lá như các nữ tướng), kỹ năng ở `battleView.ts`, nặn sẵn, hình tướng, ảnh món, ảnh kỹ năng; `kiemMon` nhận bộ mới nên đóng gói lại `luat.js`.
 - **Đứng ở Đền Rồng Tiên (chủ dự án chọn)**: cả sáu tướng truyền thuyết đứng ở Đền Rồng Tiên, không đứng ở sân Điện; sân Điện giữ nguyên 18 chỗ.
-  - Hai hàng ba người hai bên lối giữa, trên sân lát đá từ bệ tượng tới bọc trăm trứng. Bên hồ (trái, phía tượng Lạc Long Quân): Lạc Long Quân đứng gần tượng mình nhất, rồi Chử Đồng Tử, Tiên Dung. Bên núi (phải, phía tượng Âu Cơ): Âu Cơ đứng gần tượng mình nhất, rồi Thạch Sanh, Lý Ông Trọng.
+  - Hai hàng ba người hai bên lối giữa, trên sân lát đá từ bệ tượng tới bọc trăm trứng. Bên hồ (trái, phía tượng Lạc Long Quân): Lạc Long Quân đứng gần tượng mình nhất, rồi Chử Đồng Tử, Thạch Sanh. Bên núi (phải, phía tượng Âu Cơ): Âu Cơ đứng gần tượng mình nhất, rồi Mẫu Liễu Hạnh, Cô Tấm.
   - Hai tượng giữ nguyên (đền vẫn thờ); Lạc Long Quân, Âu Cơ về thì đứng trước bệ tượng của mình.
   - Thêm ô con `t` vào `DEN_RONG_TIEN_LOT`, né chỗ thầy cúng bên lư hương và người dâng lễ bên bọc trứng; ô con chính xác chọn khi chụp thử ở PR 4 rồi sửa bản vẽ ở `docs/bo-cuc-cong-trinh.md`. `denSlot` ở `denRongTien.ts` như `courtSlot`; World `denSpot` như `courtSpot`, xoay theo hướng đền, đưa vào `syncCourt`. Tướng đứng không cưỡi thú.
   - Chưa dựng đền (đền mở ở chương 5, Điện 10) hay đền đang cất trong kho thì tướng truyền thuyết không đứng ở kinh đô; vẫn có ở bảng tướng, Lôi đài (đứng chầu trên thềm khi không lên đài), dã ngoại. Đền hư thì tướng vẫn đứng.
@@ -4636,10 +4637,10 @@ Tầng thứ i trong 10 tầng của mỗi chương:
 3. **PR 2**: xa luân chiến, tốc chiến, trùm hai giai đoạn (tầng i = 3, 8, 10), `LOI_HE` tìm lại cho các tầng ấy, script tìm hệ số.
 4. **PR 3**: hộ giá, thiên thời (tầng i = 5, 6).
 5. **PR 4**: phần chung tướng truyền thuyết (tầng Thử tài, cỡ đội theo tầng, `truyenThuyet`, sáu chỗ đứng ở Đền Rồng Tiên) và trọn Thạch Sanh, liên kết `truYeu`.
-6. **PR 5**: Chử Đồng Tử và Tiên Dung, liên kết `nhatDa`, `mongRong`; `batTu` đủ ba người.
-7. **PR 6**: Lý Ông Trọng, liên kết `khongLo`.
-8. **PR 7**: Âu Cơ.
-9. **PR 8**: Lạc Long Quân, liên kết `rongTien`, `conLac`.
+6. **PR 5**: Cô Tấm, liên kết `oHien`.
+7. **PR 6**: Chử Đồng Tử, liên kết `mongRong`; `batTu` thêm người.
+8. **PR 7**: Mẫu Liễu Hạnh, liên kết `meNghi`; `batTu` đủ bốn người.
+9. **PR 8**: Lạc Long Quân và Âu Cơ (tầng 49 hai đấu hai), liên kết `rongTien`, `conLac`.
 10. Kế hoạch đợt 2.
 
 Mỗi PR chơi được, có test, chụp kiểm tra; đổi luật thì sửa mục này (ghi số cuối) và `CLAUDE.md`.

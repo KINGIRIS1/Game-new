@@ -8,7 +8,8 @@
 // - Thần thú đứng ngoài sân: không có máu, thanh đầy thì tự ra chiêu.
 // - Kiểu trận theo tầng (`kieuTang`, số ở `LOI_KIEU`): thường, xa luân chiến (đội máy hai đợt), hộ giá (che Lạc hầu
 //   mang ấn), thiên thời (sân đổi đầu mỗi vòng), tốc chiến (giới hạn vòng), đánh trùm (tầng mốc: trùm nổi giận khi máu
-//   dưới một nửa).
+//   dưới một nửa), thử tài (tầng thứ 9 mỗi chương: tướng truyền thuyết thử sức một đấu một, tầng 49 hai đấu hai; thắng
+//   lần đầu thì tướng ấy về, `TT_TANG`).
 //
 // Phần lưu `GameState.loiDai` là trường tùy chọn (như `thanThu`), không lên phiên bản lưu.
 
@@ -17,6 +18,7 @@ import {
   BO_CHUONG,
   BO_CUA,
   BO_DA,
+  BO_TT,
   LAC_TUONG_LOI,
   LIEN_KET_SO,
   LOI_DAI,
@@ -28,6 +30,8 @@ import {
   LOI_THU,
   THAN_THU_IDS,
   TUONG_DA_IDS,
+  TUONG_TT_IDS,
+  TT_TANG,
   type BoDo,
   type Chapter,
   type ChieuGiac,
@@ -36,8 +40,10 @@ import {
   type LoiGiac,
   type LoiLinh,
   type ThanThuId,
+  type TuongTtId,
 } from './defs';
 import { tuongJoined } from './doanhTrai';
+import { ttVe } from './tuongTt';
 import { chiSoLk, ghiThan, gopLk, lienKetBat, type ThanGhi } from './lienKet';
 import { gain, type FailReason, type GameState, type Result } from './game';
 import { chapterOf } from './manVao';
@@ -70,7 +76,13 @@ export type ChieuTuong =
   | 'ngayAn' | 'mongRong'
   | 'hacDe' | 'phaAch'
   | 'cocBachDang' | 'trieuRut'
-  | 'namQuoc' | 'tienPhat';
+  | 'namQuoc' | 'tienPhat'
+  | 'danThan' | 'buaThan'
+  | 'chimVangAnh' | 'quaThi'
+  | 'gayThan' | 'nonThan'
+  | 'quatTien' | 'giangPhuc'
+  | 'dietNgu' | 'khiRong'
+  | 'tramTrung' | 'mauNghi';
 export type ChieuId = 'danh' | ChieuTuong | ChieuGiac;
 
 /** Chiêu nhắm vào đâu: một địch, cả ba địch, một đồng đội khác mình, cả đội ta. */
@@ -127,6 +139,24 @@ export const CHIEU: Record<ChieuId, ChieuDef> = {
   // Lý Thường Kiệt: Nam quốc sơn hà hồi máu đội ta, làm địch yếu đòn; tiên phát chế nhân làm chậm một địch.
   namQuoc: { muc: 'caTa', cho: 4, dau: 1, v: 0.14, luot: 2 },
   tienPhat: { muc: 'dich', cho: 3, dau: 0, he: 2, v: 0.4, luot: 2 },
+  // Thạch Sanh: Đàn thần đánh nhẹ cả ba, làm chậm; búa thần đánh mạnh một địch, gấp đôi vào địch đang choáng hay chậm.
+  danThan: { muc: 'caDich', cho: 4, dau: 1, he: 0.4, v: 0.4, luot: 2 },
+  buaThan: { muc: 'dich', cho: 3, dau: 0, he: 2.1 },
+  // Cô Tấm: chim vàng anh mổ một địch, mất máu dần; quả thị hồi máu, xóa hiệu ứng xấu người ít máu nhất đội ta (cả mình).
+  chimVangAnh: { muc: 'dich', cho: 3, dau: 0, he: 1.4, v: 0.6, luot: 2 },
+  quaThi: { muc: 'caTa', cho: 4, dau: 1, v: 0.3 },
+  // Chử Đồng Tử: Gậy thần dựng dậy người đã ngã (không ai ngã thì hồi người ít máu nhất); nón thần khiên cả đội.
+  gayThan: { muc: 'caTa', cho: 4, dau: 1, v: 0.3 },
+  nonThan: { muc: 'caTa', cho: 4, dau: 0, v: 0.3, luot: 2 },
+  // Mẫu Liễu Hạnh: quạt tiên đánh cả ba, đẩy lùi thanh hành động; giáng phúc tăng sức đánh, hồi chút máu cả đội.
+  quatTien: { muc: 'caDich', cho: 3, dau: 0, he: 0.9, v: 0.25 },
+  giangPhuc: { muc: 'caTa', cho: 4, dau: 1, v: 0.25, luot: 2 },
+  // Lạc Long Quân: sóng thần đánh cả ba, làm chậm; khí rồng tăng sức đánh cả đội.
+  dietNgu: { muc: 'caDich', cho: 3, dau: 0, he: 1.1, v: 0.3, luot: 1 },
+  khiRong: { muc: 'caTa', cho: 4, dau: 1, v: 0.3, luot: 2 },
+  // Âu Cơ: trăm trứng hồi máu cả đội; mẫu nghi xóa hiệu ứng xấu, khiên một đồng đội.
+  tramTrung: { muc: 'caTa', cho: 4, dau: 1, v: 0.2 },
+  mauNghi: { muc: 'dong', cho: 4, dau: 0, v: 0.5, luot: 2 },
   // Giặc.
   giacChem: { muc: 'dich', cho: 3, dau: 1, he: 2 },
   giacQuet: { muc: 'caDich', cho: 4, dau: 1, he: 0.9 },
@@ -139,6 +169,8 @@ export const CHIEU: Record<ChieuId, ChieuDef> = {
 /** Phần sát thương mất máu dần của bãi cọc so với đòn thường, phần đòn yếu đi của Nam quốc sơn hà. */
 const COC_CHAY = 0.5;
 const NAM_QUOC_YEU = 0.3;
+/** Giáng phúc hồi chừng này phần máu cả đội. */
+const GIANG_PHUC_HOI = 0.08;
 
 /** Hai chiêu riêng của mỗi tướng. */
 export const CHIEU_TUONG: Record<LoiTuong, [ChieuTuong, ChieuTuong]> = {
@@ -154,10 +186,16 @@ export const CHIEU_TUONG: Record<LoiTuong, [ChieuTuong, ChieuTuong]> = {
   maiThucLoan: ['hacDe', 'phaAch'],
   ngoQuyen: ['cocBachDang', 'trieuRut'],
   lyThuongKiet: ['namQuoc', 'tienPhat'],
+  thachSanh: ['danThan', 'buaThan'],
+  coTam: ['chimVangAnh', 'quaThi'],
+  chuDongTu: ['gayThan', 'nonThan'],
+  lieuHanh: ['quatTien', 'giangPhuc'],
+  lacLongQuan: ['dietNgu', 'khiRong'],
+  auCo: ['tramTrung', 'mauNghi'],
 };
 
-/** Tám chiêu chỉ có trên lôi đài (tướng một kỹ năng được thêm). */
-export const CHIEU_MOI: ChieuTuong[] = ['coLenh', 'loiThe', 'tienPhong', 'dapSong', 'mongRong', 'phaAch', 'trieuRut', 'tienPhat'];
+/** Mười bốn chiêu chỉ có trên lôi đài (tướng một kỹ năng được thêm). */
+export const CHIEU_MOI: ChieuTuong[] = ['coLenh', 'loiThe', 'tienPhong', 'dapSong', 'mongRong', 'phaAch', 'trieuRut', 'tienPhat', 'buaThan', 'quaThi', 'nonThan', 'giangPhuc', 'khiRong', 'mauNghi'];
 
 export const chieuCua = (kind: LoiKind): ChieuId[] =>
   kind === 'lacHau' ? [] :
@@ -226,6 +264,8 @@ export type LoiSk =
   | { t: 'day'; id: number }
   | { t: 'boLuot'; id: number }
   | { t: 'nga'; id: number }
+  /** Gậy thần: người đã ngã đứng dậy. */
+  | { t: 'dung'; id: number }
   /** Hợp kích (liên kết cấp 3): `ai` đánh theo bạn vào `muc`. */
   | { t: 'hop'; ai: number; muc: number; lk: LienKetId }
   /** Xa luân chiến: đợt sau của đội máy bước vào sân. */
@@ -320,8 +360,11 @@ function taoUnit(id: number, phe: 0 | 1, cho: number, su: LoiSetup): LoiUnit {
  */
 export function taoTran(tang: number, ta: LoiSetup[], dich: LoiSetup[], thuTa: { kind: ThanThuId; cap: number } | null = null, thuDich: { kind: ThanThuId; cap: number } | null = null): LoiTran {
   const units: LoiUnit[] = [];
-  ta.slice(0, LOI_DAI.doi).forEach((su, i) => units.push(taoUnit(units.length, 0, i, su)));
   const kieu = kieuTang(tang);
+  // Thử tài ít người: một người đứng giữa, hai người đứng hai bên.
+  const n = soNguoi(tang);
+  const cho = (i: number) => (n === 1 ? 1 : n === 2 ? i * 2 : i);
+  ta.slice(0, n).forEach((su, i) => units.push(taoUnit(units.length, 0, cho(i), su)));
   // Hộ giá: Lạc hầu đứng sau đội ta, máu theo máu trung bình đội ta.
   if (kieu === 'hoGia' && units.length) {
     const u = taoUnit(units.length, 0, LOI_DAI.doi, { kind: 'lacHau' });
@@ -334,8 +377,8 @@ export function taoTran(tang: number, ta: LoiSetup[], dich: LoiSetup[], thuTa: {
   for (let d = 0; d < soDot; d++)
     dich
       .filter((su) => (su.dot ?? 0) === d)
-      .slice(0, LOI_DAI.doi)
-      .forEach((su, i) => units.push({ ...taoUnit(units.length, 1, i, su), ...(d ? { dot: d, ngoai: true as const } : {}) }));
+      .slice(0, n)
+      .forEach((su, i) => units.push({ ...taoUnit(units.length, 1, cho(i), su), ...(d ? { dot: d, ngoai: true as const } : {}) }));
   return {
     tang,
     units,
@@ -544,7 +587,9 @@ function dungChieu(b: LoiTran, u: LoiUnit, c: ChieuId, muc: LoiUnit | null): voi
   const he = def.he ?? 1;
   const v = def.v ?? 0;
   const luot = def.luot ?? 0;
-  const trung = def.muc === 'caDich' ? dich : def.muc === 'caTa' ? ta : muc ? [muc] : [];
+  // Quả thị, Gậy thần nhắm một người đội ta do chiêu tự chọn (Gậy thần: người đã ngã trước).
+  const motTa = c === 'quaThi' ? itMauPhan(ta) : c === 'gayThan' ? (ngaTa(b, u.phe) ?? itMauPhan(ta)) : undefined;
+  const trung = motTa ? [motTa] : def.muc === 'caDich' ? dich : def.muc === 'caTa' ? ta : muc ? [muc] : [];
   b.sk.push({ t: 'chieu', ai: u.id, chieu: c, muc: trung.map((t) => t.id) });
   switch (c) {
     case 'trongTran':
@@ -626,12 +671,80 @@ function dungChieu(b: LoiTran, u: LoiUnit, c: ChieuId, muc: LoiUnit | null): voi
       for (const t of dich) gan(b, t, 'yeu', luot, NAM_QUOC_YEU);
       break;
     case 'tienPhat':
-      if (muc && don(b, u, muc, he, ky) && !muc.nga) gan(b, muc, 'cham', luot, v);
+    case 'dietNgu':
+      for (const t of c === 'tienPhat' ? (muc ? [muc] : []) : dich) if (don(b, u, t, he, ky) && !t.nga) gan(b, t, 'cham', luot, v);
+      break;
+    case 'danThan':
+      for (const t of dich) {
+        don(b, u, t, he, ky);
+        gan(b, t, 'cham', luot, v);
+      }
+      break;
+    case 'buaThan':
+      if (muc) don(b, u, muc, he * (muc.hu.choang || muc.hu.cham ? 2 : 1), ky);
+      break;
+    case 'chimVangAnh':
+      if (muc && don(b, u, muc, he, ky) && !muc.nga) gan(b, muc, 'chayMau', luot, u.danh * LOI_DAI.don * v * u.uy);
+      break;
+    case 'quaThi':
+      if (motTa) {
+        for (const x of XAU) go(b, motTa, x);
+        hoiMau(b, motTa, motTa.mauMax * v * u.uy);
+      }
+      break;
+    case 'gayThan':
+      if (motTa?.nga) dungDay(b, motTa, v);
+      else if (motTa) hoiMau(b, motTa, motTa.mauMax * v * u.uy);
+      break;
+    case 'nonThan':
+      for (const t of ta) gan(b, t, 'khien', luot, v);
+      break;
+    case 'quatTien':
+      for (const t of dich) {
+        don(b, u, t, he, ky);
+        dayLui(b, t, v);
+      }
+      break;
+    case 'giangPhuc':
+      for (const t of ta) {
+        gan(b, t, 'hang', luot, v);
+        hoiMau(b, t, t.mauMax * GIANG_PHUC_HOI * u.uy);
+      }
+      break;
+    case 'khiRong':
+      for (const t of ta) gan(b, t, 'hang', luot, v);
+      break;
+    case 'tramTrung':
+      for (const t of ta) hoiMau(b, t, t.mauMax * v * u.uy);
+      break;
+    case 'mauNghi':
+      if (muc) {
+        for (const x of XAU) go(b, muc, x);
+        gan(b, muc, 'khien', luot, v);
+      }
       break;
     default:
       // Đòn thường và các chiêu chỉ gây sát thương: một địch hay cả ba.
       for (const t of trung) don(b, u, t, he, ky);
   }
+}
+
+/** Người đã ngã đầu tiên của đội `phe` (không kể Lạc hầu, đợt sau còn ngoài sân). */
+function ngaTa(b: LoiTran, phe: 0 | 1): LoiUnit | undefined {
+  return b.units.find((t) => t.phe === phe && t.nga && !t.npc && !t.ngoai);
+}
+
+/** Người ít máu nhất theo phần máu còn lại. */
+const itMauPhan = (ds: LoiUnit[]): LoiUnit | undefined => ds.slice().sort((a, c) => a.mau / a.mauMax - c.mau / c.mauMax || a.cho - c.cho)[0];
+
+/** Gậy thần: `t` đã ngã đứng dậy với `v` phần máu, thanh hành động về 0, hết mọi hiệu ứng. */
+function dungDay(b: LoiTran, t: LoiUnit, v: number): void {
+  t.nga = false;
+  t.mau = Math.max(1, Math.round(t.mauMax * v));
+  t.tb = 0;
+  t.hu = {};
+  t.phuc = false;
+  b.sk.push({ t: 'dung', id: t.id });
 }
 
 /** Hết lượt của `u`: chiêu bớt một lượt chờ, hiệu ứng bớt một lượt. */
@@ -837,7 +950,21 @@ function nenDung(b: LoiTran, u: LoiUnit, ci: number): LoiUnit | null | undefined
       return !u.phuc ? null : undefined;
     case 'hieuTrieu':
     case 'namQuoc':
+    case 'tramTrung':
       return ta.some((t) => t.mau < t.mauMax * 0.65) ? null : undefined;
+    case 'giangPhuc':
+    case 'khiRong':
+      return ta.some((t) => !t.hu.hang) ? null : undefined;
+    case 'nonThan':
+      return ta.some((t) => !t.hu.khien) ? null : undefined;
+    case 'quaThi':
+      return ta.some((t) => t.mau < t.mauMax * 0.65 || XAU.some((x) => t.hu[x])) ? null : undefined;
+    case 'gayThan':
+      return ngaTa(b, u.phe) || ta.some((t) => t.mau < t.mauMax * 0.6) ? null : undefined;
+    case 'mauNghi':
+      return chon.find((t) => XAU.some((x) => t.hu[x])) ?? chon.find((t) => t.mau < t.mauMax * 0.5 && !t.hu.khien);
+    case 'buaThan':
+      return chon.find((t) => t.hu.choang || t.hu.cham) ?? nham(u, chon);
     case 'coLenh':
       return chon.slice().sort((a, x) => x.danh - a.danh || a.cho - x.cho)[0];
     case 'tienPhong':
@@ -881,8 +1008,8 @@ export function tuDanhHet(b: LoiTran): 'thang' | 'thua' {
 export const laMoc = (tang: number): boolean => tang % LOI_DAI.moiChuong === 0;
 
 /** Kiểu trận của tầng (`LOI_KIEU`): theo tầng thứ mấy trong mười tầng của chương. */
-export type KieuTang = 'thuong' | 'xaLuan' | 'hoGia' | 'thienThoi' | 'toc' | 'trum';
-export const KIEU_TANG: KieuTang[] = ['thuong', 'xaLuan', 'hoGia', 'thienThoi', 'toc', 'trum'];
+export type KieuTang = 'thuong' | 'xaLuan' | 'hoGia' | 'thienThoi' | 'toc' | 'thuTai' | 'trum';
+export const KIEU_TANG: KieuTang[] = ['thuong', 'xaLuan', 'hoGia', 'thienThoi', 'toc', 'thuTai', 'trum'];
 export function kieuTang(tang: number): KieuTang {
   if (laMoc(tang)) return 'trum';
   const i = ((tang - 1) % LOI_DAI.moiChuong) + 1;
@@ -890,8 +1017,13 @@ export function kieuTang(tang: number): KieuTang {
   if (i === LOI_KIEU.hoGia.i) return 'hoGia';
   if (i === LOI_KIEU.thienThoi.i) return 'thienThoi';
   if (i === LOI_KIEU.toc.i) return 'toc';
+  if (i === LOI_KIEU.thuTai.i && tuongThuTai(tang).length) return 'thuTai';
   return 'thuong';
 }
+/** Tướng truyền thuyết thử sức ở tầng `tang` (rỗng nếu không phải tầng Thử tài). */
+export const tuongThuTai = (tang: number): TuongTtId[] => TUONG_TT_IDS.filter((k) => TT_TANG[k] === tang);
+/** Số người mỗi bên ở tầng `tang`: ba, trừ tầng Thử tài (bằng số tướng truyền thuyết thử sức). */
+export const soNguoi = (tang: number): number => (kieuTang(tang) === 'thuTai' ? tuongThuTai(tang).length : LOI_DAI.doi);
 /** Hệ số máu, sức đánh đội máy thêm theo bậc khó (mỗi tuần qua hết 50 tầng thì lên một bậc). */
 export const heBac = (bac: number): number => 1 + LOI_DAI.bacHe * Math.max(0, Math.min(LOI_DAI.bacMax, bac));
 export const chuongTang = (tang: number): Chapter => Math.min(5, Math.ceil(tang / LOI_DAI.moiChuong)) as Chapter;
@@ -916,6 +1048,7 @@ export function doiTang(tang: number, bac = 0): { doi: LoiSetup[]; thu: { kind: 
   const c = chuongTang(tang);
   const he = (LOI_HE[tang - 1] ?? 1) * heBac(bac);
   const kieu = kieuTang(tang);
+  if (kieu === 'thuTai') return { doi: doiThuTai(tang, he), thu: null };
   if (kieu === 'trum') {
     const m = LOI_MOC[c - 1];
     return { doi: m.doi.map((kind, i) => ({ kind, he, ...(i === 1 ? { trum: true } : {}) })), thu: m.thu ? { kind: m.thu, cap: Math.round(tang / 2) } : null };
@@ -927,6 +1060,11 @@ export function doiTang(tang: number, bac = 0): { doi: LoiSetup[]; thu: { kind: 
   }
   if (kieu === 'toc') return { doi: doi.map((su) => ({ ...su, heMau: LOI_KIEU.toc.mau, heDanh: LOI_KIEU.toc.danh })), thu: null };
   return { doi, thu: null };
+}
+
+/** Đội máy tầng Thử tài: chính các tướng truyền thuyết thử sức, theo hệ số tầng. */
+function doiThuTai(tang: number, he: number): LoiSetup[] {
+  return tuongThuTai(tang).map((kind) => ({ kind, he }));
 }
 
 /** Đội thường của tầng `tang` (không phải tầng mốc) với hệ số `he`. */
@@ -960,6 +1098,8 @@ export interface LoiDaiState {
   bac?: number;
   /** Tự qua màn: thắng thì tự lên tầng kế với đội cũ (bản lưu cũ chưa có thì coi như tắt). */
   tuQua?: boolean;
+  /** Đội chọn lần trước ở tầng Thử tài (một, hai người); chưa có thì lấy người đầu của `doi`. */
+  doiThu?: LoiTuong[];
 }
 
 export const initialLoiDai = (): LoiDaiState => ({ tang: 0, doi: [], thu: null, tuDanh: false, nhanh: false });
@@ -1023,17 +1163,25 @@ export function tangKe(s: GameState): number | null {
   return t <= tangMo(s) ? t : null;
 }
 
-/** Đội lên đài lúc này: đội người chơi đã chọn (bỏ người chưa về; có thể chưa đủ ba); chưa chọn thì đội gợi ý. */
-export function doiLoi(s: GameState): LoiTuong[] {
+/**
+ * Đội lên đài lúc này: đội người chơi đã chọn (bỏ người chưa về; có thể chưa đủ ba); chưa chọn thì đội gợi ý. Tầng Thử
+ * tài (`tang`) lấy đội đã chọn ở Thử tài, thêm người đầu đội thường cho đủ số người của tầng.
+ */
+export function doiLoi(s: GameState, tang?: number): LoiTuong[] {
   const co = tuongLoi(s);
-  const doi = (s.loiDai?.doi ?? []).filter((k, i, a) => co.includes(k) && a.indexOf(k) === i).slice(0, LOI_DAI.doi);
-  return doi.length ? doi : doiGoiY(s);
+  const sach = (a: LoiTuong[]) => a.filter((k, i) => co.includes(k) && a.indexOf(k) === i);
+  const doi = sach(s.loiDai?.doi ?? []).slice(0, LOI_DAI.doi);
+  const goc = doi.length ? doi : doiGoiY(s);
+  const n = tang === undefined ? LOI_DAI.doi : soNguoi(tang);
+  if (n >= LOI_DAI.doi) return goc;
+  const thu = sach(s.loiDai?.doiThu ?? []).slice(0, n);
+  return sach([...thu, ...goc, ...co]).slice(0, n);
 }
 
 /** Đội gợi ý: ba tướng truyện mới về nhất (chưa đủ thì lấy cả tướng dã ngoại). */
 export function doiGoiY(s: GameState): LoiTuong[] {
   const co = tuongLoi(s);
-  const truyen = co.filter((k) => !(TUONG_DA_IDS as string[]).includes(k));
+  const truyen = co.filter((k) => !(TUONG_DA_IDS as string[]).includes(k) && !(TUONG_TT_IDS as string[]).includes(k));
   return [...truyen.slice(-LOI_DAI.doi), ...co.filter((k) => !truyen.includes(k))].slice(0, LOI_DAI.doi);
 }
 
@@ -1042,6 +1190,14 @@ export function datDoiLoi(s: GameState, doi: LoiTuong[]): Result<void> {
   const co = tuongLoi(s);
   if (!doi.length || doi.length > LOI_DAI.doi || doi.some((k, i) => !co.includes(k) || doi.indexOf(k) !== i)) return fail('loiDoiSai');
   loiNay(s).doi = [...doi];
+  return ok(undefined);
+}
+
+/** Chọn đội tầng Thử tài: một, hai tướng đã về, không trùng (đội thường giữ nguyên). */
+export function datDoiThu(s: GameState, doi: LoiTuong[]): Result<void> {
+  const co = tuongLoi(s);
+  if (!doi.length || doi.length >= LOI_DAI.doi || doi.some((k, i) => !co.includes(k) || doi.indexOf(k) !== i)) return fail('loiDoiSai');
+  loiNay(s).doiThu = [...doi];
   return ok(undefined);
 }
 
@@ -1081,7 +1237,7 @@ export function canDanhTang(s: GameState, tang: number): Result {
 export function tranXem(s: GameState, tang: number): LoiTran {
   const thu = thuLoi(s);
   const may = doiTang(tang, bacLoi(s));
-  const doi = doiLoi(s);
+  const doi = doiLoi(s, tang);
   // Liên kết tướng: đủ người cùng trong đội thì bật (`lienKet.ts`); đội máy không có liên kết.
   const bat = lienKetBat(s, doi, 'doi');
   const ta = doi.map((k) => {
@@ -1110,26 +1266,48 @@ export function thanLoi(s: GameState, b: LoiTran): ThanGhi[] {
 export function moTran(s: GameState, tang: number): Result<LoiTran> {
   const check = canDanhTang(s, tang);
   if (!check.ok) return check;
-  const doi = doiLoi(s);
-  if (doi.length < LOI_DAI.doi) return fail('loiDoiSai');
-  loiNay(s).doi = doi;
+  const doi = doiLoi(s, tang);
+  const n = soNguoi(tang);
+  if (doi.length < n) return fail('loiDoiSai');
+  if (n < LOI_DAI.doi) loiNay(s).doiThu = doi;
+  else loiNay(s).doi = doi;
   return ok(tranXem(s, tang));
 }
 
 export interface LoiThuong {
   sat: number;
   roi: RoiDo | null;
+  /** Thử tài: tướng truyền thuyết vừa về. */
+  ve?: TuongTtId[];
 }
 
 /** Sắt thưởng của tầng `tang` ở bậc khó `bac`. */
 export const satTang = (tang: number, bac = 0): number =>
   Math.round((LOI_DAI.sat[0] + LOI_DAI.sat[1] * tang) * (laMoc(tang) ? LOI_DAI.satMoc : 1) * (1 + LOI_DAI.bacSat * bac));
 
-/** Bộ đồ rơi ở tầng `tang`: bộ của chương; tầng 41–50 thêm bộ của tướng dã ngoại đã về. */
+/**
+ * Bộ đồ rơi ở tầng `tang`: bộ của chương; tầng 41–50 thêm bộ của tướng dã ngoại đã về; từ tầng Thử tài của mỗi tướng
+ * truyền thuyết đã về thêm bộ của tướng ấy.
+ */
 function boTang(s: GameState, tang: number, chuong: Chapter): BoDo[] {
   const bo = [...BO_CHUONG[chuong]];
   if (tang > 40) for (const b of BO_DA) if (tuongJoined(s, BO_CUA[b])) bo.push(b);
+  for (const b of BO_TT) {
+    const k = BO_CUA[b] as TuongTtId;
+    if (ttVe(s, k) && tang >= TT_TANG[k]) bo.push(b);
+  }
   return bo;
+}
+
+/**
+ * Thắng tầng Thử tài (kể cả đánh lại tầng đã qua trong tuần): tướng truyền thuyết thử sức ở tầng ấy chưa về thì về.
+ * Trả những người vừa về.
+ */
+export function thuTaiVe(s: GameState, b: LoiTran): TuongTtId[] {
+  if (b.kq !== 'thang' || kieuTang(b.tang) !== 'thuTai' || !canDanhTang(s, b.tang).ok) return [];
+  const moi = tuongThuTai(b.tang).filter((k) => !ttVe(s, k));
+  if (moi.length) (s.truyenThuyet ??= { ve: [] }).ve.push(...moi);
+  return moi;
 }
 
 /**
@@ -1137,13 +1315,14 @@ function boTang(s: GameState, tang: number, chuong: Chapter): BoDo[] {
  * chơi). Đánh lại tầng đã qua hay thua thì không có gì.
  */
 export function xongTran(s: GameState, b: LoiTran): LoiThuong | null {
-  if (b.kq !== 'thang' || b.tang !== tangQua(s) + 1 || !canDanhTang(s, b.tang).ok) return null;
+  const ve = thuTaiVe(s, b);
+  if (b.kq !== 'thang' || b.tang !== tangQua(s) + 1 || !canDanhTang(s, b.tang).ok) return ve.length ? { sat: 0, roi: null, ve } : null;
   loiNay(s).tang = b.tang;
   const sat = satTang(b.tang, bacLoi(s));
   gain(s, { sat });
   const chuong = Math.min(chuongTang(b.tang), chapterOf(s)) as Chapter;
   const roi = roiDo(s, laMoc(b.tang) ? 'thuDau' : 'manDau', chuong, undefined, boTang(s, b.tang, chuong));
-  return { sat, roi };
+  return { sat, roi, ...(ve.length ? { ve } : {}) };
 }
 
 /** Bản lưu: phần lôi đài đúng dạng. */
@@ -1154,6 +1333,7 @@ export function isLoiDaiState(v: unknown): v is LoiDaiState {
   if (!Array.isArray(t.doi) || t.doi.length > LOI_DAI.doi || !t.doi.every((k) => typeof k === 'string' && laLoiTuong(k))) return false;
   if (typeof t.tuDanh !== 'boolean' || typeof t.nhanh !== 'boolean') return false;
   if (t.tuQua !== undefined && typeof t.tuQua !== 'boolean') return false;
+  if (t.doiThu !== undefined && (!Array.isArray(t.doiThu) || t.doiThu.length >= LOI_DAI.doi || !t.doiThu.every((k) => typeof k === 'string' && laLoiTuong(k)))) return false;
   if (t.tuan !== undefined && (typeof t.tuan !== 'number' || !Number.isInteger(t.tuan))) return false;
   if (t.bac !== undefined && (typeof t.bac !== 'number' || !Number.isInteger(t.bac) || t.bac < 0 || t.bac > LOI_DAI.bacMax)) return false;
   return t.thu === null || THAN_THU_IDS.includes(t.thu as ThanThuId);

@@ -40,6 +40,14 @@ import {
   MAI_THUC_LOAN,
   NGO_QUYEN,
   LY_THUONG_KIET,
+  THACH_SANH,
+  CO_TAM,
+  CHU_DONG_TU,
+  LIEU_HANH,
+  LAC_LONG_QUAN,
+  AU_CO,
+  BO_TT,
+  BO_TT_CHUONG,
   type BoDo,
   type Chapter,
   type ChiSo,
@@ -120,6 +128,12 @@ export const HERO_STATS: Record<HeroKind, FighterStats> = {
   maiThucLoan: MAI_THUC_LOAN,
   ngoQuyen: NGO_QUYEN,
   lyThuongKiet: LY_THUONG_KIET,
+  thachSanh: THACH_SANH,
+  coTam: CO_TAM,
+  chuDongTu: CHU_DONG_TU,
+  lieuHanh: LIEU_HANH,
+  lacLongQuan: LAC_LONG_QUAN,
+  auCo: AU_CO,
 };
 
 const khongDo = (): ChiSoDo => ({ mau: 0, danh: 0, toc: 0, uy: 0, giap: 0, hoi: 0 });
@@ -263,7 +277,7 @@ export const doMo = (s: GameState): boolean => BO_DO.some((b) => tuongJoined(s, 
  */
 export function boRoi(s: GameState, nguon: NguonDo, chuong: Chapter): BoDo[] {
   if (nguon === 'don' || nguon === 'giu') {
-    const joined = BO_DO.filter((b) => !BO_DA.includes(b) && tuongJoined(s, BO_CUA[b]));
+    const joined = BO_DO.filter((b) => !BO_DA.includes(b) && !BO_TT.includes(b) && tuongJoined(s, BO_CUA[b]));
     return joined.length ? joined : BO_CHUONG[chuong];
   }
   return BO_CHUONG[chuong];
@@ -503,7 +517,11 @@ export function thaoDo(s: GameState, id: number): Result {
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const isInt = (v: unknown, lo: number, hi: number): v is number => Number.isInteger(v) && (v as number) >= lo && (v as number) <= hi;
-const HERO_KINDS: HeroKind[] = ['giong', 'sonTinh', 'anDuong', 'caoLo', 'trungTrac', 'trungNhi', 'baTrieu', 'trieuQuangPhuc', 'maiThucLoan', 'ngoQuyen', 'lyThuongKiet'];
+const HERO_KINDS: HeroKind[] = [
+  'giong', 'sonTinh', 'anDuong', 'caoLo', 'trungTrac', 'trungNhi',
+  'baTrieu', 'trieuQuangPhuc', 'maiThucLoan', 'ngoQuyen', 'lyThuongKiet',
+  'thachSanh', 'coTam', 'chuDongTu', 'lieuHanh', 'lacLongQuan', 'auCo',
+];
 
 /** Một món đồ đúng dạng và đúng luật (phẩm, cấp đồ, chỉ số, nấc rút, nấc cường hóa trong khoảng). */
 export function isMon(v: unknown): v is Mon {
@@ -523,7 +541,7 @@ export function isMon(v: unknown): v is Mon {
 }
 
 /** Chương đầu tiên rơi ra bộ `bo` (chương của tướng mang bộ). */
-const chuongBo = (bo: BoDo): Chapter => ([1, 2, 3, 4, 5] as Chapter[]).find((c) => BO_CHUONG[c].includes(bo)) ?? 5;
+const chuongBo = (bo: BoDo): Chapter => BO_TT_CHUONG[bo] ?? ([1, 2, 3, 4, 5] as Chapter[]).find((c) => BO_CHUONG[c].includes(bo)) ?? 5;
 
 /**
  * Món trong bản chụp Đấu thành có thể là món rơi thật ở kinh đô đang ở chương `chuong` không (chống bản chụp sửa tay),

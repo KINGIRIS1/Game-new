@@ -5154,6 +5154,22 @@ body.man-vao-on #hud > * {
   color: #4a2e0c;
   font-size: 13px;
 }
+.loi-tt-ai {
+  display: block;
+  margin-top: 3px;
+  font-weight: 700;
+  color: #7a4b10;
+}
+/* Thử tài: tướng truyền thuyết vừa về. */
+.loi-tt-ve {
+  margin: 4px 0 6px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #fff1c4, #f1cf72);
+  border: 1px solid #b8862e;
+  color: #4a2e0c;
+  font-weight: 700;
+}
 .loi-dot {
   display: flex;
   flex-wrap: wrap;

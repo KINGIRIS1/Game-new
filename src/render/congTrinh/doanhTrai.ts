@@ -4,7 +4,7 @@
 // có phần thấp (tường, giá binh khí, bia) cho khỏi che lính tập và tướng.
 
 import * as THREE from 'three';
-import { DOANH_MAX, TUONG_IDS, type TuongId } from '../../game/defs';
+import { DOANH_MAX, TUONG_IDS, type TuongId, type TuongTtId } from '../../game/defs';
 import { GATES_LEVEL } from '../../game/doanhTrai';
 import { archeryTarget, banner, coneRoof, drum, parasol, roofFor, type Roof } from '../buildings';
 import { Lot } from '../lot';
@@ -49,7 +49,7 @@ const NHA: { ch: string; along: 'x' | 'z' }[] = [
 ];
 
 /** Cờ hiệu mỗi doanh theo màu tướng. */
-const CO: Record<TuongId, number> = {
+const CO: Record<Exclude<TuongId, TuongTtId>, number> = {
   lacTuong: C.red,
   giong: C.indigo,
   sonTinh: C.mountainCloak,
@@ -276,7 +276,7 @@ export function makeDoanhTrai(level: number, opts: LotOpts = {}): THREE.Group {
     nhaDai(m, z.x, z.z, (along === 'x' ? z.w : z.d) - 0.25, 0.72, along, roof);
     const fx = along === 'x' ? z.x - Math.sign(z.x) * (z.w / 2 - 0.12) : z.x - Math.sign(z.x) * (z.w / 2 - 0.05);
     const fz = along === 'x' ? z.z + z.d / 2 - 0.05 : z.z - Math.sign(z.z) * (z.d / 2 - 0.1);
-    banner(m, fx, fz, 2.15, CO[t]);
+    banner(m, fx, fz, 2.15, CO[t as keyof typeof CO] ?? C.red);
   });
 
   // Giá binh khí góc trước bên trái: giáo đồng; có lính nỏ thì treo thêm nỏ.

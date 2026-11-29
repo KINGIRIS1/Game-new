@@ -38,7 +38,7 @@ import { IsoCamera, type CamBounds } from './camera';
 import { DOOR_OPEN, banhChung, banhGiay } from './buildings';
 import { PERSON_SCALE, type LinhTap, type LotOpts } from './congTrinh/chung';
 import { BEP_TET_SEAT } from './congTrinh/bep';
-import { DIEN_LOT, bannerHeight, courtSlot } from './congTrinh/dien';
+import { DIEN_LOT, bannerHeight, courtSlot, type TuongSan } from './congTrinh/dien';
 import { doanhTraiHeroSpot, linhTapCount } from './congTrinh/doanhTrai';
 import { soChong } from './congTrinh/nhaThuoc';
 import { soThuong } from '../game/nhaThuoc';
@@ -3013,7 +3013,7 @@ export class World {
    * Chỗ tướng `tuong` đứng chầu trong sân Điện, hai bên lối giữa trước ngai vàng (ô `t` trong bản vẽ Điện,
    * `courtSlot`), và góc quay mặt, theo hướng Điện đã xoay. Móng Điện phẳng nên đứng cùng độ cao mặt sân.
    */
-  private courtSpot(dien: Building, tuong: TuongId | NuTuongId): Required<HeroSpot> {
+  private courtSpot(dien: Building, tuong: TuongSan): Required<HeroSpot> {
     const c = courtSlot(tuong);
     const at = this.dienPoint(dien, c.x, c.z);
     return { x: at.x, y: this.groundY(dien.x, dien.z) + 0.05, z: at.z, ry: c.ry + rotAngle(dien.rot) };
@@ -3040,7 +3040,7 @@ export class World {
    * Chỗ đứng của tướng: tướng đã cùng ra trận (Gióng tráng sĩ, Sơn Tinh đã rước dâu) ở doanh trại;
    * Gióng lúc nhỏ cho dân nuôi, Sơn Tinh lúc cầu hôn đứng chầu trong sân Điện (chưa có doanh trại thì tướng cũng ở đó).
    */
-  private heroHome(state: GameState, tuong: TuongId, atBarracks: boolean): HeroSpot | null {
+  private heroHome(state: GameState, tuong: TuongSan & TuongId, atBarracks: boolean): HeroSpot | null {
     if (atBarracks) {
       const spot = this.barracksSpot(state, tuong);
       if (spot) return spot;

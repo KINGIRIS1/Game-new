@@ -84,14 +84,19 @@ describe('Liên kết: luật bật', () => {
   });
 
   it('mỗi tướng tính tối đa hai liên kết, cấp cao trước', () => {
-    const s = coSon();
-    s.truyenThuyet = { ve: ['lyOngTrong'] };
-    const bat = lienKetBat(s, ['giong'], 'duyen');
-    expect(ids(bat)).toEqual(['phaAn', 'batTu', 'khongLo']);
+    // Nay chưa tướng nào thuộc quá hai liên kết: dựng tay danh sách đang bật để canh luật.
+    const bat = [
+      { id: 'phaAn', cap: 1, ai: ['giong'] },
+      { id: 'batTu', cap: 1, ai: ['giong'] },
+      { id: 'chiEm', cap: 1, ai: ['giong'] },
+    ] as const satisfies readonly LkBat[];
     expect(ids(lkTinh('giong', bat))).toEqual(['phaAn', 'batTu']);
-    daThan(s, 'khongLo', 40);
-    const bat2 = lienKetBat(s, ['giong'], 'duyen');
-    expect(ids(lkTinh('giong', bat2))).toEqual(['khongLo', 'phaAn']);
+    const bat2 = bat.map((x) => (x.id === 'chiEm' ? { ...x, cap: 3 as const } : x));
+    expect(ids(lkTinh('giong', bat2))).toEqual(['chiEm', 'phaAn']);
+    // Liễu Hạnh về thì Tứ bất tử có thêm người đã về.
+    const s = coSon();
+    s.truyenThuyet = { ve: ['lieuHanh'] };
+    expect(lienKetBat(s, ['giong'], 'duyen').find((x) => x.id === 'batTu')).toBeTruthy();
   });
 });
 

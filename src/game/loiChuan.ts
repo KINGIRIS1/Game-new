@@ -19,6 +19,21 @@ export const DOI_THUONG: Record<number, LoiTuong[]> = {
 };
 
 /**
+ * Đội chuẩn ở tầng Thử tài (một đấu một, tầng 49 hai đấu hai): người mạnh nhất của đội thường chương ấy (đo bằng
+ * ngưỡng thua đánh một mình với đồ vừa, `node scripts/tim-loi-he.mjs i9`).
+ */
+export const DOI_THU_TAI: Record<number, LoiTuong[]> = {
+  9: ['sonTinh'],
+  19: ['giong'],
+  29: ['giong'],
+  39: ['sonTinh'],
+  49: ['caoLo', 'trungNhi'],
+};
+
+/** Đội chuẩn lên tầng `tang` (không kể đồ). */
+export const doiMacDinh = (tang: number): LoiTuong[] => (kieuTang(tang) === 'thuTai' ? DOI_THU_TAI[tang] : DOI_THUONG[chuongTang(tang)]);
+
+/**
  * Người chơi chuẩn theo chương `c` của tầng: đồ vừa (chừng bốn món phẩm giữa của chương, cường hóa lưng chừng) và đồ tốt
  * (gần hết mức của chương: bốn món phẩm cao nhất, cường hóa gần kịch).
  */
@@ -30,7 +45,7 @@ export type CoDo = 'khong' | 'vua' | 'tot';
 /** Đội chuẩn lên tầng `tang` với đồ `coDo`; `them` đổi đồ từng người (vd. cộng liên kết). */
 export function doiChuan(tang: number, coDo: CoDo, them?: (kind: LoiTuong, d: ChiSoDo | undefined) => ChiSoDo | undefined): LoiSetup[] {
   const c = chuongTang(tang);
-  return DOI_THUONG[c].map((kind) => {
+  return doiMacDinh(tang).map((kind) => {
     const goc = coDo === 'khong' ? undefined : coDo === 'vua' ? DO_VUA(c) : DO_TOT(c);
     const d = them ? them(kind, goc) : goc;
     return { kind, ...(d ? { do: d } : {}) };
