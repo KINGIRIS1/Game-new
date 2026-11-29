@@ -7,6 +7,7 @@ import { LOI_DAI } from './game/defs';
 import { canDanhTang, capNhatTuan, chuongTang, doiLoi, laLoiTuong, loiNay, tuanCua, type LoiKind } from './game/loiDai';
 import { KIEU_CHUONG, taoChau, taoNguoi } from './render/loiDai';
 import { LoiDau } from './ui/loiDaiTran';
+import { apKhung, docKhungRT } from './ui/khungRongTien';
 import { play, setMuted, stopRally, unlockAudio } from './audio/sfx';
 import { skillReady, startFieldBattle, stepField, useSkill, type Battle, type HeroKind, type FighterKind } from './game/battle';
 import { canLen, capNhatDa, chonMap, daMo, datDoi, doiNay, moMap, quaCong, tichTreo, vaoDa, veKinhDo, type DaThuong } from './game/daNgoai';
@@ -364,6 +365,8 @@ async function start(): Promise<void> {
   let saveWarned = false;
 
   const hud = new Hud(hudRoot, handle, () => state);
+  // Khung Rồng Tiên (đề xuất, chờ chủ dự án chọn): bật thử bằng tham số `?khung=dong|son|ngoc` hay `__debug.khung`.
+  apKhung(hudRoot, docKhungRT(new URLSearchParams(location.search).get('khung')));
   const chiTay = new ChiTay(
     document.body,
     () => state,
@@ -3496,6 +3499,8 @@ async function start(): Promise<void> {
   // Cho phép kiểm thử tự động đọc trạng thái và tìm vị trí ô trên màn hình.
   (window as unknown as { __debug?: object }).__debug = {
     state: () => state,
+    /** Bật thử khung Rồng Tiên `dong`, `son`, `ngoc` (hay tắt khi `null`; ui/khungRongTien.ts). */
+    khung: (id: string | null) => apKhung(hudRoot, docKhungRT(id)),
     /** Chạy chỉ tay mục `id` ngay (để chụp thử). */
     huongDan: (id: HuongDanId) => moHuongDan(id),
     /** Bấm qua màn hình vào game, như người chơi bấm Chơi tiếp. */

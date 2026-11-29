@@ -6392,3 +6392,187 @@ body.man-vao-on #hud > * {
     transform: rotate(90deg);
   }
 }
+
+/* ==========================================================================
+   KHUNG RỒNG TIÊN (ĐỀ XUẤT, chờ chủ dự án chọn một trong ba; ui/khungRongTien.ts)
+   Chỉ có hiệu lực khi thẻ gốc có `data-khung` (tham số `?khung=dong|son|ngoc` hay `__debug.khung`). Ảnh từng mảnh
+   nằm ở biến `--krt-<mảnh>` do `apKhung` gán. Không bật khung thì không luật nào dưới đây áp dụng.
+   ========================================================================== */
+
+:root[data-khung] {
+  /* Góc trên khung ngoài; dải viền dày 0,16 góc; rồng, chim ở góc dưới cao 1,4 góc (rộng 1,6 lần cao). */
+  --krt-g: clamp(34px, 10vh, 64px);
+  --krt-v: calc(var(--krt-g) * 0.16);
+  --krt-c: calc(var(--krt-g) * 1.4);
+  /* Góc bảng, chiều cao huy hiệu đầu bảng. */
+  --krt-gb: clamp(22px, 7vh, 38px);
+  --krt-h: clamp(30px, 9.5vh, 50px);
+}
+
+:root[data-khung='dong'] {
+  --krt-vien: #8a5a14;
+  --krt-vien2: #f3cf7a;
+  --krt-dau: linear-gradient(180deg, #f3d58c, #c8963a 55%, #8a5a14);
+  --krt-dau-chu: #3a2208;
+  --krt-dau-bong: 0 1px 0 rgba(255, 240, 190, 0.7);
+  --krt-x: rgba(90, 59, 20, 0.2);
+  --krt-chon: linear-gradient(180deg, #c8963a, #8a5a14);
+  --krt-chon-vien: #6b4410;
+}
+
+:root[data-khung='son'] {
+  --krt-vien: #e0ad49;
+  --krt-vien2: #8c2318;
+  --krt-dau: linear-gradient(180deg, #c9382a, #8c2318 60%, #5a120a);
+  --krt-dau-chu: #ffe9b0;
+  --krt-dau-bong: 0 1px 2px rgba(40, 8, 4, 0.7);
+  --krt-x: rgba(255, 233, 176, 0.18);
+  --krt-chon: linear-gradient(180deg, #b0392b, #7a1c10);
+  --krt-chon-vien: #e0ad49;
+}
+
+:root[data-khung='ngoc'] {
+  --krt-vien: #1f7a63;
+  --krt-vien2: #fffaf0;
+  --krt-dau: linear-gradient(90deg, #1f7a63, #145443);
+  --krt-dau-chu: #fff;
+  --krt-dau-bong: 0 1px 2px rgba(5, 30, 24, 0.6);
+  --krt-x: rgba(255, 255, 255, 0.2);
+  --krt-chon: #1f7a63;
+  --krt-chon-vien: #145443;
+}
+
+/* Khung ngoài màn hình: bốn dải viền, hai góc trên, rồng góc dưới trái, chim tiên góc dưới phải. Nằm dưới mọi nút,
+   không nhận chạm. Bản đồ phó bản (phủ kín màn) vẽ lại khung này trên chính nó. */
+#hud > .khung-ngoai {
+  position: absolute;
+  inset: 0;
+  /* Đứng đầu #hud với z-index 0: vẽ trước, nên mọi phần giao diện (kể cả bảng trượt không có z-index) đè lên. */
+  z-index: 0;
+  pointer-events: none;
+}
+
+:root[data-khung] #hud > .khung-ngoai {
+  background:
+    var(--krt-tt) left top / var(--krt-g) var(--krt-g) no-repeat,
+    var(--krt-tp) right top / var(--krt-g) var(--krt-g) no-repeat,
+    var(--krt-dt) left bottom / calc(var(--krt-c) * 1.6) var(--krt-c) no-repeat,
+    var(--krt-dp) right bottom / calc(var(--krt-c) * 1.6) var(--krt-c) no-repeat,
+    var(--krt-vt) left top / auto var(--krt-v) repeat-x,
+    var(--krt-vd) left bottom / auto var(--krt-v) repeat-x,
+    var(--krt-vl) left top / var(--krt-v) auto repeat-y,
+    var(--krt-vr) right top / var(--krt-v) auto repeat-y;
+}
+
+:root[data-khung] #hud > .campaign::after {
+  /* Bản đồ phó bản phủ kín màn: khung vẽ đè lên nội dung, nên hai góc dưới là nút góc nhỏ thay cho rồng, chim. */
+  background:
+    var(--krt-tt) left top / var(--krt-g) var(--krt-g) no-repeat,
+    var(--krt-tp) right top / var(--krt-g) var(--krt-g) no-repeat,
+    var(--krt-nt) left bottom / var(--krt-g) var(--krt-g) no-repeat,
+    var(--krt-np) right bottom / var(--krt-g) var(--krt-g) no-repeat,
+    var(--krt-vt) left top / auto var(--krt-v) repeat-x,
+    var(--krt-vd) left bottom / auto var(--krt-v) repeat-x,
+    var(--krt-vl) left top / var(--krt-v) auto repeat-y,
+    var(--krt-vr) right top / var(--krt-v) auto repeat-y;
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+
+/* Khung bảng: viền theo khung, bốn góc nẹp, huy hiệu rồng tiên chầu mặt trời giữa mép trên. */
+:root[data-khung] .sheet,
+:root[data-khung] .modal {
+  border: 2.5px solid var(--krt-vien);
+  border-radius: 12px;
+  box-shadow:
+    inset 0 0 0 1.5px var(--krt-vien2),
+    0 14px 36px rgba(26, 16, 6, 0.4);
+}
+
+:root[data-khung] .modal {
+  position: relative;
+}
+
+:root[data-khung] .sheet::after,
+:root[data-khung] .modal::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  pointer-events: none;
+  background:
+    var(--krt-bt1) left top / var(--krt-gb) var(--krt-gb) no-repeat,
+    var(--krt-bt2) right top / var(--krt-gb) var(--krt-gb) no-repeat,
+    var(--krt-bt3) left bottom / var(--krt-gb) var(--krt-gb) no-repeat,
+    var(--krt-bt4) right bottom / var(--krt-gb) var(--krt-gb) no-repeat;
+}
+
+:root[data-khung] .sheet::before,
+:root[data-khung] .modal::before,
+:root[data-khung] #hud > .campaign::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: calc(var(--krt-h) * -0.5);
+  width: calc(var(--krt-h) * 240 / 56);
+  height: var(--krt-h);
+  transform: translateX(-50%);
+  pointer-events: none;
+  background: var(--krt-huy) center / 100% 100% no-repeat;
+}
+
+/* Bảng phủ màn: huy hiệu nằm trong mép trên (mép trên sát đỉnh màn hình). */
+:root[data-khung] .sheet.tg-full::before,
+:root[data-khung] #hud > .campaign::before {
+  top: calc(var(--krt-v) + 1px);
+  z-index: 6;
+}
+
+:root[data-khung] .sheet-head {
+  background:
+    var(--krt-vd) left bottom / auto 7px repeat-x,
+    var(--krt-dau);
+  color: var(--krt-dau-chu);
+  border-radius: 9px 9px 0 0;
+}
+
+:root[data-khung] .sheet-head h2 {
+  color: var(--krt-dau-chu);
+  text-shadow: var(--krt-dau-bong);
+}
+
+:root[data-khung] .sheet-head .close {
+  background: var(--krt-x);
+  color: var(--krt-dau-chu);
+}
+
+:root[data-khung] .build-tabs .tab.on {
+  background: var(--krt-chon);
+  border-color: var(--krt-chon-vien);
+  color: #fff;
+}
+
+/* Dải tài nguyên, chip thợ, dòng tin, bảng kho: chỉ đổi màu viền, giữ cỡ (màn thấp không dư chỗ). */
+:root[data-khung] .topbar,
+:root[data-khung] .tho-chip {
+  border-color: var(--krt-vien);
+  box-shadow:
+    inset 0 0 0 1.5px var(--krt-vien2),
+    0 8px 24px rgba(26, 16, 6, 0.3);
+}
+
+:root[data-khung] .ticker-item:not(.bad):not(.tet),
+:root[data-khung] .res-drop,
+:root[data-khung] .pop-card {
+  border-color: var(--krt-vien);
+}
+
+:root[data-khung='dong'] .dien-level {
+  background: linear-gradient(180deg, #b8862f, #7a5420);
+}
+
+:root[data-khung='son'] .dien-level {
+  background: linear-gradient(180deg, #b0392b, #7a1c10);
+}
