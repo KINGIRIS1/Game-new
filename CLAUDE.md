@@ -107,4 +107,6 @@ Game xây dựng chiến thuật chạy trên trình duyệt điện thoại (Ty
   - PR của nhánh đã gộp mà còn làm tiếp thì làm lại nhánh từ `main` mới nhất rồi mở PR mới; commit đẩy thêm lên nhánh đã gộp không thuộc PR nào và sẽ bị bỏ quên.
   - Việc còn chờ chủ dự án duyệt (đề xuất, kế hoạch) thì vẫn mở PR nháp (draft), ghi rõ đang chờ duyệt điều gì.
   - Trước khi bắt đầu việc lớn, xem có nhánh hay PR nào đang làm cùng việc ấy không, để khỏi làm hai bản song song.
+  - Mở PR không nháp xong thì `send_message` tới phiên duyệt gộp `session_01Wn2t7BbYZvQgR1Nc1wgPnQ`: số PR, việc đã kiểm (test, build, chụp). Không tự gộp PR. Phiên duyệt trả lỗi thì sửa, đẩy lên rồi gửi lại.
+- Phiên duyệt gộp (`session_01Wn2t7BbYZvQgR1Nc1wgPnQ`, chỉ để duyệt): chủ dự án cho phép phiên này tự gộp PR không nháp vào `main` khi đạt đủ các bước ở skill `duyet-gop`; ba giờ một lần nó tự rà PR đang mở. Phiên khác không gộp PR.
 - Game đã đăng ở https://kingiris1.github.io/Game-new/. Cuối mỗi câu trả lời cho chủ dự án, ghi link này.
