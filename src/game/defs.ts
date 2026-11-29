@@ -1297,6 +1297,73 @@ export const NU_TUONG: Record<NuTuongId, { stage: number; unit: UnitType }> = {
   phungThiChinh: { stage: 39, unit: 'voi' },
 };
 export const NU_TUONG_BONUS = 0.12;
+
+/**
+ * Sáu tướng truyền thuyết (`docs/thiet-ke.md` mục Kế hoạch: liên kết tướng, kiểu trận Lôi đài, tướng truyền thuyết):
+ * về khi thắng tầng Thử tài của Lôi đài lần đầu, đánh ở dã ngoại và Lôi đài, đứng ở Đền Rồng Tiên.
+ */
+export type TuongTtId = 'thachSanh' | 'chuDongTu' | 'tienDung' | 'lyOngTrong' | 'auCo' | 'lacLongQuan';
+export const TUONG_TT_IDS: TuongTtId[] = ['thachSanh', 'chuDongTu', 'tienDung', 'lyOngTrong', 'auCo', 'lacLongQuan'];
+
+/**
+ * Liên kết tướng: mỗi liên kết có những người `ai`, cần `can` người (cùng trong đội ở Lôi đài, dã ngoại; đã về với
+ * kinh đô ở phó bản, thử thách, đồn, giữ kinh đô), cộng hai chỉ số `chiSo` cho người thuộc liên kết, lên cấp theo trận
+ * thắng (`LIEN_KET_SO`).
+ */
+export type LienKetId =
+  | 'chiEm'
+  | 'coLoa'
+  | 'phaAn'
+  | 'batTu'
+  | 'anhThu'
+  | 'haoKiet'
+  | 'songNui'
+  | 'rongTien'
+  | 'conLac'
+  | 'nhatDa'
+  | 'mongRong'
+  | 'truYeu'
+  | 'khongLo';
+export const LIEN_KET_IDS: LienKetId[] = ['chiEm', 'coLoa', 'phaAn', 'batTu', 'anhThu', 'haoKiet', 'songNui', 'rongTien', 'conLac', 'nhatDa', 'mongRong', 'truYeu', 'khongLo'];
+/** Người có thể thuộc liên kết: tướng truyện, tướng dã ngoại, tướng truyền thuyết. */
+export type LkTuong = TuongId | TuongTtId;
+export interface LienKetDef {
+  ai: LkTuong[];
+  can: number;
+  chiSo: [ChiSo, ChiSo];
+}
+export const LIEN_KET: Record<LienKetId, LienKetDef> = {
+  chiEm: { ai: ['trungTrac', 'trungNhi'], can: 2, chiSo: ['mau', 'giap'] },
+  coLoa: { ai: ['anDuong', 'caoLo'], can: 2, chiSo: ['uy', 'danh'] },
+  phaAn: { ai: ['lacTuong', 'giong'], can: 2, chiSo: ['danh', 'toc'] },
+  batTu: { ai: ['sonTinh', 'giong', 'chuDongTu'], can: 2, chiSo: ['mau', 'hoi'] },
+  anhThu: { ai: ['trungTrac', 'trungNhi', 'baTrieu'], can: 3, chiSo: ['danh', 'mau'] },
+  haoKiet: { ai: ['baTrieu', 'trieuQuangPhuc', 'maiThucLoan'], can: 2, chiSo: ['danh', 'hoi'] },
+  songNui: { ai: ['ngoQuyen', 'lyThuongKiet'], can: 2, chiSo: ['giap', 'uy'] },
+  rongTien: { ai: ['lacLongQuan', 'auCo'], can: 2, chiSo: ['mau', 'hoi'] },
+  conLac: { ai: ['lacTuong', 'lacLongQuan'], can: 2, chiSo: ['giap', 'danh'] },
+  nhatDa: { ai: ['chuDongTu', 'tienDung'], can: 2, chiSo: ['uy', 'hoi'] },
+  mongRong: { ai: ['chuDongTu', 'trieuQuangPhuc'], can: 2, chiSo: ['danh', 'toc'] },
+  truYeu: { ai: ['thachSanh', 'anDuong'], can: 2, chiSo: ['danh', 'uy'] },
+  khongLo: { ai: ['lyOngTrong', 'giong'], can: 2, chiSo: ['mau', 'danh'] },
+};
+export const LIEN_KET_SO = {
+  /** Điểm thân để lên cấp 2, cấp 3. */
+  moc: [15, 40],
+  /** Phần cộng theo cấp (chỉ số 0 không dùng): máu, sức đánh, uy lực kỹ năng (`lon`); tốc đánh, giáp, hồi kỹ năng (`nho`). */
+  lon: [0, 0.03, 0.05, 0.08],
+  nho: [0, 0.02, 0.03, 0.05],
+  /** Mỗi tướng tính nhiều nhất chừng này liên kết (cấp cao trước). */
+  toiDa: 2,
+  /** Cấp có chiêu phối hợp (Hợp kích ở Lôi đài, Hô ứng ở dã ngoại). */
+  capPhoi: 3,
+  /** Dã ngoại: hạ chừng này quái trên map (không tính treo máy) thì mỗi liên kết đang bật được một thân. */
+  quai: 50,
+  /** Hô ứng: một người dùng kỹ năng thì người cùng liên kết bớt chừng này giây hồi kỹ năng. */
+  hoUng: 2,
+  /** Hợp kích: đòn đánh theo bằng chừng này đòn thường. */
+  hopKich: 0.5,
+};
 /**
  * Số chỗ quân tối đa mang ra một trận phó bản, theo cấp Điện (chỉ số 0 là cấp 1): bằng sức chứa một doanh ở cấp
  * doanh trại cao nhất dựng được ở cấp Điện ấy, không quá 38, để nhiều doanh không làm phó bản dễ đi.

@@ -31,6 +31,7 @@ import { HinhTuong, veBanNguoi, type MacTuong } from './render/hinhTuong';
 import { monTen, preloadMon } from './ui/trangBi';
 import { armySpace, autoGuard, fieldCap, fitArmy, setGuard } from './game/doanhTrai';
 import { markNuHinted, nextNuHint, nuTuongList } from './game/nuTuong';
+import { coLienKet } from './game/lienKet';
 import { forgeNoThan, inChapter3, wallRings } from './game/coLoa';
 import { offer, tetOpen } from './game/tet';
 import { ganhPreview, giapDuong, markGanhHinted, needsGanhHint, vungGanh } from './game/vanChuyen';
@@ -443,6 +444,13 @@ async function start(): Promise<void> {
     hud.toast(vi.ui.cayDaHint, false, 8000);
   };
 
+  /** Liên kết tướng đầu tiên đủ người: Lạc hầu gợi ý một lần. */
+  const showLkHint = () => {
+    if (state.hinted.includes('lienKet') || !coLienKet(state)) return;
+    state.hinted = [...state.hinted, 'lienKet'];
+    hud.toast(vi.lienKet.hint, false, 8000);
+  };
+
   /** Lần đầu có món đồ: Lạc hầu gợi ý một lần việc mặc đồ cho tướng. */
   const showDoHint = () => {
     if (!state.trangBi.kho.length || state.hinted.includes('trangBi')) return;
@@ -528,6 +536,7 @@ async function start(): Promise<void> {
     showDaoHint();
     showCayDaHint();
     showDoHint();
+    showLkHint();
     showDaHint();
     showThuHint();
     showGanhHint();
@@ -1265,7 +1274,15 @@ async function start(): Promise<void> {
         hud.toast(`${vi.trangBi.roi}: ${monTen(m)}`);
       }
       if (th.satDo && lead) daNoi(vi.daNgoai.satFloat(th.satDo), lead.x, lead.z, 'mon', 2.4);
-      if (th.len || th.mon.length || th.boss) save();
+      // Liên kết tướng thêm thân: chữ nổi trên tướng đầu, lên cấp thì báo.
+      for (const t of th.than ?? []) {
+        if (lead) daNoi(`${vi.lienKet.icon} ${vi.lienKet.them(vi.lienKet.ten[t.id])}`, lead.x, lead.z, 'len', 3);
+        if (t.len) {
+          play('upgrade');
+          hud.toast(vi.lienKet.lenCap(vi.lienKet.ten[t.id], t.cap));
+        }
+      }
+      if (th.len || th.mon.length || th.boss || th.than?.length) save();
       if (ngaTruoc === null && da.nga !== null) hud.toast(vi.daNgoai.caDoiNga, true);
       if (r.chuaDuCap) {
         play('error');

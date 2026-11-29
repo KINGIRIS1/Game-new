@@ -27,6 +27,7 @@ import {
 import { ANH_DO_DAU } from '../render/anhDoDau';
 import { vi } from '../text/vi';
 import { capBarHtml } from './daNgoai';
+import { lienKetTuongHtml } from './lienKet';
 import { costHtml, esc, skillIconImg } from './format';
 import { pageCount } from './xayDung';
 
@@ -453,7 +454,7 @@ export function tuongHtml(s: GameState, ui: TuongUi, anh: AnhTuong | null = null
     .join('');
   const main =
     ui.tab === 'chiSo'
-      ? `<div class="tg-cs">${chiSoTab(s, ui.hero)}${boLine(s, ui.hero)}${capBarHtml(s)}${them}</div>`
+      ? `<div class="tg-cs">${chiSoTab(s, ui.hero)}${boLine(s, ui.hero)}${lienKetTuongHtml(s, ui.hero, anh)}${capBarHtml(s)}${them}</div>`
       : tuiHtml(s, ui);
   return `<div class="tg">
     <div class="do-heroes tg-heroes">${chips}</div>

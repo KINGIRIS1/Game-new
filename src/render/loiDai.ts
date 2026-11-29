@@ -670,6 +670,17 @@ export class LoiDaiCanh {
       a.ra = { t: 0, dur, trung, toi, ky, horn: c === 'lenhBan' };
       if (ky) this.hu.vong(a.nha.clone(), { mau, r: 1.2, life: 0.8 });
     }
+    // Hợp kích (liên kết cấp 3): bạn cùng liên kết lao tới đánh theo một nhát, lóe vàng trên người bị đánh.
+    for (const e of sk) {
+      if (e.t !== 'hop') continue;
+      const p = this.nguoi.get(e.ai);
+      const t = this.nguoi.get(e.muc);
+      if (!p || !t || p === a) continue;
+      const s = p.nha.x < 0 ? 1 : -1;
+      const toi = BAN_XA.includes(p.kind as LoiKind) ? p.nha.clone().setX(p.nha.x + s * 0.7) : t.nha.clone().setX(t.nha.x - s * 1.9).setZ(t.nha.z + 0.6);
+      p.ra = { t: 0, dur, trung: trung + 0.12, toi, ky: false, horn: false };
+      this.sau(trung + 0.12, () => this.hu.chem(t.obj.position.clone().setY(1.1), { mau: C.fxVang, r: 1.3, yaw: s > 0 ? 0 : Math.PI }));
+    }
     this.sau(trung, () => {
       const tam = new THREE.Vector3();
       for (const v of muc) tam.add(v.nha);

@@ -103,6 +103,8 @@ import {
   type ThanThuId,
   type FighterStats,
   type HuanBranch,
+  LIEN_KET_SO,
+  type LienKetId,
   type NuTuongId,
   type Foe,
   type Resources,
@@ -396,6 +398,13 @@ export interface Battle {
   arms: Record<UnitType, number>;
   /** Bậc huân công của từng nhánh (0–4): thêm máu và sức đánh. Bản lưu cũ không có thì coi như 0. */
   huan?: Record<HuanBranch, number>;
+  /**
+   * Liên kết tướng đang bật lúc vào trận (`lienKet.ts`; chỉ số đã gắn vào `HeroSetup.trangBi`): thắng thì mỗi liên kết
+   * thêm thân. Không có liên kết thì không có trường.
+   */
+  lk?: LienKetId[];
+  /** Dã ngoại: các nhóm tướng cùng liên kết cấp 3 (Hô ứng: một người dùng kỹ năng thì bạn bớt giây hồi kỹ năng). */
+  lien?: HeroKind[][];
   /** Trận thử thách phó bản: kiểu thử thách. */
   /** Trận ngoài bãi đánh đồn giặc bên kia sông (khoảnh có đồn) thay cho một màn phó bản; `wave` khi ấy là 0. */
   camp?: number;
@@ -2998,6 +3007,17 @@ export function skillOwner(battle: Battle, skill: SkillId): Fighter | undefined 
   return battle.fighters.find((f) => f.side === 'ta' && isHero(f.kind) && isAlive(f) && allSkillsOf(f.kind).includes(skill));
 }
 
+/** Hô ứng (liên kết cấp 3 ở dã ngoại, `lienKet.ts`): `kind` vừa dùng kỹ năng thì bạn cùng liên kết bớt giây hồi kỹ năng. */
+function hoUng(battle: Battle, kind: HeroKind): void {
+  const ban = new Set<HeroKind>();
+  for (const g of battle.lien ?? []) if (g.includes(kind)) for (const k of g) if (k !== kind) ban.add(k);
+  for (const k of ban)
+    for (const sk of allSkillsOf(k)) {
+      const cd = battle.skillCd[sk];
+      if (cd !== undefined && cd > 0) battle.skillCd[sk] = Math.max(0, cd - LIEN_KET_SO.hoUng);
+    }
+}
+
 export function skillReady(battle: Battle, skill: SkillId): boolean {
   if (battle.outcome || !battle.skills.includes(skill) || (battle.skillCd[skill] ?? 0) > 0) return false;
   if (skill === 'trongTran') return alliesLeft(battle) > 0;
@@ -3032,6 +3052,7 @@ export function useSkill(battle: Battle, skill: SkillId): boolean {
   const own = hero ? doTa(battle, hero.kind) : undefined;
   const bo4 = !!own?.bo4;
   battle.skillCd[skill] = def.cooldown * (1 - (own?.hoi ?? 0));
+  if (battle.lien && hero) hoUng(battle, hero.kind as HeroKind);
   // Ngoài bãi mọi người bền hơn, nên đòn kỹ năng cũng mạnh lên tương ứng.
   const scale =
     (battle.mode === 'field' ? FIELD.hpMul : (battle.hpMul ?? 1)) * (1 + battle.bonus + (battle.huan?.tuong ?? 0) * HUAN_BONUS + (own?.uy ?? 0));

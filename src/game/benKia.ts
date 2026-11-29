@@ -40,6 +40,7 @@ import { phoTuongCheck, phoTuongOf, rememberPhoTuong } from './nuTuong';
 import { openMask } from './khoanh';
 import { FAR_FOREST, FOREST_BAND, GRID, KHOANH, RIVER_END, RIVER_START, farBankOf } from './map';
 import { roiDo } from './trangBi';
+import { ganLienKet, ghiThan } from './lienKet';
 import { truQuanNga } from './nhaThuoc';
 
 const ok = <T>(value: T): Result<T> => ({ ok: true, value });
@@ -478,7 +479,10 @@ export function startCamp(
   if (UNIT_TYPES.some((k) => (army[k] ?? 0) < 0 || (army[k] ?? 0) > state.troops[k])) return fail('khongDuQuan');
   if (armySpace(army) > fieldCap(state)) return fail('quaChoPhoBan');
   const def = CAMPS[campTier(id)!];
-  const hero = campHero(state, id);
+  // Liên kết tướng bật khi bạn liên kết đã về (`lienKet.ts`), cộng như chỉ số đồ.
+  const ra = campHero(state, id);
+  const lk = ganLienKet(state, ra ? [ra] : []);
+  const hero = lk.heroes[0] ?? null;
   if (!hero && UNIT_TYPES.every((k) => !army[k])) return fail('chuaChonQuan');
   state.campaign.rows = { ...rows };
   state.campaign.lastResult = null;
@@ -498,6 +502,7 @@ export function startCamp(
     nuTuong: phoTuongOf(state),
     bai: baiOf(def.terrain, def.chapter),
   });
+  if (lk.bat.length) state.campaign.battle.lk = lk.bat.map((x) => x.id);
   return ok(undefined);
 }
 
@@ -521,6 +526,7 @@ export function finishCamp(state: GameState, battle: Battle): void {
   restAfter(state, battle);
   // Dẹp đồn chắc rơi một món đồ cho tướng (`trangBi.ts`), cấp đồ theo chương của bậc đồn.
   const roi = won ? roiDo(state, 'don', CAMPS[campTier(id)!].chapter) : null;
+  const than = won ? ghiThan(state, battle.lk ?? []) : [];
   state.campaign.lastResult = {
     stage: 0,
     camp: id,
@@ -532,6 +538,7 @@ export function finishCamp(state: GameState, battle: Battle): void {
     reward,
     ...(roi ? { do: roi } : {}),
     ...(thuong ? { thuong } : {}),
+    ...(than.length ? { than } : {}),
   };
 }
 

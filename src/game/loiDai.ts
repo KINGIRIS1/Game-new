@@ -15,6 +15,7 @@ import {
   BO_CUA,
   BO_DA,
   LAC_TUONG_LOI,
+  LIEN_KET_SO,
   LOI_DAI,
   LOI_GIAC,
   LOI_HE,
@@ -27,11 +28,13 @@ import {
   type Chapter,
   type ChieuGiac,
   type FighterStats,
+  type LienKetId,
   type LoiGiac,
   type LoiLinh,
   type ThanThuId,
 } from './defs';
 import { tuongJoined } from './doanhTrai';
+import { chiSoLk, ghiThan, gopLk, lienKetBat, type ThanGhi } from './lienKet';
 import { gain, type FailReason, type GameState, type Result } from './game';
 import { chapterOf } from './manVao';
 import { capThu, heThu, thuCo } from './thanThu';
@@ -205,6 +208,8 @@ export type LoiSk =
   | { t: 'day'; id: number }
   | { t: 'boLuot'; id: number }
   | { t: 'nga'; id: number }
+  /** Hợp kích (liên kết cấp 3): `ai` đánh theo bạn vào `muc`. */
+  | { t: 'hop'; ai: number; muc: number; lk: LienKetId }
   | { t: 'het'; kq: 'thang' | 'thua' };
 
 export interface LoiTran {
@@ -218,6 +223,12 @@ export interface LoiTran {
   dang: number | null;
   kq: 'thang' | 'thua' | null;
   sk: LoiSk[];
+  /** Liên kết tướng đang bật ở đội ta (`lienKet.ts`; chỉ số đã gắn vào người): thắng thì thêm thân. */
+  lk?: LienKetId[];
+  /** Hợp kích: các nhóm id người đội ta cùng liên kết cấp 3, và vòng gần nhất mỗi nhóm đã đánh theo. */
+  hop?: { lk: LienKetId; ids: number[]; vong: number }[];
+  /** Đã thêm thân cho trận này (thắng chỉ tính một lần). */
+  daThan?: true;
 }
 
 /** Một người vào trận: loại, chỉ số gốc, phần cộng đồ, phần cộng máu và sức đánh chung. */
@@ -626,6 +637,7 @@ export function ra(b: LoiTran, ci = 0, mucId?: number): boolean {
   if (chon.length && !muc) return false;
   const anTruoc = !!u.phuc;
   dungChieu(b, u, c, muc);
+  if (c !== 'danh' && b.hop) hopKich(b, u, muc);
   // Ra đòn thì lộ diện; đòn mạnh sau ẩn chỉ một lần.
   if (anTruoc && (CHIEU[c].muc === 'dich' || CHIEU[c].muc === 'caDich')) {
     u.phuc = false;
@@ -636,6 +648,28 @@ export function ra(b: LoiTran, ci = 0, mucId?: number): boolean {
   b.dang = null;
   ketThuc(b);
   return true;
+}
+
+/**
+ * Hợp kích (liên kết cấp 3): `u` vừa ra chiêu riêng thì mỗi bạn cùng liên kết còn đứng (không choáng) đánh theo một đòn
+ * thường ×`LIEN_KET_SO.hopKich` vào địch `muc` (chiêu nhắm đồng đội hay cả đội thì vào địch ít máu nhất). Mỗi nhóm một
+ * lần mỗi vòng.
+ */
+function hopKich(b: LoiTran, u: LoiUnit, muc: LoiUnit | null): void {
+  const vong = vongNay(b);
+  for (const g of b.hop ?? []) {
+    if (!g.ids.includes(u.id) || g.vong === vong) continue;
+    const ban = g.ids.map((id) => b.units[id]).filter((p) => p.id !== u.id && !p.nga && !p.hu.choang);
+    if (!ban.length) continue;
+    g.vong = vong;
+    for (const p of ban) {
+      const dich = conSong(b, doiKia(u.phe));
+      const t = muc && muc.phe !== u.phe && !muc.nga ? muc : itMau(dich);
+      if (!t) return;
+      b.sk.push({ t: 'hop', ai: p.id, muc: t.id, lk: g.lk });
+      don(b, p, t, LIEN_KET_SO.hopKich, false);
+    }
+  }
 }
 
 // ---------- Máy tự đánh ----------
@@ -878,7 +912,29 @@ export function canDanhTang(s: GameState, tang: number): Result {
 export function tranXem(s: GameState, tang: number): LoiTran {
   const thu = thuLoi(s);
   const may = doiTang(tang, bacLoi(s));
-  return taoTran(tang, doiLoi(s).map((k) => tuongVao(s, k)), may.doi, thu ? { kind: thu, cap: capThu(s, thu) } : null, may.thu);
+  const doi = doiLoi(s);
+  // Liên kết tướng: đủ người cùng trong đội thì bật (`lienKet.ts`); đội máy không có liên kết.
+  const bat = lienKetBat(s, doi, 'doi');
+  const ta = doi.map((k) => {
+    const su = tuongVao(s, k);
+    const d = gopLk(su.do, chiSoLk(k, bat));
+    return d === su.do ? su : { ...su, do: d };
+  });
+  const b = taoTran(tang, ta, may.doi, thu ? { kind: thu, cap: capThu(s, thu) } : null, may.thu);
+  if (bat.length) b.lk = bat.map((x) => x.id);
+  const hop = bat
+    .filter((x) => x.cap >= LIEN_KET_SO.capPhoi)
+    .map((x) => ({ lk: x.id, ids: x.ai.map((k) => doi.indexOf(k as LoiTuong)).filter((i) => i >= 0 && i < b.units.length && b.units[i].phe === 0), vong: 0 }))
+    .filter((g) => g.ids.length >= 2);
+  if (hop.length) b.hop = hop;
+  return b;
+}
+
+/** Trận thắng: mỗi liên kết đang bật ở đội ta thêm một thân (một lần mỗi trận, kể cả đánh lại tầng đã qua). */
+export function thanLoi(s: GameState, b: LoiTran): ThanGhi[] {
+  if (b.kq !== 'thang' || b.daThan || !b.lk?.length) return [];
+  b.daThan = true;
+  return ghiThan(s, b.lk);
 }
 
 /** Mở trận tầng `tang` với đội và thần thú đang chọn. */

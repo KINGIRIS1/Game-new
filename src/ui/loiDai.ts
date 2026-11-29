@@ -39,6 +39,8 @@ import { vi } from '../text/vi';
 import { skillIconUrl } from './format';
 import { thuAnh } from './thanThu';
 import { roiHtml } from './trangBi';
+import type { LkBat, ThanGhi } from '../game/lienKet';
+import { lkHuyHieu, thanHtml } from './lienKet';
 
 const T = () => vi.loiDai;
 
@@ -122,7 +124,7 @@ export function loiDaiHtml(s: GameState, chon: number | null): string {
  * Bảng kết quả trận. `sau`: tầng kế đánh được (null là không có); `dem` > 0 là đang đếm ngược Tự qua màn (số giây còn
  * lại, `LoiTranUi.demQua` thay tại chỗ).
  */
-export function loiKetQuaHtml(b: LoiTran, thuong: LoiThuong | null, sau: number | null, dem = 0): string {
+export function loiKetQuaHtml(b: LoiTran, thuong: LoiThuong | null, sau: number | null, dem = 0, than: ThanGhi[] = []): string {
   const L = T();
   const thang = b.kq === 'thang';
   const body = thang
@@ -130,11 +132,12 @@ export function loiKetQuaHtml(b: LoiTran, thuong: LoiThuong | null, sau: number 
       ? `<p class="loi-ban">👑 ${L.vuaBan}</p><div class="stat"><span>${vi.resources.sat.icon} ${vi.resources.sat.name}</span><b>+${thuong.sat}</b></div>${roiHtml(thuong.roi ?? undefined)}`
       : `<p class="muted">${L.khongThuong}</p>`
     : `<p class="muted">${b.tg >= LOI_DAI.vong ? `${L.thuaHet}. ` : ''}${L.thuaNote}</p>`;
+  const lk = thanHtml(than);
   const qua = dem > 0 ? `<p class="loi-qua">⏩ ${L.tuQuaDem(sau!)} <b class="loi-dem">${dem}</b>… <button class="btn small ghost" data-act="loiDung">${L.dung}</button></p>` : '';
   const nut =
     (thang && sau ? `<button class="btn bronze" data-act="loiTiep">${L.tiep} · ${L.tang(sau)}</button>` : '') +
     `<button class="btn ${thang ? 'ghost' : 'bronze'}" data-act="loiLai">${L.lai}</button><button class="btn ghost" data-act="loiVe">${L.ve}</button>`;
-  return `<div class="loi-kq-the ${thang ? 'thang' : 'thua'}"><h2>${thang ? `🏆 ${L.thang}` : `🏳️ ${L.thua}`}</h2><p><b>${laMoc(b.tang) ? L.tangMoc(b.tang) : L.tang(b.tang)}</b></p>${body}${qua}<div class="loi-kq-nut">${nut}</div></div>`;
+  return `<div class="loi-kq-the ${thang ? 'thang' : 'thua'}"><h2>${thang ? `🏆 ${L.thang}` : `🏳️ ${L.thua}`}</h2><p><b>${laMoc(b.tang) ? L.tangMoc(b.tang) : L.tang(b.tang)}</b></p>${body}${lk}${qua}<div class="loi-kq-nut">${nut}</div></div>`;
 }
 
 /** Chiêu có ảnh vẽ trong `public/anh-ky-nang/`: kỹ năng tướng, đòn thường và tám chiêu chỉ có trên lôi đài. */
@@ -249,7 +252,7 @@ export class LoiTranUi {
    * Thanh dưới lúc xếp đội: chip mọi tướng đã về (chạm để thêm, bớt; số là thứ tự đứng), chip thần thú, nút Bắt đầu.
    * `co`: các tướng đã về, `doi`: đội đang chọn, `thuCo`: thần thú đã về, `thu`: con mang theo.
    */
-  veXep(o: { co: LoiTuong[]; doi: LoiTuong[]; thuCo: ThanThuId[]; thu: ThanThuId | null; tuDanh: boolean; tuQua: boolean; nhanh: boolean }): void {
+  veXep(o: { co: LoiTuong[]; doi: LoiTuong[]; thuCo: ThanThuId[]; thu: ThanThuId | null; tuDanh: boolean; tuQua: boolean; nhanh: boolean; lk?: LkBat[] }): void {
     const L = T();
     const du = o.doi.length >= LOI_DAI.doi;
     const luot = `<b class="p0">${L.xepDoi(o.doi.length, LOI_DAI.doi)}</b>`;
@@ -265,7 +268,7 @@ export class LoiTranUi {
     const thu = THAN_THU_IDS.filter((k) => o.thuCo.includes(k))
       .map((k) => `<button class="loi-xep-o thu ${k === o.thu ? 'on' : ''}" data-act="loiThu" data-thu="${k}" title="${vi.thanThu.ten[k]}: ${L.thuKy[k]}" aria-label="${vi.thanThu.ten[k]}"><span class="av">${thuAnh(k)}</span></button>`)
       .join('');
-    const chieu = `<div class="loi-xep"><small class="loi-xep-note">${L.xepNote}</small><div class="loi-xep-hang">${tuong}</div>${thu ? `<div class="loi-xep-hang">${thu}</div>` : ''}
+    const chieu = `<div class="loi-xep"><small class="loi-xep-note">${L.xepNote}</small><div class="loi-xep-chon"><div class="loi-xep-cac"><div class="loi-xep-hang">${tuong}</div>${thu ? `<div class="loi-xep-hang">${thu}</div>` : ''}</div>${lkHuyHieu(o.lk ?? [])}</div>
       <button class="btn bronze loi-bat-dau" data-act="loiBatDau" ${du ? '' : 'disabled'}>${du ? `⚔️ ${L.batDau}` : L.canBa}</button></div>`;
     if (chieu !== this.chieuHtml) {
       this.chieuHtml = chieu;

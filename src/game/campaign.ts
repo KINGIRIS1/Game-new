@@ -20,6 +20,7 @@ import { heroesFor, inChapter2, restAfter, sonJoined, sonOnly, sonResting, winGi
 import { challengeField, challengeOf, challengeOpen, huanTiers, winChallenge } from './thuThach';
 import { phoTuongCheck, phoTuongOf, rememberPhoTuong } from './nuTuong';
 import { roiDo } from './trangBi';
+import { ganLienKet, ghiThan } from './lienKet';
 import { truQuanNga } from './nhaThuoc';
 
 /** Thắng màn này lần đầu thì roi sắt gãy. */
@@ -171,7 +172,9 @@ export function startStage(
   // Nhiều doanh trại cho nhiều quân dự trữ, nhưng mỗi trận phó bản chỉ mang tối đa chừng này chỗ (38 từ Điện 5).
   if (armySpace(army) > fieldCap(state)) return fail('quaChoPhoBan');
   const def = stageDef(n)!;
-  const [hero = null, hero2 = null] = stageHeroList(state, n, challenge, pick);
+  // Liên kết tướng bật khi bạn liên kết đã về (`lienKet.ts`), cộng như chỉ số đồ.
+  const lk = ganLienKet(state, stageHeroList(state, n, challenge, pick));
+  const [hero = null, hero2 = null] = lk.heroes;
   // Có tướng thì ra trận một mình cũng được.
   if (!hero && UNIT_TYPES.every((k) => !army[k])) return fail('chuaChonQuan');
   state.campaign.rows = { ...rows };
@@ -195,6 +198,7 @@ export function startStage(
     bai: stageBai(n),
     ...(challenge ? challengeField(n) : {}),
   });
+  if (lk.bat.length) state.campaign.battle.lk = lk.bat.map((x) => x.id);
   return ok(undefined);
 }
 
@@ -259,6 +263,7 @@ function finishStage(state: GameState): void {
   // chương của màn.
   const nguon: NguonDo = challenge ? (huan > 0 ? 'thuDau' : 'thuLai') : first ? 'manDau' : 'manLai';
   const roi = won ? roiDo(state, nguon, stageDef(battle.wave)!.chapter) : null;
+  const than = won ? ghiThan(state, battle.lk ?? []) : [];
   const result: StageResult = {
     stage: battle.wave,
     outcome,
@@ -271,6 +276,7 @@ function finishStage(state: GameState): void {
     ...(challenge ? { challenge: { kind: challenge, huan } } : {}),
     ...(roi ? { do: roi } : {}),
     ...(thuong ? { thuong } : {}),
+    ...(than.length ? { than } : {}),
   };
   state.campaign.lastResult = result;
 }

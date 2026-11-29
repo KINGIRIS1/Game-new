@@ -2,7 +2,7 @@
 
 import type { HeroKind } from '../game/battle';
 import type { AdvLook } from '../game/coLoa';
-import type { BoDo, BuildingType, CayDaKind, ChallengeKind, Chapter, ChiSo, DaMapId, ODo, EnemyType, GearId, GiftId, NuTuongId, ResourceId, Row, SkillId, TuongId, UnitType } from '../game/defs';
+import type { BoDo, BuildingType, CayDaKind, ChallengeKind, Chapter, ChiSo, DaMapId, ODo, EnemyType, GearId, GiftId, LienKetId, NuTuongId, ResourceId, Row, SkillId, TuongId, TuongTtId, UnitType } from '../game/defs';
 import type { FailReason, StoryId } from '../game/game';
 import type { DangCan, LoaiCham } from '../game/baiChien';
 import type { Bank, Dat, Nghe, Tier } from '../game/benKia';
@@ -1296,6 +1296,59 @@ export const vi = {
     loatToast: (n: number, sat: string) => `Phân giải ${n} món, được ${sat}`,
     hint: 'Tướng vừa được một món đồ! Mở ô Tướng 🎖️ để mặc đồ cho tướng; cường hóa đồ ở lò rèn.',
     open: '⚜️ Trang bị',
+  },
+
+  lienKet: {
+    tieuDe: 'Liên kết',
+    icon: '🔗',
+    ten: {
+      chiEm: 'Chị em họ Trưng',
+      coLoa: 'Vua tôi Cổ Loa',
+      phaAn: 'Phá giặc Ân',
+      batTu: 'Tứ bất tử',
+      anhThu: 'Anh thư nước Việt',
+      haoKiet: 'Hào kiệt dựng cờ',
+      songNui: 'Sông núi nước Nam',
+      rongTien: 'Con Rồng cháu Tiên',
+      conLac: 'Con Lạc cháu Hồng',
+      nhatDa: 'Nhất dạ trạch',
+      mongRong: 'Móng rồng Dạ Trạch',
+      truYeu: 'Trừ yêu diệt quái',
+      khongLo: 'Tráng sĩ khổng lồ',
+    } satisfies Record<LienKetId, string>,
+    loi: {
+      chiEm: 'Hai chị em cùng thề ở Hát Môn, cùng cưỡi voi ra trận.',
+      coLoa: 'Vua giữ thành, tướng chế nỏ: nỏ thần bắn một phát mười mũi.',
+      phaAn: 'Lạc tướng đánh trống, tráng sĩ làng Gióng xông lên phá giặc Ân.',
+      batTu: 'Tản Viên, Phù Đổng, Chử Đồng Tử: ba vị trong Tứ bất tử của người Việt.',
+      anhThu: 'Hai Bà Trưng và Bà Triệu: những người đàn bà cầm quân giữ nước.',
+      haoKiet: 'Núi Nưa, đầm Dạ Trạch, thành Vạn An: hào kiệt nối nhau dựng cờ.',
+      songNui: 'Cọc Bạch Đằng và bài thơ thần sông Như Nguyệt.',
+      rongTien: 'Cha Rồng xuống biển, mẹ Tiên lên non: gốc của trăm họ.',
+      conLac: 'Lạc tướng giữ nước cho con cháu nòi Rồng.',
+      nhatDa: 'Bãi Tự Nhiên một đêm thành quách: duyên Chử Đồng Tử, Tiên Dung.',
+      mongRong: 'Chử Đồng Tử hiện về trao móng rồng cho Triệu Quang Phục.',
+      truYeu: 'Thạch Sanh diệt chằn tinh, An Dương Vương trừ yêu tinh gà trắng.',
+      khongLo: 'Hai tráng sĩ lớn bổng như núi: Gióng và Lý Ông Trọng.',
+    } satisfies Record<LienKetId, string>,
+    /** Tên, biểu tượng tướng truyền thuyết (khi chưa về vẫn hiện trong liên kết, mờ đi). */
+    ttTen: { thachSanh: 'Thạch Sanh', chuDongTu: 'Chử Đồng Tử', tienDung: 'Tiên Dung', lyOngTrong: 'Lý Ông Trọng', auCo: 'Âu Cơ', lacLongQuan: 'Lạc Long Quân' } satisfies Record<TuongTtId, string>,
+    ttIcon: { thachSanh: '🪓', chuDongTu: '🪄', tienDung: '🌸', lyOngTrong: '🗿', auCo: '🪶', lacLongQuan: '🐲' } satisfies Record<TuongTtId, string>,
+    cap: (n: number) => `Cấp ${n}`,
+    than: (n: number, can: number | null) => (can === null ? `Thân ${n} · cấp cao nhất` : `Thân ${n}/${can}`),
+    can: (n: number, tong: number) => (n === tong ? `cần đủ ${tong} người` : `cần ${n} trong ${tong} người`),
+    chuaVe: 'chưa về',
+    luat: 'Lôi đài, dã ngoại: đủ người cùng đội thì bật. Phó bản, thử thách, đồn, giữ kinh đô: tướng ra trận có bạn liên kết đã về thì bật. Mỗi tướng tính hai liên kết cấp cao nhất. Thắng trận có liên kết đang bật thì thêm thân, đủ thân lên cấp.',
+    phoi: 'Từ cấp 3: Hợp kích ở Lôi đài (ra chiêu riêng thì bạn đánh theo), Hô ứng ở dã ngoại (dùng kỹ năng thì bạn bớt 2 giây hồi).',
+    khong: 'Tướng này chưa có liên kết nào.',
+    dangBat: 'Liên kết đang bật',
+    chuaBat: 'Chưa liên kết nào bật',
+    phoBan: 'Ở phó bản, giữ kinh đô đang cộng',
+    them: (ten: string) => `${ten} +1 thân`,
+    themN: (ten: string, n: number) => `${ten} +${n} thân`,
+    lenCap: (ten: string, cap: number) => `${ten} lên cấp ${cap}!`,
+    hopKich: 'Hợp kích',
+    hint: 'Có liên kết tướng đang bật! Tướng cùng truyện ra trận với nhau được thêm sức; thắng trận thì liên kết thêm thân, lên cấp. Xem ở bảng Tướng, mục Chi tiết.',
   },
 
   benKia: {

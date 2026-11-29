@@ -23,6 +23,7 @@ import {
   tranXem,
   tuChon,
   tuongLoi,
+  thanLoi,
   xongTran,
   type LoiKind,
   type LoiThuong,
@@ -32,6 +33,7 @@ import {
 } from '../game/loiDai';
 import { nuTuongList } from '../game/nuTuong';
 import { thuCo } from '../game/thanThu';
+import { lienKetBat } from '../game/lienKet';
 import type { LoiDaiCanh } from '../render/loiDai';
 import { vi } from '../text/vi';
 import { LoiTranUi, loiKetQuaHtml } from './loiDai';
@@ -199,6 +201,7 @@ export class LoiDau {
           else if (e.t === 'hoi') this.ui.noiChu(`+${e.n}`, this.d.screenAt(e.id, 0.8), 'hoi');
           else if (e.t === 'hu' && e.on) this.ui.noiChu(`${vi.loiDai.huIcon[e.hu]} ${vi.loiDai.huTen[e.hu]}`, this.d.screenAt(e.id, 1.15), 'hu');
           else if (e.t === 'boLuot') this.ui.noiChu(`💫 ${vi.loiDai.boLuot}`, this.d.screenAt(e.id, 1.15), 'hu');
+          else if (e.t === 'hop') this.ui.noiChu(`${vi.lienKet.icon} ${vi.lienKet.hopKich}`, this.d.screenAt(e.ai, 1.15), 'hu');
         }
         this.ui.veThe(b, this.mucIds());
       },
@@ -260,11 +263,12 @@ export class LoiDau {
       this.ket = 'hien';
       const s = this.d.state();
       const thuong: LoiThuong | null = xongTran(s, b);
+      const than = thanLoi(s, b);
       this.d.play(b.kq === 'thang' ? 'claim' : 'error');
       this.d.commit();
       const sau = this.tangSau();
       this.qua = b.kq === 'thang' && this.tuQua && sau ? { con: QUA_CHO, tang: sau } : null;
-      this.ui.ketQua(loiKetQuaHtml(b, thuong, sau, this.qua ? QUA_CHO : 0));
+      this.ui.ketQua(loiKetQuaHtml(b, thuong, sau, this.qua ? QUA_CHO : 0, than));
       this.ban = true;
       return;
     }
@@ -307,7 +311,7 @@ export class LoiDau {
     if (this.xep) {
       const s = this.d.state();
       this.ui.veTopXep(b);
-      this.ui.veXep({ co: tuongLoi(s), doi: doiLoi(s), thuCo: thuCo(s), thu: thuLoi(s), tuDanh: this.tuDanh, tuQua: this.tuQua, nhanh: this.nhanh });
+      this.ui.veXep({ co: tuongLoi(s), doi: doiLoi(s), thuCo: thuCo(s), thu: thuLoi(s), tuDanh: this.tuDanh, tuQua: this.tuQua, nhanh: this.nhanh, lk: lienKetBat(s, doiLoi(s), 'doi') });
       this.canh.chi(null, []);
       return;
     }

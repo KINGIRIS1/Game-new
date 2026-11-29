@@ -29,9 +29,10 @@ import {
   useSkill,
   type Battle,
   type Fighter,
+  type HeroKind,
   type HeroSetup,
 } from './battle';
-import { DA_CAP, DA_KHU, DA_MAP, DA_QUAI, DA_TUONG, ENEMIES, FIELD, THAN_THU, THAN_THU_KY, type DaMapId, type EnemyType, type SkillId, type ThanThuId } from './defs';
+import { DA_CAP, DA_KHU, DA_MAP, DA_QUAI, DA_TUONG, ENEMIES, FIELD, THAN_THU, THAN_THU_KY, type DaMapId, type EnemyType, type LienKetId, type SkillId, type ThanThuId } from './defs';
 import { boCuc, khuTai, timDuong, truotCan, type DaBoCuc, type Diem } from './daNgoaiMap';
 import { roll } from './ngauNhien';
 
@@ -108,6 +109,10 @@ export interface DaSetup {
   boss: boolean;
   /** Thần thú đi theo đội (`thanThu.ts`, `thuSetup`): máu đã nhân cấp chung và cấp thú; `manh` nhân sức đánh. */
   thu?: { kind: ThanThuId; cap: number; hp: number; manh: number } | null;
+  /** Liên kết tướng đang bật trong đội (`lienKet.ts`; chỉ số đã gắn vào tướng): thêm thân khi hạ quái, boss. */
+  lk?: LienKetId[];
+  /** Các nhóm cùng liên kết cấp 3 (Hô ứng). */
+  lien?: HeroKind[][];
 }
 
 /** Phần cộng máu, sức đánh của cấp chung. */
@@ -154,6 +159,8 @@ export function taoTranDa(setup: DaSetup): Battle {
   b.skills = [];
   b.hpMul = FIELD.hpMul;
   b.bonus = capBonus(setup.cap);
+  if (setup.lk?.length) b.lk = [...setup.lk];
+  if (setup.lien?.length) b.lien = setup.lien.map((g) => [...g]);
   const bc = boCuc(setup.map);
   b.da = {
     map: setup.map,

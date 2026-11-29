@@ -4417,7 +4417,7 @@ Chủ dự án nêu ý: map tổng thể Việt Nam, 34 map theo 34 tỉnh, hìn
 
 Sau bốn PR: map 3D từng tỉnh (dựng theo kiểu map dã ngoại, viền theo hình tỉnh) là kế hoạch riêng.
 
-## Kế hoạch: liên kết tướng, kiểu trận Lôi đài, tướng truyền thuyết (chủ dự án yêu cầu và chọn hướng; đề xuất chi tiết chờ duyệt)
+## Kế hoạch: liên kết tướng, kiểu trận Lôi đài, tướng truyền thuyết (chủ dự án duyệt, làm một lượt)
 
 Chủ dự án yêu cầu: lên kế hoạch thêm tướng và hệ thống liên kết giữa các tướng, cho thêm hiệu quả trong trận, trong phó bản, trong tháp (Lôi đài Phong Châu); thêm kiểu trận trong tháp. Như các kế hoạch trước, mọi con số được chỉnh ±20% theo test; làm xong phần nào thì ghi số cuối cùng của phần ấy.
 
@@ -4484,17 +4484,43 @@ Mỗi tướng tính tối đa 2 liên kết (cấp cao trước); cộng xong v
 - Lạc tướng không đánh trên bãi (không có trong `HERO_KINDS`), nên `phaAn`, `conLac` chỉ bật ở Lôi đài và ở phó bản (Gióng hay Lạc Long Quân ra trận, bạn đã về).
 - Tứ bất tử trong dân gian có cả Liễu Hạnh; game chưa có Liễu Hạnh nên liên kết ghi ba người.
 
-**Chuẩn cân bằng**: như huân công và nữ tướng, chuẩn mọi màn, thử thách và Lôi đài tính không có liên kết. Chặn trên: đội đồ vừa có 2 liên kết cấp 3 vẫn thua tầng mốc.
+**Chuẩn cân bằng**: như huân công và nữ tướng, chuẩn mọi màn, thử thách và Lôi đài tính không có liên kết. Chặn trên: đội đồ vừa có liên kết cấp 3 vẫn thua tầng mốc. Đội ở đây là đội chuẩn của `loiDai.test.ts`, chỉ lấy người đã có ở chương ấy (chương 1 là Lạc tướng, Gióng: chưa có Sơn Tinh); liên kết là mọi liên kết đội ấy bật được, đều cấp 3.
 
-**Code (PR 1)**
-- `defs.ts`: `LienKetId`, `LIEN_KET` (người, số người cần, chỉ số), `LIEN_KET_SO` (mức theo cấp, mốc thân, trần 2 liên kết, 50 quái, 2 giây, ×0,5).
-- `lienKet.ts` (mới): `lienKetBat` (liên kết đang bật và cấp theo nơi), `chiSoLienKet` (phần `ChiSo` một tướng được cộng, đã áp trần 2 liên kết), `ganLienKet` (cộng vào `HeroSetup.trangBi`, áp `CHI_SO_TRAN`), `ghiThang`, `capLienKet`, `nhomPhoiHop`.
-- Chỉ số không phải sửa `battle.ts`: chỉ gọi `ganLienKet` ở chỗ dựng trận phía máy khách (`startStage`, `startCamp`, mở trận giữ kinh đô, `moMap`, `tranXem`, `moTran` cộng vào `LoiSetup.do`); không gọi ở `tuongChup`, `defenseOf`, `quanDanh`, `setupGiac`, nên Đấu thành, giặc chung và `luat.js` không đổi; `testkit.ts` không gọi nên chuẩn giữ nguyên.
-- Chiêu phối hợp: Lôi đài `LoiSetup.hop` và việc `hop` trong `LoiSk`; dã ngoại trường tùy chọn `Battle.lien`, không có thì để trống nên trận cũ ra y hệt (`tatDinh.test.ts`).
-- Ghi thân ở `finishStage`, `finishCamp`, `finishRaid`, `xongTran`, `capNhatDa`.
+**Số đo khi làm (PR 1).** Tầng mốc hiện chênh rất mỏng giữa hai chuẩn (ngưỡng thua của đồ vừa, hệ số tầng, ngưỡng thua của đồ tốt):
+
+| Tầng | Đồ vừa | Hệ số tầng | Đồ tốt | Đồ vừa + liên kết cấp 3 (đội chuẩn ba người) |
+|---|---|---|---|---|
+| 10 | 1,56 | 1,60 | 1,65 | 1,80 (Phá giặc Ân, Tứ bất tử) |
+| 20 | 1,49 | 1,57 | 1,66 | 1,57 |
+| 30 | 1,67 | 1,72 | 1,78 | 1,67 |
+| 40 | 1,37 | 1,44 | 1,51 | 1,40 |
+| 50 | 1,26 | 1,46 | 1,69 | 1,26 |
+
+- Ở chương 1, đồ tốt chỉ hơn đồ vừa 4% máu, 4% sức đánh, nên liên kết cấp 3 (tới +8%) mạnh hơn khoảng ấy. Đội chuẩn ba người (có Sơn Tinh) thì liên kết cấp 1 cũng đã qua tầng 10 (1,61 > 1,60).
+- Người chơi ở chương 1 chưa có Sơn Tinh. Đội Lạc tướng, Gióng có Phá giặc Ân cấp 3 thua xa (ngưỡng 0,95), nên chặn trên vẫn giữ được ở cả năm tầng mốc.
+- Tầng 20 sát ngưỡng (1,57 bằng hệ số tầng). Đợt 2 tìm lại hệ số tầng mốc cho trùm hai giai đoạn; khi ấy hệ số tầng mốc phải trên ngưỡng của đồ vừa có liên kết cấp 3.
+
+**Code (PR 1, đã làm)**
+- `defs.ts`: `LienKetId`, `LIEN_KET` (người, số người cần, chỉ số), `LIEN_KET_SO` (`moc` 15, 40; `lon`, `nho` mức theo cấp; `toiDa` 2 liên kết; `capPhoi` 3; `quai` 50; `hoUng` 2 giây; `hopKich` ×0,5). `TuongTtId`, `TUONG_TT_IDS` (sáu tướng truyền thuyết, để liên kết đợt 1 khai báo trước), `LkTuong`.
+- `lienKet.ts` (mới):
+  - bật: `lienKetBat(s, kinds, cheDo)` (`'doi'` đủ người cùng đội, `'duyen'` tướng ra trận và bạn đã về, `daVe`), `lienKetCua`;
+  - chỉ số: `phanLk`, `lkTinh` (tối đa 2 liên kết, cấp cao trước), `chiSoLk`, `gopLk` (cộng vào đồ, áp `CHI_SO_TRAN`; không có gì thì trả nguyên đồ), `ganLk`, `ganLienKet` (cộng vào `HeroSetup.trangBi`);
+  - cấp, thân: `capLienKet`, `thanCan`, `thanCua`, `ghiThan`, `ghiThanDa` (đếm quái dư ở `quai`), `lienKetNay`;
+  - phối hợp: `nhomPhoiHop`, `nhomHoUng`; `coLienKet` cho lời Lạc hầu.
+- `tuongTt.ts` (mới): `GameState.truyenThuyet` (`ve`: tướng truyền thuyết đã về), `ttVe`, `isTruyenThuyetState`. Đợt 4 mới có đường về.
+- Chỉ số không phải sửa `battle.ts`: `ganLienKet` chỉ gọi ở chỗ dựng trận phía máy khách (`startStage`, `startCamp`, mở trận giữ kinh đô ở `game.ts`, `moMap`, `tranXem` cộng vào `LoiSetup.do`). Không gọi trong `heroesFor`, `tuongChup`, `defenseOf`, `quanDanh`, `setupGiac`, nên Đấu thành, giặc chung và `luat.js` không đổi; `testkit.ts` không gọi nên chuẩn giữ nguyên.
+- Liên kết đang bật ghi ở `Battle.lk`, `LoiTran.lk` (để ghi thân lúc thắng).
+- Chiêu phối hợp:
+  - Lôi đài: `LoiTran.hop` (nhóm, vòng đã đánh theo), `hopKich` sau `dungChieu` ở `ra`, việc `hop` trong `LoiSk`; `render/loiDai.ts` cho người đánh theo lao tới, vệt chém vàng.
+  - Dã ngoại: trường tùy chọn `Battle.lien`, `hoUng` sau `useSkill`; không có thì để trống nên trận cũ ra y hệt (`tatDinh.test.ts`).
+- Ghi thân ở `finishStage`, `finishCamp`, `finishRaid` (kết quả có `than`), `capNhatDa` (`DaThuong.than`), Lôi đài `thanLoi` (mỗi trận một lần, `LoiTran.daThan`; `xongTran` không đổi).
 - Bản lưu: `GameState.lienKet` tùy chọn (`than` mỗi liên kết, `quai` đếm quái dã ngoại), không lên phiên bản lưu; `isLienKetState` sai dạng thì bỏ riêng phần ấy.
-- Giao diện: mục Liên kết ở thẻ Chi tiết chỉ số của bảng tướng (ảnh bán thân các bạn, người chưa về thì mờ; cấp, thân, chỉ số cộng, nơi bật), dòng nguồn chỉ số thêm "Liên kết"; huy hiệu liên kết đang bật ở chỗ chọn đội dã ngoại và bước xếp đội Lôi đài; dòng "Liên kết đang bật" ở bảng xếp quân phó bản; dòng "+1 thân" và báo lên cấp ở bảng kết quả; Lạc hầu báo một lần khi liên kết đầu tiên bật.
-- Test `lienKet.test.ts`: bật đúng theo nơi, trần 2 liên kết, không vượt trần chỉ số, thắng cộng thân, thua và treo máy không cộng, lên cấp đúng mốc, Hợp kích một lần mỗi vòng, Hô ứng bớt đúng 2 giây, Đấu thành và giặc chung không có liên kết, bản lưu sai trường vẫn tải được; chặn trên ở `loiDai.test.ts`.
+- Giao diện (`ui/lienKet.ts`):
+  - `lienKetTuongHtml`: mục Liên kết ở thẻ Chi tiết chỉ số của bảng tướng (ảnh bán thân các bạn, người chưa về thì mờ; cấp, thân, chỉ số cộng; dòng "Ở phó bản, giữ kinh đô" ghi tướng này đang được cộng bao nhiêu). Không thêm dòng nguồn "Liên kết" vào từng chỉ số, vì phần cộng tùy trận.
+  - `lkHuyHieu`: huy hiệu liên kết đang bật ở chỗ chọn đội dã ngoại, bước xếp đội Lôi đài (dưới hàng chip), bảng xếp quân phó bản.
+  - `thanHtml`: dòng "+1 thân" và báo lên cấp ở bảng kết quả trận; dã ngoại báo bằng chữ nổi.
+  - Lạc hầu báo một lần khi có liên kết đầu tiên (khóa `lienKet` trong `hinted`).
+- Test `lienKet.test.ts`: bật đúng theo nơi, trần 2 liên kết, không vượt trần chỉ số, thắng cộng thân, thua không cộng, đếm quái dã ngoại, lên cấp đúng mốc, Hợp kích nhiều nhất một lần mỗi vòng, Hô ứng bớt đúng 2 giây, Đấu thành không có liên kết, chặn trên ở năm tầng mốc, bản lưu sai trường vẫn tải được.
 
 ### B. Kiểu trận Lôi đài xen vào 50 tầng
 

@@ -19,6 +19,8 @@ import { challengeEnemies, challengeOf, challengeOpen, challengeWon, huanNextCos
 import { vi } from '../text/vi';
 import { costHtml, esc, skillIconImg } from './format';
 import { roiHtml, roiNoteHtml } from './trangBi';
+import { lkHuyHieu, thanHtml } from './lienKet';
+import { lienKetBat } from '../game/lienKet';
 import { khiengHtml } from './nhaThuoc';
 
 /** Lựa chọn trên bảng xếp quân: số lính mang theo, hàng đứng của từng binh chủng, tướng ra trận. */
@@ -444,10 +446,14 @@ export function armyHtml(state: GameState, pick: ArmyPick, stage: number, challe
   const bannedHtml = banned.length
     ? `<p class="muted">${banned.map((k) => vi.units[k].icon).join(' ')} ${vi.ui.challengeUnitBanned}</p>`
     : '';
+  // Liên kết tướng sẽ bật: tướng ra trận có bạn liên kết đã về (`lienKet.ts`).
+  const raTran = kind === 'khongTuong' ? [] : pick.don !== undefined ? (hero ? [hero] : []) : stageHeroList(state, stage, challenge, pick.hero);
+  const lkLine = raTran.length ? lkHuyHieu(lienKetBat(state, raTran.map((h) => h.kind), 'duyen')) : '';
   return `<div class="stage-card">
     <h3>${don ? vi.benKia.campArmyTitle(vi.benKia.don[don].name) : kind ? vi.ui.challengeArmyTitle(vi.ui.challengeKinds[kind].name) : vi.ui.armyTitle}</h3>
     ${kind ? challengeRules(stage) : `<p class="muted">${vi.ui.armyHint}</p>`}
     ${kind === 'khongTuong' ? `<p class="rule">${vi.ui.challengeKinds.khongTuong.icon} ${vi.ui.challengeNoHero}</p>` : don ? heroNote(hero) : heroPickHtml(state, stage, challenge, hero)}
+    ${lkLine}
     ${nuPickHtml(state, pick)}
     ${don ? warningsFor(state, CAMPS[don].chapter) : battleWarnings(state, stage, challenge)}
     ${owned.length ? `<div class="stat"><span>${vi.ui.fieldSpace(space, cap)}</span></div><div class="units">${rows}</div>` : `<p class="why">${vi.ui.noTroops}</p>`}
@@ -547,6 +553,7 @@ export function stageResultHtml(r: StageResult): string {
       ${won && r.challenge ? `<div>${r.challenge.huan ? vi.ui.huanGot(r.challenge.huan) : vi.ui.huanAgain}</div>` : ''}
       ${r.gift ? `<div>${vi.ui.giftWon}: ${vi.gifts[r.gift].icon} ${esc(vi.gifts[r.gift].name)}</div>` : ''}
       ${roiHtml(r.do)}
+      ${thanHtml(r.than)}
     </div>
     <div class="actions">
       ${don ? '' : `<button class="btn ghost" data-act="fieldToMap">${vi.ui.toMap}</button>`}
