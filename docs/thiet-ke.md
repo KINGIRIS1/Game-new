@@ -4541,6 +4541,41 @@ Tầng thứ i trong 10 tầng của mỗi chương:
 - **Giao diện, cảnh**: ô tầng có biểu tượng kiểu ở góc (tầng mốc vẫn vương miện); bảng tầng ghi tên kiểu và một câu luật; dải trên ghi "Đợt 1/2", "Vòng 3/8" hay tên thiên thời; Lạc hầu có thẻ máu, đứng sau hàng ta ở giữa; đợt 2 bước vào từ mép sân; trùm sang giai đoạn hai thì lóe đỏ, to thêm 10%; hiệu ứng thiên thời nhẹ ghép từ `hieuUng.ts`; Tự qua màn dừng ở tầng cần số người khác. Cảnh chụp `loi-dai-xa-luan`, `loi-dai-ho-gia`, `loi-dai-thien-thoi`, `loi-dai-toc`, `loi-dai-trum2`.
 - **Test**: mỗi kiểu đúng luật, tất định (`moTran` bằng `tranXem`), chuẩn độ khó cả 50 tầng theo bảng trên.
 
+**Đã làm (PR 2: xa luân chiến, tốc chiến, đánh trùm)**
+- Số ở `LOI_KIEU` (`defs.ts`):
+  - xa luân chiến ở tầng thứ 3: đợt đầu ba võ sĩ của chương, đợt sau là đội thường của tầng;
+  - tốc chiến ở tầng thứ 8: thắng trong 8 vòng, đội máy máu ×0,7, sức đánh ×1,3;
+  - trùm là người đứng giữa đội tầng mốc (Đại tướng Ân, Thủy Tinh, Triệu Đà, Trần Bá Tiên, Mã Viện). Máu dưới 50% thì nổi giận một lần: xóa hiệu ứng xấu, sức đánh +25%, thêm chiêu Nộ (`giacNo`: đánh cả ba ×1,2, chờ 3 lượt, dùng được ngay).
+- Luật (`loiDai.ts`):
+  - `kieuTang`, `KieuTang` (hộ giá, thiên thời, thử tài thêm ở PR 3, 4);
+  - `LoiSetup.dot`, `heMau`, `heDanh`, `trum`; `LoiUnit.dot`, `ngoai`, `trum`, `gian`; `LoiTran.vong` (`vongMax`);
+  - `soDot`, `dotNay`; người đứng ngoài sân không vào `conSong`, `thuTu`, `toiLuot` (`dungSan`);
+  - `ketThuc` cho đợt sau vào sân (việc `den`), `matMau` xét trùm nổi giận (`noiGian`, việc `gian`).
+- Chuẩn dùng chung ở `loiChuan.ts` (`DOI_THUONG`, `DO_VUA`, `DO_TOT`, `danhTang`, `nguongThua`, `heDeNghi`). Tìm hệ số bằng `node scripts/tim-loi-he.mjs [tầng | i<số>] [--lk]` (`scripts/timLoiHe.ts`), in bảng và mảng `LOI_HE` để dán.
+- Hệ số tìm lại (ngưỡng thua của đồ vừa, đồ tốt, đồ vừa có liên kết cấp 3):
+
+  | Tầng | Kiểu | Cũ | Đồ vừa | Đồ tốt | Liên kết 3 | Mới |
+  |---|---|---|---|---|---|---|
+  | 3, 13, 23, 33, 43 | Xa luân | 1,93; 0,88; 1,15; 1,32; 1,18 | 1,48; 1,12; 1,61; 1,62; 1,44 | | | 1,08; 0,82; 1,18; 1,18; 1,05 |
+  | 8, 18, 28, 38, 48 | Tốc chiến | 1,34; 1,11; 1,29; 1,66; 1,00 | 1,33; 1,16; 1,61; 2,02; 1,22 | | | 1,22; 1,06; 1,47; 1,85; 1,12 |
+  | 10 | Trùm | 1,60 | 1,44 | 1,65 | 1,80 | 1,54 |
+  | 20 | Trùm | 1,57 | 1,33 | 1,57 | 1,53 | 1,55 |
+  | 30 | Trùm | 1,72 | 1,61 | 1,76 | 1,63 | 1,69 |
+  | 40 | Trùm | 1,44 | 1,28 | 1,38 | 1,33 | 1,35 |
+  | 50 | Trùm | 1,46 | 1,21 | 1,65 | 1,26 | 1,44 |
+
+- Tầng mốc 20–50 lấy trung bình nhân của ngưỡng đồ tốt với ngưỡng cao hơn trong hai ngưỡng đồ vừa, đồ vừa có liên kết cấp 3: đồ vừa thua, đồ vừa có liên kết cấp 3 cũng thua, đồ tốt thắng.
+- **Tầng 10 chờ chủ dự án chọn.** Đồ vừa có liên kết cấp 3 mạnh hơn đồ tốt (ngưỡng 1,80 so với 1,65), nên không có hệ số nào vừa để đồ tốt thắng vừa để đồ vừa có liên kết cấp 3 thua. Tạm giữ chuẩn cũ (trung bình nhân đồ vừa, đồ tốt: 1,54); với hệ số ấy, đội có liên kết cấp 3 qua được tầng 10. Hai cách nếu muốn chặn: bớt mức cộng liên kết, hay để tầng 10 khó hơn đồ tốt chương 1.
+- Giao diện:
+  - ô tầng có biểu tượng kiểu ở góc (🔁 xa luân, ⏱️ tốc chiến; tầng mốc vẫn vương miện);
+  - bảng tầng có khung kiểu và một câu luật (`kieuLuat`), đội giữ đài chia hàng theo đợt, trùm có viền vàng;
+  - dải trên ghi tên kiểu, "Đợt 1/2", "⏱️ Vòng 3/8" (đỏ);
+  - lúc xếp đội, đợt sau mờ đi, có vạch ngăn;
+  - báo "Đợt sau vào sân!", "Nổi giận!" giữa màn hình;
+  - thẻ máu người ngoài sân ẩn tới khi vào.
+- Cảnh (`render/loiDai.ts`): đợt sau ẩn, hiện ở mép sân rồi bước vào chỗ (`denSan`, có bụi). Trùm nổi giận thì lóe đỏ, sóng đỏ dưới chân, tia đỏ, to thêm 10% (`noiGian`).
+- Cảnh chụp: `loi-dai-kieu` (bảng), `loi-dai-xa-luan`, `loi-dai-toc`, `loi-dai-trum2`.
+
 ### C. Tướng mới
 
 **Đợt 1: sáu tướng truyền thuyết, về khi thắng tầng Thử tài lần đầu**

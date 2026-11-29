@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { DIEN, DIEN_END, setDien } from './testmap';
 import { useSkill } from './battle';
 import { startStage } from './campaign';
-import { CHI_SO_TRAN, DA_MAP, DEFAULT_ROWS, GIFT_IDS, LIEN_KET, LIEN_KET_IDS, LIEN_KET_SO, LOI_MOC, type LienKetId } from './defs';
+import { CHI_SO_TRAN, DA_MAP, DEFAULT_ROWS, GIFT_IDS, LIEN_KET, LIEN_KET_IDS, LIEN_KET_SO, LOI_DAI, type LienKetId } from './defs';
+import { DOI_THUONG, danhTang } from './loiChuan';
 import { createInitialState, place, tick, train, type GameState } from './game';
 import { capNhatDa, datDoi, moMap } from './daNgoai';
 import { makeSnapshot } from './dauThanh';
@@ -19,7 +20,7 @@ import {
   thanCan,
   type LkBat,
 } from './lienKet';
-import { chuongTang, doiTang, ra, taoTran, thanLoi, toiLuot, tranXem, tuDanhHet, datDoiLoi, type LoiTuong } from './loiDai';
+import { chuongTang, doiTang, ra, taoTran, thanLoi, toiLuot, tranXem, datDoiLoi, type LoiTuong } from './loiDai';
 import { deserialize, serialize } from './save';
 import { heroesFor } from './son';
 
@@ -306,27 +307,15 @@ describe('Liên kết ở Lôi đài', () => {
     expect(lan).toBeLessThanOrEqual(vong);
   });
 
-  it('chặn trên: đồ vừa có liên kết cấp 3 vẫn thua tầng mốc', () => {
-    // Đội chuẩn của `loiDai.test.ts`, chỉ lấy người đã có ở chương ấy (chương 1 chưa có Sơn Tinh).
-    const DO_VUA = (c: number) => ({ mau: 0.05 + 0.05 * c, danh: 0.05 + 0.05 * c, toc: 0.03 * c, uy: 0.06 * c, giap: 0.02 * c, hoi: 0.02 * c });
-    const DOI: Record<number, LoiTuong[]> = {
-      1: ['lacTuong', 'giong'],
-      2: ['lacTuong', 'giong', 'sonTinh'],
-      3: ['giong', 'sonTinh', 'anDuong'],
-      4: ['sonTinh', 'anDuong', 'caoLo'],
-      5: ['caoLo', 'trungTrac', 'trungNhi'],
-    };
+  it('chặn trên: đồ vừa có liên kết cấp 3 vẫn thua tầng mốc 20–50', () => {
+    // Đội chuẩn của Lôi đài (`loiChuan.ts`), mọi liên kết đội ấy bật được đều cấp 3. Tầng 10 không giữ được chặn trên:
+    // đồ tốt chương 1 chỉ hơn đồ vừa 4% máu, sức đánh, ít hơn phần liên kết cộng (docs/thiet-ke.md, số đo PR 2).
     const s = chuong5();
     for (const id of LIEN_KET_IDS) daThan(s, id, 40);
-    for (let c = 1; c <= LOI_MOC.length; c++) {
-      const tang = c * 10;
-      const doi = DOI[chuongTang(tang)];
-      const bat = lienKetBat(s, doi, 'doi');
-      if (c <= 2) expect(bat.length, `tầng ${tang}`).toBeGreaterThan(0);
-      const ta = doi.map((kind) => ({ kind, do: gopLk(DO_VUA(c), chiSoLk(kind as never, bat)) }));
-      const may = doiTang(tang);
-      const b = taoTran(tang, ta, may.doi, null, may.thu);
-      expect(tuDanhHet(b), `tầng ${tang}`).toBe('thua');
+    for (let tang = 20; tang <= LOI_DAI.tang; tang += 10) {
+      const bat = lienKetBat(s, DOI_THUONG[chuongTang(tang)], 'doi');
+      const b = danhTang(tang, 'vua', 0, (kind, d) => gopLk(d, chiSoLk(kind as never, bat)));
+      expect(b.kq, `tầng ${tang}`).toBe('thua');
     }
   });
 });

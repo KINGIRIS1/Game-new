@@ -193,6 +193,9 @@ export class LoiDau {
       const ten = chieu.ai < 0 ? vi.thanThu.ten[chieu.chieu] : vi.loiDai.chieu[chieu.chieu];
       this.ui.bao(ten, chieu.ai < 0 ? ((-1 - chieu.ai) as 0 | 1) : b.units[chieu.ai].phe);
     }
+    // Xa luân chiến: báo đợt sau vào sân; trùm nổi giận cũng báo giữa màn hình.
+    if (ev.some((e) => e.t === 'den')) this.hen.push({ luc: this.tg + r.trung + 0.45, lam: () => this.ui.bao(`🔁 ${vi.loiDai.denDot}`, 1) });
+    if (ev.some((e) => e.t === 'gian')) this.hen.push({ luc: this.tg + r.trung, lam: () => this.ui.bao(`😡 ${vi.loiDai.noiGian}`, 1) });
     this.hen.push({
       luc: this.tg + r.trung,
       lam: () => {
@@ -202,6 +205,7 @@ export class LoiDau {
           else if (e.t === 'hu' && e.on) this.ui.noiChu(`${vi.loiDai.huIcon[e.hu]} ${vi.loiDai.huTen[e.hu]}`, this.d.screenAt(e.id, 1.15), 'hu');
           else if (e.t === 'boLuot') this.ui.noiChu(`💫 ${vi.loiDai.boLuot}`, this.d.screenAt(e.id, 1.15), 'hu');
           else if (e.t === 'hop') this.ui.noiChu(`${vi.lienKet.icon} ${vi.lienKet.hopKich}`, this.d.screenAt(e.ai, 1.15), 'hu');
+          else if (e.t === 'gian') this.ui.noiChu(`😡 ${vi.loiDai.noiGian}`, this.d.screenAt(e.id, 1.2), 'mat');
         }
         this.ui.veThe(b, this.mucIds());
       },

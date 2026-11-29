@@ -1878,7 +1878,19 @@ export const vi = {
     boLuot: 'Choáng!',
     thang: 'Thắng!',
     thua: 'Thua',
-    thuaHet: 'Hết 30 vòng',
+    thuaHet: (n: number) => `Hết ${n} vòng`,
+    kieu: { thuong: 'Tầng thường', xaLuan: 'Xa luân chiến', toc: 'Tốc chiến', trum: 'Đánh trùm' } as Record<string, string>,
+    kieuIcon: { thuong: '', xaLuan: '🔁', toc: '⏱️', trum: '👑' } as Record<string, string>,
+    kieuLuat: {
+      thuong: () => '',
+      xaLuan: () => 'Đội giữ đài ra hai đợt: ba võ sĩ ra trước, ngã hết thì đội chính bước vào. Đội ta giữ nguyên máu, chiêu đang chờ và hiệu ứng.',
+      toc: (vong: number) => `Phải thắng trong ${vong} vòng. Đội giữ đài ít máu hơn nhưng đánh đau hơn.`,
+      trum: (nguong: number, danh: number) =>
+        `Trùm đứng giữa: máu dưới ${nguong}% thì nổi giận, xóa hiệu ứng xấu, đánh mạnh thêm ${danh}%, có thêm chiêu Nộ đánh cả ba.`,
+    } as Record<string, (a?: number, b?: number) => string>,
+    dot: (n: number, max: number) => `Đợt ${n}/${max}`,
+    denDot: 'Đợt sau vào sân!',
+    noiGian: 'Nổi giận!',
     vuaBan: 'Vua Hùng ban thưởng',
     khongThuong: 'Tầng đã qua tuần này: không có thưởng.',
     thuaNote: 'Thua không mất gì. Đổi đội hình, mặc thêm đồ rồi lên đài lại.',
@@ -1919,12 +1931,13 @@ export const vi = {
       giacQuet: 'Quét ngang',
       giacChoang: 'Đòn choáng',
       giacHo: 'Hô quân',
+      giacNo: 'Nộ',
     } as Record<string, string>,
     chieuIcon: {
       danh: '⚔️', trongTran: '🥁', coLenh: '🚩', phunLua: '🔥', nhoTre: '🎋', bocDoi: '⛰️', doiNon: '🪨', noThan: '🏹', ruaVang: '🐢',
       lienChau: '🎯', lenhBan: '📯', voiXung: '🐘', loiThe: '🙏', hieuTrieu: '🚩', tienPhong: '🗡️', chemCaKinh: '🐋', dapSong: '🌊',
       ngayAn: '🌫️', mongRong: '🐲', hacDe: '👑', phaAch: '⛓️', cocBachDang: '🪵', trieuRut: '🌀', namQuoc: '📜', tienPhat: '⚡',
-      giacChem: '🗡️', giacQuet: '💥', giacChoang: '💫', giacHo: '📢',
+      giacChem: '🗡️', giacQuet: '💥', giacChoang: '💫', giacHo: '📢', giacNo: '😡',
     } as Record<string, string>,
     chieuTa: {
       danh: 'Đánh một địch.',
@@ -1956,6 +1969,7 @@ export const vi = {
       giacQuet: 'Quét cả ba người.',
       giacChoang: 'Đánh choáng một người.',
       giacHo: 'Cả đội giặc tăng sức đánh.',
+      giacNo: 'Trùm nổi giận đánh cả ba người.',
     } as Record<string, string>,
     thuKy: {
       thuLac: 'Bổ nhào đánh cả ba địch.',

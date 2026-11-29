@@ -6,6 +6,8 @@
 // - Tám hiệu ứng trạng thái (`HieuUngLoi`), tính theo lượt của người mang.
 // - Không có số ngẫu nhiên: cùng đội, cùng cách bấm thì ra cùng kết quả.
 // - Thần thú đứng ngoài sân: không có máu, thanh đầy thì tự ra chiêu.
+// - Kiểu trận theo tầng (`kieuTang`, số ở `LOI_KIEU`): thường, xa luân chiến (đội máy hai đợt), tốc chiến (giới hạn
+//   vòng), đánh trùm (tầng mốc: trùm nổi giận khi máu dưới một nửa).
 //
 // Phần lưu `GameState.loiDai` là trường tùy chọn (như `thanThu`), không lên phiên bản lưu.
 
@@ -19,6 +21,7 @@ import {
   LOI_DAI,
   LOI_GIAC,
   LOI_HE,
+  LOI_KIEU,
   LOI_LINH,
   LOI_MOC,
   LOI_THU,
@@ -126,6 +129,8 @@ export const CHIEU: Record<ChieuId, ChieuDef> = {
   giacQuet: { muc: 'caDich', cho: 4, dau: 1, he: 0.9 },
   giacChoang: { muc: 'dich', cho: 4, dau: 2, he: 1.3, luot: 1 },
   giacHo: { muc: 'caTa', cho: 5, dau: 2, v: 0.25, luot: 2 },
+  // Trùm nổi giận (tầng mốc): Nộ đánh cả ba.
+  giacNo: { muc: 'caDich', cho: 3, dau: 0, he: 1.2 },
 };
 
 /** Phần sát thương mất máu dần của bãi cọc so với đòn thường, phần đòn yếu đi của Nam quốc sơn hà. */
@@ -191,6 +196,13 @@ export interface LoiUnit {
   bo4?: boolean;
   /** Tướng đã hiển linh (có hào quang). */
   glow?: boolean;
+  /** Xa luân chiến: đợt của người đội máy (đợt đầu không ghi). */
+  dot?: number;
+  /** Đợt sau còn đứng ngoài sân: chưa ai nhắm được, chưa ra lượt. */
+  ngoai?: true;
+  /** Trùm của tầng mốc; `gian` là đã nổi giận (giai đoạn hai). */
+  trum?: true;
+  gian?: true;
 }
 
 export interface LoiThuTran {
@@ -210,6 +222,10 @@ export type LoiSk =
   | { t: 'nga'; id: number }
   /** Hợp kích (liên kết cấp 3): `ai` đánh theo bạn vào `muc`. */
   | { t: 'hop'; ai: number; muc: number; lk: LienKetId }
+  /** Xa luân chiến: đợt sau của đội máy bước vào sân. */
+  | { t: 'den'; ids: number[] }
+  /** Trùm nổi giận (sang giai đoạn hai). */
+  | { t: 'gian'; id: number }
   | { t: 'het'; kq: 'thang' | 'thua' };
 
 export interface LoiTran {
@@ -223,6 +239,8 @@ export interface LoiTran {
   dang: number | null;
   kq: 'thang' | 'thua' | null;
   sk: LoiSk[];
+  /** Giới hạn vòng (tốc chiến); không ghi là `LOI_DAI.vong`. */
+  vong?: number;
   /** Liên kết tướng đang bật ở đội ta (`lienKet.ts`; chỉ số đã gắn vào người): thắng thì thêm thân. */
   lk?: LienKetId[];
   /** Hợp kích: các nhóm id người đội ta cùng liên kết cấp 3, và vòng gần nhất mỗi nhóm đã đánh theo. */
@@ -239,7 +257,14 @@ export interface LoiSetup {
   cong?: number;
   /** Hệ số máu, sức đánh (đội máy theo tầng). */
   he?: number;
+  /** Hệ số riêng máu, sức đánh (tốc chiến: đội máy ít máu, đánh đau). */
+  heMau?: number;
+  heDanh?: number;
   glow?: boolean;
+  /** Xa luân chiến: đợt (0 hay không ghi là đợt đầu). */
+  dot?: number;
+  /** Trùm của tầng mốc. */
+  trum?: boolean;
 }
 
 export const loiStats = (kind: LoiKind): FighterStats =>
@@ -250,7 +275,7 @@ function taoUnit(id: number, phe: 0 | 1, cho: number, su: LoiSetup): LoiUnit {
   const d = su.do;
   const he = su.he ?? 1;
   const cong = su.cong ?? 0;
-  const mauMax = Math.round(st.hp * (1 + (d?.mau ?? 0) + cong) * he);
+  const mauMax = Math.round(st.hp * (1 + (d?.mau ?? 0) + cong) * he * (su.heMau ?? 1));
   const chieu = chieuCua(su.kind);
   const hoi = d?.hoi ?? 0;
   return {
@@ -260,7 +285,7 @@ function taoUnit(id: number, phe: 0 | 1, cho: number, su: LoiSetup): LoiUnit {
     cho,
     mau: mauMax,
     mauMax,
-    danh: st.dmg * (1 + (d?.danh ?? 0) + cong) * he,
+    danh: st.dmg * (1 + (d?.danh ?? 0) + cong) * he * (su.heDanh ?? 1),
     toc: (1 / st.cooldown) * (1 + (d?.toc ?? 0)),
     giap: d?.giap ?? 0,
     uy: 1 + (d?.uy ?? 0) + (d?.bo4 ? LOI_DAI.bo4 : 0),
@@ -272,14 +297,23 @@ function taoUnit(id: number, phe: 0 | 1, cho: number, su: LoiSetup): LoiUnit {
     nga: false,
     ...(d?.bo4 ? { bo4: true } : {}),
     ...(su.glow ? { glow: true } : {}),
+    ...(su.trum ? { trum: true as const } : {}),
   };
 }
 
-/** Dựng trận từ hai đội (mỗi đội tối đa ba người) và thần thú mỗi bên. */
+/**
+ * Dựng trận từ hai đội (mỗi đội tối đa ba người, mỗi đợt của đội máy tối đa ba người) và thần thú mỗi bên. Đợt sau
+ * dựng sẵn, đứng ngoài sân (`ngoai`), để id vẫn bằng chỗ trong mảng. Tầng tốc chiến có giới hạn vòng.
+ */
 export function taoTran(tang: number, ta: LoiSetup[], dich: LoiSetup[], thuTa: { kind: ThanThuId; cap: number } | null = null, thuDich: { kind: ThanThuId; cap: number } | null = null): LoiTran {
   const units: LoiUnit[] = [];
   ta.slice(0, LOI_DAI.doi).forEach((su, i) => units.push(taoUnit(units.length, 0, i, su)));
-  dich.slice(0, LOI_DAI.doi).forEach((su, i) => units.push(taoUnit(units.length, 1, i, su)));
+  const soDot = Math.max(0, ...dich.map((su) => su.dot ?? 0)) + 1;
+  for (let d = 0; d < soDot; d++)
+    dich
+      .filter((su) => (su.dot ?? 0) === d)
+      .slice(0, LOI_DAI.doi)
+      .forEach((su, i) => units.push({ ...taoUnit(units.length, 1, i, su), ...(d ? { dot: d, ngoai: true as const } : {}) }));
   return {
     tang,
     units,
@@ -288,14 +322,24 @@ export function taoTran(tang: number, ta: LoiSetup[], dich: LoiSetup[], thuTa: {
     dang: null,
     kq: null,
     sk: [],
+    ...(kieuTang(tang) === 'toc' ? { vong: LOI_KIEU.toc.vong } : {}),
   };
 }
 
-export const conSong = (b: LoiTran, phe: 0 | 1): LoiUnit[] => b.units.filter((u) => u.phe === phe && !u.nga);
+/** Người đang đứng trên sân: chưa ngã, không còn chờ ngoài sân. */
+const dungSan = (u: LoiUnit): boolean => !u.nga && !u.ngoai;
+export const conSong = (b: LoiTran, phe: 0 | 1): LoiUnit[] => b.units.filter((u) => u.phe === phe && dungSan(u));
+
+/** Giới hạn vòng của trận. */
+export const vongMax = (b: LoiTran): number => b.vong ?? LOI_DAI.vong;
+
+/** Xa luân chiến: số đợt của đội máy, đợt đang đánh (từ 1). */
+export const soDot = (b: LoiTran): number => 1 + Math.max(0, ...b.units.filter((u) => u.phe === 1).map((u) => u.dot ?? 0));
+export const dotNay = (b: LoiTran): number => 1 + Math.max(0, ...b.units.filter((u) => u.phe === 1 && !u.ngoai).map((u) => u.dot ?? 0));
 const doiKia = (phe: 0 | 1): 0 | 1 => (phe === 0 ? 1 : 0);
 
 /** Số vòng đã qua (vòng đang đánh), từ 1. */
-export const vongNay = (b: LoiTran): number => Math.min(LOI_DAI.vong, Math.max(1, Math.ceil(b.tg - 1e-9)));
+export const vongNay = (b: LoiTran): number => Math.min(vongMax(b), Math.max(1, Math.ceil(b.tg - 1e-9)));
 
 /** Tốc đầy thanh lúc này (đang chậm thì bớt). */
 const tocNay = (u: LoiUnit): number => u.toc * (1 - (u.hu.cham?.v ?? 0));
@@ -306,7 +350,7 @@ const tocThu = 1 / LOI_DAI.thuVong;
  * vẽ dải thứ tự; hiệu ứng làm chậm, đẩy lùi về sau sẽ làm lệch.
  */
 export function thuTu(b: LoiTran, n: number): number[] {
-  const ds: { id: number; tb: number; toc: number }[] = b.units.filter((u) => !u.nga).map((u) => ({ id: u.id, tb: u.tb, toc: tocNay(u) }));
+  const ds: { id: number; tb: number; toc: number }[] = b.units.filter(dungSan).map((u) => ({ id: u.id, tb: u.tb, toc: tocNay(u) }));
   b.thu.forEach((t, i) => {
     if (t && conSong(b, i as 0 | 1).length) ds.push({ id: -1 - i, tb: t.tb, toc: tocThu });
   });
@@ -338,6 +382,18 @@ function ketThuc(b: LoiTran): boolean {
   const ta = conSong(b, 0).length;
   const dich = conSong(b, 1).length;
   if (ta && dich) return false;
+  // Xa luân chiến: đội máy còn đợt sau thì đợt ấy vào sân, thanh hành động từ đầu; đội ta giữ nguyên.
+  const sau = ta ? b.units.filter((u) => u.phe === 1 && u.ngoai) : [];
+  if (sau.length) {
+    const d = Math.min(...sau.map((u) => u.dot ?? 0));
+    const vao = sau.filter((u) => (u.dot ?? 0) === d);
+    for (const u of vao) {
+      delete u.ngoai;
+      u.tb = 0;
+    }
+    b.sk.push({ t: 'den', ids: vao.map((u) => u.id) });
+    return false;
+  }
   // Hai bên cùng ngã hết (mất máu dần) thì tính thua.
   b.kq = ta && !dich ? 'thang' : 'thua';
   b.dang = null;
@@ -355,8 +411,18 @@ function matMau(b: LoiTran, t: LoiUnit, n: number): number {
     t.hu = {};
     t.phuc = false;
     b.sk.push({ t: 'nga', id: t.id });
-  }
+  } else if (t.trum && !t.gian && t.mau < t.mauMax * LOI_KIEU.trum.nguong) noiGian(b, t);
   return mat;
+}
+
+/** Trùm nổi giận (giai đoạn hai): xóa hiệu ứng xấu, sức đánh thêm, có thêm chiêu Nộ dùng được ngay. */
+function noiGian(b: LoiTran, t: LoiUnit): void {
+  t.gian = true;
+  b.sk.push({ t: 'gian', id: t.id });
+  for (const x of XAU) go(b, t, x);
+  t.danh *= 1 + LOI_KIEU.trum.danh;
+  t.chieu.push('giacNo');
+  t.cd.push(0);
 }
 
 function hoiMau(b: LoiTran, t: LoiUnit, n: number): void {
@@ -574,7 +640,7 @@ export function toiLuot(b: LoiTran): number | null {
   for (;;) {
     if (ketThuc(b)) return null;
     type Ung = { toc: number; lay: () => number; dat: (x: number) => void; id: number };
-    const ds: Ung[] = b.units.filter((u) => !u.nga).map((u) => ({ id: u.id, toc: tocNay(u), lay: () => u.tb, dat: (x) => (u.tb = x) }));
+    const ds: Ung[] = b.units.filter(dungSan).map((u) => ({ id: u.id, toc: tocNay(u), lay: () => u.tb, dat: (x) => (u.tb = x) }));
     b.thu.forEach((t, i) => {
       if (t && conSong(b, i as 0 | 1).length) ds.push({ id: -1 - i, toc: tocThu, lay: () => t.tb, dat: (x) => (t.tb = x) });
     });
@@ -589,7 +655,7 @@ export function toiLuot(b: LoiTran): number | null {
     }
     for (const x of ds) x.dat(Math.min(1, x.lay() + x.toc * dtBest));
     b.tg += dtBest;
-    if (b.tg >= LOI_DAI.vong) {
+    if (b.tg >= vongMax(b)) {
       b.kq = 'thua';
       b.sk.push({ t: 'het', kq: 'thua' });
       return null;
@@ -738,6 +804,17 @@ export function tuDanhHet(b: LoiTran): 'thang' | 'thua' {
 // ---------- Tầng ----------
 
 export const laMoc = (tang: number): boolean => tang % LOI_DAI.moiChuong === 0;
+
+/** Kiểu trận của tầng (`LOI_KIEU`): theo tầng thứ mấy trong mười tầng của chương. */
+export type KieuTang = 'thuong' | 'xaLuan' | 'toc' | 'trum';
+export const KIEU_TANG: KieuTang[] = ['thuong', 'xaLuan', 'toc', 'trum'];
+export function kieuTang(tang: number): KieuTang {
+  if (laMoc(tang)) return 'trum';
+  const i = ((tang - 1) % LOI_DAI.moiChuong) + 1;
+  if (i === LOI_KIEU.xaLuan.i) return 'xaLuan';
+  if (i === LOI_KIEU.toc.i) return 'toc';
+  return 'thuong';
+}
 /** Hệ số máu, sức đánh đội máy thêm theo bậc khó (mỗi tuần qua hết 50 tầng thì lên một bậc). */
 export const heBac = (bac: number): number => 1 + LOI_DAI.bacHe * Math.max(0, Math.min(LOI_DAI.bacMax, bac));
 export const chuongTang = (tang: number): Chapter => Math.min(5, Math.ceil(tang / LOI_DAI.moiChuong)) as Chapter;
@@ -753,16 +830,31 @@ const BONG: Record<Chapter, LoiTuong[]> = {
 const VO_SI: Record<Chapter, LoiLinh[]> = { 1: ['giao', 'cung'], 2: ['giao', 'cung'], 3: ['cung', 'giao'], 4: ['no', 'giao'], 5: ['no', 'cung'] };
 
 /**
- * Đội máy của tầng `tang`. Tầng mốc: tướng giặc xưa (`LOI_MOC`), từ tầng 20 có thú bóng. Tầng thường: bóng các tướng
- * ta của chương ấy trở về trước (bóng tướng dã ngoại chỉ ở tầng 41–50), tầng đầu mỗi chương có võ sĩ đứng thay.
+ * Đội máy của tầng `tang`. Tầng mốc: tướng giặc xưa (`LOI_MOC`), người đứng giữa là trùm, từ tầng 20 có thú bóng. Tầng
+ * thường: bóng các tướng ta của chương ấy trở về trước (bóng tướng dã ngoại chỉ ở tầng 41–50), tầng đầu mỗi chương có
+ * võ sĩ đứng thay. Xa luân chiến: đợt đầu ba võ sĩ, đợt sau là đội thường của tầng. Tốc chiến: đội thường, ít máu hơn,
+ * đánh đau hơn.
  */
 export function doiTang(tang: number, bac = 0): { doi: LoiSetup[]; thu: { kind: ThanThuId; cap: number } | null } {
   const c = chuongTang(tang);
   const he = (LOI_HE[tang - 1] ?? 1) * heBac(bac);
-  if (laMoc(tang)) {
+  const kieu = kieuTang(tang);
+  if (kieu === 'trum') {
     const m = LOI_MOC[c - 1];
-    return { doi: m.doi.map((kind) => ({ kind, he })), thu: m.thu ? { kind: m.thu, cap: Math.round(tang / 2) } : null };
+    return { doi: m.doi.map((kind, i) => ({ kind, he, ...(i === 1 ? { trum: true } : {}) })), thu: m.thu ? { kind: m.thu, cap: Math.round(tang / 2) } : null };
   }
+  const doi = doiThuong(tang, he);
+  if (kieu === 'xaLuan') {
+    const voSi: LoiSetup[] = [0, 1, 2].map((k) => ({ kind: VO_SI[c][k % 2], he }));
+    return { doi: [...voSi, ...doi.map((su) => ({ ...su, dot: 1 }))], thu: null };
+  }
+  if (kieu === 'toc') return { doi: doi.map((su) => ({ ...su, heMau: LOI_KIEU.toc.mau, heDanh: LOI_KIEU.toc.danh })), thu: null };
+  return { doi, thu: null };
+}
+
+/** Đội thường của tầng `tang` (không phải tầng mốc) với hệ số `he`. */
+function doiThuong(tang: number, he: number): LoiSetup[] {
+  const c = chuongTang(tang);
   const i = (tang - 1) % LOI_DAI.moiChuong;
   const pool = BONG[c];
   const soTuong = Math.min(pool.length, c === 1 ? (i < 3 ? 1 : 2) : i < 2 ? 2 : 3);
@@ -771,7 +863,7 @@ export function doiTang(tang: number, bac = 0): { doi: LoiSetup[]; thu: { kind: 
   for (let k = 0; doi.length < LOI_DAI.doi; k++) doi.push({ kind: VO_SI[c][(i + k) % 2], he });
   // Tướng đứng giữa.
   if (soTuong === 1) doi.unshift(doi.pop()!);
-  return { doi, thu: null };
+  return doi;
 }
 
 // ---------- Phần lưu, vào trận, thưởng ----------

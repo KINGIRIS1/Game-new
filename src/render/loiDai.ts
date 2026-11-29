@@ -484,7 +484,17 @@ interface NguoiView {
   thang: number;
   /** Chiều cao người (đỉnh đầu, đã phóng), để đặt thẻ máu và chữ nổi. */
   cao: number;
+  /** Xa luân chiến: đợt sau còn chờ ngoài sân (ẩn). */
+  ngoai?: boolean;
+  /** Đang bước vào sân từ mép: đã đi bao lâu, cả thời lượng, chỗ xuất phát. */
+  vao?: { t: number; dur: number; tu: THREE.Vector3 };
 }
+
+/** Đợt sau bước vào sân: đi bao lâu, xuất phát cách chỗ đứng bao xa (ra phía mép sân). */
+const VAO_DUR = 1.1;
+const VAO_XA = 4.2;
+/** Trùm nổi giận thì to thêm. */
+const GIAN_TO = 1.1;
 
 interface ViecCho {
   luc: number;
@@ -570,7 +580,11 @@ export class LoiDaiCanh {
     for (const v of this.vongMuc) v.visible = false;
     for (const u of b.units) {
       const o = taoNguoi(u.kind, !!u.glow, !!u.bo4);
-      this.them(u.id, u.kind, o, coNguoi(u.kind, o), u.phe, u.cho);
+      this.them(u.id, u.kind, o, coNguoi(u.kind, o) * (u.gian ? GIAN_TO : 1), u.phe, u.cho);
+      if (u.ngoai) {
+        o.visible = false;
+        this.nguoi.get(u.id)!.ngoai = true;
+      }
     }
     b.thu.forEach((t, i) => {
       if (t) this.them(-1 - i, t.kind, makeThanThu(t.kind, dangThu(t.cap)), (SCALE[t.kind] ?? 0.72) * CO * 0.8, i as 0 | 1, null);
@@ -621,6 +635,32 @@ export class LoiDaiCanh {
     this.viec.push({ luc: this.time + luc, lam });
   }
 
+  /** Xa luân chiến: đợt sau hiện ra ở mép sân rồi bước vào chỗ đứng. */
+  private denSan(ids: number[]): void {
+    for (const id of ids) {
+      const v = this.nguoi.get(id);
+      if (!v || !v.ngoai) continue;
+      v.ngoai = false;
+      v.obj.visible = true;
+      const tu = v.nha.clone().setX(v.nha.x + Math.sign(v.nha.x) * VAO_XA);
+      v.vao = { t: 0, dur: VAO_DUR, tu };
+      v.obj.position.copy(tu);
+      this.hu.bui(tu.clone().setY(0.3), { mau: C.fxBui, size: 1.6 });
+    }
+  }
+
+  /** Trùm nổi giận: lóe đỏ, sóng đỏ dưới chân, to thêm. */
+  private noiGian(id: number): void {
+    const v = this.nguoi.get(id);
+    if (!v) return;
+    this.hu.loe(v.obj.position.clone().setY(1.4), { mau: C.fxDo, size: 3.4 });
+    this.hu.soc(v.nha.clone(), { mau: C.fxDo, r: 2.4 });
+    this.hu.tia(v.obj.position.clone().setY(1.2), { mau: C.fxDo, n: 18, toc: 5 });
+    v.obj.scale.multiplyScalar(GIAN_TO);
+    v.cao *= GIAN_TO;
+    v.rung = 0.5;
+  }
+
   /** Hiệu ứng lúc đòn trúng người `v`. */
   private trung(v: NguoiView, mau: number, manh: boolean): void {
     const p = v.obj.position.clone().setY(1.1);
@@ -641,6 +681,8 @@ export class LoiDaiCanh {
     const hoi = sk.filter((e) => e.t === 'hoi').map((e) => e.id);
     const hu = sk.filter((e): e is Extract<LoiSk, { t: 'hu' }> => e.t === 'hu' && e.on);
     const het = sk.find((e): e is Extract<LoiSk, { t: 'het' }> => e.t === 'het');
+    const den = sk.flatMap((e) => (e.t === 'den' ? e.ids : []));
+    const gian = sk.flatMap((e) => (e.t === 'gian' ? [e.id] : []));
     if (!chieu || chieu.t !== 'chieu') {
       // Đầu lượt: mất máu dần, choáng mất lượt.
       for (const id of bi) {
@@ -648,8 +690,10 @@ export class LoiDaiCanh {
         if (v) this.trung(v, C.fxLua, false);
       }
       for (const id of nga) this.nguoi.get(id)!.nga = true;
+      for (const id of gian) this.noiGian(id);
+      if (den.length) this.sau(0.4, () => this.denSan(den));
       if (het) this.kq = het.kq;
-      return { dur: sk.length ? 0.55 : 0, trung: 0 };
+      return { dur: den.length ? 0.5 + VAO_DUR : sk.length ? 0.55 : 0, trung: 0 };
     }
     const a = this.nguoi.get(chieu.ai);
     const c = chieu.chieu;
@@ -711,9 +755,12 @@ export class LoiDaiCanh {
         const v = this.nguoi.get(id);
         if (v) v.nga = true;
       }
+      for (const id of gian) this.noiGian(id);
       if (het) this.kq = het.kq;
     });
-    return { dur, trung };
+    // Đợt sau vào sân khi người cuối của đợt trước vừa ngã.
+    if (den.length) this.sau(trung + 0.45, () => this.denSan(den));
+    return { dur: den.length ? Math.max(dur, trung + 0.55 + VAO_DUR) : dur, trung };
   }
 
   private trungNhe(id: number, mau: number): void {
@@ -729,7 +776,7 @@ export class LoiDaiCanh {
   /** Đang diễn dở một lượt. */
   get dangDien(): boolean {
     if (this.viec.length) return true;
-    for (const v of this.nguoi.values()) if (v.ra) return true;
+    for (const v of this.nguoi.values()) if (v.ra || v.vao) return true;
     return false;
   }
 
@@ -747,6 +794,17 @@ export class LoiDaiCanh {
     for (const [id, v] of this.nguoi) {
       const o = v.obj;
       const t = this.time + id * 0.7;
+      if (v.ngoai) continue;
+      if (v.vao) {
+        const r = v.vao;
+        r.t += dt;
+        const k = Math.min(1, r.t / r.dur);
+        o.position.lerpVectors(r.tu, v.nha, k * k * (3 - 2 * k));
+        o.rotation.y = v.huong;
+        v.pose?.({ act: 'walk', phase: r.t * 12, stride: 0.6, time: t });
+        if (k >= 1) v.vao = undefined;
+        continue;
+      }
       if (v.nga) {
         v.ra = undefined;
         v.ngaTuoi += dt;

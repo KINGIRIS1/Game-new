@@ -7,7 +7,7 @@
 //   lượt, thẻ máu nổi trên đầu từng người, ba nút chiêu, Tự đánh, Tự qua màn, tua nhanh, rời đài, bảng kết quả. Lớp này
 //   chỉ vẽ; nhịp trận do `LoiDau` (`ui/loiDaiTran.ts`) lo.
 
-import { LOI_DAI, LOI_LINH, PHAM_TRAN, SKILL_IDS, THAN_THU_IDS, type SkillId, type Chapter, type LoiGiac, type ThanThuId } from '../game/defs';
+import { LOI_DAI, LOI_KIEU, LOI_LINH, PHAM_TRAN, SKILL_IDS, THAN_THU_IDS, type SkillId, type Chapter, type LoiGiac, type ThanThuId } from '../game/defs';
 import type { GameState } from '../game/game';
 import {
   CHIEU,
@@ -17,17 +17,22 @@ import {
   chieuDuoc,
   chuongTang,
   doiTang,
+  dotNay,
   heBac,
+  kieuTang,
   laLoiTuong,
   laMoc,
   loiDaiMo,
   satTang,
+  soDot,
   tangKe,
   tangMo,
   tangQua,
   tuanCon,
   thuTu,
+  vongMax,
   vongNay,
+  type KieuTang,
   type LoiKind,
   type LoiThuong,
   type LoiTran,
@@ -62,6 +67,14 @@ export function iconLoi(kind: LoiKind): string {
 
 const THU_ICON: Record<ThanThuId, string> = { thuLac: '🕊️', thuNgua: '🐎', thuGa: '🐓', thuRua: '🐢', thuRong: '🐉' };
 
+/** Một câu luật của kiểu tầng (rỗng với tầng thường). */
+export function kieuLuat(k: KieuTang): string {
+  const L = T().kieuLuat;
+  if (k === 'toc') return L.toc(LOI_KIEU.toc.vong);
+  if (k === 'trum') return L.trum(Math.round(LOI_KIEU.trum.nguong * 100), Math.round(LOI_KIEU.trum.danh * 100));
+  return L[k]();
+}
+
 /** Tầng đang xem ở bảng: tầng đã chọn nếu còn hợp lệ, không thì tầng kế phải đánh (hay tầng cao nhất đã qua). */
 export function tangXem(s: GameState, chon: number | null): number {
   const max = Math.min(tangMo(s), tangQua(s) + 1);
@@ -89,7 +102,11 @@ export function loiDaiMapHtml(s: GameState, chon: number | null, now: number): s
   for (let t = 1; t <= LOI_DAI.tang; t++) {
     const cls = t <= qua ? 'qua' : t === qua + 1 && t <= mo ? 'ke' : 'khoa';
     const duoc = t <= mo && t <= qua + 1;
-    cells += `<button class="loi-o ${cls} ${laMoc(t) ? 'moc' : ''} ${t === xem ? 'on' : ''}" data-act="loiTang" data-id="${t}" ${duoc ? '' : 'disabled'} aria-label="${laMoc(t) ? T().tangMoc(t) : T().tang(t)}">${t}</button>`;
+    const k = kieuTang(t);
+    // Tầng mốc có vương miện (CSS); kiểu khác có biểu tượng nhỏ ở góc.
+    const ic = k !== 'thuong' && k !== 'trum' ? `<i class="loi-kieu">${T().kieuIcon[k]}</i>` : '';
+    const ten = `${laMoc(t) ? T().tangMoc(t) : T().tang(t)}${k !== 'thuong' && k !== 'trum' ? ` · ${T().kieu[k]}` : ''}`;
+    cells += `<button class="loi-o ${cls} ${laMoc(t) ? 'moc' : ''} ${t === xem ? 'on' : ''}" data-act="loiTang" data-id="${t}" ${duoc ? '' : 'disabled'} aria-label="${ten}" title="${ten}">${t}${ic}</button>`;
   }
   const bacDong = bac > 0 ? `<p class="loi-bac">🔥 ${T().bac(bac, Math.round((heBac(bac) - 1) * 100))}</p>` : '';
   return `<div class="loi-map"><p class="muted small">${T().daQua(qua, LOI_DAI.tang)} · ${T().lamMoi(conLai(tuanCon(now)))}</p>${bacDong}<div class="loi-luoi">${cells}</div></div>`;
@@ -105,8 +122,16 @@ export function loiDaiHtml(s: GameState, chon: number | null): string {
   const qua = tangQua(s);
   const daQua = tang <= qua;
   const chuong = Math.min(chuongTang(tang), chapterOf(s)) as Chapter;
-  const doiMay = may.doi.map((d) => `<span class="loi-chip dich"><em>${iconLoi(d.kind)}</em>${tenLoi(d.kind, 1)}</span>`).join('') +
-    (may.thu ? `<span class="loi-chip dich"><em>${THU_ICON[may.thu.kind]}</em>${L.thuBong(vi.thanThu.ten[may.thu.kind], may.thu.cap)}</span>` : '');
+  const chip = (d: (typeof may.doi)[number]) => `<span class="loi-chip dich ${d.trum ? 'trum' : ''}"><em>${iconLoi(d.kind)}</em>${tenLoi(d.kind, 1)}${d.trum ? ' 👑' : ''}</span>`;
+  const thuChip = may.thu ? `<span class="loi-chip dich"><em>${THU_ICON[may.thu.kind]}</em>${L.thuBong(vi.thanThu.ten[may.thu.kind], may.thu.cap)}</span>` : '';
+  const soDotMay = 1 + Math.max(0, ...may.doi.map((d) => d.dot ?? 0));
+  // Xa luân chiến: mỗi đợt một hàng.
+  const doiMay =
+    soDotMay > 1
+      ? Array.from({ length: soDotMay }, (_, i) => `<div class="loi-dot"><small>${L.dot(i + 1, soDotMay)}</small>${may.doi.filter((d) => (d.dot ?? 0) === i).map(chip).join('')}</div>`).join('') + thuChip
+      : may.doi.map(chip).join('') + thuChip;
+  const kieu = kieuTang(tang);
+  const kieuDong = kieu !== 'thuong' ? `<p class="loi-kieu-dong"><b>${L.kieuIcon[kieu]} ${L.kieu[kieu]}</b> · ${kieuLuat(kieu)}</p>` : '';
   const pham = vi.trangBi.pham[Math.min(laMoc(tang) ? 3 : 2, PHAM_TRAN[chuong])];
   const thuong = daQua
     ? `<p class="muted small">${L.thuongDa}</p>`
@@ -114,6 +139,7 @@ export function loiDaiHtml(s: GameState, chon: number | null): string {
   const khoa = tangKe(s) === null && qua < LOI_DAI.tang ? `<p class="muted small">🔒 ${L.khoaChuong(chapterOf(s) + 1)}</p>` : '';
   return `<h3>🥁 ${laMoc(tang) ? L.tangMoc(tang) : L.tang(tang)}</h3>
     ${laMoc(tang) ? `<p class="muted">${L.moc[tang / LOI_DAI.moiChuong - 1]}</p>` : `<p class="muted small">${L.intro}</p>`}
+    ${kieuDong}
     <h4>${L.doiMay}</h4><div class="loi-chips">${doiMay}</div>
     ${thuong}
     <div class="da-btns"><button class="btn bronze" data-act="loiVao" data-id="${tang}">${daQua ? L.vaoLai : L.vao}</button></div>
@@ -131,7 +157,7 @@ export function loiKetQuaHtml(b: LoiTran, thuong: LoiThuong | null, sau: number 
     ? thuong
       ? `<p class="loi-ban">👑 ${L.vuaBan}</p><div class="stat"><span>${vi.resources.sat.icon} ${vi.resources.sat.name}</span><b>+${thuong.sat}</b></div>${roiHtml(thuong.roi ?? undefined)}`
       : `<p class="muted">${L.khongThuong}</p>`
-    : `<p class="muted">${b.tg >= LOI_DAI.vong ? `${L.thuaHet}. ` : ''}${L.thuaNote}</p>`;
+    : `<p class="muted">${b.tg >= vongMax(b) ? `${L.thuaHet(vongMax(b))}. ` : ''}${L.thuaNote}</p>`;
   const lk = thanHtml(than);
   const qua = dem > 0 ? `<p class="loi-qua">⏩ ${L.tuQuaDem(sau!)} <b class="loi-dem">${dem}</b>… <button class="btn small ghost" data-act="loiDung">${L.dung}</button></p>` : '';
   const nut =
@@ -213,7 +239,11 @@ export class LoiTranUi {
     this.the.innerHTML = b.units
       .map((u) => `<button class="loi-the-o p${u.phe}" data-act="loiMuc" data-id="${u.id}" title="${tenLoi(u.kind, u.phe)}" aria-label="${tenLoi(u.kind, u.phe)}"><i><u></u></i><span class="hu"></span></button>`)
       .join('');
-    this.the.querySelectorAll<HTMLElement>('.loi-the-o').forEach((el) => this.theEls.set(Number(el.dataset.id), el));
+    this.the.querySelectorAll<HTMLElement>('.loi-the-o').forEach((el) => {
+      const id = Number(el.dataset.id);
+      this.theEls.set(id, el);
+      el.hidden = !!b.units[id].ngoai;
+    });
   }
 
   dong(): void {
@@ -227,7 +257,10 @@ export class LoiTranUi {
     const tt = thuTu(b, 8)
       .map((id, i) => `<span class="loi-tt-o p${pheAi(b, id)} ${i === 0 && b.dang === id ? 'on' : ''}" title="${tenAi(b, id)}">${this.av(b, id)}</span>`)
       .join('');
-    const html = `<b>${laMoc(b.tang) ? `👑 ${L.tang(b.tang)}` : L.tang(b.tang)}</b><span>${L.vong(vongNay(b), LOI_DAI.vong)}</span><div class="loi-tt">${tt}</div>`;
+    const kieu = kieuTang(b.tang);
+    const dot = soDot(b) > 1 ? `<span class="loi-dot-top">${L.dot(dotNay(b), soDot(b))}</span>` : '';
+    const vong = `<span class="${b.vong ? 'loi-gap' : ''}">${b.vong ? `${L.kieuIcon.toc} ` : ''}${L.vong(vongNay(b), vongMax(b))}</span>`;
+    const html = `<b>${laMoc(b.tang) ? `👑 ${L.tang(b.tang)}` : L.tang(b.tang)}${kieu !== 'thuong' && kieu !== 'trum' ? ` · ${L.kieu[kieu]}` : ''}</b>${dot}${vong}<div class="loi-tt">${tt}</div>`;
     if (html !== this.topHtml) {
       this.topHtml = html;
       this.top.innerHTML = html;
@@ -237,11 +270,13 @@ export class LoiTranUi {
   /** Dải trên lúc xếp đội: tầng, số người đã chọn, đội giữ đài. */
   veTopXep(b: LoiTran): void {
     const L = T();
+    // Xa luân chiến: đợt sau mờ đi, cách một vạch.
     const dich = b.units
       .filter((u) => u.phe === 1)
-      .map((u) => `<span class="loi-tt-o p1" title="${tenLoi(u.kind, 1)}">${this.av(b, u.id)}</span>`)
+      .map((u, i, ds) => `${i && (ds[i - 1].dot ?? 0) !== (u.dot ?? 0) ? '<i class="loi-tt-vach"></i>' : ''}<span class="loi-tt-o p1 ${u.ngoai ? 'sau' : ''}" title="${tenLoi(u.kind, 1)}">${this.av(b, u.id)}</span>`)
       .join('') + (b.thu[1] ? `<span class="loi-tt-o p1" title="${vi.thanThu.ten[b.thu[1].kind]}">${this.av(b, -2)}</span>` : '');
-    const html = `<b>${laMoc(b.tang) ? `👑 ${L.tang(b.tang)}` : L.tang(b.tang)}</b><span>${L.doiMay}</span><div class="loi-tt">${dich}</div>`;
+    const kieu = kieuTang(b.tang);
+    const html = `<b>${laMoc(b.tang) ? `👑 ${L.tang(b.tang)}` : L.tang(b.tang)}${kieu !== 'thuong' && kieu !== 'trum' ? ` · ${L.kieuIcon[kieu]} ${L.kieu[kieu]}` : ''}</b><span>${L.doiMay}</span><div class="loi-tt">${dich}</div>`;
     if (html !== this.topHtml) {
       this.topHtml = html;
       this.top.innerHTML = html;
@@ -295,6 +330,7 @@ export class LoiTranUi {
     for (const u of b.units) {
       const el = this.theEls.get(u.id);
       if (!el) continue;
+      el.hidden = !!u.ngoai;
       el.classList.toggle('nga', u.nga);
       el.classList.toggle('muc', muc.includes(u.id));
       el.classList.toggle('luot', b.dang === u.id);

@@ -5136,6 +5136,40 @@ body.man-vao-on #hud > * {
   outline: 2px solid #a3261c;
   outline-offset: 1px;
 }
+/* Kiểu tầng (xa luân chiến, tốc chiến): biểu tượng nhỏ ở góc ô. */
+.loi-kieu {
+  position: absolute;
+  top: -8px;
+  right: -6px;
+  font-size: 10px;
+  line-height: 1;
+  font-style: normal;
+}
+.loi-kieu-dong {
+  margin: 4px 0 8px;
+  padding: 6px 9px;
+  border-radius: 8px;
+  background: #f3e2b5;
+  border: 1px solid #b08a4a;
+  color: #4a2e0c;
+  font-size: 13px;
+}
+.loi-dot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+.loi-dot > small {
+  min-width: 56px;
+  color: #6b4a1c;
+  font-weight: 700;
+}
+.loi-chip.trum {
+  border-color: #ffcf4a;
+  box-shadow: 0 0 6px #ffcf4a88;
+}
 .loi-chips {
   display: flex;
   flex-wrap: wrap;
@@ -5222,6 +5256,28 @@ body.man-vao-on #hud > * {
   transform: scale(1.18);
   border-color: #ffcf4a;
   box-shadow: 0 0 8px #ffcf4a;
+}
+/* Xa luân chiến: đợt sau còn chờ ngoài sân thì mờ, vạch ngăn giữa hai đợt. */
+.loi-tt-o.sau {
+  opacity: 0.55;
+  filter: grayscale(0.5);
+}
+.loi-tt-vach {
+  width: 2px;
+  align-self: stretch;
+  margin: 2px 3px;
+  background: #e0604a;
+  border-radius: 1px;
+  flex: none;
+}
+.loi-dot-top {
+  color: #ffcf4a;
+  font-weight: 700;
+}
+/* Tốc chiến: số vòng giới hạn tô đỏ cho dễ thấy. */
+.loi-gap {
+  color: #ff9a7a;
+  font-weight: 700;
 }
 .loi-the,
 .loi-noi {

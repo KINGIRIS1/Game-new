@@ -3091,6 +3091,20 @@ export const DA_TUONG = { hoi: 0.04, yen: 4, day: 3, tam: 9, max: 3, nghi: [0.4,
  */
 export const LOI_DAI = { tang: 50, moiChuong: 10, doi: 3, vong: 30, don: 4, phuc: 1.6, bo4: 0.15, thuVong: 2.2, sat: [20, 4] as const, satMoc: 3, bacHe: 0.06, bacMax: 10, bacSat: 0.1 };
 
+/**
+ * Kiểu trận Lôi đài xen vào 50 tầng (docs/thiet-ke.md mục Kế hoạch: liên kết tướng, kiểu trận Lôi đài, tướng truyền
+ * thuyết; phần B), theo tầng thứ `i` (1–10) trong mười tầng của mỗi chương:
+ * - `xaLuan` (Xa luân chiến): đội máy hai đợt, đợt 1 là ba võ sĩ, đợt 2 là đội thường của tầng; đợt 1 ngã hết thì đợt 2 vào.
+ * - `toc` (Tốc chiến): phải thắng trong `vong` vòng; đội máy máu nhân `mau`, sức đánh nhân `danh`.
+ * - `trum` (Đánh trùm, tầng mốc): người đứng giữa là trùm; máu dưới `nguong` thì nổi giận: xóa hiệu ứng xấu, sức đánh
+ *   thêm `danh`, có thêm chiêu Nộ (`giacNo`, đánh cả ba).
+ */
+export const LOI_KIEU = {
+  xaLuan: { i: 3 },
+  toc: { i: 8, vong: 8, mau: 0.7, danh: 1.3 },
+  trum: { nguong: 0.5, danh: 0.25 },
+};
+
 /** Lạc tướng trên lôi đài (ở trận thường ông chỉ đánh trống, không có chỉ số). */
 export const LAC_TUONG_LOI: FighterStats = { hp: 520, dmg: 15, range: 1, speed: 1.8, cooldown: 1.0 };
 
@@ -3108,7 +3122,7 @@ export type LoiGiac =
   | 'lucDan' | 'tranBaTien' | 'duongTuHuc' | 'maVien' | 'hoangThao' | 'quachQuy';
 
 /** Chiêu của giặc: chém mạnh một người, quét cả ba, đòn làm choáng, hô quân tăng sức đánh. */
-export type ChieuGiac = 'giacChem' | 'giacQuet' | 'giacChoang' | 'giacHo';
+export type ChieuGiac = 'giacChem' | 'giacQuet' | 'giacChoang' | 'giacHo' | 'giacNo';
 export const LOI_GIAC: Record<LoiGiac, FighterStats & { chieu: ChieuGiac[] }> = {
   daiTuong: { hp: 900, dmg: 20, range: 1, speed: 1.2, cooldown: 1.15, chieu: ['giacChem', 'giacHo'] },
   phoTuong: { hp: 480, dmg: 15, range: 1, speed: 1.2, cooldown: 1.15, chieu: ['giacChem'] },
@@ -3153,14 +3167,16 @@ export const LOI_THU = {
  * có đồ vừa của chương (đúng chương, không thú, bấm Tự đánh) thắng mọi tầng thường và thua tầng mốc; có đồ tốt của
  * chương thì thắng tầng mốc. Mỗi tầng một đội khác nhau nên số không tăng đều: tìm bằng mô phỏng, tầng thường thứ i của
  * chương bằng (62 + 3,7 × i)% ngưỡng thua của người có đồ vừa (66% ở tầng đầu, 95% ở tầng thứ chín), tầng mốc là trung
- * bình nhân của ngưỡng thua đồ vừa và đồ tốt. Bậc khó nhân thêm `1 + LOI_DAI.bacHe × bậc` (`heBac`).
+ * bình nhân của ngưỡng thua đồ vừa và đồ tốt. Ngưỡng tính theo luật của chính kiểu tầng (`LOI_KIEU`); tầng mốc 20–50
+ * còn trên ngưỡng của đồ vừa có liên kết cấp 3 (tầng 10 không được: xem docs). Tìm lại bằng
+ * `node scripts/tim-loi-he.mjs` (chuẩn ở `loiChuan.ts`). Bậc khó nhân thêm `1 + LOI_DAI.bacHe × bậc` (`heBac`).
  */
 export const LOI_HE: number[] = [
-  1.73, 1.01, 1.93, 1.12, 1.18, 1.23, 1.28, 1.34, 1.39, 1.6,
-  1.02, 0.79, 0.88, 1, 0.97, 1.02, 1.14, 1.11, 1.15, 1.57,
-  1.04, 1.12, 1.15, 1.08, 1.1, 1.35, 1.39, 1.29, 1.31, 1.72,
-  1.25, 1.27, 1.32, 1.3, 1.26, 1.38, 1.37, 1.66, 1.61, 1.44,
-  1.31, 1.32, 1.18, 1.06, 1.34, 1.49, 1.41, 1, 1.11, 1.46,
+  1.73, 1.01, 1.08, 1.12, 1.18, 1.23, 1.28, 1.22, 1.39, 1.54,
+  1.02, 0.79, 0.82, 1, 0.97, 1.02, 1.14, 1.06, 1.15, 1.55,
+  1.04, 1.12, 1.18, 1.08, 1.1, 1.35, 1.39, 1.47, 1.31, 1.69,
+  1.25, 1.27, 1.18, 1.3, 1.26, 1.38, 1.37, 1.85, 1.61, 1.35,
+  1.31, 1.32, 1.05, 1.06, 1.34, 1.49, 1.41, 1.12, 1.11, 1.44,
 ];
 
 /**
