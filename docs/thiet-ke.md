@@ -4532,7 +4532,12 @@ Tầng thứ i trong 10 tầng của mỗi chương:
 - **Bản lưu**: `GameState.truyenThuyet` tùy chọn riêng (`ve`: tướng đã về), có `isTruyenThuyetState`. Không để trong `loiDai` (sai dạng thì cả phần bị bỏ, mất tướng), không suy từ tầng đã qua (tầng làm mới mỗi tuần).
 - **Thử tài**: đội ta lấy n người đầu của đội lưu làm gợi ý, người chơi đổi ở bước xếp đội. Chuẩn: người mạnh nhất của đội chuẩn chương ấy mặc đồ vừa thắng ở mức (62 + 3,7 × 9)% ngưỡng thua. Đánh lại trong tuần chỉ có thưởng thường.
 - **Mỗi tướng làm đủ như tướng dã ngoại** (danh sách việc theo PR Lý Thường Kiệt): chỉ số, kỹ năng, `SKILLS`, bộ đồ bốn món rơi ở Lôi đài khi tướng đã về (`BO_TT`, `BO_HAI`, `BO_BON`); `HeroKind`, `HERO_KINDS`, `statsOf`, `heroSkills`, `allSkillsOf`, nhánh `useSkill`; `HERO_STATS` ở `trangBi.ts`; `tuongGoc`; `TAM_KY`; `CHIEU_TUONG`; đoạn truyện; dáng có xương ở `heroes.ts` (Lạc Long Quân, Âu Cơ dựng từ `drawLacLongQuan`, `drawAuCo` của tượng Đền Rồng Tiên), kỹ năng ở `battleView.ts`, nặn sẵn, hình tướng, ảnh món, ảnh kỹ năng; `kiemMon` nhận bộ mới nên đóng gói lại `luat.js`.
-- **Đứng chầu (chờ chủ dự án chọn)**: sân Điện đã dùng 16/18 chỗ, chỗ 0 và 12 bị che. PR 4 chụp thử rồi đề xuất nới `DIEN_LOT` hay để Lạc Long Quân, Âu Cơ đứng trước Đền Rồng Tiên.
+- **Đứng ở Đền Rồng Tiên (chủ dự án chọn)**: cả sáu tướng truyền thuyết đứng ở Đền Rồng Tiên, không đứng ở sân Điện; sân Điện giữ nguyên 18 chỗ.
+  - Hai hàng ba người hai bên lối giữa, trên sân lát đá từ bệ tượng tới bọc trăm trứng. Bên hồ (trái, phía tượng Lạc Long Quân): Lạc Long Quân đứng gần tượng mình nhất, rồi Chử Đồng Tử, Tiên Dung. Bên núi (phải, phía tượng Âu Cơ): Âu Cơ đứng gần tượng mình nhất, rồi Thạch Sanh, Lý Ông Trọng.
+  - Hai tượng giữ nguyên (đền vẫn thờ); Lạc Long Quân, Âu Cơ về thì đứng trước bệ tượng của mình.
+  - Thêm ô con `t` vào `DEN_RONG_TIEN_LOT`, né chỗ thầy cúng bên lư hương và người dâng lễ bên bọc trứng; ô con chính xác chọn khi chụp thử ở PR 4 rồi sửa bản vẽ ở `docs/bo-cuc-cong-trinh.md`. `denSlot` ở `denRongTien.ts` như `courtSlot`; World `denSpot` như `courtSpot`, xoay theo hướng đền, đưa vào `syncCourt`. Tướng đứng không cưỡi thú.
+  - Chưa dựng đền (đền mở ở chương 5, Điện 10) hay đền đang cất trong kho thì tướng truyền thuyết không đứng ở kinh đô; vẫn có ở bảng tướng, Lôi đài (đứng chầu trên thềm khi không lên đài), dã ngoại. Đền hư thì tướng vẫn đứng.
+  - Cảnh chụp `den-rong-tien-tuong` (đủ sáu tướng, nhìn như trong game và nhìn gần, cả khi đền xoay).
 
 **Đợt 2: anh hùng đời sau** (chỉ phác, làm kế hoạch riêng khi xong đợt 1): đi cùng dã ngoại map 11–15 như map 6–10 (mỗi map quái, trùm, một tướng về khi hạ trùm lần đầu; `DA_MAP_CUOI` dời ra map 15). Ứng viên: Trần Hưng Đạo (Bạch Đằng 1288, trùm Ô Mã Nhi), Yết Kiêu, Lê Lợi (Chi Lăng, trùm Liễu Thăng), Nguyễn Trãi, Quang Trung (Ngọc Hồi, trùm Tôn Sĩ Nghị), Bùi Thị Xuân. Liên kết dự kiến: Bạch Đằng giang (Ngô Quyền, Trần Hưng Đạo), Bình Ngô (Lê Lợi, Nguyễn Trãi), Tây Sơn (Quang Trung, Bùi Thị Xuân).
 
@@ -4542,7 +4547,7 @@ Tầng thứ i trong 10 tầng của mỗi chương:
 2. **PR 1**: liên kết đợt 0 (luật, giao diện, test).
 3. **PR 2**: xa luân chiến, tốc chiến, trùm hai giai đoạn (tầng i = 3, 8, 10), `LOI_HE` tìm lại cho các tầng ấy, script tìm hệ số.
 4. **PR 3**: hộ giá, thiên thời (tầng i = 5, 6).
-5. **PR 4**: phần chung tướng truyền thuyết (tầng Thử tài, cỡ đội theo tầng, `truyenThuyet`) và trọn Thạch Sanh, liên kết `truYeu`.
+5. **PR 4**: phần chung tướng truyền thuyết (tầng Thử tài, cỡ đội theo tầng, `truyenThuyet`, sáu chỗ đứng ở Đền Rồng Tiên) và trọn Thạch Sanh, liên kết `truYeu`.
 6. **PR 5**: Chử Đồng Tử và Tiên Dung, liên kết `nhatDa`, `mongRong`; `batTu` đủ ba người.
 7. **PR 6**: Lý Ông Trọng, liên kết `khongLo`.
 8. **PR 7**: Âu Cơ.
