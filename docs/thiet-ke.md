@@ -137,7 +137,7 @@ Lúc đầu mỗi cấp Điện chỉ cho phát tới một số khoảnh (lư�
   Phát hết rừng tốn chừng 44 nghìn gạo, 33 nghìn vỏ ốc: chỗ tiêu cho cuối game khi gạo tràn kho. Người chơi mô phỏng chỉ phát khi hết chỗ thoáng và vẫn giữ được phần dành để nâng Điện: tới Điện 8 phát 12 khoảnh (37 khoảnh đất), tiêu chừng 570 gạo, 420 vỏ ốc, chưa tới 1% số chi; nhịp lên Điện gần như không đổi.
 - **Gỗ khi phát rừng**: cây chặt được số gỗ bằng nửa số gạo của giá khoảnh, làm tròn 5, ít nhất 10 (`khoanhWood`; xem mục Kế hoạch: cổng thành, xưởng mộc, làng chài). Giá tăng từng nấc nên khoảnh đầu chỉ được 15 gỗ, khoảnh thứ 49 được 65 gỗ, khoảnh cuối được 1270 gỗ; người chơi mô phỏng tới Điện 8 được chừng 290 gỗ từ phát rừng.
 - **Chạm** vào rừng chưa phát thì mở bảng **Khoảnh rừng**: khoảnh tô vàng; bảng ghi số khoảnh đã mở trên 100, giá, giá khoảnh sau (nấc kế tiếp), nút Phát rừng, hay lý do chưa phát được (chưa sát đất, đang có giặc, thiếu của). Khoảnh ven sông có ghi chú: dựng được bến nhưng mùa lũ dễ ngập.
-- **Hình ảnh**: rừng thưa dần ở bìa đất đã mở; khoảnh phát được (sát đất đã mở) thì cây thưa hơn và có **cọc mốc** tre buộc vải đỏ ở bốn góc.
+- **Hình ảnh**: rừng thưa dần ở bìa đất đã mở; khoảnh phát được (sát đất đã mở) có **cọc mốc** tre buộc vải đỏ. Từ khi làm kinh đô bớt ô vuông (mục Kế hoạch: kinh đô bớt ô vuông, bước 1): bìa rừng lồi lõm theo nhiễu, không thẳng theo mép khoảnh, khoảnh phát được không còn thưa cây riêng cả khoảnh, mỗi khoảnh một cọc mốc ở một ô gần giữa khoảnh thay bốn cọc ở bốn góc.
 - **Rừng nhẹ máy**: rừng có cả nghìn cây nên là phần nặng nhất của cảnh. Mật độ rừng 0,3 (trước 0,7), cây gỗ vẽ ở độ chi tiết 0,5, bụi tre rừng 5–6 thân (trước 9–10), lá tre 3 mặt. Cảnh kinh đô Điện 5 chừng 4 triệu tam giác (trước 10,7 triệu). Lũy tre giữ đủ thân.
 - **Ruộng nhẹ máy**: mỗi ruộng lúa, ruộng nếp có cả trăm khóm lúa nên là công trình nặng nhất. Giữ nguyên số khóm, số lá, số hạt, chỉ bớt mặt: hạt thóc là chóp đôi năm cạnh nhọn hai đầu (10 mặt, trước là cầu 20 mặt; nới to hơn một chút cho bông vẫn mẩy), cuống bông ba cạnh, lá và cuống hở hai đầu, mô bùn dưới gốc chóp đôi. Hạt to nhất chừng 3 điểm ảnh khi phóng to hết cỡ nên nhìn gần như y cũ. Ruộng lúa từ cấp 3 chừng 126 → 71 nghìn tam giác (cả viền mực), ruộng nếp 101 → 60 nghìn; kinh đô Điện 8: 3,94 → 3,39 triệu tam giác.
 - Bảng Điện ghi "Khoảnh đất đã mở n/100". Lên cấp Điện không tự mở đất, chỉ báo Điện lên cấp như thường.
@@ -4211,23 +4211,30 @@ Chủ dự án gửi ảnh mẫu kiểu sa bàn (thành trên gò đá nhiều t
 
 6. **Cầu** (đã làm): làm lại ba cấp cho giống ảnh: cầu gỗ dầm to, lan can, trụ đá; cấp 3 thêm mái che đầu cầu. Cả ba cấp là cầu gỗ vồng trên hai dầm to (`makeBridge` ở `render/benKia.ts`): cấp 1 ba vì cọc gỗ, lan can tre; cấp 2 hai trụ đá xếp tầng, lan can gỗ hai thanh; cấp 3 trụ đá có mũi rẽ nước, lan can đỏ núm đồng, mái ngói ở hai đầu cầu. Cầu phao tre cũ chỉ còn ở bãi chiến đánh đồn (`makeCauPhao`, bãi chiến giữ nguyên). Mặt cầu cho người đi (`bridgeDeckY`) cấp nào cũng theo vồng cầu.
 
-## Kế hoạch: kinh đô bớt ô vuông (bản thử bước 3, 4, 5, chờ chủ dự án duyệt)
+## Kế hoạch: kinh đô bớt ô vuông (đã làm cả năm bước; bước 3, 4, 5 chủ dự án đã duyệt, bước 1, 2 chờ duyệt)
 
 Chủ dự án: "map hiện tại dạng ô vuông tạo cảm giác không tự nhiên". Hướng làm: **giữ lưới ô vuông cho luật chơi** (đặt nhà, tìm đường, lũ, mẫu kinh đô, bản lưu không đổi), chỉ đổi cách vẽ để che lưới. Ảnh chụp kinh đô Điện 8 cho thấy năm chỗ lộ ô vuông; đề xuất năm bước:
 
-1. Mép đất mở loang theo nhiễu, rừng thưa dần, cọc mốc chỉ hiện ở khoảnh phát được (chưa làm).
-2. Rừng mọc cụm, có trảng, cây lệch tâm ô (chưa làm).
-3. Mặt đất tô sáng tối mượt (bản thử, đã làm).
-4. Bờ sông lồi lõm: bãi cát, đá, lau sậy trong phạm vi sát bờ; sông vẫn thẳng 7 ô (bản thử, đã làm).
-5. Nền nhà bớt dáng hộp: sân bo góc, cỏ lấn mép, bệ kè thấp đi (bản thử, đã làm; đụng quyết định cũ về bệ kè ở mục địa hình diorama 6c nên chờ duyệt riêng).
+1. Mép đất mở loang theo nhiễu, rừng thưa dần, cọc mốc gọn (đã làm, chờ duyệt).
+2. Rừng mọc cụm, có trảng, cây lệch tâm ô (đã làm, chờ duyệt).
+3. Mặt đất tô sáng tối mượt (đã làm, chủ dự án duyệt giữ).
+4. Bờ sông lồi lõm: bãi cát, đá, lau sậy trong phạm vi sát bờ; sông vẫn thẳng 7 ô (đã làm, chủ dự án duyệt giữ).
+5. Nền nhà bớt dáng hộp: sân bo góc, cỏ lấn mép, bệ kè thấp đi (đã làm, chủ dự án duyệt giữ, kể cả hạ bệ kè so với mục địa hình diorama 6c).
 
-Chủ dự án chọn thử bước 3, 4, 5. Cả ba chỉ đổi hình vẽ, luật và bản lưu không đổi.
+Chủ dự án chọn thử bước 3, 4, 5, xem ảnh trước và sau rồi chọn giữ cả ba, làm tiếp bước 1, 2. Cả năm bước chỉ đổi hình vẽ, luật và bản lưu không đổi.
 
 - **Bước 3, màu nền** (`nenDat.ts`, `blendColor`): nguyên nhân mảng vuông không phải cách tô (nền dùng chất liệu Lambert, không phải tô hoạt hình) mà là màu riêng từng ô: mỗi ô một màu theo bậc đất (`offsetHSL` theo bậc ở `world.ts`), đất mở và rừng khác bảng màu, đổi màu đúng ở mép ô. Nay màu mỗi đỉnh pha song tuyến từ màu bốn ô có tâm quanh đỉnh ấy (bỏ ô sông), điểm lấy màu xê dịch theo nhiễu tối đa `MAU_LECH` 0,45 ô, nên ranh màu loang và lượn, không thẳng theo mép ô. Ranh đất mở với rừng cũng loang theo (một phần bước 1 về màu; cây rừng vẫn cắt theo khoảnh). Vách kè giữ màu riêng như cũ.
 - **Bước 4, bãi bờ sông** (`baiBo.ts`, World `syncBaiBo`): dưới chân kè bờ sông thêm bãi cát, bãi bùn nhô ra sông tới `RONG` 0,7 ô, thành từng doi theo nhiễu (dưới ngưỡng `NGUONG` thì không có bãi, giữa là quãng kè trơn), mép bãi lượn; đá lô nhô ở mép bãi và dưới nước nông sát kè; khóm lau sậy (mẫu `reedTemplates` của bãi chiến, phóng 0,4–0,58) trên bãi rộng và chỗ nước nông. Chừa bến, làng chài, bến thuyền khơi, đầu cầu và một ô quanh (`BAI_BO_CHAN`), bãi mờ dần trong `MO_DAN` 1,4 ô quanh đó; gần biển (`bienDo` > −4) không thêm bãi vì đã có bãi cát biển. Dựng lại khi bến, cầu đổi chỗ. Một lưới cho bãi và đá (chất liệu đất), lau sậy một lô bản sao (BatchedMesh khi máy có). Thuyền giặc, thủy quái đi ba ô sát bờ vẫn nổi trên nước (bãi sát mặt nước).
 - **Bước 5, nền nhà**: sân công trình (`yard` ở `congTrinh/chung.ts`, mười chín loại vẽ trên móng mới) đổi từ tấm vuông có bờ đá kê bốn cạnh thành sân đất nện bo góc (bán kính chừng 0,16 cạnh móng, tối đa 0,6 ô), mép lõm so le tới 0,2 ô theo nhiễu mượt, vài viên đá kê và khóm cỏ rải ở mép (mỗi loại một dáng cố định theo hạt giống). Viền cỏ quanh móng (`VIEN_MONG`) vẫn chừa nên hai nhà sát nhau vẫn rõ ranh. Bệ kè quanh móng đắp cao (`BE_NEN` ở `world.ts`) thấp đi: đắp một bậc chừng 0,18 (trước 0,35), tối đa 0,35 (trước 0,7); bậc tam cấp vẫn đi từ mặt móng xuống tới đất. Ruộng có bờ đá riêng (không dùng `yard`) nên chưa đổi. Ảnh công trình của bảng Xây dựng vẽ lại (`anh-cong-trinh.mjs`).
+- **Bước 1, 2, rừng mọc tự nhiên** (`rungTuNhien.ts`; World `rebuildForest`, `buildFarForest`, `outerForest`): cây vẫn chỉ mọc trên ô rừng (chưa mở), số cây trung bình như cũ, chỉ đổi chỗ mọc, cỡ, loại.
+  - Lùm và trảng (`matDo`): mật độ nhân hệ số theo nhiễu thấp tần (mắt lưới 6 ô), từ 0,2 ở trảng tới 2 ở lùm dày, trung bình 1. Chừng một phần ba diện tích là trảng thưa.
+  - Tre mọc thành khóm (`tiLeTre`, trung bình 35% như cũ); cây gỗ theo vùng (`mauCay`): vùng gỗ lớn, tùng xen vùng đa, cau, tỉ lệ chung như cũ.
+  - Cỡ cây 0,7–1,4 (trước 0,86–1,18): giữa lùm dày to, ra bìa nhỏ dần; cây lệch tâm ô tới 0,38 ô (ô sát đất mở 0,2 cho khỏi chìa tán sang nhà).
+  - Bìa rừng (`bia`, `khoangCach`): rừng thưa dần theo khoảng cách (đi tám hướng, tối đa `BIA_XA` 4 ô) tới đất trống (bên này: đất đã mở và sông; bên kia: sông, đất đã mở, khoảnh phát trống), khoảng cách xê dịch theo nhiễu nên chỗ cây mọc sát mép, chỗ trảng ăn vào rừng chừng hai ô. Mật độ trung bình ô sát đất trống chừng 27% rừng sâu, ô thứ hai 69% (trước 38% ô sát, 69% cả khoảnh phát được). Bìa thưa có cây non, bụi tre thấp (cỡ 0,42–0,62).
+  - Khoảnh phát được không còn thưa cây cả khoảnh (thành khối vuông thưa), không còn bốn cọc mốc ở bốn góc (thành hàng như kẻ lưới); mỗi khoảnh một cọc mốc ở một ô gần giữa khoảnh, lệch theo hạt giống. Chạm rừng vẫn mở bảng Khoảnh rừng, khoảnh tô vàng như cũ.
+  - Rừng bên kia sông thưa dần ra sông theo bìa lồi lõm (thay dải thưa ba ô thẳng dọc sông); rừng ngoài lưới cũng mọc lùm, khóm tre.
 - **Đo** (máy cloud vẽ bằng phần mềm, cảnh Điện 8): lệnh vẽ không đổi (989), tam giác +4% (dưới mức 15% của địa hình diorama).
-- **Test**: `nenDat.test.ts` (màu đỉnh liền, ranh màu loang và không thẳng theo mép ô), `baiBo.test.ts` (bãi chỉ nhô ra sông không quá `RONG`, sát mặt nước, mặt quay lên; có quãng có bãi, có quãng trơn; chừa chỗ bến; dựng lại ra y hệt).
+- **Test**: `nenDat.test.ts` (màu đỉnh liền, ranh màu loang và không thẳng theo mép ô), `baiBo.test.ts` (bãi chỉ nhô ra sông không quá `RONG`, sát mặt nước, mặt quay lên; có quãng có bãi, có quãng trơn; chừa chỗ bến; dựng lại ra y hệt), `rungTuNhien.test.ts` (mật độ, tre, loại cây trung bình như cũ mà có lùm, trảng, khóm; bìa thưa dần và lồi lõm; khoảng cách; cây trong ô, dựng lại y hệt, đủ số cây, bìa có cây non).
 
 ## Kế hoạch: Lôi đài Phong Châu, tướng đấu theo lượt (chủ dự án đã duyệt "làm tất cả", đã làm)
 

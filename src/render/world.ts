@@ -12,9 +12,9 @@ import { doanhCount, gateToward, generals, heroPost, tuongJoined } from '../game
 import { nuTuongList } from '../game/nuTuong';
 import { dienLevel, occupancy, stairWall, upcomingBoats, upgradeCostOf, type Building, type GameState } from '../game/game';
 import { giongLook, type GiongLook } from '../game/giong';
-import { KHOANH_N, khoanhOf, khoanhOrigin, openMask, openStart, openable } from '../game/khoanh';
+import { KHOANH_N, khoanhOrigin, openMask, openStart, openable } from '../game/khoanh';
 import { FAR_PLOTS, benKiaOpen, bridgeEnds, bridgeTo, plotAt, plotOf, plotOrigin, poiAt, poiPlots, type Dat } from '../game/benKia';
-import { DIEN_HOME, FAR_FOREST, FOREST_BAND, GRID, KHOANH, RIVER_END, RIVER_START, baseHeights, farBankOf, inGrid, isNearBank, isRiver, riverDistance, riverFacing, rotAngle, turnLocal } from '../game/map';
+import { DIEN_HOME, FAR_FOREST, FOREST_BAND, GRID, KHOANH, RIVER_END, RIVER_START, baseHeights, farBankOf, inGrid, isNearBank, isRiver, riverFacing, rotAngle, turnLocal } from '../game/map';
 import { BAI_CAT, BIEN_DIEN, CUA_BIEN, QUAN_DAO, RIVER_MID, benDock, bienDo, daoBen, donDaoCong, donDaoHuong, isSea, quanDao, riverOf, seaIndex, seaRoute, warRoute, type QuanDao, type QuanDaoId, type SeaRoute } from '../game/bien';
 import { DAO_IDS, baoDao, benOf, giuBien, tripMs } from '../game/dao';
 import { armySpace } from '../game/doanhTrai';
@@ -99,6 +99,7 @@ import { keKieu, keTexture } from './ke';
 import { buildNuiPhong, type NuiPhong } from './nuiPhong';
 import { buildBaiBo, disposeBaiBo } from './baiBo';
 import { buildGhenh } from './ghenh';
+import { BIA_XA, cayO, khoangCach } from './rungTuNhien';
 import type { Poser } from './rig';
 import { ShapeBuilder, disposeInstances, disposeModel, seeded } from './shapes';
 import { ToonModel, inkThin, outlineOf, toon } from './toon';
@@ -1038,7 +1039,6 @@ export class World {
   private outerForest(edge: number[]): THREE.Object3D {
     const near: TreeSpot[] = [];
     const far: TreeSpot[] = [];
-    const rand = seeded(7);
     for (let x = -10; x < GRID + 10; x++) {
       for (let z = -10; z < GRID + 10; z++) {
         if (x >= 0 && z >= 0 && x < GRID && z < GRID) continue;
@@ -1047,13 +1047,11 @@ export class World {
         const ez = Math.min(Math.max(z, 0), GRID - 1);
         if (isRiver(ex, ez)) continue;
         const farSide = farBankOf(ex, ez) !== null;
-        const r = rand();
         const c = bienDo(x + 0.5, z + 0.5);
-        if (c > -2.5 || r > (farSide ? 0.3 : 0.6) * FOREST_DENSITY) continue;
-        const cx = wx(x) + 0.5 + (rand() - 0.5) * 0.4;
-        const cz = wz(z) + 0.5 + (rand() - 0.5) * 0.4;
-        const h = Math.min(edge[ez * GRID + ex], Math.max(shoreCap(c), 0));
-        (farSide ? far : near).push({ x: cx, y: topY(h), z: cz, kind: rand() < 0.3 ? 'bamboo' : 'tree', seed: Math.floor(rand() * 1e9) });
+        if (c > -2.5) continue;
+        const h = topY(Math.min(edge[ez * GRID + ex], Math.max(shoreCap(c), 0)));
+        // Rừng sâu, cũng mọc thành lùm xen trảng, tre thành khóm như trong lưới (`rungTuNhien.ts`).
+        (farSide ? far : near).push(...cayO(x, z, { p: (farSide ? 0.3 : 0.6) * FOREST_DENSITY, d: BIA_XA, y: () => h, wx, wz }));
       }
     }
     const group = new THREE.Group();
@@ -2671,8 +2669,9 @@ export class World {
 
 
   /**
-   * Rừng trên mọi ô chưa mở. Ô rừng sát đất đã mở thì thưa cây cho dễ nhìn bìa đất; khoảnh phát được (sát đất đã
-   * mở) thì thưa hơn nữa và cắm cọc mốc buộc vải đỏ ở bốn góc.
+   * Rừng trên mọi ô chưa mở, mọc tự nhiên (`rungTuNhien.ts`): lùm xen trảng, tre thành khóm, bìa rừng thưa dần ra đất mở
+   * và ven sông, lồi lõm theo nhiễu chứ không thẳng theo mép khoảnh. Mỗi khoảnh phát được cắm một cọc mốc buộc vải đỏ
+   * ở một ô gần giữa khoảnh (không cắm bốn góc thành hàng như kẻ lưới).
    */
   private rebuildForest(state: GameState): void {
     if (this.forest) {
@@ -2680,54 +2679,31 @@ export class World {
       disposeInstances(this.forest);
     }
     const mask = openMask(state);
-    const ready = new Set(openable(state));
+    const d = khoangCach(GRID, (x, z) => mask[z * GRID + x] === 1 || isRiver(x, z));
+    const stakes: { x: number; y: number; z: number; seed: number }[] = [];
+    const stakeTiles = new Set<number>();
+    for (const k of openable(state)) {
+      const o = khoanhOrigin(k);
+      const r = seeded(k * 7919 + 17);
+      const tx = o.x + 1 + Math.floor(r() * (KHOANH - 2));
+      const tz = o.z + 1 + Math.floor(r() * (KHOANH - 2));
+      stakeTiles.add(tz * GRID + tx);
+      const px = tx + 0.3 + r() * 0.4;
+      const pz = tz + 0.3 + r() * 0.4;
+      stakes.push({ x: wx(px), y: this.surfaceY(px, pz), z: wz(pz), seed: k * 31 + 7 });
+    }
     const spots: TreeSpot[] = [];
-    const nearOpen = (x: number, z: number) => {
-      for (let dz = -1; dz <= 1; dz++) {
-        for (let dx = -1; dx <= 1; dx++) {
-          const nx = x + dx;
-          const nz = z + dz;
-          if (nx >= 0 && nz >= 0 && nx < GRID && nz < GRID && mask[nz * GRID + nx]) return true;
-        }
-      }
-      return false;
-    };
+    const y = (px: number, pz: number) => this.surfaceY(px, pz);
     for (let x = 0; x < RIVER_START; x++) {
       for (let z = 0; z < RIVER_START; z++) {
-        if (mask[z * GRID + x]) continue;
-        const rand = seeded(x * 73856093 + z * 19349663);
-        const k = khoanhOf(x, z);
-        const density = nearOpen(x, z) ? 0.25 : ready.has(k) ? 0.45 : 0.65;
-        if (rand() > density * FOREST_DENSITY) continue;
-        const cx = wx(x) + 0.5 + (rand() - 0.5) * 0.3;
-        const cz = wz(z) + 0.5 + (rand() - 0.5) * 0.3;
-        spots.push({ x: cx, y: this.groundY(x, z), z: cz, kind: rand() < 0.35 ? 'bamboo' : 'tree', seed: Math.floor(rand() * 1e9) });
+        const i = z * GRID + x;
+        if (mask[i] || stakeTiles.has(i)) continue;
+        spots.push(...cayO(x, z, { p: 0.65 * FOREST_DENSITY, d: d[i], y, wx, wz }));
       }
     }
     const group = new THREE.Group();
     group.add(buildForest(spots, this.forestOptions()));
     setForestLite(group, this.forestLite);
-    // Cọc mốc ở bốn góc mỗi khoảnh phát được (góc chung của hai khoảnh chỉ cắm một cọc).
-    const corners = new Map<number, { x: number; z: number }>();
-    for (const k of ready) {
-      const o = khoanhOrigin(k);
-      for (const [dx, dz] of [
-        [0, 0],
-        [KHOANH, 0],
-        [0, KHOANH],
-        [KHOANH, KHOANH],
-      ]) {
-        const x = o.x + dx;
-        const z = o.z + dz;
-        corners.set(z * (GRID + 1) + x, { x, z });
-      }
-    }
-    const stakes = [...corners.values()].map(({ x, z }) => {
-      // Cọc đứng ở góc ô, lùi vào trong rừng một chút (góc ven sông), cắm đúng mặt nền ở chỗ ấy.
-      const px = x + (x >= RIVER_START ? -0.2 : 0);
-      const pz = z + (z >= RIVER_START ? -0.2 : 0);
-      return { x: wx(px), y: this.surfaceY(px, pz), z: wz(pz), seed: x * 31 + z * 17 };
-    });
     if (stakes.length) group.add(buildStakes(stakes));
     this.forest = group;
     this.scene.add(this.forest);
@@ -2756,19 +2732,20 @@ export class World {
   private buildFarForest(state: GameState, clearing: Set<number>): THREE.Object3D {
     const spots: TreeSpot[] = [];
     const mask = openMask(state);
+    const trong = (x: number, z: number) => {
+      if (farBankOf(x, z) === null || mask[z * GRID + x]) return true;
+      const plot = plotAt(x, z);
+      return plot !== null && clearing.has(plot);
+    };
+    // Bìa rừng thưa dần ra sông và ra khoảnh đã phát trống, lồi lõm như bên này (`rungTuNhien.ts`).
+    const d = khoangCach(GRID, trong);
+    const y = (px: number, pz: number) => this.surfaceY(px, pz);
     for (let x = 0; x < GRID; x++) {
       for (let z = 0; z < GRID; z++) {
-        if (farBankOf(x, z) === null || mask[z * GRID + x]) continue;
+        if (trong(x, z)) continue;
         // Góc đông nam gần biển: bãi cát không có cây.
         if (SHORE[z * GRID + x] < 0 || bienDo(x + 0.5, z + 0.5) > -2.5) continue;
-        const plot = plotAt(x, z);
-        if (plot !== null && clearing.has(plot)) continue;
-        const rand = seeded(x * 73856093 + z * 19349663);
-        const density = riverDistance(x, z) <= 2 ? 0.22 : 0.4;
-        if (rand() > density * FOREST_DENSITY) continue;
-        const cx = wx(x) + 0.5 + (rand() - 0.5) * 0.3;
-        const cz = wz(z) + 0.5 + (rand() - 0.5) * 0.3;
-        spots.push({ x: cx, y: this.groundY(x, z), z: cz, kind: rand() < 0.35 ? 'bamboo' : 'tree', seed: Math.floor(rand() * 1e9) });
+        spots.push(...cayO(x, z, { p: 0.4 * FOREST_DENSITY, d: d[z * GRID + x], y, wx, wz }));
       }
     }
     return shadowless(buildForest(spots, this.forestOptions()));
