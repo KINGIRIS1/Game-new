@@ -234,8 +234,9 @@ export class ChiTay {
     if (nut !== this.nut) {
       this.nut = nut;
       this.veNoi(nut);
-      // Nút nằm ngoài chỗ đang cuộn của bảng thì cuộn tới.
-      nut.scrollIntoView({ block: 'nearest' });
+      // Nút trong bảng cuộn: cuộn cho nút vào giữa khung cuộn, chừa chỗ cho vòng khoanh và khung nói (`nearest` để nút
+      // sát mép, vòng khoanh lòi ra ngoài màn thấp).
+      nut.scrollIntoView({ block: 'center' });
     }
     const r = nut.getBoundingClientRect();
     const pad = 6;
