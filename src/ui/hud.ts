@@ -284,6 +284,7 @@ export type HudAction =
   | { kind: 'setHuongDan'; on: boolean }
   | { kind: 'xemHuongDan'; id: HuongDanId }
   | { kind: 'setBongDo'; on: boolean }
+  | { kind: 'setKhungDong'; on: boolean }
   | { kind: 'setKhung'; khung: KhungChon }
   | { kind: 'copyCode' }
   | { kind: 'saveFile' }
@@ -379,6 +380,8 @@ export interface CaiDatMay {
   bongDo: boolean;
   /** Khung hình mỗi giây (`KHUNG_CHON` ở render/nhipKhung.ts), 0 là theo màn hình. */
   khung: KhungChon;
+  /** Khung đồng thau quanh màn hình và các bảng (ui/khungDong.ts). */
+  khungDong: boolean;
 }
 
 type Sheet =
@@ -952,6 +955,8 @@ export class Hud {
         return this.onAction({ kind: 'xemHuongDan', id: el.dataset.id as HuongDanId });
       case 'setBongDo':
         return this.onAction({ kind: 'setBongDo', on: el.dataset.on === '1' });
+      case 'setKhungDong':
+        return this.onAction({ kind: 'setKhungDong', on: el.dataset.on === '1' });
       case 'setKhung':
         return this.onAction({ kind: 'setKhung', khung: Number(el.dataset.khung) as KhungChon });
       case 'storyNext':
@@ -2360,7 +2365,7 @@ export class Hud {
     return `<p class="muted">${vi.ui.merchantHint} (${secs}s)</p><div class="offers">${rows}</div>`;
   }
 
-  private settingsHtml(state: GameState, { resolution, ngayDem, bongDo, khung }: CaiDatMay): string {
+  private settingsHtml(state: GameState, { resolution, ngayDem, bongDo, khung, khungDong }: CaiDatMay): string {
     const khungBtns = KHUNG_CHON.map(
       (k) => `<button class="btn small ${k === khung ? 'bronze' : 'ghost'}" data-act="setKhung" data-khung="${k}">${vi.ui.khungChon[k]}</button>`,
     ).join('');
@@ -2377,6 +2382,9 @@ export class Hud {
     const bongBtns = ([true, false] as const)
       .map((on) => `<button class="btn small ${on === bongDo ? 'bronze' : 'ghost'}" data-act="setBongDo" data-on="${on ? 1 : 0}">${on ? vi.ui.bongDoOn : vi.ui.bongDoOff}</button>`)
       .join('');
+    const khungDongBtns = ([true, false] as const)
+      .map((on) => `<button class="btn small ${on === khungDong ? 'bronze' : 'ghost'}" data-act="setKhungDong" data-on="${on ? 1 : 0}">${on ? vi.ui.khungDongOn : vi.ui.khungDongOff}</button>`)
+      .join('');
     return `
       <div class="setting-row"><span>${vi.ui.sound}</span>
         <button class="btn small ghost" data-act="toggleMute">${state.settings.muted ? '🔇 ' + vi.ui.off : '🔊 ' + vi.ui.on}</button></div>
@@ -2388,6 +2396,8 @@ export class Hud {
       <p class="muted">${vi.ui.ngayDemHint}</p>
       <div class="setting-row"><span>${vi.ui.bongDo}</span><div class="choices">${bongBtns}</div></div>
       <p class="muted">${vi.ui.bongDoHint}</p>
+      <div class="setting-row"><span>${vi.ui.khungDong}</span><div class="choices">${khungDongBtns}</div></div>
+      <p class="muted">${vi.ui.khungDongHint}</p>
       <div class="setting-row"><span>${vi.huongDan.caiDat}</span><div class="choices">${hdBtns}</div></div>
       <p class="muted">${vi.huongDan.caiDatHint}</p>
       <div class="may-settings">${cloudSettingsHtml(state, this.mayHoi)}</div>
