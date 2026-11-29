@@ -7,6 +7,7 @@ import { LOI_DAI } from './game/defs';
 import { canDanhTang, capNhatTuan, chuongTang, doiLoi, laLoiTuong, loiNay, tuanCua, type LoiKind } from './game/loiDai';
 import { KIEU_CHUONG, taoChau, taoNguoi } from './render/loiDai';
 import { LoiDau } from './ui/loiDaiTran';
+import { apKhung } from './ui/khungDong';
 import { play, setMuted, stopRally, unlockAudio } from './audio/sfx';
 import { skillReady, startFieldBattle, stepField, useSkill, type Battle, type HeroKind, type FighterKind } from './game/battle';
 import { canLen, capNhatDa, chonMap, daMo, datDoi, doiNay, moMap, quaCong, tichTreo, vaoDa, veKinhDo, type DaThuong } from './game/daNgoai';
@@ -193,6 +194,8 @@ const RESOLUTION_KEY = 'thoi-dai-van-lang/resolution';
 const NGAY_DEM_KEY = 'thoi-dai-van-lang/ngay-dem';
 /** Bóng đổ bật hay tắt (máy yếu tắt cho nhẹ), lưu riêng trên từng máy như độ nét. */
 const BONG_DO_KEY = 'thoi-dai-van-lang/bong-do';
+/** Khung đồng thau quanh màn hình và các bảng bật hay tắt (`ui/khungDong.ts`), lưu riêng trên từng máy như độ nét. */
+const KHUNG_DONG_KEY = 'thoi-dai-van-lang/khung-dong';
 /** Khung hình mỗi giây (30, 60 hay theo màn hình: `KHUNG_CHON`), lưu riêng trên từng máy như độ nét. */
 const KHUNG_KEY = 'thoi-dai-van-lang/khung';
 /** Cách kéo đắp tường lần trước (dải thẳng hay khung chữ nhật), lưu riêng trên từng máy. */
@@ -252,6 +255,22 @@ function saveBongDo(on: boolean): void {
     localStorage.setItem(BONG_DO_KEY, on ? 'bat' : 'tat');
   } catch {
     // Không lưu được thì lần sau bóng đổ bật như mặc định.
+  }
+}
+
+function loadKhungDong(): boolean {
+  try {
+    return localStorage.getItem(KHUNG_DONG_KEY) !== 'tat';
+  } catch {
+    return true;
+  }
+}
+
+function saveKhungDong(on: boolean): void {
+  try {
+    localStorage.setItem(KHUNG_DONG_KEY, on ? 'bat' : 'tat');
+  } catch {
+    // Không lưu được thì lần sau khung đồng bật như mặc định.
   }
 }
 
@@ -357,13 +376,16 @@ async function start(): Promise<void> {
   world.setBongDo(loadBongDo());
   /** Giới hạn khung hình mỗi giây (cài đặt Khung hình); vòng lặp khung hỏi `nhipKhung` ở cuối tệp. */
   let khung = loadKhung();
+  /** Khung đồng thau quanh màn hình và các bảng (cài đặt Khung đồng thau). */
+  let khungDong = loadKhungDong();
   /** Mức cài đặt máy này đang dùng, cho bảng Cài đặt. */
-  const caiDat = () => ({ resolution: world.resolution, ngayDem: world.ngayDemOn, bongDo: world.bongDoOn, khung });
+  const caiDat = () => ({ resolution: world.resolution, ngayDem: world.ngayDemOn, bongDo: world.bongDoOn, khung, khungDong });
 
   let mode: Mode = { kind: 'view', selected: null };
   let saveWarned = false;
 
   const hud = new Hud(hudRoot, handle, () => state);
+  apKhung(hudRoot, khungDong);
   const chiTay = new ChiTay(
     document.body,
     () => state,
@@ -2272,6 +2294,13 @@ async function start(): Promise<void> {
         hud.showSettings(state, caiDat());
         return;
 
+      case 'setKhungDong':
+        khungDong = a.on;
+        saveKhungDong(a.on);
+        apKhung(hudRoot, a.on);
+        hud.showSettings(state, caiDat());
+        return;
+
       case 'setKhung':
         khung = a.khung;
         saveKhung(a.khung);
@@ -3496,6 +3525,8 @@ async function start(): Promise<void> {
   // Cho phép kiểm thử tự động đọc trạng thái và tìm vị trí ô trên màn hình.
   (window as unknown as { __debug?: object }).__debug = {
     state: () => state,
+    /** Bật, tắt khung đồng thau ngay (không lưu; ui/khungDong.ts): để chụp so lúc không khung. */
+    khung: (bat: boolean) => apKhung(hudRoot, bat),
     /** Chạy chỉ tay mục `id` ngay (để chụp thử). */
     huongDan: (id: HuongDanId) => moHuongDan(id),
     /** Bấm qua màn hình vào game, như người chơi bấm Chơi tiếp. */
