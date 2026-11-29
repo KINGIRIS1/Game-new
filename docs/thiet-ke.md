@@ -4417,6 +4417,140 @@ Chủ dự án nêu ý: map tổng thể Việt Nam, 34 map theo 34 tỉnh, hìn
 
 Sau bốn PR: map 3D từng tỉnh (dựng theo kiểu map dã ngoại, viền theo hình tỉnh) là kế hoạch riêng.
 
+## Kế hoạch: liên kết tướng, kiểu trận Lôi đài, tướng truyền thuyết (chủ dự án yêu cầu và chọn hướng; đề xuất chi tiết chờ duyệt)
+
+Chủ dự án yêu cầu: lên kế hoạch thêm tướng và hệ thống liên kết giữa các tướng, cho thêm hiệu quả trong trận, trong phó bản, trong tháp (Lôi đài Phong Châu); thêm kiểu trận trong tháp. Như các kế hoạch trước, mọi con số được chỉnh ±20% theo test; làm xong phần nào thì ghi số cuối cùng của phần ấy.
+
+**Hiện trạng** (khảo sát code):
+- 12 tướng: 7 tướng truyện (`TUONG_IDS`, kể cả Lạc tướng) và 5 tướng dã ngoại (`TUONG_DA_IDS`). Chỉ dã ngoại (`datDoi`) và Lôi đài (`datDoiLoi`) cho tự chọn đội 3 tướng; phó bản, thử thách, đồn, giữ kinh đô thì tướng cố định theo chương (`heroesFor` ở `son.ts`), cặp duy nhất cùng ra trận là Hai Bà.
+- Chưa có liên kết nào. Gần nhất là hiệu ứng bộ đồ (`tinhDo`, `BO_HAI`, `BO_BON` ở `trangBi.ts`). Mọi thưởng trong trận do nơi gọi tính từ `GameState` rồi truyền vào trận; chỉ số đồ của tướng đi theo `HeroSetup.trangBi` (`ganDo`), `battle.ts` đọc ở `addHero`, `strike`, `damageFighter`, `useSkill`. Test cân bằng bỏ mọi thưởng bằng cách không truyền (`testkit.ts`).
+- Lôi đài một kiểu trận: 3 đấu 3, hạ hết là thắng, quá 30 vòng là thua; tầng mốc (`laMoc`) là chỗ khác duy nhất. `LOI_HE` tìm bằng tay, chưa có script.
+
+### Đã chốt (chủ dự án chọn)
+
+1. **Tướng mới làm hai đợt, truyền thuyết trước**: đợt 1 sáu tướng truyền thuyết Văn Lang, về qua tầng Thử tài của Lôi đài; đợt 2 anh hùng đời sau, đi cùng dã ngoại map 11–15.
+2. **Ở phó bản, liên kết bật khi bạn liên kết đã thu nạp** (kiểu duyên phận), không phải chọn thêm gì.
+3. **Kiểu trận mới xen vào 50 tầng sẵn có.**
+4. **Liên kết lên 3 cấp theo số trận thắng.**
+
+### A. Liên kết tướng
+
+**Luật bật**
+
+Mỗi liên kết có danh sách người và số người cần có (mặc định đủ cả).
+
+| Nơi | Điều kiện bật | Hiệu quả |
+|---|---|---|
+| Lôi đài, dã ngoại (tự chọn đội) | Đủ số người cần cùng trong đội | Chỉ số; từ cấp 3 thêm chiêu phối hợp |
+| Phó bản, thử thách, đánh đồn, giữ kinh đô (tướng cố định) | Tướng ra trận thuộc liên kết và đủ số người cần đã về (tính cả tướng ra trận) | Chỉ số |
+| Đấu thành, giặc chung, trận đảo | Không bật | Máy chủ đánh lại trận, không biết cấp liên kết; trận đảo không có tướng |
+
+Đội máy ở Lôi đài (bóng tướng) không có liên kết.
+
+**Cấp**: 3 cấp theo điểm thân: cấp 1 từ 0, cấp 2 từ 15, cấp 3 từ 40. Mỗi lần thắng mà liên kết đang bật được +1 thân: phó bản, thử thách, đồn, giữ kinh đô, Lôi đài mỗi trận thắng (kể cả đánh lại); dã ngoại mỗi lần hạ trùm và mỗi 50 quái hạ trên map (treo máy không tính). Thua không mất thân.
+
+**Chỉ số**: mỗi liên kết cộng hai trong sáu chỉ số cho người thuộc liên kết.
+
+| Chỉ số | Cấp 1 | Cấp 2 | Cấp 3 |
+|---|---|---|---|
+| Máu, Sức đánh, Uy lực kỹ năng | +3% | +5% | +8% |
+| Tốc đánh, Giáp, Hồi kỹ năng | +2% | +3% | +5% |
+
+Mỗi tướng tính tối đa 2 liên kết (cấp cao trước); cộng xong vẫn không vượt trần `CHI_SO_TRAN`.
+
+**Chiêu phối hợp từ cấp 3** (chỉ khi các bạn cùng đứng trên sân):
+- Lôi đài, **Hợp kích**: một người ra chiêu riêng thì mỗi người còn đứng của liên kết đánh theo một đòn thường ×0,5 vào cùng địch (chiêu đánh cả đội thì vào địch ít máu nhất); mỗi liên kết tối đa một lần mỗi vòng.
+- Dã ngoại, **Hô ứng**: một người dùng kỹ năng thì người cùng liên kết bớt 2 giây hồi kỹ năng.
+
+**Mười ba liên kết**
+
+| Đợt | Mã | Tên | Người | Cần | Chỉ số |
+|---|---|---|---|---|---|
+| 0 | `chiEm` | Chị em họ Trưng | Trưng Trắc, Trưng Nhị | 2 | Máu, Giáp |
+| 0 | `coLoa` | Vua tôi Cổ Loa | An Dương Vương, Cao Lỗ | 2 | Uy lực, Sức đánh |
+| 0 | `phaAn` | Phá giặc Ân | Lạc tướng, Gióng | 2 | Sức đánh, Tốc đánh |
+| 0 | `batTu` | Tứ bất tử | Sơn Tinh, Gióng, Chử Đồng Tử | 2 | Máu, Hồi kỹ năng |
+| 0 | `anhThu` | Anh thư nước Việt | Trưng Trắc, Trưng Nhị, Bà Triệu | 3 | Sức đánh, Máu |
+| 0 | `haoKiet` | Hào kiệt dựng cờ | Bà Triệu, Triệu Quang Phục, Mai Thúc Loan | 2 | Sức đánh, Hồi kỹ năng |
+| 0 | `songNui` | Sông núi nước Nam | Ngô Quyền, Lý Thường Kiệt | 2 | Giáp, Uy lực |
+| 1 | `rongTien` | Con Rồng cháu Tiên | Lạc Long Quân, Âu Cơ | 2 | Máu, Hồi kỹ năng |
+| 1 | `conLac` | Con Lạc cháu Hồng | Lạc tướng, Lạc Long Quân | 2 | Giáp, Sức đánh |
+| 1 | `nhatDa` | Nhất dạ trạch | Chử Đồng Tử, Tiên Dung | 2 | Uy lực, Hồi kỹ năng |
+| 1 | `mongRong` | Móng rồng Dạ Trạch | Chử Đồng Tử, Triệu Quang Phục | 2 | Sức đánh, Tốc đánh |
+| 1 | `truYeu` | Trừ yêu diệt quái | Thạch Sanh, An Dương Vương | 2 | Sức đánh, Uy lực |
+| 1 | `khongLo` | Tráng sĩ khổng lồ | Lý Ông Trọng, Gióng | 2 | Máu, Sức đánh |
+
+- Đợt 0 dùng được ngay với 12 tướng hiện có; `batTu` bật với Sơn Tinh và Gióng, Chử Đồng Tử về thì đủ ba. Đợt 1 bật khi tướng truyền thuyết về.
+- Lạc tướng không đánh trên bãi (không có trong `HERO_KINDS`), nên `phaAn`, `conLac` chỉ bật ở Lôi đài và ở phó bản (Gióng hay Lạc Long Quân ra trận, bạn đã về).
+- Tứ bất tử trong dân gian có cả Liễu Hạnh; game chưa có Liễu Hạnh nên liên kết ghi ba người.
+
+**Chuẩn cân bằng**: như huân công và nữ tướng, chuẩn mọi màn, thử thách và Lôi đài tính không có liên kết. Chặn trên: đội đồ vừa có 2 liên kết cấp 3 vẫn thua tầng mốc.
+
+**Code (PR 1)**
+- `defs.ts`: `LienKetId`, `LIEN_KET` (người, số người cần, chỉ số), `LIEN_KET_SO` (mức theo cấp, mốc thân, trần 2 liên kết, 50 quái, 2 giây, ×0,5).
+- `lienKet.ts` (mới): `lienKetBat` (liên kết đang bật và cấp theo nơi), `chiSoLienKet` (phần `ChiSo` một tướng được cộng, đã áp trần 2 liên kết), `ganLienKet` (cộng vào `HeroSetup.trangBi`, áp `CHI_SO_TRAN`), `ghiThang`, `capLienKet`, `nhomPhoiHop`.
+- Chỉ số không phải sửa `battle.ts`: chỉ gọi `ganLienKet` ở chỗ dựng trận phía máy khách (`startStage`, `startCamp`, mở trận giữ kinh đô, `moMap`, `tranXem`, `moTran` cộng vào `LoiSetup.do`); không gọi ở `tuongChup`, `defenseOf`, `quanDanh`, `setupGiac`, nên Đấu thành, giặc chung và `luat.js` không đổi; `testkit.ts` không gọi nên chuẩn giữ nguyên.
+- Chiêu phối hợp: Lôi đài `LoiSetup.hop` và việc `hop` trong `LoiSk`; dã ngoại trường tùy chọn `Battle.lien`, không có thì để trống nên trận cũ ra y hệt (`tatDinh.test.ts`).
+- Ghi thân ở `finishStage`, `finishCamp`, `finishRaid`, `xongTran`, `capNhatDa`.
+- Bản lưu: `GameState.lienKet` tùy chọn (`than` mỗi liên kết, `quai` đếm quái dã ngoại), không lên phiên bản lưu; `isLienKetState` sai dạng thì bỏ riêng phần ấy.
+- Giao diện: mục Liên kết ở thẻ Chi tiết chỉ số của bảng tướng (ảnh bán thân các bạn, người chưa về thì mờ; cấp, thân, chỉ số cộng, nơi bật), dòng nguồn chỉ số thêm "Liên kết"; huy hiệu liên kết đang bật ở chỗ chọn đội dã ngoại và bước xếp đội Lôi đài; dòng "Liên kết đang bật" ở bảng xếp quân phó bản; dòng "+1 thân" và báo lên cấp ở bảng kết quả; Lạc hầu báo một lần khi liên kết đầu tiên bật.
+- Test `lienKet.test.ts`: bật đúng theo nơi, trần 2 liên kết, không vượt trần chỉ số, thắng cộng thân, thua và treo máy không cộng, lên cấp đúng mốc, Hợp kích một lần mỗi vòng, Hô ứng bớt đúng 2 giây, Đấu thành và giặc chung không có liên kết, bản lưu sai trường vẫn tải được; chặn trên ở `loiDai.test.ts`.
+
+### B. Kiểu trận Lôi đài xen vào 50 tầng
+
+Tầng thứ i trong 10 tầng của mỗi chương:
+
+| i | Kiểu | Luật |
+|---|---|---|
+| 1, 2, 4, 7 | Thường | Như nay |
+| 3 | **Xa luân chiến** | Đội máy hai đợt, mỗi đợt ba người; đợt 1 ngã hết thì đợt 2 vào. Phe ta giữ nguyên máu, lượt chờ, hiệu ứng |
+| 5 | **Hộ giá** | Phe ta có thêm Lạc hầu mang ấn (dáng `makeWorker('lacHau')` sẵn có): không ra lượt, địch nhắm được, ngã là thua. Máy địch nhắm Lạc hầu trước; phe ta che bằng khiêu khích, khiên, hồi máu |
+| 6 | **Thiên thời** | Đầu mỗi vòng sân đổi theo chương. Ch1 Trống trận: người ít máu nhất mỗi bên +30% thanh hành động. Ch2 Nước dâng: mọi người mất 4% máu tối đa. Ch3 Đêm yêu tinh: vòng lẻ đòn thường yếu 30%. Ch4 Mưa tên: người nhiều máu nhất mỗi bên mất 5% máu. Ch5 Lửa hiệu: ai đang tăng sức đánh được thêm một lượt |
+| 8 | **Tốc chiến** | Phải thắng trong 8 vòng; đội máy ít máu hơn, đánh đau hơn |
+| 9 | **Thử tài** | Tướng truyền thuyết thử sức, số người mỗi bên bằng số tướng truyền thuyết (1 đấu 1 hay 2 đấu 2); thắng lần đầu thì tướng ấy về (phần C). Trước PR 4, tầng 9 vẫn là tầng thường |
+| 10 | **Đánh trùm** (tầng mốc) | Giữ ba tướng giặc như nay; trùm có hai giai đoạn: dưới 50% máu thì nổi giận, xóa hiệu ứng xấu, +25% sức đánh, thêm chiêu Nộ đánh cả ba |
+
+- **Chuẩn độ khó**: mọi kiểu trừ tầng mốc thì đồ vừa thắng, hệ số tầng = (62 + 3,7 × i)% ngưỡng thua của đồ vừa tính theo luật của chính kiểu ấy; tầng mốc giữ trung bình nhân hai ngưỡng (đồ vừa thua, đồ tốt thắng). Thêm `scripts/tim-loi-he.mjs` để tìm lại `LOI_HE` được.
+- **Code**: `KieuTang`, `kieuTang(tang)`, `soNguoi(tang)`; `LoiTran` thêm trường tùy chọn `vong` (giới hạn vòng), `san` (thiên thời), `pha` (trùm sang giai đoạn hai); `LoiUnit` thêm `dot`, `npc`, `ngoai`. Đợt 2 dựng sẵn từ `taoTran`, đứng ngoài sân tới khi vào, để `id` vẫn bằng chỗ trong mảng. `toiLuot` biết lúc qua vòng mới để áp thiên thời; `ketThuc` xét đợt kế, Lạc hầu ngã, hết vòng; `matMau` xét ngưỡng giai đoạn hai; `LoiSk` thêm `vong`, `den`, `pha`; `tuChon` cho Lạc hầu không ra lượt, máy địch nhắm Lạc hầu trước. `LOI_DAI.doi` giữ là cỡ đội lưu, `isLoiDaiState` không đổi.
+- **Giao diện, cảnh**: ô tầng có biểu tượng kiểu ở góc (tầng mốc vẫn vương miện); bảng tầng ghi tên kiểu và một câu luật; dải trên ghi "Đợt 1/2", "Vòng 3/8" hay tên thiên thời; Lạc hầu có thẻ máu, đứng sau hàng ta ở giữa; đợt 2 bước vào từ mép sân; trùm sang giai đoạn hai thì lóe đỏ, to thêm 10%; hiệu ứng thiên thời nhẹ ghép từ `hieuUng.ts`; Tự qua màn dừng ở tầng cần số người khác. Cảnh chụp `loi-dai-xa-luan`, `loi-dai-ho-gia`, `loi-dai-thien-thoi`, `loi-dai-toc`, `loi-dai-trum2`.
+- **Test**: mỗi kiểu đúng luật, tất định (`moTran` bằng `tranXem`), chuẩn độ khó cả 50 tầng theo bảng trên.
+
+### C. Tướng mới
+
+**Đợt 1: sáu tướng truyền thuyết, về khi thắng tầng Thử tài lần đầu**
+
+| Tầng | Tướng | Thử tài | Vai | Kỹ năng ở dã ngoại | Hai chiêu ở Lôi đài |
+|---|---|---|---|---|---|
+| 9 | Thạch Sanh (`thachSanh`) | 1 đấu 1 | Đánh gần, cầm búa | **Đàn thần**: giặc trong 4 ô ngừng đánh 2 giây | Đàn thần (chậm cả ba); Búa diệt chằn tinh (đòn mạnh, gấp đôi vào địch đang choáng hay chậm) |
+| 19 | Chử Đồng Tử (`chuDongTu`), Tiên Dung (`tienDung`) | 2 đấu 2 | Chử Đồng Tử hỗ trợ, Tiên Dung giữ đội | **Gậy thần**: hồi nhiều máu cho người ít máu nhất, dựng dậy tướng đã ngã; **Thành một đêm**: vùng quanh bà, quân ta bên trong chịu ít hơn 30% sát thương | Gậy thần (hồi một người, hay dựng dậy với 30% máu), Nón thần (khiên cả đội); Thành một đêm (khiên cả đội), Bãi Tự Nhiên (xóa hiệu ứng xấu một người, đẩy thanh hành động người ấy) |
+| 29 | Lý Ông Trọng (`lyOngTrong`) | 1 đấu 1 | Đỡ đòn, người khổng lồ | **Uy chấn**: gầm lên, giặc trong 4 ô yếu đòn, bị đẩy lùi | Uy chấn (yếu đòn cả ba); Quật ngã (đòn mạnh, choáng) |
+| 39 | Âu Cơ (`auCo`) | 1 đấu 1 | Hồi máu | **Bọc trăm trứng**: quân ta trong 6 ô hồi 25% máu, gọi 4 nghĩa binh (`nghiaBinh` sẵn có) | Trăm trứng (hồi cả đội); Mẫu nghi (xóa hiệu ứng xấu, khiên một người) |
+| 49 | Lạc Long Quân (`lacLongQuan`) | 1 đấu 1 | Đánh vùng | **Diệt Ngư Tinh**: sóng quét một dải, giặc chậm và bị đẩy lùi, thuyền mất gấp đôi | Sóng thần (đánh cả ba, chậm); Khí rồng (tăng sức đánh cả đội) |
+
+- Không thêm loại hiệu ứng trạng thái nào (vẫn tám loại); "dựng dậy" là tác dụng tức thời như "xóa hiệu ứng xấu".
+- **Đánh ở đâu**: như tướng dã ngoại, đánh ở dã ngoại và Lôi đài; ở phó bản chỉ góp vào liên kết (đã thu nạp là đủ); không ra Đấu thành.
+- **Bản lưu**: `GameState.truyenThuyet` tùy chọn riêng (`ve`: tướng đã về), có `isTruyenThuyetState`. Không để trong `loiDai` (sai dạng thì cả phần bị bỏ, mất tướng), không suy từ tầng đã qua (tầng làm mới mỗi tuần).
+- **Thử tài**: đội ta lấy n người đầu của đội lưu làm gợi ý, người chơi đổi ở bước xếp đội. Chuẩn: người mạnh nhất của đội chuẩn chương ấy mặc đồ vừa thắng ở mức (62 + 3,7 × 9)% ngưỡng thua. Đánh lại trong tuần chỉ có thưởng thường.
+- **Mỗi tướng làm đủ như tướng dã ngoại** (danh sách việc theo PR Lý Thường Kiệt): chỉ số, kỹ năng, `SKILLS`, bộ đồ bốn món rơi ở Lôi đài khi tướng đã về (`BO_TT`, `BO_HAI`, `BO_BON`); `HeroKind`, `HERO_KINDS`, `statsOf`, `heroSkills`, `allSkillsOf`, nhánh `useSkill`; `HERO_STATS` ở `trangBi.ts`; `tuongGoc`; `TAM_KY`; `CHIEU_TUONG`; đoạn truyện; dáng có xương ở `heroes.ts` (Lạc Long Quân, Âu Cơ dựng từ `drawLacLongQuan`, `drawAuCo` của tượng Đền Rồng Tiên), kỹ năng ở `battleView.ts`, nặn sẵn, hình tướng, ảnh món, ảnh kỹ năng; `kiemMon` nhận bộ mới nên đóng gói lại `luat.js`.
+- **Đứng chầu (chờ chủ dự án chọn)**: sân Điện đã dùng 16/18 chỗ, chỗ 0 và 12 bị che. PR 4 chụp thử rồi đề xuất nới `DIEN_LOT` hay để Lạc Long Quân, Âu Cơ đứng trước Đền Rồng Tiên.
+
+**Đợt 2: anh hùng đời sau** (chỉ phác, làm kế hoạch riêng khi xong đợt 1): đi cùng dã ngoại map 11–15 như map 6–10 (mỗi map quái, trùm, một tướng về khi hạ trùm lần đầu; `DA_MAP_CUOI` dời ra map 15). Ứng viên: Trần Hưng Đạo (Bạch Đằng 1288, trùm Ô Mã Nhi), Yết Kiêu, Lê Lợi (Chi Lăng, trùm Liễu Thăng), Nguyễn Trãi, Quang Trung (Ngọc Hồi, trùm Tôn Sĩ Nghị), Bùi Thị Xuân. Liên kết dự kiến: Bạch Đằng giang (Ngô Quyền, Trần Hưng Đạo), Bình Ngô (Lê Lợi, Nguyễn Trãi), Tây Sơn (Quang Trung, Bùi Thị Xuân).
+
+### Thứ tự làm
+
+1. **PR 0**: mục kế hoạch này (PR nháp, chờ duyệt).
+2. **PR 1**: liên kết đợt 0 (luật, giao diện, test).
+3. **PR 2**: xa luân chiến, tốc chiến, trùm hai giai đoạn (tầng i = 3, 8, 10), `LOI_HE` tìm lại cho các tầng ấy, script tìm hệ số.
+4. **PR 3**: hộ giá, thiên thời (tầng i = 5, 6).
+5. **PR 4**: phần chung tướng truyền thuyết (tầng Thử tài, cỡ đội theo tầng, `truyenThuyet`) và trọn Thạch Sanh, liên kết `truYeu`.
+6. **PR 5**: Chử Đồng Tử và Tiên Dung, liên kết `nhatDa`, `mongRong`; `batTu` đủ ba người.
+7. **PR 6**: Lý Ông Trọng, liên kết `khongLo`.
+8. **PR 7**: Âu Cơ.
+9. **PR 8**: Lạc Long Quân, liên kết `rongTien`, `conLac`.
+10. Kế hoạch đợt 2.
+
+Mỗi PR chơi được, có test, chụp kiểm tra; đổi luật thì sửa mục này (ghi số cuối) và `CLAUDE.md`.
+
 ## Nhịp chơi và lưu game
 
 - Nhịp chơi lai: mỗi lần mở game là một phiên ra quyết định ngắn.
@@ -4474,4 +4608,5 @@ Sau bốn PR: map 3D từng tỉnh (dựng theo kiểu map dã ngoại, viền t
 26. **Dã ngoại** (chủ dự án yêu cầu, đã làm; xem Kế hoạch cùng tên): mười map (map 6 Núi Nưa, map 7 Đầm Dạ Trạch, map 8 Núi Vệ, map 9 Bạch Đằng, map 10 sông Như Nguyệt thêm sau) mở kiểu Võ Lâm 2 nối nhau bằng cổng mở theo cấp, mỗi map năm khu quái phân theo cấp và một boss tự đánh; chạm để đi, nút Tự đánh; tự chọn tối đa 3 tướng, chỉ tướng đi; cấp chung cho mọi tướng chỉ có tác dụng trong dã ngoại; treo máy tối đa 8 giờ, không khóa tướng.
 27. **Nhà thuốc nam** (chủ dự án đã duyệt, đã làm; xem Kế hoạch cùng tên): cứu một phần lính ngã sau mỗi trận, chữa dần theo giờ; hai người đi hái thuốc.
 28. **Bản đồ Việt Nam** (chủ dự án đã duyệt, đã làm PR 1: bản đồ 2D, chọn tỉnh, chọn chức; PR 2: máy chủ điểm tỉnh, góp của, bảng thi đua; PR 3: giặc chung; xem Kế hoạch cùng tên): 34 tỉnh ghép thành nước, mỗi người chơi chọn tỉnh và giữ một chức Bồ chính, cùng chống giặc chung, thi đua theo mùa, đưa các tỉnh phía Nam về bằng kết giao.
-29. **Để sau**: nhạc nền.
+29. **Liên kết tướng, kiểu trận Lôi đài, tướng truyền thuyết** (chủ dự án yêu cầu và chọn hướng; đề xuất chi tiết chờ duyệt; xem Kế hoạch cùng tên): mười ba liên kết lên ba cấp theo trận thắng, bật ở Lôi đài, dã ngoại, phó bản và giữ kinh đô; năm kiểu trận mới xen vào 50 tầng Lôi đài (xa luân chiến, hộ giá, thiên thời, tốc chiến, thử tài) và trùm hai giai đoạn; sáu tướng truyền thuyết về qua tầng Thử tài; anh hùng đời sau đi cùng dã ngoại map 11–15 về sau.
+30. **Để sau**: nhạc nền.
