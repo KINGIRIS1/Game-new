@@ -2641,7 +2641,7 @@ export const vi = {
     khungDong: 'Khung đồng thau',
     khungDongOn: 'Bật',
     khungDongOff: 'Tắt',
-    khungDongHint: 'Viền đồng hoa văn trống đồng quanh màn hình và các bảng: mặt trời, đôi hươu, chim Lạc. Chỉ để nhìn. Tắt thì mép màn hình gọn hơn. Lựa chọn này chỉ lưu trên máy này.',
+    khungDongHint: 'Viền đồng hoa văn trống đồng quanh màn hình và các bảng: mặt trời, đôi hươu, chim Lạc, rồng chầu ở mép trên và đầu bảng. Chỉ để nhìn. Tắt thì mép màn hình gọn hơn, các bảng rộng như cũ. Lựa chọn này chỉ lưu trên máy này.',
     on: 'Bật',
     off: 'Tắt',
     backupTitle: 'Sao lưu, chuyển máy',

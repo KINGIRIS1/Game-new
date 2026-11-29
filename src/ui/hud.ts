@@ -149,6 +149,7 @@ import { goLabel, pageCount, pageOf, pickOf, thumbUrl, xayDungHtml, type BuildIt
 import type { MauId } from '../game/mau';
 import { huongDanDaMo, type HuongDanId } from '../game/huongDan';
 import { huongDanBat } from './huongDan';
+import { khungDo, xetRongDau } from './khungDong';
 
 /** Sổ hướng dẫn trong ô Lạc hầu: các mục chỉ tay đã mở, chạm để xem lại. */
 function soHuongDan(s: GameState): string {
@@ -1783,7 +1784,8 @@ export class Hud {
     }
     const html = `<div class="sheet-head"><h2>${title}</h2><button class="close" data-act="closeSheet" aria-label="${vi.ui.close}">✕</button></div>
       <div class="sheet-body">${body}</div>`;
-    if (html !== this.sheetHtml || force) {
+    const veLai = html !== this.sheetHtml || force;
+    if (veLai) {
       // Bảng Xây dựng vẽ lại (đổi mục chọn, đủ tiền...), bảng tướng vẽ lại (chọn món, mặc đồ, hình tướng vừa vẽ xong)
       // thì giữ chỗ đã cuộn.
       const body = this.sheetEl.querySelector('.sheet-body');
@@ -1813,6 +1815,8 @@ export class Hud {
     this.sheetEl.classList.toggle('tg-full', this.sheet.kind === 'tuong' && doMo(state));
     this.sheetEl.classList.add('open');
     this.root.classList.add('sheet-open');
+    // Bảng vừa vẽ lại hay vừa đổi cỡ (thẻ lớp ở trên): tiêu đề dài lấn chỗ rồng đầu bảng thì ẩn rồng.
+    if (veLai || opening) xetRongDau(this.sheetEl.querySelector('.sheet-head'));
     // Thẻ Lạc hầu, danh sách tướng nằm đúng chỗ bảng: mở bảng thì đóng chúng.
     if (this.pop === 'quest' || this.pop === 'heroes') this.pop = null;
     if (opening) this.updateQuest(state);
@@ -1835,11 +1839,14 @@ export class Hud {
    */
   private static buildGrid(noteH = 0): { cols: number; rows: number } {
     // Bảng là ngăn kéo dưới đáy chia ba cột (thẻ nhóm 132px, ảnh lớn, lưới), cao 300px, màn thấp thì chừa dải tài
-    // nguyên phía trên (`.sheet.build` trong style.css); lưới là cột thứ ba, ô rộng chừng 64px.
-    const gridW = (window.innerWidth - 112 - 32 - 132 - 28) / 2.1;
-    const cols = Math.max(3, Math.min(8, Math.floor(gridW / 64)));
+    // nguyên phía trên (`.sheet.build` trong style.css); lưới là cột thứ ba, ô rộng chừng 64px. Bật khung đồng thau
+    // thì bảng đặt giữa hai góc dưới, thấp hơn một chút (`khungDo`, cùng công thức với CSS khối KHUNG ĐỒNG THAU).
+    const kd = document.documentElement.dataset.khung ? khungDo(window.innerHeight) : null;
+    const gridW = (window.innerWidth - (kd ? 2 * kd.le : 112) - 32 - 132 - 28) / 2.1;
+    // Bảng hẹp đi vì khung: ô nhỏ hơn chút (56) cho màn ngoài Fold5 vẫn 4 cột × 2 hàng, khỏi 3 cột × 1 hàng.
+    const cols = Math.max(3, Math.min(8, Math.floor(gridW / (kd ? 56 : 64))));
     const cell = gridW / cols;
-    const room = Math.min(300, window.innerHeight - 78) - 50 - 22 - 42 - noteH;
+    const room = (kd ? kd.bangCao : Math.min(300, window.innerHeight - 78)) - 50 - 22 - 42 - noteH;
     return { cols, rows: Math.max(1, Math.min(4, Math.floor(room / (cell * 0.75 + 22)))) };
   }
 
