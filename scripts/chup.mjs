@@ -756,6 +756,18 @@ d.camera(cx, cz, 2.6);`,
     sau: `d.tocDo(4); const b = d.loiDai(23, true); const t0 = performance.now(); while (performance.now() - t0 < 90000 && !b.sk.some((e) => e.t === 'den')) await new Promise((r) => setTimeout(r, 50));`,
     doi: 700,
   },
+  'loi-dai-ho-gia': {
+    mo: 'Như loi-dai, lên đài tầng 25 (hộ giá): Lạc hầu mang ấn đứng sau đội ta có thẻ máu, Tự đánh, chụp sau 5 giây',
+    truoc: `${LOI_DAI_23}\ns.loiDai.tang = 24;`,
+    sau: `d.tocDo(4); d.loiDai(25, true);`,
+    doi: 5000,
+  },
+  'loi-dai-thien-thoi': {
+    mo: 'Như loi-dai, lên đài tầng 26 (thiên thời chương 3: Đêm yêu tinh), Tự đánh, chụp lúc vòng 2 bắt đầu (báo giữa màn hình)',
+    truoc: `${LOI_DAI_23}\ns.loiDai.tang = 25;`,
+    sau: `d.tocDo(4); const b = d.loiDai(26, true); const t0 = performance.now(); while (performance.now() - t0 < 90000 && !b.sk.some((e) => e.t === 'vong')) await new Promise((r) => setTimeout(r, 50));`,
+    doi: 400,
+  },
   'loi-dai-toc': {
     mo: 'Như loi-dai, lên đài tầng 28 (tốc chiến: thắng trong 8 vòng), Tự đánh, chụp sau 6 giây: dải trên ghi vòng đỏ',
     truoc: `${LOI_DAI_23}\ns.loiDai.tang = 27;`,

@@ -196,6 +196,8 @@ export class LoiDau {
     // Xa luân chiến: báo đợt sau vào sân; trùm nổi giận cũng báo giữa màn hình.
     if (ev.some((e) => e.t === 'den')) this.hen.push({ luc: this.tg + r.trung + 0.45, lam: () => this.ui.bao(`🔁 ${vi.loiDai.denDot}`, 1) });
     if (ev.some((e) => e.t === 'gian')) this.hen.push({ luc: this.tg + r.trung, lam: () => this.ui.bao(`😡 ${vi.loiDai.noiGian}`, 1) });
+    // Thiên thời: báo vòng mới và sân đổi.
+    for (const e of ev) if (e.t === 'vong') this.ui.bao(`${vi.loiDai.sanIcon[e.san]} ${vi.loiDai.sanVong(e.n, vi.loiDai.san[e.san])}`, 0);
     this.hen.push({
       luc: this.tg + r.trung,
       lam: () => {

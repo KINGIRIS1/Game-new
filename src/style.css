@@ -5270,9 +5270,11 @@ body.man-vao-on #hud > * {
   border-radius: 1px;
   flex: none;
 }
-.loi-dot-top {
+.loi-dot-top,
+.loi-san {
   color: #ffcf4a;
   font-weight: 700;
+  white-space: nowrap;
 }
 /* Tốc chiến: số vòng giới hạn tô đỏ cho dễ thấy. */
 .loi-gap {

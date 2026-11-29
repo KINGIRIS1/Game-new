@@ -4576,6 +4576,33 @@ Tầng thứ i trong 10 tầng của mỗi chương:
 - Cảnh (`render/loiDai.ts`): đợt sau ẩn, hiện ở mép sân rồi bước vào chỗ (`denSan`, có bụi). Trùm nổi giận thì lóe đỏ, sóng đỏ dưới chân, tia đỏ, to thêm 10% (`noiGian`).
 - Cảnh chụp: `loi-dai-kieu` (bảng), `loi-dai-xa-luan`, `loi-dai-toc`, `loi-dai-trum2`.
 
+**Đã làm (PR 3: hộ giá, thiên thời)**
+- Hộ giá (tầng thứ 5):
+  - Lạc hầu (`LoiNpc`, `LoiUnit.npc`) là người thứ tư của đội ta, `taoTran` tự thêm ở tầng hộ giá.
+  - Máu bằng 1,6 lần máu trung bình đội ta, giáp 25% (`LOI_KIEU.hoGia`). Thử 0,8 lần, giáp 10% thì hệ số tầng 25, 35, 45 xuống dưới 1, trái chuẩn từ chương 3 đội giữ đài không yếu hơn tướng ta.
+  - Ông không ra lượt (`raLuot`), không làm mục tiêu Cờ lệnh, không bắn theo Lệnh bắn. Chiêu cả đội (hồi máu, khiên) tính cả ông.
+  - Hiệu ứng trên ông bớt lượt và mất máu dần theo vòng (`dauVong`). Đội máy nhắm ông trước (`nham`), trừ khi có người khiêu khích. Ông ngã là thua.
+- Thiên thời (tầng thứ 6): `LoiTran.san` theo chương (`SAN_CHUONG`). Từ vòng 2, đầu mỗi vòng có việc `vong` và sân đổi theo `LOI_KIEU.thienThoi`:
+  - Trống trận: thanh hành động +30%;
+  - Nước dâng: mất 4% máu tối đa;
+  - Đêm yêu tinh: vòng lẻ đòn thường ×0,7, tính ở `don`;
+  - Mưa tên: mất 5% máu tối đa;
+  - Lửa hiệu: tăng sức đánh thêm 1 lượt.
+  `toiLuot` gọi `dauVong` khi qua vòng; ai vừa ngã vì sân thì chọn lại người ra lượt.
+- Hệ số tìm lại:
+
+  | Tầng | 5 | 15 | 25 | 35 | 45 | 6 | 16 | 26 | 36 | 46 |
+  |---|---|---|---|---|---|---|---|---|---|---|
+  | Cũ | 1,18 | 0,97 | 1,10 | 1,26 | 1,34 | 1,23 | 1,02 | 1,35 | 1,38 | 1,49 |
+  | Ngưỡng đồ vừa | 1,45 | 1,23 | 1,33 | 1,50 | 1,73 | 1,40 | 1,22 | 1,59 | 1,64 | 1,77 |
+  | Mới | 1,17 | 0,99 | 1,07 | 1,21 | 1,39 | 1,18 | 1,03 | 1,34 | 1,38 | 1,49 |
+
+- Giao diện, cảnh:
+  - thẻ máu Lạc hầu; dải trên ghi tên thiên thời (`.loi-san`); báo "Vòng 3 · Nước dâng" giữa màn hình; thua vì Lạc hầu ngã thì bảng kết quả ghi rõ;
+  - Lạc hầu (`makeWorker('lacHau')`) đứng sau đội ta, chếch về phía trước, để thẻ máu không chồng thẻ người giữa;
+  - thiên thời có vòng màu giữa sân; Nước dâng có sóng dưới chân mọi người; Đêm yêu tinh lóe tím; Trống trận có vòng dưới chân người được đẩy lượt; Mưa tên có cột trên người trúng; Lửa hiệu có hạt lửa.
+- Cảnh chụp: `loi-dai-ho-gia`, `loi-dai-thien-thoi`.
+
 ### C. Tướng mới
 
 **Đợt 1: sáu tướng truyền thuyết, về khi thắng tầng Thử tài lần đầu**

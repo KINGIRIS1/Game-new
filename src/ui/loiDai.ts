@@ -51,6 +51,7 @@ const T = () => vi.loiDai;
 
 /** Tên người trên sân: tướng ta, bóng tướng (đội máy), võ sĩ, tướng giặc. */
 export function tenLoi(kind: LoiKind, phe: 0 | 1 = 0): string {
+  if (kind === 'lacHau') return T().lacHau;
   if (laLoiTuong(kind)) {
     const ten = kind === 'lacTuong' ? vi.ui.tuongNames[kind] : vi.ui.heroNames[kind];
     return phe ? T().bong(ten) : ten;
@@ -60,6 +61,7 @@ export function tenLoi(kind: LoiKind, phe: 0 | 1 = 0): string {
 }
 
 export function iconLoi(kind: LoiKind): string {
+  if (kind === 'lacHau') return '📜';
   if (laLoiTuong(kind)) return vi.ui.tuongIcons[kind];
   if (kind in LOI_LINH) return vi.units[kind as keyof typeof LOI_LINH].icon;
   return vi.enemyIcons[kind as LoiGiac];
@@ -68,10 +70,11 @@ export function iconLoi(kind: LoiKind): string {
 const THU_ICON: Record<ThanThuId, string> = { thuLac: '🕊️', thuNgua: '🐎', thuGa: '🐓', thuRua: '🐢', thuRong: '🐉' };
 
 /** Một câu luật của kiểu tầng (rỗng với tầng thường). */
-export function kieuLuat(k: KieuTang): string {
+export function kieuLuat(k: KieuTang, chuong = 1): string {
   const L = T().kieuLuat;
   if (k === 'toc') return L.toc(LOI_KIEU.toc.vong);
   if (k === 'trum') return L.trum(Math.round(LOI_KIEU.trum.nguong * 100), Math.round(LOI_KIEU.trum.danh * 100));
+  if (k === 'thienThoi') return L.thienThoi(chuong);
   return L[k]();
 }
 
@@ -131,7 +134,7 @@ export function loiDaiHtml(s: GameState, chon: number | null): string {
       ? Array.from({ length: soDotMay }, (_, i) => `<div class="loi-dot"><small>${L.dot(i + 1, soDotMay)}</small>${may.doi.filter((d) => (d.dot ?? 0) === i).map(chip).join('')}</div>`).join('') + thuChip
       : may.doi.map(chip).join('') + thuChip;
   const kieu = kieuTang(tang);
-  const kieuDong = kieu !== 'thuong' ? `<p class="loi-kieu-dong"><b>${L.kieuIcon[kieu]} ${L.kieu[kieu]}</b> · ${kieuLuat(kieu)}</p>` : '';
+  const kieuDong = kieu !== 'thuong' ? `<p class="loi-kieu-dong"><b>${L.kieuIcon[kieu]} ${L.kieu[kieu]}</b> · ${kieuLuat(kieu, chuongTang(tang))}</p>` : '';
   const pham = vi.trangBi.pham[Math.min(laMoc(tang) ? 3 : 2, PHAM_TRAN[chuong])];
   const thuong = daQua
     ? `<p class="muted small">${L.thuongDa}</p>`
@@ -157,7 +160,7 @@ export function loiKetQuaHtml(b: LoiTran, thuong: LoiThuong | null, sau: number 
     ? thuong
       ? `<p class="loi-ban">👑 ${L.vuaBan}</p><div class="stat"><span>${vi.resources.sat.icon} ${vi.resources.sat.name}</span><b>+${thuong.sat}</b></div>${roiHtml(thuong.roi ?? undefined)}`
       : `<p class="muted">${L.khongThuong}</p>`
-    : `<p class="muted">${b.tg >= vongMax(b) ? `${L.thuaHet(vongMax(b))}. ` : ''}${L.thuaNote}</p>`;
+    : `<p class="muted">${b.units.some((u) => u.npc && u.nga) ? `${L.thuaLacHau}. ` : b.tg >= vongMax(b) ? `${L.thuaHet(vongMax(b))}. ` : ''}${L.thuaNote}</p>`;
   const lk = thanHtml(than);
   const qua = dem > 0 ? `<p class="loi-qua">⏩ ${L.tuQuaDem(sau!)} <b class="loi-dem">${dem}</b>… <button class="btn small ghost" data-act="loiDung">${L.dung}</button></p>` : '';
   const nut =
@@ -259,7 +262,7 @@ export class LoiTranUi {
       .join('');
     const kieu = kieuTang(b.tang);
     const dot = soDot(b) > 1 ? `<span class="loi-dot-top">${L.dot(dotNay(b), soDot(b))}</span>` : '';
-    const vong = `<span class="${b.vong ? 'loi-gap' : ''}">${b.vong ? `${L.kieuIcon.toc} ` : ''}${L.vong(vongNay(b), vongMax(b))}</span>`;
+    const vong = `<span class="${b.vong ? 'loi-gap' : ''}">${b.vong ? `${L.kieuIcon.toc} ` : ''}${L.vong(vongNay(b), vongMax(b))}</span>${b.san ? `<span class="loi-san">${L.sanIcon[b.san]} ${L.san[b.san]}</span>` : ''}`;
     const html = `<b>${laMoc(b.tang) ? `👑 ${L.tang(b.tang)}` : L.tang(b.tang)}${kieu !== 'thuong' && kieu !== 'trum' ? ` · ${L.kieu[kieu]}` : ''}</b>${dot}${vong}<div class="loi-tt">${tt}</div>`;
     if (html !== this.topHtml) {
       this.topHtml = html;

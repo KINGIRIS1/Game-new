@@ -304,13 +304,127 @@ describe('Lôi đài: 50 tầng', () => {
 describe('Lôi đài: kiểu trận', () => {
   const doiTa = (tang: number) => doiChuan(tang, 'tot');
 
-  it('kiểu theo tầng thứ mấy trong chương: 3 xa luân, 8 tốc chiến, 10 đánh trùm, còn lại thường', () => {
+  it('kiểu theo tầng thứ mấy trong chương: 3 xa luân, 5 hộ giá, 6 thiên thời, 8 tốc chiến, 10 đánh trùm, còn lại thường', () => {
     for (let c = 0; c < 5; c++) {
       expect(kieuTang(c * 10 + 3)).toBe('xaLuan');
+      expect(kieuTang(c * 10 + 5)).toBe('hoGia');
+      expect(kieuTang(c * 10 + 6)).toBe('thienThoi');
       expect(kieuTang(c * 10 + 8)).toBe('toc');
       expect(kieuTang(c * 10 + 10)).toBe('trum');
-      for (const i of [1, 2, 4, 5, 6, 7, 9]) expect(kieuTang(c * 10 + i)).toBe('thuong');
+      for (const i of [1, 2, 4, 7, 9]) expect(kieuTang(c * 10 + i)).toBe('thuong');
     }
+  });
+
+  it('hộ giá: Lạc hầu đứng sau đội ta, không ra lượt, giặc nhắm ông trước, ông ngã là thua', () => {
+    const may = doiTang(25);
+    const ta = doiTa(25);
+    const b = taoTran(25, ta, may.doi);
+    const lh = b.units.find((u) => u.npc)!;
+    expect(lh.kind).toBe('lacHau');
+    expect(lh.phe).toBe(0);
+    expect(lh.id).toBe(3);
+    const tb = b.units.slice(0, 3).reduce((n, u) => n + u.mauMax, 0) / 3;
+    expect(lh.mauMax).toBe(Math.round(tb * 1.6));
+    expect(lh.chieu).toEqual([]);
+    // Không có trong thứ tự lượt; đồng đội không chọn ông làm mục tiêu Cờ lệnh; giặc chọn được ông.
+    expect(thuTu(b, 20)).not.toContain(lh.id);
+    const giac = b.units.find((u) => u.phe === 1)!;
+    expect(mucDuoc(b, giac).some((t) => t.id === lh.id)).toBe(true);
+    // Giặc tới lượt thì đánh Lạc hầu.
+    let lan = 0;
+    for (let i = 0; i < 200 && !b.kq && lan < 3; i++) {
+      const ai = toiLuot(b);
+      if (ai === null) break;
+      if (ai >= 0 && b.units[ai].phe === 1) {
+        const c = tuChon(b);
+        if (c.muc !== undefined) {
+          expect(c.muc).toBe(lh.id);
+          lan++;
+        }
+        ra(b, c.chieu, c.muc);
+      } else if (ai < 0) ra(b);
+      else ra(b, 0, mucDuoc(b, b.units[ai])[0].id);
+    }
+    expect(lan).toBe(3);
+    // Lạc hầu ngã là thua dù đội ta còn đứng.
+    const c = taoTran(25, ta, may.doi);
+    c.units[3].mau = 1;
+    for (let i = 0; i < 400 && !c.kq; i++) {
+      const ai = toiLuot(c);
+      if (ai === null) break;
+      if (ai < 0) ra(c);
+      else if (c.units[ai].phe === 1) ra(c, 0, 3);
+      else ra(c, 0, mucDuoc(c, c.units[ai])[0].id);
+    }
+    expect(c.kq).toBe('thua');
+    expect(c.units.slice(0, 3).some((u) => !u.nga)).toBe(true);
+  });
+
+  it('hộ giá: Lạc hầu là người đội ta trên sân (chiêu cả đội tính cả ông), Lệnh bắn không bắt ông bắn', () => {
+    const may = doiTang(35);
+    const b = taoTran(35, [{ kind: 'anDuong' }, { kind: 'caoLo' }], may.doi);
+    const lh = b.units.find((u) => u.npc)!;
+    expect(lh.id).toBe(2);
+    expect(conSong(b, 0).map((u) => u.id)).toEqual([0, 1, 2]);
+    for (let i = 0; i < 50; i++) {
+      const ai = toiLuot(b);
+      if (ai === 1) break;
+      if (ai !== null && ai < 0) ra(b);
+      else if (ai !== null) ra(b, 0, mucDuoc(b, b.units[ai])[0].id);
+    }
+    const caoLo = b.units[1];
+    caoLo.cd[2] = 0;
+    const dich = mucDuoc(b, caoLo)[0];
+    const n = b.sk.length;
+    expect(ra(b, 2, dich.id)).toBe(true);
+    expect(b.sk.slice(n).filter((e) => e.t === 'mat' && e.id === dich.id)).toHaveLength(2);
+  });
+
+  it('thiên thời: đầu mỗi vòng từ vòng 2 sân đổi theo chương', () => {
+    const san = (tang: number) => {
+      const may = doiTang(tang);
+      const b = taoTran(tang, doiTa(tang), may.doi);
+      tuDanhHet(b);
+      return b;
+    };
+    const nuoc = san(16);
+    expect(nuoc.san).toBe('nuoc');
+    const vong = nuoc.sk.filter((e) => e.t === 'vong');
+    expect(vong.length).toBeGreaterThan(0);
+    expect(vong.map((e) => (e.t === 'vong' ? e.n : 0))).toEqual(vong.map((_, i) => i + 2));
+    // Nước dâng: ngay sau việc vòng là các việc mất máu của mọi người đứng trên sân.
+    const i = nuoc.sk.findIndex((e) => e.t === 'vong');
+    expect(nuoc.sk[i + 1].t).toBe('mat');
+    expect(san(6).san).toBe('trong');
+    expect(san(26).san).toBe('dem');
+    expect(san(36).san).toBe('mua');
+    expect(san(46).san).toBe('lua');
+    // Tầng khác không có thiên thời.
+    expect(san(7).san).toBeUndefined();
+  });
+
+  it('thiên thời Đêm yêu tinh: vòng lẻ đòn thường yếu đi 30%', () => {
+    const may = doiTang(26);
+    const dem = taoTran(26, [{ kind: 'giong' }], may.doi);
+    const ngay = taoTran(27, [{ kind: 'giong' }], may.doi);
+    // Cùng một đòn thường đầu trận (vòng 1, lẻ) vào cùng người.
+    for (const b of [dem, ngay]) {
+      for (let i = 0; i < 20; i++) {
+        const ai = toiLuot(b);
+        if (ai === 0) break;
+        if (ai !== null && ai < 0) ra(b);
+        else if (ai !== null) ra(b, 0, 0);
+      }
+    }
+    const mat = (b: typeof dem) => {
+      const n = b.sk.length;
+      ra(b, 0, 1);
+      const e = b.sk.slice(n).find((x) => x.t === 'mat');
+      return e && e.t === 'mat' ? e.n : 0;
+    };
+    const a = mat(dem);
+    const c = mat(ngay);
+    expect(Math.abs(a - c * 0.7)).toBeLessThanOrEqual(1);
   });
 
   it('xa luân chiến: đợt sau đứng ngoài sân tới khi đợt đầu ngã hết, đội ta giữ nguyên máu', () => {

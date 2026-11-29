@@ -3098,9 +3098,17 @@ export const LOI_DAI = { tang: 50, moiChuong: 10, doi: 3, vong: 30, don: 4, phuc
  * - `toc` (Tốc chiến): phải thắng trong `vong` vòng; đội máy máu nhân `mau`, sức đánh nhân `danh`.
  * - `trum` (Đánh trùm, tầng mốc): người đứng giữa là trùm; máu dưới `nguong` thì nổi giận: xóa hiệu ứng xấu, sức đánh
  *   thêm `danh`, có thêm chiêu Nộ (`giacNo`, đánh cả ba).
+ * - `hoGia` (Hộ giá): đội ta có thêm Lạc hầu mang ấn, máu bằng `mau` lần máu trung bình đội ta, giáp `giap`; không ra
+ *   lượt, ngã là thua; đội máy nhắm Lạc hầu trước.
+ * - `thienThoi` (Thiên thời): đầu mỗi vòng (từ vòng 2) sân đổi theo chương: chương 1 Trống trận (người ít máu nhất mỗi
+ *   bên thêm `trong` thanh hành động), chương 2 Nước dâng (mọi người mất `nuoc` máu tối đa), chương 3 Đêm yêu tinh (vòng
+ *   lẻ đòn thường yếu đi `dem`), chương 4 Mưa tên (người nhiều máu nhất mỗi bên mất `mua` máu tối đa), chương 5 Lửa hiệu
+ *   (ai đang tăng sức đánh được thêm `lua` lượt).
  */
 export const LOI_KIEU = {
   xaLuan: { i: 3 },
+  hoGia: { i: 5, mau: 1.6, giap: 0.25 },
+  thienThoi: { i: 6, trong: 0.3, nuoc: 0.04, dem: 0.3, mua: 0.05, lua: 1 },
   toc: { i: 8, vong: 8, mau: 0.7, danh: 1.3 },
   trum: { nguong: 0.5, danh: 0.25 },
 };
@@ -3172,11 +3180,11 @@ export const LOI_THU = {
  * `node scripts/tim-loi-he.mjs` (chuẩn ở `loiChuan.ts`). Bậc khó nhân thêm `1 + LOI_DAI.bacHe × bậc` (`heBac`).
  */
 export const LOI_HE: number[] = [
-  1.73, 1.01, 1.08, 1.12, 1.18, 1.23, 1.28, 1.22, 1.39, 1.54,
-  1.02, 0.79, 0.82, 1, 0.97, 1.02, 1.14, 1.06, 1.15, 1.55,
-  1.04, 1.12, 1.18, 1.08, 1.1, 1.35, 1.39, 1.47, 1.31, 1.69,
-  1.25, 1.27, 1.18, 1.3, 1.26, 1.38, 1.37, 1.85, 1.61, 1.35,
-  1.31, 1.32, 1.05, 1.06, 1.34, 1.49, 1.41, 1.12, 1.11, 1.44,
+  1.73, 1.01, 1.08, 1.12, 1.17, 1.18, 1.28, 1.22, 1.39, 1.54,
+  1.02, 0.79, 0.82, 1, 0.99, 1.03, 1.14, 1.06, 1.15, 1.55,
+  1.04, 1.12, 1.18, 1.08, 1.07, 1.34, 1.39, 1.47, 1.31, 1.69,
+  1.25, 1.27, 1.18, 1.3, 1.21, 1.38, 1.37, 1.85, 1.61, 1.35,
+  1.31, 1.32, 1.05, 1.06, 1.39, 1.49, 1.41, 1.12, 1.11, 1.44,
 ];
 
 /**

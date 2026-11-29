@@ -9,7 +9,8 @@
 import * as THREE from 'three';
 import type { FighterKind } from '../game/battle';
 import type { NuTuongId, ThanThuId } from '../game/defs';
-import { CHIEU, laLoiTuong, type ChieuId, type LoiKind, type LoiSk, type LoiTran, type LoiTuong } from '../game/loiDai';
+import { CHIEU, laLoiTuong, type ChieuId, type LoiKind, type LoiSk, type LoiTran, type LoiTuong, type SanThienThoi } from '../game/loiDai';
+import { makeWorker } from './people';
 import { dangThu } from '../game/thanThu';
 import { SCALE } from './battleView';
 import { isBeast, makeBeast } from './beasts';
@@ -138,6 +139,8 @@ export function taoNguoi(kind: LoiKind, glow = false, anh = false): THREE.Group 
       return makeLyThuongKiet({ anh });
     case 'thuyTinh':
       return makeThuyTinh();
+    case 'lacHau':
+      return makeWorker('lacHau');
   }
   const k = kind as FighterKind;
   return isSoldier(k) ? makeSoldier(k, 0) : isBeast(k) ? makeBeast(k, 0) : isMonster(k) ? makeMonster(k) : makeFighter(k, 0);
@@ -490,6 +493,9 @@ interface NguoiView {
   vao?: { t: number; dur: number; tu: THREE.Vector3 };
 }
 
+/** Màu hiệu ứng thiên thời. */
+const MAU_SAN: Record<SanThienThoi, number> = { trong: C.fxVang, nuoc: C.fxNuoc, dem: C.fxTim, mua: C.fxDo, lua: C.fxLua };
+
 /** Đợt sau bước vào sân: đi bao lâu, xuất phát cách chỗ đứng bao xa (ra phía mép sân). */
 const VAO_DUR = 1.1;
 const VAO_XA = 4.2;
@@ -541,6 +547,8 @@ export class LoiDaiCanh {
   private cho(phe: 0 | 1, cho: number | null): THREE.Vector3 {
     const s = phe === 0 ? -1 : 1;
     if (cho === null) return new THREE.Vector3(s * SAN.thuX, 0, -1.4);
+    // Hộ giá: Lạc hầu đứng sau hàng ta, ở giữa.
+    if (cho >= 3) return new THREE.Vector3(s * (SAN.doiX + 2.0), 0, 3.0);
     return new THREE.Vector3(s * (SAN.doiX - (cho === 1 ? 0.9 : 0)), 0, (cho - 1) * SAN.gian + 1.0);
   }
 
@@ -649,6 +657,21 @@ export class LoiDaiCanh {
     }
   }
 
+  /** Thiên thời đầu vòng: hiệu ứng nhẹ giữa sân và trên người được, mất theo sân. */
+  private thienThoi(san: SanThienThoi, sk: LoiSk[]): void {
+    const mau = MAU_SAN[san] ?? C.fxVang;
+    this.hu.vong(new THREE.Vector3(0, 0, 0.5), { mau, r: SAN.trong + 0.6, life: 1.1 });
+    if (san === 'nuoc') for (const v of this.nguoi.values()) if (!v.nga && !v.ngoai && v.obj.visible) this.hu.soc(v.nha.clone(), { mau, r: 1.1 });
+    if (san === 'dem') this.hu.loe(new THREE.Vector3(0, 2.5, 0.5), { mau, size: 6 });
+    for (const e of sk) {
+      const v = e.t === 'day' || e.t === 'mat' ? this.nguoi.get(e.id) : undefined;
+      if (!v) continue;
+      if (san === 'trong' && e.t === 'day') this.hu.vong(v.nha.clone(), { mau, r: 1.2, life: 0.9 });
+      if (san === 'mua' && e.t === 'mat') this.hu.cot(v.obj.position.clone(), { mau, r: 0.45, h: 4 });
+    }
+    if (san === 'lua') for (const v of this.nguoi.values()) if (!v.nga && !v.ngoai) this.hu.hat(v.nha.clone(), { mau, n: 6, r: 0.6, h: 1.8 });
+  }
+
   /** Trùm nổi giận: lóe đỏ, sóng đỏ dưới chân, to thêm. */
   private noiGian(id: number): void {
     const v = this.nguoi.get(id);
@@ -683,17 +706,19 @@ export class LoiDaiCanh {
     const het = sk.find((e): e is Extract<LoiSk, { t: 'het' }> => e.t === 'het');
     const den = sk.flatMap((e) => (e.t === 'den' ? e.ids : []));
     const gian = sk.flatMap((e) => (e.t === 'gian' ? [e.id] : []));
+    const vong = sk.find((e): e is Extract<LoiSk, { t: 'vong' }> => e.t === 'vong');
     if (!chieu || chieu.t !== 'chieu') {
-      // Đầu lượt: mất máu dần, choáng mất lượt.
+      // Đầu lượt: mất máu dần, choáng mất lượt. Đầu vòng thiên thời: sân đổi.
+      if (vong) this.thienThoi(vong.san, sk);
       for (const id of bi) {
         const v = this.nguoi.get(id);
-        if (v) this.trung(v, C.fxLua, false);
+        if (v) this.trung(v, vong ? (MAU_SAN[vong.san] ?? C.fxLua) : C.fxLua, false);
       }
       for (const id of nga) this.nguoi.get(id)!.nga = true;
       for (const id of gian) this.noiGian(id);
       if (den.length) this.sau(0.4, () => this.denSan(den));
       if (het) this.kq = het.kq;
-      return { dur: den.length ? 0.5 + VAO_DUR : sk.length ? 0.55 : 0, trung: 0 };
+      return { dur: den.length ? 0.5 + VAO_DUR : vong ? 0.8 : sk.length ? 0.55 : 0, trung: 0 };
     }
     const a = this.nguoi.get(chieu.ai);
     const c = chieu.chieu;
