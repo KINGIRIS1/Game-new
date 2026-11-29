@@ -1,5 +1,6 @@
 // Canh hướng dẫn chỉ tay: mục tới lúc theo tính năng mở, mỗi mục chỉ một lần, bản lưu cũ đã mở sẵn thì đánh dấu im
-// lặng; mọi mục có chữ, mỗi bước có lời, nút của bước khớp một `data-act` có thật ở giao diện.
+// lặng; mọi mục có chữ, mỗi bước có lời, nút của bước khớp một `data-act` có thật ở giao diện, lớp CSS của bước là lớp
+// mã giao diện có gắn cho phần tử.
 
 import { describe, expect, it } from 'vitest';
 import { createInitialState, place } from './game';
@@ -64,7 +65,15 @@ describe('hướng dẫn chỉ tay', () => {
   it('mọi mục có tên, mỗi bước một lời, nút khớp data-act có thật', () => {
     const ids = HUONG_DAN.map((h) => h.id);
     expect(new Set(ids).size).toBe(ids.length);
-    const ui = Object.values(import.meta.glob<string>('../ui/*.ts', { query: '?raw', import: 'default', eager: true })).join('\n');
+    // Mã giao diện dựng nút: bỏ chính tệp khai báo bước (chuỗi bộ chọn nằm ở đó, khớp đâu cũng tự thỏa) và tệp test.
+    const ui = Object.entries(import.meta.glob<string>('../ui/*.ts', { query: '?raw', import: 'default', eager: true }))
+      .filter(([p]) => !p.endsWith('/huongDan.ts') && !p.endsWith('.test.ts'))
+      .map(([, m]) => m)
+      .join('\n');
+    // Lớp CSS mã giao diện gắn cho phần tử: `class="…"` (kể cả có `${…}` xen giữa), `className = '…'`, `classList.add('…')`.
+    const lop = new Set<string>();
+    for (const m of ui.matchAll(/\bclass(?:Name\s*=\s*|=)(["'`])([^"'`]*)/g)) for (const t of m[2].split(/\s+/)) lop.add(t);
+    for (const m of ui.matchAll(/classList\.(?:add|toggle)\((["'`])([\w-]+)\1/g)) lop.add(m[2]);
     const s = createInitialState(0);
     for (const id of ids) {
       expect(vi.huongDan.ten[id], id).toBeTruthy();
@@ -78,7 +87,7 @@ describe('hướng dẫn chỉ tay', () => {
           const co = ui.includes(`data-act="${m[1]}"`) || ui.includes(`'${m[1]}'`);
           expect(co, `${id}: ${m[1]}`).toBe(true);
         }
-        for (const m of sel.matchAll(/\.([a-z][\w-]*)/g)) expect(ui.includes(m[1]), `${id}: .${m[1]}`).toBe(true);
+        for (const m of sel.matchAll(/\.([a-z][\w-]*)/g)) expect(lop.has(m[1]), `${id}: .${m[1]}`).toBe(true);
       }
     }
   });

@@ -44,7 +44,8 @@ export const BUOC: Record<HuongDanId, Buoc[]> = {
     { cho: '[data-act=thuAn]', xem: true },
     { cho: '[data-act=thuChon]', xem: true },
   ],
-  loiDai: [{ cho: '[data-act=goLoiDai]' }, { cho: '.loi-doi', xem: true }, { cho: '[data-act=loiVao]', xem: true }],
+  // Bảng chỉ chọn tầng; đội chọn trên sân, nên chạm Lên đài là xong hướng dẫn, đứng ở bước xếp đội.
+  loiDai: [{ cho: '[data-act=goLoiDai]' }, { cho: '.loi-luoi', xem: true }, { cho: '[data-act=loiVao]' }],
   dauThanh: [
     { cho: '[data-act=goDau]' },
     { cho: '[data-act=dauMode][data-mode=thu]', coThe: true },
@@ -64,6 +65,9 @@ export const BUOC: Record<HuongDanId, Buoc[]> = {
 const CHO_MS = 4000;
 /** Bước `coThe`: chờ chừng này không thấy nút thì sang bước sau. */
 const CHO_CO_THE_MS = 1200;
+/** Khung nói cách vùng khoanh chừng này điểm, cách mép màn ít nhất `LE`. */
+const CACH = 14;
+const LE = 8;
 
 const HD_KEY = 'thoi-dai-van-lang/huong-dan';
 
@@ -171,8 +175,7 @@ export class ChiTay {
   private veLoi(): void {
     this.veNoi(null);
     this.noi.classList.add('giua');
-    this.noi.style.top = '';
-    this.noi.style.bottom = '';
+    Object.assign(this.noi.style, { top: '', bottom: '', left: '', transform: '' });
     this.noi.hidden = false;
   }
 
@@ -244,11 +247,29 @@ export class ChiTay {
     });
     this.lo.hidden = false;
     this.noi.hidden = false;
-    // Nút ở nửa trên màn thì khung nói nằm dưới nút, không thì nằm trên.
     const vh = window.innerHeight;
-    const duoi = r.top + r.height / 2 < vh / 2;
-    this.noi.style.top = duoi ? `${Math.min(r.bottom + 14, vh - this.noi.offsetHeight - 8)}px` : '';
-    this.noi.style.bottom = duoi ? '' : `${Math.min(vh - r.top + 14, vh - this.noi.offsetHeight - 8)}px`;
+    const h = this.noi.offsetHeight;
+    const w = this.noi.offsetWidth;
+    const vuaTren = r.top - CACH - h >= LE;
+    const vuaDuoi = r.bottom + CACH + h <= vh - LE;
+    // Trên dưới đều không đủ chỗ (vùng khoanh cao trên màn thấp): khung nói nằm cạnh vùng khoanh, bên rộng hơn, khỏi đè.
+    const phai = window.innerWidth - r.right;
+    if (!vuaTren && !vuaDuoi && Math.max(phai, r.left) >= w + CACH + LE) {
+      Object.assign(this.noi.style, {
+        left: `${phai >= r.left ? r.right + CACH : r.left - CACH - w}px`,
+        transform: 'none',
+        top: `${Math.max(LE, Math.min(r.top + r.height / 2 - h / 2, vh - h - LE))}px`,
+        bottom: '',
+      });
+      return;
+    }
+    this.noi.style.left = '';
+    this.noi.style.transform = '';
+    // Nút ở nửa trên màn thì khung nói nằm dưới nút, không thì nằm trên; bên ấy không đủ chỗ mà bên kia đủ thì sang bên kia.
+    let duoi = r.top + r.height / 2 < vh / 2;
+    if (duoi ? !vuaDuoi && vuaTren : !vuaTren && vuaDuoi) duoi = !duoi;
+    this.noi.style.top = duoi ? `${Math.min(r.bottom + CACH, vh - h - LE)}px` : '';
+    this.noi.style.bottom = duoi ? '' : `${Math.min(vh - r.top + CACH, vh - h - LE)}px`;
   };
 
   private veNoi(nut: HTMLElement | null): void {

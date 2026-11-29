@@ -1903,7 +1903,7 @@ Móng 1×1, 3 cấp, cần Điện 5, có từ chương 3 (cùng thành Cổ Loa
 - Không thêm nhiệm vụ Lạc hầu, để khỏi dời số thứ tự nhiệm vụ của người đang chơi. Lần đầu mở mỗi công trình, Lạc hầu nói một câu gợi ý, như gợi ý lần đầu được phát rừng.
   - Đã làm: dòng báo "📜 Lạc hầu: …" hiện 8 giây (dòng báo thường 2,6 giây), bo góc vừa phải cho lời nhiều dòng. Công trình đã gợi ý ghi trong bản lưu (`hinted`); danh sách công trình cần gợi ý là `NEW_HINTS` ở `defs.ts`, làng chài và cổng thành nối thêm vào đó mà không phải nâng bản lưu.
   - Người đã qua Điện 2 thì thấy lời gợi ý xưởng mộc ngay khi mở game.
-- **Hướng dẫn chỉ tay** (chủ dự án chốt 2026-11-21): tính năng lớn vừa mở thì Lạc hầu chỉ tay từng bước thay vì chỉ một dòng báo: màn hình tối đi, nút cần bấm được khoanh sáng nhấp nháy, khung nói của Lạc hầu (một hai câu, "Bước 2/4", nút Bỏ qua) nằm trên hay dưới nút. Bấm đúng nút mới sang bước sau; chạm chỗ khác không có tác dụng. Bước chỉ để xem (khoanh một vùng) hay nút đang khóa thì có nút Tiếp. Nút không hiện ra trong 4 giây thì thôi, không kẹt người chơi.
+- **Hướng dẫn chỉ tay** (chủ dự án chốt 2026-11-21): tính năng lớn vừa mở thì Lạc hầu chỉ tay từng bước thay vì chỉ một dòng báo: màn hình tối đi, nút cần bấm được khoanh sáng nhấp nháy, khung nói của Lạc hầu (một hai câu, "Bước 2/4", nút Bỏ qua) nằm trên hay dưới nút (trên dưới đều không đủ chỗ, vd. vùng khoanh cao trên màn thấp, thì nằm cạnh, khỏi đè vùng khoanh). Bấm đúng nút mới sang bước sau; chạm chỗ khác không có tác dụng. Bước chỉ để xem (khoanh một vùng) hay nút đang khóa thì có nút Tiếp. Nút không hiện ra trong 4 giây thì thôi, không kẹt người chơi.
   - Luật ở `game/huongDan.ts` (`HUONG_DAN`: mục nào mở khi nào, dùng lại hàm mở sẵn có), bước và nút ở `ui/huongDan.ts` (`BUOC`, lớp `ChiTay`). Đã chỉ ghi khóa `hd:<id>` vào `hinted`, đánh dấu ngay lúc bắt đầu (bỏ qua hay tải lại trang thì không chỉ lại). Bản lưu không đổi phiên bản.
   - Truyện đi trước; không chỉ khi đang đánh, có hộp thoại, đang đặt công trình. Cùng mở một lúc thì chỉ lần lượt theo thứ tự `HUONG_DAN`.
   - Bản lưu có trước khi có hướng dẫn: lần xét đầu (khóa `hd:init`) đánh dấu im lặng mọi mục đã mở sẵn, khỏi dội nhiều mục một lúc.
@@ -4312,6 +4312,7 @@ Vua Hùng mở hội tỉ võ trước sân chầu. Các tướng so tài trư�
 
 - Bảng Lôi đài (chủ dự án yêu cầu thu gọn): nửa trái là dòng "Tuần này đã qua n/50 tầng · làm mới sau …", dòng bậc khó (khi bậc từ 1), rồi lưới tầng nhỏ xếp từ 1 tới 50, mỗi hàng mười tầng, tầng mốc viền vàng có vương miện nhỏ; nửa phải là tầng đang xem, đội giữ đài, thưởng, nút Lên đài. Không chọn đội ở bảng này.
 - Chọn tướng trong màn (chủ dự án yêu cầu, thay cho chọn ở bảng ngoài): bấm Lên đài là sang sân chầu ở bước xếp đội. Thanh dưới có chip ảnh mọi tướng đã về (chạm để thêm hay bớt, số 1–3 là thứ tự đứng từ trên xuống, đội còn ít nhất một người), chip thần thú đã về, nút Bắt đầu (đủ ba tướng mới bấm được). Người trên sân đổi ngay theo lựa chọn, tướng không lên đài đứng chầu trên thềm; dải trên hiện đội giữ đài. Đấu lại và Tầng kế trên bảng kết quả cũng về bước xếp đội.
+- Hướng dẫn chỉ tay (mục `loiDai`): nút Lôi đài, khoanh lưới tầng (chọn tầng ở bảng), nút Lên đài (chạm thì sang sân ở bước xếp đội, hướng dẫn xong).
 - Tự qua màn (chủ dự án yêu cầu): nút bật tắt cạnh Tự đánh, nhớ trong bản lưu. Bật thì thắng xong bảng kết quả đếm ngược 3 giây rồi tự lên tầng kế với đội đang chọn, không qua bước xếp đội; có nút Dừng, bấm nút nào trên bảng kết quả cũng thôi đếm. Thua hay hết tầng đánh được thì dừng.
 - Màn đánh: dải trên có tầng, vòng, thứ tự lượt; thẻ máu nổi trên đầu từng người kèm hiệu ứng và số lượt còn lại; ba nút chiêu có ảnh, tên và số lượt chờ; nút Tự đánh, Tự qua màn, ×1/×2, rời đài (bấm hai lần). Màn dọc xếp ba hàng: dòng lượt, hàng nút, hàng ba nút chiêu. Đòn thường được chọn sẵn: chạm thẳng một địch (thẻ máu hay người trên sân) là đánh. Chiêu đánh cả đội thì bấm là ra ngay.
 
@@ -4324,7 +4325,7 @@ Vua Hùng mở hội tỉ võ trước sân chầu. Các tướng so tài trư�
 1. Mục kế hoạch này (PR nháp chờ chủ dự án duyệt).
 2. Luật thuần `src/game/loiDai.ts` và test: lượt đánh, chiêu, hiệu ứng, thần thú, máy tự đánh, 50 tầng, thưởng, chuẩn độ khó.
 3. Cảnh sân chầu và giao diện đánh: dải thứ tự lượt, ba nút chiêu, chọn mục tiêu, Tự đánh, tua ×2.
-4. Bảng Lôi đài (chọn đội và thú, bản đồ tầng, thưởng), nút ở cột bên phải, lời Lạc hầu, hướng dẫn chỉ tay.
+4. Bảng Lôi đài (chọn đội và thú, bản đồ tầng, thưởng; về sau thu gọn: đội và thú chọn trên sân), nút ở cột bên phải, lời Lạc hầu, hướng dẫn chỉ tay.
 
 ## Kế hoạch: bản đồ Việt Nam, 34 tỉnh, chức Bồ chính (chủ dự án đã duyệt, đã làm PR 1–4)
 
