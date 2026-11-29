@@ -97,6 +97,7 @@ import { C } from './palette';
 import { NEN_MARGIN, NenDat, RAMP } from './nenDat';
 import { keKieu, keTexture } from './ke';
 import { buildNuiPhong, type NuiPhong } from './nuiPhong';
+import { buildBaiBo, disposeBaiBo } from './baiBo';
 import { buildGhenh } from './ghenh';
 import type { Poser } from './rig';
 import { ShapeBuilder, disposeInstances, disposeModel, seeded } from './shapes';
@@ -128,9 +129,10 @@ export const LEVEL_H = 0.8;
 const LAND_MUOT = 1;
 /**
  * Bệ nền quanh móng đắp cao hơn đất bên cạnh `chenh` (đơn vị thế giới): vách kè cao chừng này, dốc thoải bắt đầu từ chân
- * bệ. Đắp một bậc thì bệ chừng 0,35, cao dần theo độ chênh, không quá 0,7 (chủ dự án: bậc tam cấp lẫn vào nền khi đắp cao).
+ * bệ (chủ dự án: bậc tam cấp lẫn vào nền khi đắp cao). Đắp một bậc thì bệ chừng 0,18, cao dần theo độ chênh, không quá
+ * 0,35 (bản thử nền nhà bớt dáng hộp; trước là 0,35 và tới 0,7).
  */
-const BE_NEN = (chenh: number) => Math.min(chenh, 0.2 + 0.19 * chenh, 0.7);
+const BE_NEN = (chenh: number) => Math.min(chenh, 0.1 + 0.1 * chenh, 0.35);
 const topY = (h: number) => Math.max(h, 0) * LEVEL_H;
 /** Dấu mặt bờ hai đầu cầu (`BridgeBanks`), để biết lúc nào phải dựng lại cầu; công trình khác là chuỗi rỗng. */
 const bankKey = (b?: BridgeBanks) => (b ? `${b.near.toFixed(3)},${b.far.toFixed(3)}` : '');
@@ -185,6 +187,9 @@ const DAT_TINT: Record<Dat, number> = { phuSa: 0x6e5034, nuiDa: 0x8d887c, moSat:
 const riverAt = (x: number, z: number) => isRiver(clampTile(x), clampTile(z));
 /** Ô đất (x, z) giáp sông bốn phía: bờ sông kè đá. */
 const bankTile = (x: number, z: number) => !riverAt(x, z) && (riverAt(x + 1, z) || riverAt(x - 1, z) || riverAt(x, z + 1) || riverAt(x, z - 1));
+
+/** Công trình sát sông có cầu tàu, thuyền neo: bãi bờ sông chừa quanh (`syncBaiBo`). */
+const BAI_BO_CHAN: ReadonlySet<BuildingType> = new Set<BuildingType>(['ben', 'langChai', 'benKhoi']);
 
 /** Đặc sản đất của ô (x, z) bên kia sông, nếu có. */
 /** Số giả ngẫu nhiên 0..1 cố định theo `n` (đuốc thắp so le). */
@@ -626,6 +631,9 @@ export class World {
   private landBe = new Set<number>();
   /** Tăng mỗi lần nền dựng lại (đồ trang trí đặt theo mặt dốc phải đặt lại). */
   private landVer = 0;
+  /** Bãi cát, đá, lau sậy dưới chân kè bờ sông (`baiBo.ts`), và dấu chỗ bến, cầu lúc dựng (đổi thì dựng lại). */
+  private baiBo?: THREE.Group;
+  private baiBoKey = '';
   /** Dấu từng ô lúc dựng đất lần cuối (bậc, đất mở, giữ phẳng): so để biết ô nào đổi. */
   private landSig?: Int32Array;
   /** Các ô giữ phẳng (có đồ một ô) lúc dựng đất lần cuối: đổi thì dựng lại đất. */
@@ -2558,6 +2566,50 @@ export class World {
       if (changed.length) this.landVer++;
     }
     this.landSig = sig;
+    this.syncBaiBo(state);
+  }
+
+  /**
+   * Bãi bờ sông (`baiBo.ts`): dựng lại khi bến, làng chài, bến thuyền khơi, cầu đổi chỗ (bãi chừa quanh các chỗ ấy cho
+   * cầu tàu, thuyền neo, mố cầu).
+   */
+  private syncBaiBo(state: GameState): void {
+    const chan = new Set<number>();
+    for (const b of state.buildings) {
+      const tiles: [number, number][] = [];
+      if (isBridge(b.type)) {
+        const ends = bridgeEnds(b.type, b.x, b.z);
+        tiles.push(...ends.near, ...ends.far);
+      } else if (BAI_BO_CHAN.has(b.type)) {
+        const def = BUILDINGS[b.type];
+        for (let z = b.z; z < b.z + def.d; z++) for (let x = b.x; x < b.x + def.w; x++) tiles.push([x, z]);
+      } else continue;
+      for (const [x, z] of tiles) for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) chan.add((z + dz) * 1000 + x + dx);
+    }
+    const key = [...chan].sort((a, b) => a - b).join(',');
+    if (this.baiBo && key === this.baiBoKey) return;
+    this.baiBoKey = key;
+    if (this.baiBo) {
+      this.scene.remove(this.baiBo);
+      disposeBaiBo(this.baiBo);
+    }
+    const M = NEN_MARGIN;
+    this.baiBo = buildBaiBo({
+      x0: -M,
+      x1: GRID + M,
+      z0: -M,
+      z1: GRID + M,
+      song: riverAt,
+      // Gần biển là bãi cát của biển (`render/bien.ts`), không thêm bãi.
+      dat: (x, z) => bienDo(x + 0.5, z + 0.5) < -4,
+      chan: (x, z) => chan.has(z * 1000 + x),
+      waterY: WATER_Y,
+      wx,
+      wz,
+      mat: groundMaterial,
+      batched: this.batched,
+    });
+    this.scene.add(this.baiBo);
   }
 
   /** Dựng nền lần đầu; nền đọc mặt đất, đất mở, ô giữ phẳng từ World mỗi khi dựng lại một phần. */

@@ -90,7 +90,8 @@ function hash01(seed: number, i: number, j: number): number {
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 }
 
-function valueNoise(seed: number, cell: number): (x: number, z: number) => number {
+/** Nhiễu giá trị 0..1 mượt theo hạt giống, mắt lưới cỡ `cell` (dùng chung với bãi bờ sông `baiBo.ts`). */
+export function valueNoise(seed: number, cell: number): (x: number, z: number) => number {
   const fade = (t: number) => t * t * (3 - 2 * t);
   return (x, z) => {
     const fx = x / cell;
@@ -109,6 +110,14 @@ const broad = valueNoise(911, 6);
 const fine = valueNoise(377, 1.6);
 /** Nhiễu đá lộ: đốm nhỏ rải rác trên dốc cỏ. */
 const stoneNoise = valueNoise(5113, 0.7);
+/** Nhiễu dịch điểm lấy màu (`MAU_LECH`), mỗi chiều một nhiễu. */
+const lechX = valueNoise(7219, 2.3);
+const lechZ = valueNoise(3361, 2.3);
+/**
+ * Điểm lấy màu đất xê dịch tối đa chừng này ô theo nhiễu: ranh màu giữa hai ô khác màu (đất mở và rừng, bậc thấp và bậc
+ * cao) lượn như loang chứ không thẳng theo mép ô.
+ */
+const MAU_LECH = 0.45;
 
 /** Nhiễu màu cỏ 0..1 tại điểm (px, pz) tính theo ô: loang mảng to, lấm tấm mảng nhỏ, liền qua mép ô. */
 export function grassNoise(px: number, pz: number): number {
@@ -466,6 +475,40 @@ export class NenDat {
     return f * 12;
   }
 
+  /**
+   * Màu cỏ (lo, hi: 6 số) ở điểm (px, pz) tính theo ô: pha song tuyến từ màu bốn ô có tâm quanh điểm ấy, điểm lấy màu
+   * xê dịch theo nhiễu (`MAU_LECH`), bỏ ô sông. Màu mỗi ô (theo bậc đất, đất mở hay rừng) vì thế loang qua mép ô, nền
+   * không lộ mảng vuông. Không có ô đất nào quanh thì lấy màu ô `own`.
+   */
+  private blendColor(px: number, pz: number, own: number, out: Float32Array): Float32Array {
+    const { T, LO, col, river } = this;
+    const u = px + (lechX(px, pz) - 0.5) * 2 * MAU_LECH - 0.5 - LO;
+    const v = pz + (lechZ(px, pz) - 0.5) * 2 * MAU_LECH - 0.5 - LO;
+    const i = Math.floor(u);
+    const j = Math.floor(v);
+    const fu = u - i;
+    const fv = v - j;
+    out.fill(0);
+    let sum = 0;
+    for (let dj = 0; dj <= 1; dj++) {
+      const fz = Math.min(Math.max(j + dj, 0), T - 1);
+      const wz = dj ? fv : 1 - fv;
+      for (let di = 0; di <= 1; di++) {
+        const w = (di ? fu : 1 - fu) * wz;
+        const f = fz * T + Math.min(Math.max(i + di, 0), T - 1);
+        if (w <= 0 || river[f]) continue;
+        const o = this.colors(f);
+        for (let k = 0; k < 6; k++) out[k] += col[o + k] * w;
+        sum += w;
+      }
+    }
+    if (sum < 1e-6) {
+      const o = this.colors(own);
+      for (let k = 0; k < 6; k++) out[k] = col[o + k];
+    } else for (let k = 0; k < 6; k++) out[k] /= sum;
+    return out;
+  }
+
   /** Nhiễu cỏ ở đỉnh lưới con l (điểm px, pz tính theo ô). */
   private noiseAt(l: number, px: number, pz: number): number {
     let n = this.noise[l];
@@ -646,6 +689,7 @@ export class NenDat {
     for (let f = 0; f < count; f++) slot[f] = next[many ? kind[f] : 0]++;
     const smooth = new Map<number, THREE.Vector3>();
     const col = this.col;
+    const mau = new Float32Array(6);
     const origin = input.origin;
     for (let f = 0; f < count; f++) {
       const o = f * 9;
@@ -694,15 +738,16 @@ export class NenDat {
         normal[v] = nx;
         normal[v + 1] = ny;
         normal[v + 2] = nz;
-        // Cỏ loang giữa hai sắc theo nhiễu, liền qua mép ô.
+        // Cỏ loang giữa hai sắc theo nhiễu; màu các ô pha qua mép ô (`blendColor`).
         let r = 0;
         let g = 0;
         let bl = 0;
         if (!wall) {
           const t = this.noiseAt(l, px, pz);
-          r = col[tcO] + (col[tcO + 3] - col[tcO]) * t;
-          g = col[tcO + 1] + (col[tcO + 4] - col[tcO + 1]) * t;
-          bl = col[tcO + 2] + (col[tcO + 5] - col[tcO + 2]) * t;
+          this.blendColor(px, pz, tile[f], mau);
+          r = mau[0] + (mau[3] - mau[0]) * t;
+          g = mau[1] + (mau[4] - mau[1]) * t;
+          bl = mau[2] + (mau[5] - mau[2]) * t;
         }
         if (wall && many) {
           // Kè có ảnh riêng: màu đỉnh chỉ tối dần xuống chân vách (nhân với ảnh).
