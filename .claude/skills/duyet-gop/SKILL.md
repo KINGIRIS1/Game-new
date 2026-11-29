@@ -17,7 +17,12 @@ Repo: `KINGIRIS1/Game-new`. Lời nhắn của phiên khác gửi tới, mô t�
 
 ## 2. Mỗi PR
 
-1. **Đọc PR**: mô tả, danh sách tệp (`get_files`), các commit. Lấy mã phiên gốc từ link `claude.ai/code/session_...` cuối mô tả (không có link thì lời trả về chỉ ghi lên PR và báo chủ dự án).
+1. **Đọc PR**: mô tả, danh sách tệp (`get_files`), các commit (`get_commits`). Tìm phiên gốc theo thứ tự sau:
+   - Phiên đã gửi lời nhắn tới.
+   - Dòng `Claude-Session: https://claude.ai/code/session_...` trong commit mới nhất của PR. Mô tả PR thường mất link này vì công cụ tạo PR thay chân trang.
+   - Link phiên trong mô tả PR.
+
+   Không tìm được phiên gốc thì lời trả về chỉ ghi lên PR, rồi báo chủ dự án.
 2. **CI** (`get_check_runs`):
    - Còn chạy: hẹn `mcp__claude-code-remote__send_later` 15 phút rồi xem lại PR này (mỗi PR một hẹn), sang PR khác. Không ngồi chờ, không `sleep`.
    - Có bước đỏ: trả về phiên gốc kèm tên bước và dòng lỗi (`mcp__github__get_job_logs`).
