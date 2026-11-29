@@ -794,11 +794,25 @@ const treeOutline = (geo: THREE.BufferGeometry) => {
 
 let cachedLiteTrees: THREE.Mesh[] | null = null;
 
+/** Sáu mẫu cây bản đủ (0–3 cây gỗ, 4–5 tre), dựng một lần, dùng chung với ảnh rừng 2D vẽ sẵn (`anhRung.ts`). */
+export function mauCayDu(): THREE.Mesh[] {
+  cachedTrees ??= treeTemplates();
+  return cachedTrees;
+}
+
+/** Viền mực của một mẫu cây (dựng một lần, như rừng 3D). */
+export const vienMauCay = (geo: THREE.BufferGeometry): THREE.Mesh => treeOutline(geo);
+
 export interface ForestOptions {
   /** Máy có WEBGL_multi_draw (xem `batchTemplates`): gộp mọi cây vào một lô, chỉ vẽ cây trong khung nhìn và vùng bóng nắng. */
   batched?: boolean;
   /** Dựng thêm bản thấp (`treeTemplates(true)`), đổi qua lại bằng `setForestLite`. */
   lod?: boolean;
+  /**
+   * Bản thấp là ảnh 2D vẽ sẵn (`rung2d.ts`: mỗi cây một tấm ảnh quay về camera, vệt bóng dưới gốc) thay cây 3D bản
+   * thấp. Chỉ kinh đô dùng (camera nghiêng cố định đúng góc ảnh đã vẽ).
+   */
+  anh?: (placements: Placement[]) => THREE.Object3D;
 }
 
 /**
@@ -817,8 +831,12 @@ export function buildForest(spots: TreeSpot[], opts: ForestOptions = {}): THREE.
   const lay = opts.batched ? batchTemplates : instanceTemplates;
   const full = lay(cachedTrees, placements, treeOutline);
   if (!opts.lod) return full;
-  cachedLiteTrees ??= treeTemplates(true);
-  const lite = lay(cachedLiteTrees, placements, treeOutline);
+  let lite: THREE.Object3D;
+  if (opts.anh) lite = opts.anh(placements);
+  else {
+    cachedLiteTrees ??= treeTemplates(true);
+    lite = lay(cachedLiteTrees, placements, treeOutline);
+  }
   lite.visible = false;
   const group = new THREE.Group();
   group.add(full, lite);

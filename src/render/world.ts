@@ -100,6 +100,7 @@ import { buildNuiPhong, type NuiPhong } from './nuiPhong';
 import { buildBaiBo, disposeBaiBo } from './baiBo';
 import { buildGhenh } from './ghenh';
 import { BIA_XA, cayO, khoangCach } from './rungTuNhien';
+import { RungAnh } from './rung2d';
 import type { Poser } from './rig';
 import { ShapeBuilder, disposeInstances, disposeModel, seeded } from './shapes';
 import { ToonModel, inkThin, outlineOf, toon } from './toon';
@@ -823,6 +824,11 @@ export class World {
   private readonly nui: NuiPhong;
   /** Rừng đang hiện bản thấp (độ phóng dưới `LITE_ZOOM`). */
   private forestLite = false;
+  /**
+   * Rừng 2D (`rung2d.ts`): thu nhỏ dưới `LITE_ZOOM` thì cây là ảnh vẽ sẵn quay về camera thay cây 3D bản thấp. Ảnh tải
+   * chưa xong (hay tải hỏng) thì vẫn hiện cây 3D bản đủ.
+   */
+  private readonly rungAnh = new RungAnh(() => this.updateForestLod(true));
   /** Biển Đông phía đông: mặt biển, bãi cát, hai quần đảo (`render/bien.ts`), dựng một lần. */
   private readonly sea: THREE.Group;
   /** Cá voi, cá heo lâu lâu nổi lên ngoài biển. */
@@ -1160,13 +1166,16 @@ export class World {
   }
 
   private forestOptions(): ForestOptions {
-    return { batched: this.batched, lod: true };
+    return { batched: this.batched, lod: true, anh: (p) => this.rungAnh.dung(p) };
   }
 
-  /** Độ phóng dưới `LITE_ZOOM` thì mọi khu rừng hiện bản thấp, phóng to quá thì bản đủ. */
-  private updateForestLod(): void {
-    const lite = this.view.zoom < LITE_ZOOM;
-    if (lite === this.forestLite) return;
+  /**
+   * Độ phóng dưới `LITE_ZOOM` thì mọi khu rừng hiện bản thấp (rừng 2D), phóng to quá thì bản đủ. Ảnh rừng chưa tải xong
+   * thì bản đủ. `force`: xét lại dù độ phóng không đổi (ảnh vừa tải xong).
+   */
+  private updateForestLod(force = false): void {
+    const lite = this.view.zoom < LITE_ZOOM && this.rungAnh.san;
+    if (lite === this.forestLite && !force) return;
     this.forestLite = lite;
     for (const f of [this.outer, this.forest, this.farForest]) if (f) setForestLite(f, lite);
   }
@@ -4688,6 +4697,8 @@ export class World {
       }
     }
 
+    // Rừng 2D quay về camera: lấy trục camera đúng lúc vẽ (sau mọi lần dời, xoay cảnh trong khung).
+    if (ve && this.forestLite) this.rungAnh.theoCamera(this.view.camera);
     if (ve) this.renderer.render(this.loi ? this.loi.scene : this.da ? this.da.scene : this.inField && this.field ? this.field.scene : this.scene, this.view.camera);
   }
 
