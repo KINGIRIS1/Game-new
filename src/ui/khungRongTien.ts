@@ -1,8 +1,9 @@
-// Khung giao diện Rồng Tiên (ĐỀ XUẤT, chờ chủ dự án chọn một trong ba; docs/thiet-ke.md mục Khung giao diện ở kinh
-// đô): rồng (Lạc Long Quân) và chim tiên (Âu Cơ) bọc khung ngoài màn hình và khung các bảng. Ba khung:
-//   - `dong`: đồng thau đúc nổi như bộ nút đồng (`nutNoi.ts`), rồng giao long và chim Lạc như trên trống đồng;
-//   - `son`: sơn mài son thếp vàng, rồng vàng, chim tiên vàng đuôi dài, mây vàng cuộn;
-//   - `ngoc`: núi và biển, rồng xanh ngọc trên sóng (Lạc Long Quân về biển), chim tiên trắng trên núi (Âu Cơ lên núi).
+// Khung giao diện (ĐỀ XUẤT, chờ chủ dự án chọn một trong ba; docs/thiet-ke.md mục Khung giao diện ở kinh đô). Bản đầu
+// là khung Rồng Tiên; chủ dự án bỏ hình rồng, thay bằng các hình trên mặt trống đồng. Mỗi khung có chim tiên (chim
+// Lạc) ở góc dưới phải, một hình trống đồng ở góc dưới trái và huy hiệu hai chim Lạc chầu mặt trời trống đồng:
+//   - `dong`: đồng thau đúc nổi như bộ nút đồng (`nutNoi.ts`), đôi hươu (vành hươu trên mặt trống), chim Lạc;
+//   - `son`: sơn mài son thếp vàng, nhà sàn mái thuyền có chim đậu hai đầu nóc, chim tiên vàng đuôi dài, góc trên mây vàng;
+//   - `ngoc`: núi và biển, thuyền chở người đội mũ lông chim trên sóng, chim tiên trắng bay trên núi.
 // Mỗi mảnh hình là một SVG trọn vẹn (màu, bộ lọc nổi khối) dựng một lần thành ảnh data URI, như `nutNoi.ts`: trình
 // duyệt vẽ bộ lọc một lần rồi dùng lại như ảnh thường. CSS ở cuối `style.css` (khối KHUNG RỒNG TIÊN) đọc các ảnh qua
 // biến `--krt-<mảnh>` mà `apKhung` gán lên thẻ gốc. Không bật khung thì game y như cũ.
@@ -17,64 +18,32 @@ export function docKhungRT(v: string | null | undefined): KhungRT | null {
 
 /**
  * Các mảnh hình của một khung:
- * - khung ngoài màn hình: góc trên trái `tt`, góc trên phải `tp` (vuông), góc dưới trái `dt` có rồng, góc dưới phải `dp`
+ * - khung ngoài màn hình: góc trên trái `tt`, góc trên phải `tp` (vuông), góc dưới trái `dt` có hình trống đồng, góc dưới phải `dp`
  *   có chim tiên (rộng 1,6 lần cao), dải viền trên `vt`, dưới `vd`, trái `vl`, phải `vr` (ảnh lặp); bảng phủ kín màn (bản
- *   đồ phó bản) không có chỗ cho rồng, chim nên hai góc dưới dùng nút góc như góc trên: `nt`, `np`;
+ *   đồ phó bản) không có chỗ cho hai góc ấy nên hai góc dưới dùng nút góc như góc trên: `nt`, `np`;
  * - khung bảng: bốn góc `bt1` (trên trái), `bt2` (trên phải), `bt3` (dưới trái), `bt4` (dưới phải), huy hiệu đầu bảng
- *   `huy` (rồng và chim tiên chầu mặt trời trống đồng).
+ *   `huy` (hai chim Lạc chầu mặt trời trống đồng).
  */
 export const MANH = ['tt', 'tp', 'dt', 'dp', 'nt', 'np', 'vt', 'vd', 'vl', 'vr', 'bt1', 'bt2', 'bt3', 'bt4', 'huy'] as const;
 export type Manh = (typeof MANH)[number];
 
-// ---------------------------------------------------------------------------------------------------------------
-// Hình học: đường cong Bézier bậc ba, lấy mẫu theo chiều dài để dựng thân rồng thon đều.
-
 type P = [number, number];
-type Bez = [P, P, P, P];
 
 const f1 = (n: number) => (Math.round(n * 10) / 10).toString();
-
-function diem([a, b, c, d]: Bez, t: number): P {
-  const u = 1 - t;
-  return [
-    u * u * u * a[0] + 3 * u * u * t * b[0] + 3 * u * t * t * c[0] + t * t * t * d[0],
-    u * u * u * a[1] + 3 * u * u * t * b[1] + 3 * u * t * t * c[1] + t * t * t * d[1],
-  ];
-}
-
-/** Lấy mẫu cả chuỗi đường cong, cứ `buoc` đơn vị một điểm, kèm hướng tiếp tuyến (đã chuẩn hóa). */
-function layMau(bs: Bez[], buoc: number): { p: P; t: P }[] {
-  const day: P[] = [];
-  for (const b of bs) for (let i = day.length ? 1 : 0; i <= 60; i++) day.push(diem(b, i / 60));
-  const ra: { p: P; t: P }[] = [];
-  let con = 0;
-  for (let i = 0; i < day.length; i++) {
-    const [x, y] = day[i];
-    if (i > 0) con += Math.hypot(x - day[i - 1][0], y - day[i - 1][1]);
-    if (i === 0 || con >= buoc || i === day.length - 1) {
-      const a = day[Math.max(0, i - 1)];
-      const b = day[Math.min(day.length - 1, i + 1)];
-      const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
-      ra.push({ p: [x, y], t: [(b[0] - a[0]) / l, (b[1] - a[1]) / l] });
-      con = 0;
-    }
-  }
-  return ra;
-}
 
 // ---------------------------------------------------------------------------------------------------------------
 // Màu và bộ lọc từng khung.
 
 interface Ve {
-  /** `<defs>`: dải màu `g` (thân rồng), `g2` (thân chim), `gb` (dải viền), bộ lọc `f` (nổi khối, viền, bóng). */
+  /** `<defs>`: dải màu `g` (mặt trời, hươu, nhà, thuyền), `g2` (chim, người), `gb` (dải viền), bộ lọc `f` (nổi khối, viền, bóng). */
   defs: string;
-  /** Nét khắc, nét chi tiết trên mình rồng, chim. */
+  /** Nét khắc, nét chi tiết trên hình. */
   net: string;
   /** Vệt sáng dưới nét khắc (đồng); khung khác dùng nhạt. */
   sang: string;
   /** Màu điểm nhấn: vạch trên dải viền, mắt, ngọc. */
   nhan: string;
-  /** Màu giữa của thân rồng, cho nét vẽ chân (nét thẳng không tô được bằng dải màu). */
+  /** Màu giữa của dải `g`, cho nét vẽ chân hươu, thang, giáo (nét thẳng không tô được bằng dải màu). */
   giua: string;
 }
 
@@ -125,7 +94,7 @@ const VE: Record<KhungRT, Ve> = {
     nhan: '#e8b954',
     giua: '#e0ad49',
   },
-  // Núi và biển: rồng xanh ngọc, chim tiên trắng ngà, dải viền xanh ngọc nét trắng.
+  // Núi và biển: núi, thuyền xanh ngọc, chim tiên và người trắng ngà, dải viền xanh ngọc nét trắng.
   ngoc: {
     defs:
       doc('g', [[0, '#9fe3c8'], [0.45, '#3aa384'], [1, '#14594a']]) +
@@ -188,100 +157,72 @@ function may(ve: Ve, x: number, y: number, s: number, fill = 'url(#g)'): string 
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// Rồng: thân thon dựng từ đường giữa (đuôi ở đầu chuỗi, cổ ở cuối chuỗi), vây lưng, hai chân ba móng, đầu có sừng,
-// bờm, râu. Thân to `w`; đầu quay theo hướng cuối đường cộng thêm `ngoc` độ (âm là ngẩng lên).
+// Hình trên mặt trống đồng Ngọc Lũ (thay cho rồng): hươu ở vành hươu, nhà sàn mái thuyền ở vành người, thuyền chở người
+// đội mũ lông chim. Vẽ đứng trên đất (hay mặt nước) ở y = 0, quay mặt sang phải (vào giữa màn hình).
 
-interface RongOpts {
-  w: number;
-  ngang: number;
-  /** Ngọc rồng giỡn trước mõm (sơn mài). */
-  ngoc?: boolean;
-  /** Bỏ hai chân (rồng nhỏ trên huy hiệu). */
-  khongChan?: boolean;
+const nui = (a: P[]) => a.map(([x, y]) => `${x} ${y}`).join(' L');
+
+/** Hươu: thân thon, cổ dài, chân mảnh, đốm khắc trên mình; hươu đực (`gac`) có gạc nhánh. */
+function huou(ve: Ve, x: number, y: number, s: number, gac: boolean): string {
+  const F = 'url(#g)';
+  const chan = ([a, b, c]: P[]) =>
+    `<path d="M${nui([a, b, c])}" fill="none" stroke="${ve.giua}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const g =
+    chan([[-18, -20], [-22, -10], [-20, 0]]) +
+    chan([[-12, -20], [-15, -10], [-13, 0]]) +
+    chan([[8, -20], [10, -10], [8, 0]]) +
+    chan([[13, -20], [16, -10], [15, 0]]) +
+    `<path d="M-25 -31 L-33 -36 L-29 -27Z" fill="${F}"/>` +
+    `<path d="M-26 -31 C-20 -39 8 -39 17 -33 C21 -29 20 -22 14 -20 C0 -17 -16 -17 -23 -21 C-28 -24 -29 -28 -26 -31Z" fill="${F}"/>` +
+    `<path d="M11 -33 C15 -42 19 -50 23 -56 L30 -54 C26 -45 23 -36 19 -26Z" fill="${F}"/>` +
+    `<path d="M23 -59 C27 -63 34 -61 41 -54 C39 -51 33 -51 28 -52 C24 -53 22 -56 23 -59Z" fill="${F}"/>` +
+    `<path d="M25 -59 L19 -63 L26 -61Z" fill="${F}"/>` +
+    (gac
+      ? `<path d="M27 -60 C25 -68 21 -74 15 -78 M22 -70 L14 -70 M19 -74 L16 -82 M29 -60 C31 -68 35 -74 41 -78 M33 -69 L40 -67 M36 -73 L41 -82" fill="none" stroke="${ve.giua}" stroke-width="2.4" stroke-linecap="round"/>`
+      : '') +
+    khac(ve, 'M-22 -26 C-10 -30 4 -30 14 -26', 1.1) +
+    [-15, -7, 1, 9].map((cx) => `<circle cx="${cx}" cy="-32" r="1.5" fill="${ve.net}"/>`).join('') +
+    `<circle cx="31" cy="-56" r="1.2" fill="${ve.net}"/>`;
+  return `<g transform="translate(${f1(x)} ${f1(y)}) scale(${s})">${g}</g>`;
 }
 
-function rong(ve: Ve, bs: Bez[], o: RongOpts): string {
-  const { w } = o;
-  const mau = layMau(bs, w * 0.35);
-  const n = mau.length;
-  // Bề dày theo chỗ: đuôi thon nhọn, thân đầy, cổ thót nhẹ.
-  const be = (i: number) => {
-    const u = i / (n - 1);
-    const duoi = Math.sin((Math.PI / 2) * Math.min(1, u / 0.55));
-    return w * (0.12 + 0.88 * duoi) * (u > 0.88 ? 1 - (u - 0.88) * 1.4 : 1);
-  };
-  const trai: string[] = [];
-  const phai: string[] = [];
-  mau.forEach(({ p, t }, i) => {
-    const h = be(i) / 2;
-    // Pháp tuyến bên lưng (bên trái theo chiều từ đuôi tới cổ; y hướng xuống nên là (t.y, −t.x)).
-    trai.push(`${f1(p[0] + t[1] * h)},${f1(p[1] - t[0] * h)}`);
-    phai.push(`${f1(p[0] - t[1] * h)},${f1(p[1] + t[0] * h)}`);
-  });
-  const than = `<polygon points="${trai.join(' ')} ${phai.reverse().join(' ')}" fill="url(#g)" stroke-linejoin="round"/>`;
-  // Vây lưng: răng cưa vuốt về phía đuôi.
-  let vay = '';
-  for (let i = 2; i < n - 3; i += 2) {
-    const { p, t } = mau[i];
-    const h = be(i) / 2;
-    const nx = t[1];
-    const ny = -t[0];
-    const a: P = [p[0] + nx * h - t[0] * w * 0.18, p[1] + ny * h - t[1] * w * 0.18];
-    const b: P = [p[0] + nx * h + t[0] * w * 0.22, p[1] + ny * h + t[1] * w * 0.22];
-    const c: P = [p[0] + nx * (h + w * 0.42) - t[0] * w * 0.34, p[1] + ny * (h + w * 0.42) - t[1] * w * 0.34];
-    vay += `<polygon points="${f1(a[0])},${f1(a[1])} ${f1(b[0])},${f1(b[1])} ${f1(c[0])},${f1(c[1])}" fill="url(#g)"/>`;
-  }
-  // Chân: hai chân bên bụng, mỗi chân ba móng.
-  let chan = '';
-  if (!o.khongChan)
-    for (const u of [0.42, 0.74]) {
-      const i = Math.round(u * (n - 1));
-      const { p, t } = mau[i];
-      const h = be(i) / 2;
-      const nx = -t[1];
-      const ny = t[0];
-      const goc: P = [p[0] + nx * h * 0.6, p[1] + ny * h * 0.6];
-      const goi: P = [goc[0] + nx * w * 0.55 - t[0] * w * 0.25, goc[1] + ny * w * 0.55 - t[1] * w * 0.25];
-      const ban: P = [goi[0] + t[0] * w * 0.35 + nx * w * 0.25, goi[1] + t[1] * w * 0.35 + ny * w * 0.25];
-      chan += `<path d="M${f1(goc[0])} ${f1(goc[1])} L${f1(goi[0])} ${f1(goi[1])} L${f1(ban[0])} ${f1(ban[1])}" fill="none" stroke="${ve.giua}" stroke-width="${f1(w * 0.26)}" stroke-linecap="round" stroke-linejoin="round"/>`;
-      // Ba móng xòe quanh hướng chéo xuống phía trước.
-      const g0 = Math.atan2(t[1] + ny, t[0] + nx);
-      for (const k of [-0.6, 0, 0.6]) {
-        const mx = ban[0] + Math.cos(g0 + k) * w * 0.28;
-        const my = ban[1] + Math.sin(g0 + k) * w * 0.28;
-        chan += `<line x1="${f1(ban[0])}" y1="${f1(ban[1])}" x2="${f1(mx)}" y2="${f1(my)}" stroke="${ve.giua}" stroke-width="${f1(w * 0.12)}" stroke-linecap="round"/>`;
-      }
-    }
-  // Vảy: hàng chấm khắc dọc sống lưng và dọc bụng.
-  const sat = mau.slice(1, -2);
-  const vay2 = sat
-    .map(({ p, t }, j) => {
-      const h = be(j + 1) / 2;
-      const r = Math.max(0.5, h * 0.22);
-      return `<circle cx="${f1(p[0] + t[1] * h * 0.25)}" cy="${f1(p[1] - t[0] * h * 0.25)}" r="${f1(r)}" fill="${ve.net}" opacity=".75"/>`;
-    })
-    .join('');
-  const bung = khac(ve, `M${sat.map(({ p, t }, j) => `${f1(p[0] - t[1] * be(j + 1) * 0.3)} ${f1(p[1] + t[0] * be(j + 1) * 0.3)}`).join(' L')}`, Math.max(0.6, w * 0.07));
-  // Đầu: đặt ở cổ, quay theo hướng cuối thân.
-  const cuoi = mau[n - 1];
-  const goc = (Math.atan2(cuoi.t[1], cuoi.t[0]) * 180) / Math.PI + o.ngang;
-  const k = w / 12;
-  const dau =
-    `<g transform="translate(${f1(cuoi.p[0])} ${f1(cuoi.p[1])}) rotate(${f1(goc)}) scale(${f1(k)})">` +
-    // Bờm lửa sau gáy, sừng.
-    `<path d="M2 -6 C-4 -16 2 -24 9 -21 C5 -18 6 -14 10 -11 Z M-3 -3 C-12 -9 -10 -19 -3 -18 C-5 -14 -3 -10 1 -7 Z M-4 2 C-14 2 -16 -6 -10 -8 C-10 -5 -7 -2 -2 -1 Z" fill="url(#g)"/>` +
-    `<path d="M11 -9 C12 -18 19 -22 25 -20 C20 -18 17 -14 16 -8 Z" fill="url(#g)"/>` +
-    // Sọ, mõm trên cong lên, hàm dưới há.
-    `<path d="M-3 -6 C4 -11 12 -11 18 -9 C23 -8 27 -8 32 -7.5 C37 -7.5 39 -4 35.5 -2.5 L24 -1.5 L33 3 C30 7.5 22 8.5 14 7.5 C8 8.5 1 8 -3 6 Z" fill="url(#g)"/>` +
-    khac(ve, 'M24 -1.5 L33 3 M20 -6.5 C24 -6 28 -6 31 -5.5', 1.1) +
-    // Râu xoắn trước mõm, râu cằm.
-    khac(ve, 'M34 -6 C42 -12 47 -5 42 -2 C40 -1 39 -3 41 -4', 1.2) +
-    khac(ve, 'M18 7.5 C18 14 12 16 9 12', 1.2) +
-    // Mắt.
-    `<ellipse cx="14.5" cy="-4.8" rx="2.8" ry="2.1" fill="${ve.net}"/><circle cx="15.3" cy="-5.4" r=".8" fill="${ve.sang}"/>` +
-    (o.ngoc ? `<circle cx="47" cy="2" r="5" fill="url(#g)"/>${khac(ve, 'M44.5 1 C45 -1 48 -1.5 49 .5', 1)}` : '') +
-    `</g>`;
-  return `<g>${chan}${vay}${than}${vay2}${bung}${dau}</g>`;
+/** Nhà sàn mái thuyền (rộng 100): mái cong vút hai đầu có chim đậu, sàn trên cột, cầu thang bên phải. */
+function nhaSan(ve: Ve, x: number, y: number, s: number): string {
+  const F = 'url(#g)';
+  const g =
+    [22, 38, 58, 74].map((cx) => `<rect x="${cx}" y="-31" width="3.4" height="31" fill="${F}"/>`).join('') +
+    `<path d="M84 -30 L93 0 M89 -30 L98 0 M85.6 -24 L90.6 -24 M87.4 -18 L92.4 -18 M89.2 -12 L94.2 -12 M91 -6 L96 -6" fill="none" stroke="${ve.giua}" stroke-width="1.8" stroke-linecap="round"/>` +
+    `<rect x="14" y="-34" width="74" height="5" rx="1" fill="${F}"/>` +
+    `<rect x="22" y="-44" width="56" height="11" fill="${F}"/>` +
+    khac(ve, 'M32 -43 L32 -35 M42 -43 L42 -35 M58 -43 L58 -35 M68 -43 L68 -35', 1) +
+    `<path d="M0 -66 C18 -50 82 -50 100 -66 L94 -56 C86 -44 74 -40 50 -40 C26 -40 14 -44 6 -56Z" fill="${F}"/>` +
+    khac(ve, 'M9 -57 C26 -46 74 -46 91 -57', 1.1) +
+    khac(ve, 'M28 -51 L30 -43 M50 -50 L50 -42 M72 -51 L70 -43', 1) +
+    // Chim đậu hai đầu nóc.
+    `<circle cx="3" cy="-69" r="3.2" fill="${F}"/><path d="M0 -70.5 L-9 -68.5 L0 -67.5Z" fill="${F}"/>` +
+    `<circle cx="97" cy="-69" r="3.2" fill="${F}"/><path d="M100 -70.5 L109 -68.5 L100 -67.5Z" fill="${F}"/>`;
+  return `<g transform="translate(${f1(x)} ${f1(y)}) scale(${s})">${g}</g>`;
+}
+
+/** Thuyền trên tang trống (dài 120): mũi đầu chim, đuôi lông chim, ba người đội mũ lông chim cầm giáo. */
+function thuyen(ve: Ve, x: number, y: number, s: number): string {
+  const F = 'url(#g)';
+  const N = 'url(#g2)';
+  const nguoi = (px: number) =>
+    `<path d="M${px + 5} -18 L${px + 9} -52" stroke="${ve.giua}" stroke-width="1.6" stroke-linecap="round"/>` +
+    `<path d="M${px - 3} -20 L${px + 3} -20 L${px + 2} -33 L${px - 2} -33Z" fill="${N}"/>` +
+    `<circle cx="${px}" cy="-36" r="3.2" fill="${N}"/>` +
+    `<path d="M${px + 1} -38 C${px - 6} -50 ${px - 14} -52 ${px - 18} -50 C${px - 12} -46 ${px - 6} -42 ${px - 2} -37Z" fill="${N}"/>`;
+  const g =
+    `<path d="M4 -22 C-2 -32 -8 -40 -12 -46 C-6 -42 0 -36 6 -26Z M8 -22 C6 -34 4 -42 2 -50 C8 -44 10 -36 11 -24Z" fill="${F}"/>` +
+    [36, 60, 84].map(nguoi).join('') +
+    `<path d="M0 -24 C20 -15 98 -15 116 -24 C110 -8 90 -1 60 -1 C30 -1 8 -8 0 -24Z" fill="${F}"/>` +
+    `<path d="M110 -22 C116 -28 120 -36 121 -42 L126 -41 C125 -34 121 -24 115 -19Z" fill="${F}"/>` +
+    `<circle cx="124" cy="-44" r="3.8" fill="${F}"/><path d="M127 -45.5 L140 -43 L127 -42Z" fill="${F}"/>` +
+    `<circle cx="125" cy="-45" r="1" fill="${ve.net}"/>` +
+    khac(ve, 'M8 -19 C30 -12 88 -12 108 -19', 1.1) +
+    [30, 45, 60, 75, 90].map((cx) => `<circle cx="${cx}" cy="-9" r="2.2" fill="none" stroke="${ve.net}" stroke-width="1"/>`).join('');
+  return `<g transform="translate(${f1(x)} ${f1(y)}) scale(${s})">${g}</g>`;
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -302,8 +243,8 @@ function chim(ve: Ve, x: number, y: number, s: number, lat: boolean, kieu: 'lac'
         `<path d="M12 1 C22 6 30 14 36 24 C26 16 18 10 11 5Z" fill="${F}"/>`;
   const chan = kieu === 'hac' ? khac(ve, 'M4 4 L18 16 L21 15 M2 5 L14 19 L17 19', 1.4) : '';
   const g =
-    // Cánh xa (sau thân): nhỏ, giương lên phía sau, mép lông răng cưa.
-    `<path d="M0 -8 C0 -22 10 -32 24 -35 L21 -29 L30 -30 L25 -24 L33 -22 L27 -18 L33 -15 C24 -11 14 -9 8 -6Z" fill="${F}" opacity=".88"/>` +
+    // Cánh xa (sau thân): lưỡi cánh dài vút ra sau như chim Lạc trên mặt trống, thấp hơn cánh gần.
+    `<path d="M0 -7 C6 -16 18 -24 40 -26 C32 -21 28 -18 26 -15 L36 -14 C26 -9 14 -7 8 -5Z" fill="${F}" opacity=".88"/>` +
     duoi +
     chan +
     // Thân thon, cổ dài, đầu tròn, mỏ dài nhọn, mào lông.
@@ -312,9 +253,9 @@ function chim(ve: Ve, x: number, y: number, s: number, lat: boolean, kieu: 'lac'
     `<circle cx="-20.5" cy="-17" r="4.6" fill="${F}"/>` +
     `<path d="M-24.5 -18.4 L-46 -14.5 L-24.5 -15.2Z" fill="${F}"/>` +
     `<path d="M-19 -21 C-16 -29 -8 -31 -4 -27 C-8 -26 -12 -24 -16 -20Z M-17 -20 C-12 -25 -5 -25 -2 -21 C-6 -21 -10 -19 -14 -18Z" fill="${F}"/>` +
-    // Cánh gần: giương cao, ba tầng lông, mép răng cưa.
-    `<path d="M-9 -7 C-13 -22 -5 -36 10 -43 L8 -35 L18 -39 L14 -31 L24 -33 L18 -25 L27 -25 L20 -19 L26 -17 C18 -12 10 -9 6 -5Z" fill="${F}"/>` +
-    khac(ve, 'M-6 -10 C-6 -22 0 -31 9 -38 M-1 -9 C3 -18 10 -25 18 -30 M3 -7 C9 -12 15 -16 22 -20', 1.1) +
+    // Cánh gần: lưỡi cánh dài giương chéo lên phía sau, chóp nhọn, hai khấc lông, nét lông khắc dọc cánh.
+    `<path d="M-8 -7 C-6 -20 6 -34 32 -44 C26 -36 23 -31 22 -27 L32 -28 C26 -22 22 -19 20 -16 L28 -15 C18 -10 10 -8 5 -5Z" fill="${F}"/>` +
+    khac(ve, 'M-4 -10 C2 -22 12 -31 26 -39 M0 -8 C6 -15 13 -20 22 -24', 1.1) +
     khac(ve, 'M-11 -3 C-4 -6 6 -6 14 -1', 1) +
     `<circle cx="-21.4" cy="-17.8" r="1.4" fill="${ve.net}"/><circle cx="-21" cy="-18.2" r=".5" fill="${ve.sang}"/>`;
   return `<g transform="translate(${f1(x)} ${f1(y)}) scale(${lat ? -s : s} ${s})">${g}</g>`;
@@ -385,24 +326,18 @@ function gocTren(id: KhungRT, ve: Ve): string {
   return dai + may(ve, 6, 30, 0.8, 'url(#g2)') + may(ve, 30, 20, 0.5, 'url(#g2)');
 }
 
-/** Góc dưới trái (160×100): rồng nằm trên dải viền dưới, đuôi xoắn ở góc, ngẩng đầu nhìn vào giữa màn hình. */
-function gocRong(id: KhungRT, ve: Ve): string {
+/** Góc dưới trái (160×100): một hình trên mặt trống đồng đứng trên dải viền dưới, quay vào giữa màn hình. */
+function gocTrai(id: KhungRT, ve: Ve): string {
   const bc = (BV * 100) / 140; // dải viền ở mảnh này mỏng hơn vì mảnh cao 1,4 lần góc trên
-  const dai = `<path d="M0 100 H160 V${f1(100 - bc)} H${f1(bc)} V0 H0Z" fill="url(#gb)"/>`;
-  const bs: Bez[] = [
-    [[24, 74], [12, 60], [34, 50], [40, 66]],
-    [[40, 66], [46, 82], [62, 82], [74, 64]],
-    [[74, 64], [86, 46], [102, 48], [110, 62]],
-    [[110, 62], [116, 72], [128, 70], [134, 56]],
-  ];
-  const r = rong(ve, bs, { w: id === 'dong' ? 12 : 11, ngang: -18, ngoc: id === 'son' });
-  if (id === 'son') return dai + may(ve, 92, 30, 0.75) + r + may(ve, 44, 92, 0.6);
-  if (id === 'ngoc') {
-    // Sóng trùm lên khúc thân sát dải viền: rồng như trồi lên từ biển.
-    const song = [4, 36, 68, 100].map((x, i) => songCuon(ve, x, 100 - bc + 0.5, i % 2 ? 26 : 30, i % 2 ? 17 : 22)).join('');
-    return dai + r + song;
-  }
-  return dai + r;
+  const day = 100 - bc;
+  const dai = `<path d="M0 100 H160 V${f1(day)} H${f1(bc)} V0 H0Z" fill="url(#gb)"/>`;
+  // Đồng thau: đôi hươu như vành hươu trên mặt trống, hươu cái đi sau.
+  if (id === 'dong') return dai + huou(ve, 46, day, 0.6, false) + huou(ve, 100, day, 0.72, true);
+  // Sơn mài: nhà sàn mái thuyền như ở vành người trên mặt trống.
+  if (id === 'son') return dai + nhaSan(ve, 30, day, 0.9);
+  // Núi biển: thuyền chở người đội mũ lông chim, sóng trùm lên đáy thuyền.
+  const song = [2, 38, 74, 110].map((x, i) => songCuon(ve, x, day + 0.5, i % 2 ? 22 : 26, i % 2 ? 9 : 12)).join('');
+  return dai + thuyen(ve, 14, day - 4, 0.92) + song;
 }
 
 /** Góc dưới phải (160×100): chim tiên bay vào giữa màn hình, đuôi dài vắt về góc. */
@@ -436,15 +371,12 @@ const xoay = (w: number, h: number, noi: string, kieu: 'lat' | 'doc' | 'nguoc') 
       ? `<g transform="translate(0 ${h}) scale(1 -1)">${noi}</g>`
       : `<g transform="translate(${w} ${h}) scale(-1 -1)">${noi}</g>`;
 
-/** Huy hiệu đầu bảng (240×56): mặt trời trống đồng ở giữa, rồng bên trái, chim tiên bên phải, cùng chầu vào giữa. */
+/** Huy hiệu đầu bảng (240×56): mặt trời trống đồng ở giữa, hai chim Lạc hai bên bay chầu vào, như trên mặt trống. */
 function huy(id: KhungRT, ve: Ve): string {
-  const bs: Bez[] = [
-    [[6, 40], [16, 26], [28, 50], [42, 38]],
-    [[42, 38], [50, 31], [56, 29], [64, 30]],
-  ];
-  const r = rong(ve, bs, { w: 8, ngang: -8, khongChan: true });
-  const nen = id === 'son' ? may(ve, 30, 50, 0.55) + may(ve, 170, 50, 0.55) : id === 'ngoc' ? may(ve, 28, 52, 0.5, 'url(#g2)') + may(ve, 176, 52, 0.5, 'url(#g2)') : '';
-  return nen + r + chim(ve, 182, 38, 0.66, false, id === 'son' ? 'phuong' : id === 'ngoc' ? 'hac' : 'lac') + matTroi(ve, 120, 28, 22);
+  const kieu = id === 'son' ? 'phuong' : id === 'ngoc' ? 'hac' : 'lac';
+  // Chim tiên sơn mài đuôi dài rủ xuống: đặt cao hơn cho khỏi cắt mép dưới.
+  const y = kieu === 'phuong' ? 31 : 38;
+  return chim(ve, 58, y, 0.66, true, kieu) + chim(ve, 182, y, 0.66, false, kieu) + matTroi(ve, 120, 28, 22);
 }
 
 /** SVG trọn vẹn của một mảnh. */
@@ -456,7 +388,7 @@ export function svgManh(id: KhungRT, m: Manh): string {
     case 'tp':
       return svgBoc(100, 100, ve, xoay(100, 100, gocTren(id, ve), 'lat'));
     case 'dt':
-      return svgBoc(160, 100, ve, gocRong(id, ve));
+      return svgBoc(160, 100, ve, gocTrai(id, ve));
     case 'nt':
       return svgBoc(100, 100, ve, xoay(100, 100, gocTren(id, ve), 'doc'));
     case 'np':
