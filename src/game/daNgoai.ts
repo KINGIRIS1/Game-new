@@ -81,9 +81,24 @@ export function initialDaNgoai(): DaNgoaiState {
  */
 export const daMo = (s: GameState): boolean => doMo(s) && (inChapter2(s) || daDaMo(s));
 
-/** Dã ngoại đã mở ở bản lưu này: Lạc hầu đã báo dã ngoại mở (`hinted`), hay đội đã chọn tướng, đã hạ quái. */
-const daDaMo = (s: GameState): boolean =>
-  s.hinted.includes('daNgoai') || s.daNgoai.doi.length > 0 || s.daNgoai.giet > 0 || s.daNgoai.xa > 1;
+/**
+ * Dã ngoại đã mở ở bản lưu này (kể cả bản nhập mã, bản trên mây): Lạc hầu đã báo hay đã chỉ tay dã ngoại (`hinted`),
+ * thần thú đã có phần lưu, hay đội đã chọn tướng, đã hạ quái, đã lên cấp, đã sang map khác, đang đứng trên map.
+ */
+const daDaMo = (s: GameState): boolean => {
+  const d = s.daNgoai;
+  return (
+    s.hinted.includes('daNgoai') ||
+    s.hinted.includes('hd:daNgoai') ||
+    s.thanThu !== undefined ||
+    d.doi.length > 0 ||
+    d.giet > 0 ||
+    d.xa > 1 ||
+    d.cap > 1 ||
+    d.exp > 0 ||
+    d.dangO
+  );
+};
 
 /** Mốc truyện còn thiếu để mở map `id` (`DaMapDef.moSau`, chương của map); null là đã tới. */
 export type DaKhoa = { chuong: Chapter } | { moSau: NonNullable<DaMapDef['moSau']> };

@@ -3815,7 +3815,7 @@ Chủ dự án yêu cầu: thêm dã ngoại để đánh quái kiếm thêm tà
 
 Trước đây dã ngoại mở khi có tướng đầu tiên về (chương 1) và cổng chỉ xét cấp chung, nên người chơi chăm treo máy có thể hạ Thủy Tinh, Triệu Đà, Mã Viện, đón Rùa Vàng, Bà Triệu trước khi truyện kể tới. Nay:
 
-- **Dã ngoại (và thần thú) mở từ chương 2** (`daMo` ở `daNgoai.ts`: có tướng về và đã vào chương 2), cho đầu game khỏi dồn cục. Trang bị vẫn mở ở chương 1. Bản lưu đã mở dã ngoại từ trước (Lạc hầu đã báo, khóa `daNgoai` trong `hinted`, hay đội đã chọn tướng, đã hạ quái, đã sang map 2) thì giữ.
+- **Dã ngoại (và thần thú) mở từ chương 2** (`daMo` ở `daNgoai.ts`: có tướng về và đã vào chương 2), cho đầu game khỏi dồn cục. Trang bị vẫn mở ở chương 1. Bản lưu đã mở dã ngoại từ trước thì giữ, kể cả bản nhập mã, bản trên mây: Lạc hầu đã báo hay đã chỉ tay (khóa `daNgoai`, `hd:daNgoai` trong `hinted`), thần thú đã có phần lưu, hay đội đã chọn tướng, đã hạ quái, đã lên cấp, có kinh nghiệm, đã sang map 2, đang đứng trên map (`daDaMo`). Lôi đài mở từ chương 1: chưa có thú thì chỗ dải thú ở bước xếp đội ghi "Thần thú mở từ chương 2".
 - **Cổng vào map cần truyện đã tới map ấy**, rồi mới xét cấp chung (`mapKhoa`, `mapMo`; mốc riêng ở `DaMapDef.moSau`):
 
   | Map | Mở khi |
@@ -3828,6 +3828,7 @@ Trước đây dã ngoại mở khi có tướng đầu tiên về (chương 1) 
   | 6–10 | hết truyện chương 5 (thắng màn 40; tướng dã ngoại sống sau Hai Bà) |
 
 - Map đã tới (`xa`) thì giữ, kể cả bản lưu cũ đã đi xa hơn truyện. Thần thú về theo boss map 1–4 nên cũng theo mốc này.
+- Lời khóa hiện ở danh sách map của bảng Dã ngoại, khi chạm cổng (dòng tin), và ngay dưới bản đồ nhỏ góc màn hình khi đội đang trên map (cổng sang map sau còn khóa vì truyện hay vì cấp).
 - Bảng Dã ngoại ghi map chưa tới lúc là "🔒 Mở ở chương 3", "🔒 Mở khi Rùa Vàng hiện lên (thắng màn 19)"…; chạm cổng thì báo mốc còn thiếu (`capNhatDa` trả `chuaToi`). Lạc hầu báo map mới khi đủ cả cấp lẫn truyện.
 
 ### Mười map

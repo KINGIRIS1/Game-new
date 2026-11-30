@@ -7,6 +7,8 @@ import {
   BUILDINGS,
   CA_BIEN_PER_MIN,
   CA_PER_MIN,
+  DA_MAP,
+  DA_MAP_CUOI,
   DON_DAO,
   THUYEN_CHIEN,
   BUILD_MENU,
@@ -33,6 +35,7 @@ import {
   type BuildingType,
   type Chapter,
   type Cost,
+  type DaMapId,
   type ResourceId,
   type Resources,
   type GearId,
@@ -121,9 +124,9 @@ import { endingHtml, giongHtml, isEnding, storyHtml } from './giong';
 import { gomRoiHtml, newTuongUi, roiHtml, tuongHtml, tuongMo, type AnhTuong, type TuiChe, type TuongTab, type TuongUi } from './trangBi';
 import { thanHtml } from './lienKet';
 import { doMo, monO } from '../game/trangBi';
-import { bossCho, canLen, daMo, type DaThuong } from '../game/daNgoai';
+import { bossCho, canLen, daMo, mapKhoa, type DaThuong } from '../game/daNgoai';
 import { tuongDau } from '../game/daNgoaiTran';
-import { choTen, daMapHtml, daNgoaiHtml, expPct, miniSvg } from './daNgoai';
+import { choTen, daMapHtml, daNgoaiHtml, expPct, khoaTen, miniSvg } from './daNgoai';
 import { thanThuHtml, thanThuMapHtml, thuAnh } from './thanThu';
 import { loiDaiHtml, loiDaiMapHtml } from './loiDai';
 import { loiDaiMo } from '../game/loiDai';
@@ -2855,10 +2858,14 @@ export class Hud {
   /** Bản đồ nhỏ góc màn hình trên map dã ngoại: dựng lại khi đổi map hay boss mọc, hạ; chấm đội dời mỗi lần. */
   private syncDaMini(state: GameState, b: Battle): void {
     const da = b.da!;
-    const key = `${da.map}:${da.boss ? 1 : 0}:${state.daNgoai.cap}`;
+    // Cổng sang map sau còn khóa thì ghi lời khóa ngay dưới bản đồ nhỏ: truyện chưa tới (`mapKhoa`) hay chưa đủ cấp.
+    const sau = (da.map + 1) as DaMapId;
+    const khoa = da.map < DA_MAP_CUOI ? mapKhoa(state, sau) : null;
+    const cong = khoa ? `🔒 ${khoaTen(khoa)}` : da.map < DA_MAP_CUOI && state.daNgoai.cap < DA_MAP[sau].cong ? vi.daNgoai.mapCong(DA_MAP[sau].cong) : '';
+    const key = `${da.map}:${da.boss ? 1 : 0}:${state.daNgoai.cap}:${cong}`;
     if (this.daMini.dataset.key !== key) {
       this.daMini.dataset.key = key;
-      this.daMini.innerHTML = `${miniSvg(state, da.map, true)}<small class="da-boss"></small>`;
+      this.daMini.innerHTML = `${miniSvg(state, da.map, true)}<small class="da-boss"></small>${cong ? `<small class="da-cong-khoa">${cong}</small>` : ''}`;
     }
     const lead = tuongDau(b);
     const dot = this.daMini.querySelector<SVGCircleElement>('.da-me');

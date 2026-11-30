@@ -1932,6 +1932,8 @@ export const vi = {
     } as Record<string, string>,
     xepDoi: (n: number, max: number) => `Xếp đội ${n}/${max}`,
     xepNote: 'Chạm tướng để thêm hay bớt; số là thứ tự đứng từ trên xuống. Chạm thần thú để đổi con mang theo.',
+    /** Chỗ dải thần thú lúc chưa có thú nào (thần thú mở cùng dã ngoại, từ chương 2). */
+    thuChuaMo: '🐾 Thần thú mở từ chương 2',
     batDau: 'Bắt đầu',
     thuong: 'Thưởng tuần này',
     thuongMon: (pham: string) => `một món ${pham} trở lên`,
@@ -2120,7 +2122,7 @@ export const vi = {
       9: 'Bạch Đằng',
       10: 'Sông Như Nguyệt',
     } satisfies Record<DaMapId, string>,
-    /** Lạc hầu báo một lần khi cấp chung đủ sang map mới. */
+    /** Lạc hầu báo một lần khi sang được map mới: truyện đã tới map ấy (`mapMo`) và cấp chung đủ mở cổng. */
     hintMap: {
       6: '📜 Lạc hầu: Tâu bệ hạ, các tướng đã đủ sức qua cổng cuối Rừng Mê Linh, vào Núi Nưa đất Cửu Chân, nơi quân Ngô đóng đồn. Dân trong núi còn truyền lời một người con gái: "Tôi muốn cưỡi cơn gió mạnh, đạp luồng sóng dữ, chém cá kình ở biển Đông…"',
       7: '📜 Lạc hầu: Tâu bệ hạ, qua khỏi Núi Nưa là Đầm Dạ Trạch mênh mông lau sậy. Xưa Triệu Quang Phục đem quân vào đầm, ngày ẩn đêm ra đánh, giặc Lương không sao tìm được. Nay tướng Lương Trần Bá Tiên lại đóng quân bên đầm.',
@@ -2137,7 +2139,7 @@ export const vi = {
     mapCap: (lo: number, hi: number) => `Quái cấp ${lo}–${hi}`,
     mapCong: (n: number) => `🔒 Cổng mở ở cấp ${n}`,
     /** Map chưa tới lúc theo truyện (`mapKhoa` ở `daNgoai.ts`). */
-    mapKhoa: { chuong: (n: number) => `🔒 Mở ở chương ${n}`, ruaVang: '🔒 Mở khi Rùa Vàng hiện lên (thắng màn 19)', maVien: '🔒 Mở khi Mã Viện sang (thắng màn 37)', hetTruyen: '🔒 Mở khi hết truyện chương 5' },
+    mapKhoa: { chuong: (n: number) => `Mở ở chương ${n}`, ruaVang: 'Mở khi Rùa Vàng hiện lên (thắng màn 19)', maVien: 'Mở khi Mã Viện sang (thắng màn 37)', hetTruyen: 'Mở khi hết truyện chương 5' },
     mapHere: 'Đội đang ở đây',
     bossCo: (name: string) => `👑 ${name}: đang có`,
     bossCho: (name: string, t: string) => `👑 ${name}: mọc lại sau ${t}`,
@@ -2168,7 +2170,8 @@ export const vi = {
     toCong: (map: string) => `Sang ${map}`,
     toKinhDo: 'Về kinh đô',
     chuaDuCap: (n: number) => `Cổng chưa mở: cần cấp ${n}.`,
-    chuaToi: (khoa: string) => `Cổng chưa mở. ${khoa.replace('🔒 ', '')}.`,
+    /** Chạm cổng map chưa tới lúc theo truyện; `khoa` là lời ở `mapKhoa` (không kèm biểu tượng). */
+    chuaToi: (khoa: string) => `Cổng chưa mở. ${khoa}.`,
     caDoiNga: 'Cả đội ngã: về trại hồi sức.',
     bossHa: (name: string) => `Đã hạ ${name}! Mọc lại sau 30 phút.`,
     // Báo lúc trở lại
