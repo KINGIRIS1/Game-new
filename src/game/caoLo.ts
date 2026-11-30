@@ -14,7 +14,7 @@ export const CAO_LO_AT = 25;
 export const LAY_TRAO_AT = 28;
 /** Thắng màn này lần đầu thì Cao Lỗ có thêm Lệnh bắn. */
 export const LENH_BAN_AT = 30;
-/** Thắng màn này lần đầu thì giặc kéo tới thành, vua cùng Mỵ Châu chạy về phương Nam (đoạn truyện 4). */
+/** Thắng màn này lần đầu thì giặc kéo tới thành, vua cùng Mị Châu chạy về phương Nam (đoạn truyện 4). */
 export const LONG_NGONG_AT = 31;
 /** Màn cuối chương 4: thắng lần đầu thì vua tới biển Mộ Dạ, theo Rùa Vàng xuống biển. */
 export const CH4_LAST = 32;

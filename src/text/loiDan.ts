@@ -296,11 +296,11 @@ export const LOI_LUC: Record<HoanCanh, readonly LoiMuc[]> = {
   ],
   c4: [
     { a: 'Nghe nói Trọng Thủy sang ở rể trong thành.', sau: 'cauHon', truoc: 'layNo' },
-    { a: 'Công chúa Mỵ Châu với Trọng Thủy đẹp đôi quá.', b: 'Đẹp thì đẹp, mà vẫn là con nhà giặc.', sau: 'cauHon', truoc: 'layNo' },
+    { a: 'Công chúa Mị Châu với Trọng Thủy đẹp đôi quá.', b: 'Đẹp thì đẹp, mà vẫn là con nhà giặc.', sau: 'cauHon', truoc: 'layNo' },
     { a: 'Tướng Cao Lỗ cầm quân, giặc cướp sông chạy hết.', sau: 'caoLoCamQuan' },
     { a: 'Trọng Thủy về phương Bắc rồi, chẳng lành đâu.', sau: 'layNo' },
     { a: 'Lông ngỗng rắc dọc đường, ai ngờ dẫn giặc theo.', sau: 'longNgong' },
-    { a: 'Ngọc trai, giếng nước, thương Mỵ Châu quá.', sau: 'ngocTrai' },
+    { a: 'Ngọc trai, giếng nước, thương Mị Châu quá.', sau: 'ngocTrai' },
   ],
   c5: [
     { a: 'Thái thú Tô Định tham tàn, dân khổ quá.', sau: 'meLinh', truoc: 'trungVuong' },

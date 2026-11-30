@@ -276,7 +276,7 @@ Mỗi đợt là một PR, chạy được, có test; xong đợt này mới san
 | Đợt | Việc | Mục | Đổi bản lưu |
 |---|---|---|---|
 | 1 | Khóa dã ngoại, thần thú, tướng dã ngoại theo chương; dã ngoại, thần thú mở từ chương 2 (**đã làm**, xem `docs/thiet-ke.md` mục dã ngoại: Mở theo truyện) | A4.1, C4.1, câu 5 | không |
-| 2 | Sửa chữ: Mị/Mỵ, "bệ hạ", Giữ kinh đô / Giữ thành, tên tướng một bộ, "cường hóa ở lò rèn", "Cần Điện cấp" vào `vi.ts`, gọi lời Lôi đài đang bỏ quên, bỏ tiêu đề lặp | A2.10, B2.2, B2.4, B2.7, B2.9 | không |
+| 2 | (**đã làm**) Sửa chữ: Mị/Mỵ thành Mị, "bệ hạ", Giữ kinh đô / Giữ thành, tên tướng một bộ, "cường hóa ở lò rèn", "Cần Điện cấp" vào `vi.ts`, gọi lời Lôi đài đang bỏ quên, bỏ tiêu đề lặp; thẻ "Bệ hạ" thành "Tỉnh ta"; bảng tướng ghi "Đánh ở dã ngoại và Lôi đài" cho tướng dã ngoại, tướng truyền thuyết (câu 4) | A2.10, B2.2, B2.4, B2.7, B2.9, câu 4 | không |
 | 3 | Mối nối truyện: lời mở Con Rồng cháu Tiên, Lang Liêu kể như việc đang xảy ra, dời "Lông ngỗng", màn hình "Hết phần hai", khoảng trống chương 4 → 5, thẻ "Anh linh các đời" sau truyện | A4.3–A4.5 | không (đoạn truyện mới, người chơi cũ bỏ qua đoạn mở) |
 | 4 | Ai ngồi ngai, tên kinh đô theo chương, tên Điện | A4.2 | không |
 | 5 | Sổ Lạc hầu: một hàng đợi lời nhắc, xem lại được | B3.4 | không (sổ suy từ `hinted`) |

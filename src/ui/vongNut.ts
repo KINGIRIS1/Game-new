@@ -76,7 +76,7 @@ export function nangInfo(state: GameState, b: Building): NangInfo | null {
   const why = check.ok
     ? ''
     : check.reason === 'chuaDuCapDien'
-      ? `Cần Điện cấp ${dienNeededFor(b.type, b.level + 1)}`
+      ? vi.ui.canDienCap(dienNeededFor(b.type, b.level + 1))
       : check.reason === 'hetTho'
         ? hetThoHtml(state)
         : vi.reasons[check.reason];

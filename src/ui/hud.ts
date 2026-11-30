@@ -1887,7 +1887,7 @@ export class Hud {
       let why = unlockWhy(state, type);
       if (why) {
         // Đã ghi lý do mở khóa.
-      } else if (dienLevel(state) < def.minDien) why = `Cần Điện cấp ${def.minDien}`;
+      } else if (dienLevel(state) < def.minDien) why = vi.ui.canDienCap(def.minDien);
       else if (def.barracksLevel && barracksLevel(state) < def.barracksLevel) why = vi.ui.needBarracks(def.barracksLevel);
       // Đường đầy giới hạn vẫn trải đè đổi vật liệu được.
       else if (have >= max && !isRoad(type)) why = vi.reasons.datGioiHan;
@@ -3084,7 +3084,7 @@ export class Hud {
   static placeBlocker(state: GameState, type: BuildingType): string | null {
     const why = unlockWhy(state, type);
     if (why) return why;
-    if (dienLevel(state) < BUILDINGS[type].minDien) return `Cần Điện cấp ${BUILDINGS[type].minDien}`;
+    if (dienLevel(state) < BUILDINGS[type].minDien) return vi.ui.canDienCap(BUILDINGS[type].minDien);
     const need = BUILDINGS[type].barracksLevel;
     if (need && barracksLevel(state) < need) return vi.ui.needBarracks(need);
     // Đường đầy giới hạn vẫn vào trải được: trải đè lên ô đường loại khác thì đổi vật liệu, không thêm ô.

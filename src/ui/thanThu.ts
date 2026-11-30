@@ -49,11 +49,10 @@ function theThu(s: GameState, id: ThanThuId, theo: ThanThuId | null): string {
 export function thanThuHtml(s: GameState): string {
   const T = t();
   const theo = thuDiTheo(s);
-  if (!theo) return `<h3>🐉 ${T.title}</h3><p>${T.locked}</p>`;
+  if (!theo) return `<p>${T.locked}</p>`;
   const bua = thuNay(s).bua;
   const cho = buaCho(s);
-  return `<h3>🐉 ${T.title}</h3>
-    <p class="muted">${T.intro}</p>
+  return `<p class="muted">${T.intro}</p>
     <div class="stat"><span>🍚 ${T.buaTitle}</span><b>${T.bua(bua, THAN_THU_NUOI.buaMax)}${cho ? ` · ${T.buaSau(formatDuration(cho * 1000))}` : ''}</b></div>
     <div class="thu-list">${THAN_THU_IDS.map((id) => theThu(s, id, theo)).join('')}</div>
     <p class="muted small">${T.note}</p>`;

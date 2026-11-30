@@ -322,7 +322,7 @@ export const NHOM: Record<string, Entry[]> = {
     { ten: 'Hổ tinh', tao: () => makeBeast('hoTinh'), co: 1.0, cach: 1.3 },
     { ten: 'Gà trắng', tao: () => makeBeast('gaTrang'), co: 1.3, cach: 1.3 },
     { ten: 'Rùa Vàng', tao: () => makeRuaVang(), co: 0.9, cach: 1.7 },
-    { ten: 'Ngựa vua (An Dương Vương, Mỵ Châu)', tao: () => makeRoyalHorse(), co: 1.5, cach: 1.6 },
+    { ten: 'Ngựa vua (An Dương Vương, Mị Châu)', tao: () => makeRoyalHorse(), co: 1.5, cach: 1.6 },
   ],
   // Quái dã ngoại (map dã ngoại): node scripts/chup-nhan-vat.mjs daNgoai
   daNgoai: [

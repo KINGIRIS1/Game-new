@@ -350,7 +350,7 @@ export class Battlefield {
   /** Cấp đồn đảo dựng sau lưng quân ta ở nền đảo. */
   private donCap = 2;
   private drummer?: THREE.Group;
-  /** Mộ Dạ (màn cầm cự): ngựa vua chở An Dương Vương và Mỵ Châu phi dọc mép bãi ra biển, theo thanh "Vua tới biển". */
+  /** Mộ Dạ (màn cầm cự): ngựa vua chở An Dương Vương và Mị Châu phi dọc mép bãi ra biển, theo thanh "Vua tới biển". */
   private horse?: { obj: THREE.Group; battle: number };
   /** Hộ giá tới biển: Rùa Vàng khổng lồ nổi lên ở góc biển. */
   private seaTurtle?: { obj: THREE.Group; battle: number; age: number };
@@ -2172,7 +2172,7 @@ function featherTemplate(curl: number): THREE.Mesh {
 let cachedFeathers: THREE.Mesh[] | null = null;
 
 /**
- * Lông ngỗng Mỵ Châu rắc dọc đường chạy: một dải dọc mép phải bãi, cạnh đường ngựa của vua (không trên đường),
+ * Lông ngỗng Mị Châu rắc dọc đường chạy: một dải dọc mép phải bãi, cạnh đường ngựa của vua (không trên đường),
  * và rải rác trên cát quanh bãi. Không có trên mặt bãi chiến cho lính dễ nhìn.
  */
 function feathers(relief: Relief): THREE.Object3D {

@@ -3,7 +3,7 @@
 import { initHuongDan, markHuongDan, nextHuongDan, type HuongDanId } from './game/huongDan';
 import { ChiTay, huongDanBat, luuHuongDan } from './ui/huongDan';
 import './style.css';
-import { canDanhTang, capNhatTuan, chuongTang, doiLoi, laLoiTuong, loiNay, soNguoi, tuanCua, type LoiKind } from './game/loiDai';
+import { canDanhTang, capNhatTuan, chuongTang, doiLoi, laLoiTuong, loiDaiMo, loiNay, soNguoi, tuanCua, type LoiKind } from './game/loiDai';
 import { KIEU_CHUONG, taoChau, taoNguoi } from './render/loiDai';
 import { LoiDau } from './ui/loiDaiTran';
 import { apKhung } from './ui/khungDong';
@@ -501,6 +501,16 @@ async function start(): Promise<void> {
     }
   };
 
+  /**
+   * Lôi đài vừa mở (đủ ba tướng về): Lạc hầu báo một lần. Bật chỉ tay thì đã có hướng dẫn Lôi đài (`huongDan.ts`);
+   * bản lưu đã qua hướng dẫn ấy (`hd:loiDai`) thì đánh dấu lặng lẽ.
+   */
+  const showLoiHint = () => {
+    if (state.hinted.includes('loiDai') || !loiDaiMo(state)) return;
+    state.hinted = [...state.hinted, 'loiDai'];
+    if (!huongDanBat() && !state.hinted.includes('hd:loiDai')) hud.toast(vi.loiDai.hint, false, 9000);
+  };
+
   /** Thần thú vừa về (chim Lạc khi dã ngoại mở, các con sau khi hạ boss map 1–4): Lạc hầu báo một lần mỗi con. */
   const showThuHint = () => {
     const moi = thuCo(state).find((k) => !state.hinted.includes(`thanThu_${k}`));
@@ -562,6 +572,7 @@ async function start(): Promise<void> {
     showDoHint();
     showLkHint();
     showDaHint();
+    showLoiHint();
     showThuHint();
     showGanhHint();
     seenBai();
