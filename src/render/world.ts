@@ -45,7 +45,7 @@ import { soChong } from './congTrinh/nhaThuoc';
 import { soThuong } from '../game/nhaThuoc';
 import type { Swim } from './congTrinh/hoKimQuy';
 import { CONG_TRINH, lotModel, vienK } from './congTrinh/index';
-import { DEN_RONG_TIEN, denSlot } from './congTrinh/denRongTien';
+import { DEN_RONG_TIEN, DEN_TUONG_CO, denSlot } from './congTrinh/denRongTien';
 import { makeRuaVang } from './beasts';
 import { buildDecor, buildRoadDrape, disposeDecor, isBatchedDecor, type DecorSpot } from './decor';
 import { buildWild, disposeWild, wildSpots } from './oTrong';
@@ -3248,7 +3248,8 @@ export class World {
                           : laTuongTtHinh(t)
                             ? makeTuongTt(t)
                             : makeLacTuong();
-      obj.scale.setScalar(t === 'sonTinh' ? 0.95 : 0.9);
+      // Tướng truyền thuyết ở sân đền nhỏ hơn tướng ở sân Điện cho vừa sân, thấp hơn tượng tổ trên bệ.
+      obj.scale.setScalar(laTuongTtHinh(t) ? DEN_TUONG_CO : t === 'sonTinh' ? 0.95 : 0.9);
       obj.position.set(spot.x, spot.y, spot.z);
       obj.rotation.y = spot.ry;
       this.scene.add(obj);

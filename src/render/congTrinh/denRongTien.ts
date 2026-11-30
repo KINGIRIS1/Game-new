@@ -518,6 +518,9 @@ export function denRongTienSpots(): LotSpot[] {
  * bên hồ Lạc Long Quân sát tượng mình, rồi Chử Đồng Tử, Thạch Sanh; bên núi Âu Cơ sát tượng mình, rồi Liễu Hạnh, Cô
  * Tấm. Quay vào lối giữa, chếch ra phía cổng.
  */
+/** Cỡ tướng đứng ở sân đền (World phóng mô hình tướng): nhỏ hơn tướng ở sân Điện, thấp hơn tượng trên bệ. */
+export const DEN_TUONG_CO = 0.6;
+
 const DEN_SLOT: Record<TuongTtId, number> = { lacLongQuan: 0, auCo: 1, chuDongTu: 2, lieuHanh: 3, thachSanh: 4, coTam: 5 };
 
 export function denSlot(t: TuongTtId): { x: number; y: number; z: number; ry: number } {

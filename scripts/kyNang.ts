@@ -27,6 +27,12 @@ const CHU: Record<SkillId, { heroes: HeroKind[]; man: number }> = {
   hacDe: { heroes: ['maiThucLoan'], man: 34 },
   cocBachDang: { heroes: ['ngoQuyen'], man: 34 },
   namQuoc: { heroes: ['lyThuongKiet'], man: 34 },
+  danThan: { heroes: ['thachSanh'], man: 34 },
+  chimVangAnh: { heroes: ['coTam'], man: 34 },
+  gayThan: { heroes: ['chuDongTu'], man: 34 },
+  quatTien: { heroes: ['lieuHanh'], man: 34 },
+  dietNgu: { heroes: ['lacLongQuan'], man: 34 },
+  tramTrung: { heroes: ['auCo'], man: 34 },
 };
 
 function fieldPoint(x: number, z: number): THREE.Vector3 {
