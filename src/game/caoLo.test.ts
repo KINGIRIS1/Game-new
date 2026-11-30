@@ -115,9 +115,12 @@ describe('Cao Lỗ cầm quân', () => {
     s.adv.bien = true;
     expect(heroFor(s, 4)?.kind).toBe('caoLo');
     expect(restingHero(s, 4)).toBeNull();
-    // Thủy binh và quân Triệu ở chương 4 tính như trận chương 4.
+    // Thủy binh và quân Triệu ở chương 4 tính như trận chương 4. Vua đã xuống biển (nước Âu Lạc mất) thì quân Triệu
+    // thôi đánh kinh đô cũ: tới khi vào chương 5 chỉ còn lũ.
     s.raid.foe = 'thuy';
     s.raid.phase = 'idle';
+    expect(nextFoe(s)).toBe('thuy');
+    s.adv.bien = false;
     expect(nextFoe(s)).toBe('thuyBinh');
   });
 
@@ -319,6 +322,8 @@ describe('truyện, vua xuống biển và Đền Cuông', () => {
     // Ở kinh đô: có đền thì đợt thủy binh tới ít thuyền hơn.
     s.adv.bien = true;
     expect(place(s, 'denCuong', edge(8, 1), edge(8, 1)).ok).toBe(true);
+    // Vua đã xuống biển thì quân Triệu thôi tới (chỉ còn lũ); để thử đền với thủy binh, coi như vua chưa xuống biển.
+    s.adv.bien = false;
     s.raid.nextAt = s.clock;
     s.raid.foe = 'thuy';
     tick(s, 50);

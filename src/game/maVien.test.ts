@@ -421,6 +421,9 @@ describe('truyện và nhiệm vụ chương 5 phần 3', () => {
     markStory(s, 'songHat');
     expect(pendingStory(s)).toBe('hetTruyen5');
     markStory(s, 'hetTruyen5');
+    // Ngay sau Hết truyện chương 5: thẻ Anh linh các đời dẫn sang dã ngoại map 6–10.
+    expect(pendingStory(s)).toBe('anhLinh');
+    markStory(s, 'anhLinh');
     expect(pendingStory(s)).toBeNull();
   });
 

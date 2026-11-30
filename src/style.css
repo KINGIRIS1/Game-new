@@ -2192,6 +2192,30 @@ textarea {
   color: var(--bronze-dark);
 }
 
+/* Màn thấp (điện thoại cầm ngang): hộp Hết truyện rộng ra, tóm tắt xếp hai cột cho vừa chiều cao, không tràn mép. */
+@media (max-height: 520px) {
+  .modal.story.ending {
+    width: min(760px, 100%);
+    max-height: calc(100vh - 12px);
+    overflow-y: auto;
+  }
+  .ending-list {
+    columns: 2;
+    column-gap: 28px;
+    font-size: 14px;
+    line-height: 1.35;
+    margin: 0 0 6px;
+  }
+  .ending-list li {
+    margin: 0 0 6px;
+    break-inside: avoid;
+  }
+  .story.ending .ending-next {
+    font-size: 14px;
+    margin: 4px 0 8px;
+  }
+}
+
 .story .line {
   /* Lời thề Hát Môn xuống dòng theo câu thơ. */
   white-space: pre-line;

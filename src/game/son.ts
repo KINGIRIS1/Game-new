@@ -6,7 +6,7 @@
 import { heroSetups, type Battle, type HeroKind, type HeroSetup } from './battle';
 import { laTuongDa, tuongDaVe } from './tuongDa';
 import { laTuongTt, ttVe } from './tuongTt';
-import { CAO_LO_AT, caoLoJoined, caoLoSetup } from './caoLo';
+import { CAO_LO_AT, caoLoHienLinh, caoLoJoined, caoLoSetup } from './caoLo';
 import { HAI_BA_KINDS, chuong5Won, haiBaJoined, haiBaSetups, hieuTrieuOpen, isHaiBa, restHaiBa } from './chuong5';
 import { advJoined, advSetup } from './coLoa';
 import { ADV_REST_MS, CAO_LO_REST_MS, CH2_QUEST_START, GIFTS, GIFT_IDS, GIONG_REST_MS, SON_REST_MS, STAGES, type Chapter, type GiftId } from './defs';
@@ -183,7 +183,7 @@ function tuongGoc(s: GameState, kind: HeroKind): HeroSetup | null {
   if (kind === 'giong') return giongReady(s) ? { kind, bamboo: s.giong.whipBroken, glow: s.giong.ascended, non: false } : null;
   if (kind === 'sonTinh') return sonJoined(s) ? { kind, bamboo: false, glow: s.son.won, non: s.son.non } : null;
   if (kind === 'anDuong') return advJoined(s) ? { kind, bamboo: false, glow: s.adv.bien, non: false, kimQuy: s.adv.kimQuy } : null;
-  if (kind === 'caoLo') return caoLoJoined(s) ? { kind, bamboo: false, glow: false, non: false, lenhBan: s.caoLo.lenhBan } : null;
+  if (kind === 'caoLo') return caoLoJoined(s) ? { kind, bamboo: false, glow: caoLoHienLinh(s), non: false, lenhBan: s.caoLo.lenhBan } : null;
   // Tướng dã ngoại: về khi hạ boss map của mình lần đầu.
   if (laTuongDa(kind)) return tuongDaVe(s, kind) ? { kind, bamboo: false, glow: false, non: false } : null;
   // Tướng truyền thuyết: về khi thắng tầng Thử tài của Lôi đài lần đầu.

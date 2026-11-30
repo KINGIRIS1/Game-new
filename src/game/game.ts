@@ -295,6 +295,8 @@ export interface HaiBaState {
 
 /** Các đoạn truyện, hiện mỗi đoạn một lần theo đúng thứ tự. */
 export type StoryId =
+  /** Lời mở đầu Con Rồng cháu Tiên, chỉ kể cho game mới (bản lưu đã xem `mo` thì bỏ qua). */
+  | 'rongTien'
   | 'mo'
   | 'suGia'
   | 'benKia'
@@ -326,6 +328,8 @@ export type StoryId =
   | 'songHat'
   /** Màn hình Hết truyện sau đoạn cuối chương 5. */
   | 'hetTruyen5'
+  /** Sau Hết truyện chương 5: kinh đô thành đất thiêng, anh linh các đời về chầu (dẫn sang dã ngoại map 6–10). */
+  | 'anhLinh'
   /** Hạ Lục Dận ở map 6 lần đầu: Bà Triệu về. */
   | 'baTrieu'
   /** Hạ Trần Bá Tiên ở map 7 lần đầu: Triệu Quang Phục về (Lý Nam Đế trao binh quyền). */
@@ -1870,6 +1874,9 @@ export function nextFoe(state: GameState): Foe {
     return 'han';
   }
   if (inChapter4(state)) {
+    // Hết chương 4 (vua đã xuống biển, nước Âu Lạc mất) tới khi vào chương 5: quân Triệu thôi đánh kinh đô cũ, chỉ
+    // còn lũ (docs/de-xuat/ra-soat-du-an.md, câu 2).
+    if (state.adv.bien) return 'thuy';
     if (raid.foe === 'thuyBinh') return state.adv.layTrao ? 'trieu' : 'thuy';
     if (raid.foe === 'trieu' && state.adv.layTrao) return 'thuy';
     return 'thuyBinh';

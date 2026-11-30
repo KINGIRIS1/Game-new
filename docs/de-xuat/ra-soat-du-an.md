@@ -7,7 +7,7 @@ Ngày rà: 30/11/2026, trên `main` sau PR #161. Tài liệu này chỉ đề xu
 Chủ dự án chọn cả sáu phương án khuyên dùng ở mục "Cần chủ dự án chọn" cuối tài liệu:
 
 1. **Ngai vàng đổi người theo chương**: Vua Hùng chương 1–2, An Dương Vương chương 3–4, Trưng Trắc từ màn 36; Vua Hùng thành tượng thờ sau ngai; tên Điện theo kinh đô (A4.2 phương án A, đợt 4).
-2. **Khoảng trống chương 4 → 5 chỉ sửa lời**: "Hết phần hai", trong khoảng trống chỉ có lũ, Lạc tướng giữ thay Cao Lỗ, lời nhiệm vụ Điện 9 mới; không đổi số nhiệm vụ (A4.3 phương án A, đợt 3).
+2. **Khoảng trống chương 4 → 5 chỉ sửa lời**: "Hết phần hai", trong khoảng trống chỉ có lũ, Lạc tướng giữ thay Cao Lỗ, lời nhiệm vụ Điện 9 mới; không đổi số nhiệm vụ (A4.3 phương án A, đợt 3). Khi làm có chỉnh hai chỗ nhỏ: màn hình kết chương 4 tên "Hết thời Văn Lang, Âu Lạc" (game không có "phần một"); trong khoảng trống Cao Lỗ vẫn cùng Lạc tướng giữ kinh đô (mới mất nước, chưa qua hai trăm năm, bỏ Cao Lỗ thì giữ lũ khó hơn hẳn), vào chương 5 thì Cao Lỗ hiển linh (hào quang, đứng chầu sân Điện).
 3. **Có đoạn mở đầu Con Rồng cháu Tiên**, kể đầu game; người chơi cũ không kể lại (A4.5, đợt 3).
 4. **Tướng dã ngoại, tướng truyền thuyết chỉ ghi rõ nơi đánh** (dã ngoại, Lôi đài); không đổi luật (C4.3 vế sau, đợt 2).
 5. **Dời mốc mở, ai đã mở thì giữ** (C4.2). Phần dã ngoại, thần thú sang chương 2 làm luôn ở đợt 1 vì cùng một chỗ trong code; bản đồ Việt Nam, giặc chung sang chương 3 và nút Đấu thành từ Điện 5 để ở đợt 8 như lộ trình.
@@ -277,7 +277,7 @@ Mỗi đợt là một PR, chạy được, có test; xong đợt này mới san
 |---|---|---|---|
 | 1 | Khóa dã ngoại, thần thú, tướng dã ngoại theo chương; dã ngoại, thần thú mở từ chương 2 (**đã làm**, xem `docs/thiet-ke.md` mục dã ngoại: Mở theo truyện) | A4.1, C4.1, câu 5 | không |
 | 2 | (**đã làm**) Sửa chữ: Mị/Mỵ thành Mị, "bệ hạ", Giữ kinh đô / Giữ thành, tên tướng một bộ, "cường hóa ở lò rèn", "Cần Điện cấp" vào `vi.ts`, gọi lời Lôi đài đang bỏ quên, bỏ tiêu đề lặp; thẻ "Bệ hạ" thành "Tỉnh ta"; bảng tướng ghi "Đánh ở dã ngoại và Lôi đài" cho tướng dã ngoại, tướng truyền thuyết (câu 4) | A2.10, B2.2, B2.4, B2.7, B2.9, câu 4 | không |
-| 3 | Mối nối truyện: lời mở Con Rồng cháu Tiên, Lang Liêu kể như việc đang xảy ra, dời "Lông ngỗng", màn hình "Hết phần hai", khoảng trống chương 4 → 5, thẻ "Anh linh các đời" sau truyện | A4.3–A4.5 | không (đoạn truyện mới, người chơi cũ bỏ qua đoạn mở) |
+| 3 | **đã làm**: Mối nối truyện: lời mở Con Rồng cháu Tiên, Lang Liêu kể như việc đang xảy ra, dời "Lông ngỗng", màn hình kết chương 4 (tên "Hết thời Văn Lang, Âu Lạc"), khoảng trống chương 4 → 5, thẻ "Anh linh các đời" sau truyện | A4.3–A4.5 | không (đoạn truyện mới, người chơi cũ bỏ qua đoạn mở) |
 | 4 | Ai ngồi ngai, tên kinh đô theo chương, tên Điện | A4.2 | không |
 | 5 | Sổ Lạc hầu: một hàng đợi lời nhắc, xem lại được | B3.4 | không (sổ suy từ `hinted`) |
 | 6 | Cột phải thành cột ra trận (Phó bản sang phải), mỗi việc một bảng; bảng Tướng gom Truyện, Thần thú, Sức mạnh; nút chính bám đáy | B3.1–B3.3 | không |
