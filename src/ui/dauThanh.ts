@@ -186,11 +186,18 @@ export function dauError(loi: { ma: string; chiTiet?: string }): string {
   return loi.chiTiet && (loi.ma === 'banChup' || loi.ma === 'quan') ? `${text}: ${loi.chiTiet}.` : text;
 }
 
-/** Bản đồ bên trái bảng: kinh đô chọn đánh, thu nhỏ. */
+/** Bản đồ bên trái bảng: kinh đô chọn đánh, thu nhỏ, kèm chú thích màu ô. */
 export function dauMapHtml(state: GameState, view: DauView): string {
   let src = view.map;
   if (view.mode === 'that') src = view.that.foe?.map ?? (view.ownMap ??= capitalMiniMap(defenderState(makeSnapshot(state))));
-  return `<img class="dau-map" src="${src}" alt="${vi.dauThanh.title}">`;
+  return `<div class="dau-map-wrap"><img class="dau-map" src="${src}" alt="${vi.dauThanh.title}">
+    <div class="dau-legend" aria-hidden="true">
+      <span><i style="background:#b0392b"></i>Điện</span>
+      <span><i style="background:#d29a3c"></i>Kho</span>
+      <span><i style="background:#7a2f25"></i>Trại · Tháp</span>
+      <span><i style="background:#5c4630"></i>Tường · Đê</span>
+      <span><i style="background:#3f7f9a"></i>Sông</span>
+    </div></div>`;
 }
 
 const modeTabs = (view: DauView): string =>

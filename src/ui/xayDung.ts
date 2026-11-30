@@ -25,6 +25,8 @@ export interface BuildItem {
   cost?: string;
   /** Lý do chưa làm được; có thì ảnh nhỏ xám, nút chính mờ. */
   why?: string;
+  /** Nhãn gọn ở góc ô nhỏ (vd `Đ4`, `Trại 2`, `4/4`) để nhìn lưới biết ngay mốc mở hay đã đủ số lượng. */
+  badge?: string;
   /** Chữ trên nút chính. */
   go: string;
   /** Nút chính màu đồng (đang chờ bấm lần nữa). */
@@ -110,19 +112,19 @@ export function xayDungHtml(items: BuildItem[], pick: string | null, foot = '', 
     .slice(page * per, page * per + per)
     .map(
       (m) => `<button class="xd-mini ${m.square ? 'square' : ''} ${m.key === pick ? 'on' : ''} ${m.why ? 'locked' : ''}" data-act="pickBuild" data-key="${m.key}" aria-label="${m.name}">
-        ${pic(m)}<span class="xd-name">${m.name}</span></button>`,
+        ${m.badge ? `<i class="xd-lock">${m.badge}</i>` : ''}${pic(m)}<span class="xd-name">${m.name}</span></button>`,
     )
     .join('');
   // Nhóm toàn ảnh vuông (các mẫu kinh đô): ảnh nhỏ vuông, cùng số cột như các nhóm khác.
   const square = items.length > 0 && items.every((i) => i.square);
   const cols = pg ? `style="--cols:${pg.cols}"` : '';
-  // Nút sang trang hai bên mép: trái là ‹ và chấm trang, phải là số trang và ›.
+  // Chấm trang bên trái, cụm nút ‹ Trang x/y › gom bên phải để bấm lật trang liên tiếp không phải rê xa.
   const pager =
     pages > 1
       ? `<div class="xd-pager">
-        <button class="xd-pg" data-act="buildPage" data-page="${page - 1}" ${page > 0 ? '' : 'disabled'} aria-label="${vi.ui.pagePrev}">‹</button>
         <span class="xd-dots" aria-label="${vi.ui.pageOf(page + 1, pages)}">${Array.from({ length: pages }, (_, i) => `<i class="${i === page ? 'on' : ''}"></i>`).join('')}</span>
         <span class="xd-gap"></span>
+        <button class="xd-pg" data-act="buildPage" data-page="${page - 1}" ${page > 0 ? '' : 'disabled'} aria-label="${vi.ui.pagePrev}">‹</button>
         <span class="xd-count">${vi.ui.pageOf(page + 1, pages)}</span>
         <button class="xd-pg" data-act="buildPage" data-page="${page + 1}" ${page < pages - 1 ? '' : 'disabled'} aria-label="${vi.ui.pageNext}">›</button>
       </div>`

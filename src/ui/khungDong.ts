@@ -335,10 +335,10 @@ export function choRongTren(
   let left = (rong - width) / 2;
   const khe = 8;
   if (bar && bar.left < left + width + khe) {
-    const tu = (chip ? chip.right : 0) + khe;
+    const tu = (chip ? chip.right : g * 0.62) + khe;
     const den = bar.left - khe;
     width = Math.min(width, den - tu);
-    if (width < 60) return null;
+    if (width < 110) return null;
     left = tu + (den - tu - width) / 2;
   }
   return { left, top, width, height: width / TI_LE.rongTren };
@@ -381,6 +381,7 @@ function datRongTren(hud: HTMLElement, el: HTMLElement): void {
     for (const head of hud.querySelectorAll('.sheet-head')) xetRongDau(head);
   };
   const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(dat);
+  ro?.observe(hud);
   for (const e of hud.querySelectorAll(':scope > .topbar, :scope > .tho-chip')) ro?.observe(e);
   addEventListener('resize', dat);
   dat();

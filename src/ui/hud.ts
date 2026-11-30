@@ -1081,7 +1081,8 @@ export class Hud {
     const key = ids.join();
     if (key !== this.bandKey) {
       this.bandKey = key;
-      this.topbar.innerHTML = `<div class="dien-level" title="${vi.buildings.dien.name}">🏯<b></b></div>
+      const dienIc = `<svg class="dien-ic" viewBox="0 0 24 20" aria-hidden="true"><path d="M1 3 Q12 10 23 3 L19.5 11.5 H4.5 Z" fill="currentColor"/><rect x="5" y="11.5" width="14" height="2.4" rx="1" fill="currentColor"/><path d="M6.5 14 v4.5 M10.2 14 v4.5 M13.8 14 v4.5 M17.5 14 v4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+      this.topbar.innerHTML = `<div class="dien-level" title="${vi.buildings.dien.name}">${dienIc}<b></b></div>
         <button class="res-strip" data-act="togglePop" data-pop="res" aria-label="${vi.ui.resDetail}">
           ${ids.map((r) => `<span class="res" data-res="${r}" title="${vi.resources[r].name}">${vi.resources[r].icon}<b></b></span>`).join('')}
           <span class="more"></span>
@@ -1359,13 +1360,15 @@ export class Hud {
     }
 
     let pop = '';
+    const closePop = (p: 'quest' | 'heroes') =>
+      `<button class="pop-close" data-act="togglePop" data-pop="${p}" aria-label="${vi.ui.close}">✕</button>`;
     if (this.pop === 'quest') {
       if (!quest || !progress) {
         // Hết truyện rồi thì mở lại được màn hình Hết truyện.
         const ending = state.story.seen.includes('hetTruyen') ? `<div class="quest-foot"><button class="btn small ghost" data-act="openEnding">${vi.ui.endingOpen}</button></div>` : '';
-        pop = `<div class="pop-card quest-card"><h4>📜 ${vi.ui.lacHau}</h4><p>${esc(vi.quests.allDone)}</p>${ending}${soHuongDan(state)}</div>`;
+        pop = `<div class="pop-card quest-card"><h4><span>📜 ${vi.ui.lacHau}</span>${closePop('quest')}</h4><p>${esc(vi.quests.allDone)}</p>${ending}${soHuongDan(state)}</div>`;
       } else {
-        pop = `<div class="pop-card quest-card ${done ? 'ready' : ''}"><h4>📜 ${vi.ui.lacHau}</h4><p>${esc(vi.quests[quest.id])}</p>
+        pop = `<div class="pop-card quest-card ${done ? 'ready' : ''}"><h4><span>📜 ${vi.ui.lacHau}</span>${closePop('quest')}</h4><p>${esc(vi.quests[quest.id])}</p>
           <div class="quest-foot">
             <span class="progress">${progress.have}/${progress.need}</span>
             <span class="reward">${vi.ui.reward}: ${costHtml(null, quest.reward)}</span>
@@ -1374,7 +1377,7 @@ export class Hud {
       }
     } else if (this.pop === 'heroes') {
       // Chỉ hiện khi trang bị chưa mở (đã mở thì thẻ Tướng mở thẳng bảng tướng).
-      pop = `<div class="pop-card"><h4>🎖️ ${vi.ui.tabHeroes}</h4>${heroes
+      pop = `<div class="pop-card"><h4><span>🎖️ ${vi.ui.tabHeroes}</span>${closePop('heroes')}</h4>${heroes
         .map((h) => {
           const inner = `<span class="ic">${h.icon}</span><b>${h.name}</b><span class="mark">${h.mark}</span>`;
           return h.act ? `<button class="hero-row" data-act="${h.act}" ${h.hero ? `data-hero="${h.hero}"` : ''}>${inner}</button>` : `<div class="hero-row">${inner}</div>`;
@@ -1686,7 +1689,7 @@ export class Hud {
    * kinh đô không phải để xem (bãi chiến, Đấu thành, có trận, giao diện che kín).
    */
   updateLoiDan(state: GameState, nguon: DanNguon, dt: number, im: boolean): void {
-    const an = !!this.sheet || this.mode !== 'view' || (this.pop !== null && this.pop !== 'res');
+    const an = !!this.sheet || this.mode !== 'view' || (this.pop !== null && this.pop !== 'res') || this.vong.id !== null;
     this.loiDan.update(state, nguon, an ? null : this.vungTrong(), dt, im);
   }
 
@@ -1885,13 +1888,21 @@ export class Hud {
       const have = usedOf(state, type);
       const max = limitOf(state, type);
       let why = unlockWhy(state, type);
+      let badge: string | undefined;
       if (why) {
-        // Đã ghi lý do mở khóa.
-      } else if (dienLevel(state) < def.minDien) why = vi.ui.canDienCap(def.minDien);
-      else if (def.barracksLevel && barracksLevel(state) < def.barracksLevel) why = vi.ui.needBarracks(def.barracksLevel);
+        badge = '🔒';
+      } else if (dienLevel(state) < def.minDien) {
+        why = vi.ui.canDienCap(def.minDien);
+        badge = `Đ${def.minDien}`;
+      } else if (def.barracksLevel && barracksLevel(state) < def.barracksLevel) {
+        why = vi.ui.needBarracks(def.barracksLevel);
+        badge = `Trại ${def.barracksLevel}`;
+      }
       // Đường đầy giới hạn vẫn trải đè đổi vật liệu được.
-      else if (have >= max && !isRoad(type)) why = vi.reasons.datGioiHan;
-      else if (!canAfford(state, def.buildCost)) why = vi.reasons.thieuTaiNguyen;
+      else if (have >= max && !isRoad(type)) {
+        why = vi.reasons.datGioiHan;
+        badge = `${have}/${max}`;
+      } else if (!canAfford(state, def.buildCost)) why = vi.reasons.thieuTaiNguyen;
       const ms = xayMs(type, 1);
       if (!why && ms > 0 && !thoRanh(state)) why = hetThoHtml(state);
       // Bốn loại đường chung một giới hạn, ghi ở đầu nhóm.
@@ -1907,6 +1918,7 @@ export class Hud {
         meta: `${def.w}×${def.d} ô${count}${time}`,
         cost: costHtml(state, def.buildCost),
         why,
+        badge,
         desc: vi.buildings[type].desc,
         go: goLabel('chooseBuild', isRoad(type), isDecor(type)),
       };
@@ -2448,7 +2460,7 @@ export class Hud {
       <p class="muted">${vi.ui.importHint}</p>
       <textarea id="import-box" placeholder="TDVL2:..."></textarea>
       <button class="btn small ghost" data-act="importCode">📥 ${vi.ui.importSave}</button>
-      <div class="actions"><button class="btn ghost" data-act="reset">🔄 ${vi.ui.reset}</button></div>
+      <div class="actions"><button class="btn ghost danger-ghost" data-act="reset">🔄 ${vi.ui.reset}</button></div>
       <p class="muted" style="text-align:center;margin-top:14px">${vi.gameTitle} · bản thử 0.5</p>
       <p class="muted" style="text-align:center"><small>${vi.vietNam.nguonTitle}: ${vi.vietNam.nguon}</small></p>`;
   }

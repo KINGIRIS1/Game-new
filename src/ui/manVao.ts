@@ -107,6 +107,9 @@ function soundIcon(muted: boolean): string {
   return muted ? '🔇' : '🔊';
 }
 
+/** Hình nhà sàn mái thuyền Đông Sơn nhỏ cho ô cấp Điện (thay emoji lâu đài Nhật lệch tông). */
+const DIEN_IC = `<svg class="dien-ic" viewBox="0 0 24 20" aria-hidden="true"><path d="M1 3 Q12 10 23 3 L19.5 11.5 H4.5 Z" fill="currentColor"/><rect x="5" y="11.5" width="14" height="2.4" rx="1" fill="currentColor"/><path d="M6.5 14 v4.5 M10.2 14 v4.5 M13.8 14 v4.5 M17.5 14 v4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+
 /** Thẻ tóm tắt bản lưu kiểu Biên Niên Sử Kinh Đô (Bản 1); `null` khi còn đang dựng cảnh. */
 function cardHtml(t: TomTat | null): string {
   if (!t) return '';
@@ -119,7 +122,7 @@ function cardHtml(t: TomTat | null): string {
     <div class="mv-ch-head">📜 ${esc(m.bienNien)}</div>
     <div class="mv-stats-grid">
       <div class="mv-stat-box wide"><span>${esc(m.oChuong)}</span><b>${chapText}</b></div>
-      <div class="mv-stat-box"><span>${esc(m.oDien)}</span><b>${vi.buildings.dien.icon} ${esc(m.dien(t.dien))}</b></div>
+      <div class="mv-stat-box"><span>${esc(m.oDien)}</span><b>${DIEN_IC} ${esc(m.dien(t.dien))}</b></div>
       <div class="mv-stat-box"><span>${esc(m.oDan)}</span><b>👥 ${esc(m.dan(fmt(t.dan)))}</b></div>
       <div class="mv-stat-box wide"><span>${esc(m.oTrangThai)}</span><b>${stateText}</b></div>
     </div>

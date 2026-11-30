@@ -198,9 +198,9 @@ function monGrid(s: GameState, list: Mon[], ui: TuongUi): string {
   const pager =
     pages > 1
       ? `<div class="xd-pager">
-        <button class="xd-pg" data-act="doPage" data-page="${page - 1}" ${page > 0 ? '' : 'disabled'} aria-label="${vi.ui.pagePrev}">‹</button>
         <span class="xd-dots">${Array.from({ length: pages }, (_, i) => `<i class="${i === page ? 'on' : ''}"></i>`).join('')}</span>
         <span class="xd-gap"></span>
+        <button class="xd-pg" data-act="doPage" data-page="${page - 1}" ${page > 0 ? '' : 'disabled'} aria-label="${vi.ui.pagePrev}">‹</button>
         <span class="xd-count">${vi.ui.pageOf(page + 1, pages)}</span>
         <button class="xd-pg" data-act="doPage" data-page="${page + 1}" ${page < pages - 1 ? '' : 'disabled'} aria-label="${vi.ui.pageNext}">›</button>
       </div>`
@@ -314,7 +314,9 @@ function sideHtml(s: GameState, ui: TuongUi): string {
     giap: pct(c.giap, false),
     hoi: pct(c.hoi, false),
   };
-  const rows = (Object.keys(val) as ChiSo[]).map((k) => `<div title="${t.chiSo[k].name}"><span>${t.chiSo[k].icon}</span><b>${val[k]}</b></div>`).join('');
+  const rows = (Object.keys(val) as ChiSo[])
+    .map((k) => `<div title="${t.chiSo[k].name}"><span>${t.chiSo[k].icon} <em class="tg-st-nm">${t.chiSo[k].name}</em></span><b>${val[k]}</b></div>`)
+    .join('');
   const sk = HERO_SKILLS[ui.hero].map((k) => `<span class="tg-sk">${skillIconImg(k)}<small>${vi.skills[k].name}</small></span>`).join('');
   const cs = ui.tab === 'chiSo';
   // Tướng dã ngoại, tướng truyền thuyết không ra phó bản, giữ kinh đô, Đấu thành: ghi rõ chỗ đánh (chủ dự án chọn).

@@ -53,6 +53,8 @@ describe('khung đồng thau', () => {
 
   it('rồng mép trên: khe hẹp quá thì ẩn', () => {
     expect(choRongTren({ left: 98, right: 200 }, { left: 250, right: 840 }, 882, 34.4)).toBeNull();
+    // Màn thấp mở đủ 5 tài nguyên (khe còn dưới 110px) cũng ẩn hẳn khỏi biến thành vệt nhỏ.
+    expect(choRongTren({ left: 102, right: 168 }, { left: 266, right: 844 }, 882, 34.4)).toBeNull();
   });
   it('rồng đầu bảng: tiêu đề ngắn giữ rồng, tiêu đề dài hay có chip số thì ẩn', () => {
     // Màn ngoài Fold5: đầu bảng rộng 686, cao 45, huy hiệu cỡ 32,68; rồng trái bắt đầu chừng 168 điểm.
