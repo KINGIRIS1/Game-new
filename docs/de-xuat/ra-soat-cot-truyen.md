@@ -171,3 +171,114 @@ Màn hình chính khi đã mở hết có 16–17 nút: dải trên 4, Dock 5 c�
 4. **Sổ Lạc hầu.** Mọi lời Lạc hầu vào một hàng đợi, hiện lần lượt từng lời, ghi vào sổ xem lại được (mở từ ô Lạc hầu). Chỉ tay, dòng báo, lời gợi ý lấy chung nguồn ấy. Gọi lời Lôi đài đang bỏ quên.
 5. **Biểu tượng và thuật ngữ.** Mỗi hình một nghĩa; nút và đầu bảng dùng hết biểu tượng đồng. Lập bảng thuật ngữ trong `docs/thiet-ke.md`: chốt "Giữ kinh đô", tên tướng đầy đủ một bộ, thẻ "Bệ hạ" đổi thành "Tỉnh ta", "Lạc hầu" chỉ là người.
 
+---
+
+## C. Tính năng
+
+### C1. Thứ tự mở khóa hiện nay
+
+| Mốc | Mở gì |
+|---|---|
+| Từ đầu | mẫu Phong Châu, nhà thợ hồ, kho cất |
+| Có doanh trại (Điện 2) | Phó bản, nút Đấu thành (chỉ đánh thử), xưởng mộc |
+| Thắng màn 1 | thử thách, huân công |
+| Gióng đủ gạo và đồ sắt (quanh màn 4–5, Điện 3) | **trang bị, dã ngoại, chim Lạc cùng lúc** |
+| Điện 3 | làng chài, bậc lên thành |
+| Điện 4 | cầu, trinh sát, đồn bậc 1, bản làng, nhà thuốc |
+| Điện 5 | Đấu thật, bản đồ Việt Nam, giặc chung, đồn biên, hướng dẫn mẫu kinh đô |
+| Kết chương 1 | Đền Phù Đổng, Hội Tết và bốn công trình Tết, hướng dẫn Đấu thành |
+| Chương 2 | đê, cống đê, hai mẫu, đồn bậc 2, Lôi đài (đủ ba tướng) |
+| Chương 3 | thành Cổ Loa, cổng thành, đường gạch; màn 19 mở Hồ Kim Quy |
+| Chương 4 | trại nỏ; Điện 8: bến thuyền khơi, lầu nỏ |
+| Hết truyện chương 4 | Điện 9, binh khí bậc 3 |
+| Chương 5 | Điện 10, Đền Rồng Tiên, đóng đảo, nữ tướng, giặc đánh đảo, Đền Hát Môn |
+| Theo cấp chung, **không theo chương** | map dã ngoại 2–10, thần thú 2–5, năm tướng dã ngoại |
+| Theo chương nhân 10 | tầng Lôi đài, tướng truyền thuyết ở tầng 9, 19, 29, 39, 49 |
+
+### C2. Tướng đánh ở đâu
+
+PB = phó bản, thử thách, đồn; KĐ = giữ kinh đô; ĐT = Đấu thành; DN = dã ngoại; LĐ = Lôi đài.
+
+| Ai | PB | KĐ | ĐT | DN | LĐ | Doanh | Đồ | Đứng ở kinh đô |
+|---|---|---|---|---|---|---|---|---|
+| Gióng, Sơn Tinh, An Dương Vương, Cao Lỗ | theo chương của trận (chỉ chương 2 được chọn tay) | theo loại giặc | theo chương | ✓ | ✓ | ✓ | ✓ | sân Điện |
+| Hai Bà | chương 5, không có đồn nào | quân Hán | chương 5 | ✓ | ✓ | ✓ (không thêm chỗ quân) | ✓ | sân Điện, đài trại |
+| 4 nữ tướng | 1 phó tướng | cả 4 | chỉ bên giữ | ✗ | ✗ | ở trại | ✗ | sân Điện |
+| 5 tướng dã ngoại | ✗ (chỉ góp liên kết) | ✗ | ✗ | ✓ | ✓ | ✗ | ✓ | sân Điện |
+| 6 tướng truyền thuyết | ✗ (chỉ góp liên kết) | ✗ | ✗ | ✓ | ✓ | ✗ | ✓ | chỉ ở Đền Rồng Tiên |
+| 5 thần thú | ✗ | ✗ | ✗ | 1 con | đứng ngoài sân | – | ✗ | đi quanh Điện |
+
+### C3. Vấn đề
+
+**🔴 1. Dã ngoại mở trước truyện** (trùng A2.3). Đồ rơi đã bị chặn theo chương (`chuongRoi`, `src/game/daNgoai.ts:110`), nhưng map, boss, thần thú, tướng dã ngoại thì chưa.
+
+**🔴 2. Dồn cục, rồi trống.**
+- Quanh màn 4–5: trang bị, dã ngoại, thần thú mở cùng lúc, ngay sau thử thách và huân công.
+- Từ Điện 4 tới hết chương 1: chừng mười hai thứ mở (bên kia sông, nhà thuốc, Đấu thật, Việt Nam, giặc chung, đồn biên, mẫu, Hội Tết với bốn công trình, Đền Phù Đổng).
+- Chương 3, 4 mở rất ít thứ mới ngoài luật của chương.
+- Một tính năng nhiều ngưỡng: Đấu thành hiện nút khi có doanh trại, đánh thật ở Điện 5, hướng dẫn ở hết chương 1 (`src/game/huongDan.ts:48`).
+
+**🔴 3. Có 18 tướng mặc đồ, mà chế độ chính chỉ cho tướng của chương ra trận.** Người chơi bỏ công mặc đồ, nâng liên kết cho Bà Triệu, Thạch Sanh… mà phó bản, giữ kinh đô, Đấu thành không dùng được họ. Lũ ở chương 5 vẫn chỉ Sơn Tinh giữ (`src/game/game.ts:1885-1889`). An Dương Vương không ra trận ở chương 5, trong khi Gióng về trời từ chương 1 vẫn đánh.
+
+**🟠 4. Con số sức mạnh không khớp nơi dùng.**
+- Lực chiến ở bảng tướng cộng cả Đền Phù Đổng và huân công (`src/game/trangBi.ts:227-232`), mà dã ngoại và Lôi đài không tính hai thứ ấy. Tướng dã ngoại, tướng truyền thuyết chỉ đánh ở hai nơi này, nên Lực chiến của họ sai đúng chỗ dùng.
+- Liên kết ở phó bản chỉ cần "bạn đã về" (`src/game/lienKet.ts:77`): tiến độ Lôi đài và dã ngoại làm mạnh phó bản. Chuẩn độ khó các màn thì không tính liên kết, huân công, phúc lành, nữ tướng: càng chơi lâu, phó bản càng dễ.
+- Huân công có ba nguồn (thử thách, giặc chung, cuối mùa tỉnh), mà phần cộng của hai nguồn sau nằm ở `src/main.ts`, không ở `src/game/` (luật lọt ra ngoài phần luật thuần).
+
+**🟠 5. Trùng tên.**
+- Hai "phúc lành": của Tết (20 phút) và của tỉnh (4 tuần).
+- Hai "mùa": mùa lũ và mùa tỉnh (4 tuần).
+- Danh hiệu tỉnh "Lạc tướng", "Lạc hầu" (`src/game/muaTinh.ts:44`) trùng tên nhân vật.
+
+**🟠 6. Lễ vật Sơn Tinh không dùng Hội Tết.** Trăm nệp bánh chưng mua bằng 700 gạo, 400 vỏ ốc (`docs/thiet-ke.md` mục Lễ vật), trong khi từ hết chương 1 kinh đô đã có ruộng nếp, vườn lá dong, chuồng lợn, bếp gói bánh.
+
+**🟠 7. Doanh trại tối đa 5 doanh mà có 7 tướng** (`DOANH_MAX` ở `src/game/defs.ts:1284`, `doanhCount` ở `src/game/doanhTrai.ts:50`). Lạc tướng chiếm một doanh; Hai Bà về không thêm chỗ quân. CLAUDE.md lại ghi "mỗi bà một doanh".
+
+**🟠 8. Tướng truyền thuyết về từ chương 2 mà không có chỗ đứng** tới khi có Đền Rồng Tiên (Điện 10, chương 5).
+
+**🟢 9. Đồn bên kia sông chỉ có bốn bậc (chương 1–4)**, chương 5 không có đồn quân Hán.
+
+**🟢 10. Trận đảo khác hẳn mọi trận** (không Đền, không huân công, chỉ Lê Chân, không nhà thuốc, thua thì chết hết), nên người chơi khó đoán.
+
+**🟢 11. Quá nhiều nhịp thời gian**: Tết 20 phút, bữa thú 15 phút, boss 30 phút (đồng hồ chơi); Lôi đài theo tuần, giặc chung thứ Sáu tới Chủ nhật, mùa tỉnh 4 tuần, đổi chức 24 giờ (giờ thật); lúc vắng: sản xuất 50% tối đa 8 giờ, xây đủ tốc không trần, treo dã ngoại tối đa 8 giờ.
+
+**🟢 12. Tài liệu lệch code**: thần thú ghi "chỉ đánh ở dã ngoại" (`docs/thiet-ke.md:4067`) mà Lôi đài có thú; tướng dã ngoại ghi "chỉ dã ngoại" (`src/game/defs.ts:1273-1275`) mà Lôi đài nhận họ. Câu "Game không dùng năm hay mùa" (`docs/thiet-ke.md:4767`) đã cũ.
+
+### C4. Đề xuất cho tính năng
+
+1. **Khóa theo chương** mọi thứ có nhân vật truyện: map dã ngoại, thần thú, tầng Lôi đài (đã có), tướng dã ngoại (sau Hết truyện chương 5).
+2. **Dàn đều mốc mở.** Dời bớt ra sau: dã ngoại, thần thú sang đầu chương 2 (cùng lúc Lôi đài, thành một nhóm "tướng"); Việt Nam, giặc chung sang chương 3; Đấu thành chỉ hiện nút khi đánh thật được (Điện 5). Trang bị giữ ở chương 1 vì gắn với Gióng.
+3. **Cho tướng ngoài chương ra trận ở chỗ hợp truyện**, ví dụ thử thách và đồn bên kia sông cho chọn mọi tướng đã về (chuẩn độ khó thử thách tính theo tướng mạnh nhất); phó bản truyện và Đấu thành giữ như cũ. Hoặc ngược lại, nói rõ ngay ở bảng tướng: "Đánh ở: dã ngoại, Lôi đài".
+4. **Một con số sức mạnh theo nơi dùng.** Bảng tướng ghi Lực chiến riêng cho từng nơi (Phó bản, Dã ngoại, Lôi đài), hoặc chỉ tính phần đi theo người (đồ, liên kết) rồi ghi phần cộng của Đền, huân công ở dòng phụ. Đưa phần cộng huân công của giặc chung, mùa tỉnh vào `src/game/`.
+5. **Đổi tên cho khỏi trùng**: "phúc lành tỉnh" → "lộc tỉnh"; "mùa tỉnh" → "kỳ thi đua"; danh hiệu tỉnh dùng tên khác Lạc tướng, Lạc hầu (ví dụ "Quan lang", "Bồ chính đầu").
+6. **Lễ vật bánh chưng lấy từ bếp** (bánh chưng đã gói), cơm nếp lấy từ ruộng nếp: Hội Tết có thêm việc ở chương 2, đúng truyện.
+7. **Doanh trại**: Lạc tướng không chiếm doanh, hoặc nâng `DOANH_MAX` lên 7; sửa CLAUDE.md cho khớp.
+8. **Đồn quân Hán bậc 5** cho chương 5 (nền `luyLau` có sẵn), để Hai Bà có việc ở bên kia sông.
+9. **Sửa tài liệu cho khớp code** (chạy skill `doi-chieu-thiet-ke`).
+
+---
+
+## D. Lộ trình đề xuất
+
+Mỗi đợt là một PR, chạy được, có test; xong đợt này mới sang đợt sau. Chủ dự án chọn đợt nào làm, phương án nào trong từng mục.
+
+| Đợt | Việc | Mục | Đổi bản lưu |
+|---|---|---|---|
+| 1 | Khóa dã ngoại, thần thú, tướng dã ngoại theo chương | A4.1, C4.1 | không |
+| 2 | Sửa chữ: Mị/Mỵ, "bệ hạ", Giữ kinh đô / Giữ thành, tên tướng một bộ, "cường hóa ở lò rèn", "Cần Điện cấp" vào `vi.ts`, gọi lời Lôi đài đang bỏ quên, bỏ tiêu đề lặp | A2.10, B2.2, B2.4, B2.7, B2.9 | không |
+| 3 | Mối nối truyện: lời mở Con Rồng cháu Tiên, Lang Liêu kể như việc đang xảy ra, dời "Lông ngỗng", màn hình "Hết phần hai", khoảng trống chương 4 → 5, thẻ "Anh linh các đời" sau truyện | A4.3–A4.5 | không (đoạn truyện mới, người chơi cũ bỏ qua đoạn mở) |
+| 4 | Ai ngồi ngai, tên kinh đô theo chương, tên Điện | A4.2 | không |
+| 5 | Sổ Lạc hầu: một hàng đợi lời nhắc, xem lại được | B3.4 | không (sổ suy từ `hinted`) |
+| 6 | Cột phải thành cột ra trận (Phó bản sang phải), mỗi việc một bảng; bảng Tướng gom Truyện, Thần thú, Sức mạnh; nút chính bám đáy | B3.1–B3.3 | không |
+| 7 | Biểu tượng đồng thay emoji ở nút, đầu bảng; bảng thuật ngữ | B3.5 | không |
+| 8 | Dàn đều mốc mở, đổi tên trùng, lễ vật từ bếp, doanh trại 7 doanh, Lực chiến theo nơi dùng | C4.2, C4.4–C4.7 | có thể (doanh trại) |
+| 9 | Tướng ngoài chương ra trận ở thử thách, đồn; đồn quân Hán bậc 5 | C4.3, C4.8 | có (đồn bậc 5) |
+
+### Cần chủ dự án chọn
+
+1. Ngai vàng: (A) đổi người theo chương, hay (B) giữ Vua Hùng, đổi lời thành Điện thờ.
+2. Khoảng trống chương 4 → 5: (A) sửa lời, thôi quân Triệu, Lạc tướng giữ; hay (B) vào chương 5 ngay, chèn nhiệm vụ.
+3. Có thêm lời mở Con Rồng cháu Tiên không.
+4. Tướng dã ngoại, tướng truyền thuyết: cho ra thử thách và đồn, hay chỉ ghi rõ "đánh ở dã ngoại, Lôi đài".
+5. Có dời dã ngoại, thần thú, Việt Nam ra sau (C4.2) không: người chơi đang ở giữa chương sẽ thấy nút mất đi, nên chỉ áp cho người chưa mở (đã mở thì giữ).
+6. Bắt đầu từ đợt nào.
