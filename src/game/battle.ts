@@ -1457,6 +1457,8 @@ function pushTo(battle: Battle, f: Fighter, x: number, z: number): void {
   else {
     f.x = x;
     f.z = z;
+    // Dã ngoại: dừng ngoài vật cản của map (bãi phẳng, kinh đô không đổi gì).
+    placeFree(battle, f);
   }
 }
 
@@ -3154,7 +3156,8 @@ export function useSkill(battle: Battle, skill: SkillId): boolean {
       const d = dist(o.x - hero.x, o.z - hero.z);
       if (d > smashR * g) continue;
       damageFighter(battle, { kind: 'giong', dmg: SMASH.dmg * scale }, o);
-      if (d > 1e-6 && isAlive(o)) {
+      // Boss dã ngoại đứng yên trong vòng đá.
+      if (d > 1e-6 && isAlive(o) && o.nha?.khu !== -1) {
         const nx = o.x + ((o.x - hero.x) / d) * SMASH.push * g;
         const nz = o.z + ((o.z - hero.z) / d) * SMASH.push * g;
         // Bãi phẳng giữ như cũ (bước sau mới kẹp vào bãi); bãi có vật cản thì hất tới mép vật cản.
@@ -3162,6 +3165,7 @@ export function useSkill(battle: Battle, skill: SkillId): boolean {
         else {
           o.x = nx;
           o.z = nz;
+          placeFree(battle, o);
         }
       }
     }
@@ -3233,13 +3237,17 @@ export function useSkill(battle: Battle, skill: SkillId): boolean {
       if (along < -0.3 || along > len || Math.abs(across) > (VOI_XUNG.width * g) / 2) continue;
       damageFighter(battle, { kind: 'trungTrac', dmg: VOI_XUNG.dmg * scale }, o);
       if (!isAlive(o)) continue;
-      const side = across >= 0 ? 1 : -1;
-      const nx = o.x + dz * side * VOI_XUNG.push * g;
-      const nz = o.z - dx * side * VOI_XUNG.push * g;
-      if (navOf(battle)) pushTo(battle, o, clampField(nx, FIELD.w), clampField(nz, FIELD.d));
-      else {
-        o.x = nx;
-        o.z = nz;
+      // Boss dã ngoại không bị húc dạt (đứng yên trong vòng đá), vẫn choáng.
+      if (o.nha?.khu !== -1) {
+        const side = across >= 0 ? 1 : -1;
+        const nx = o.x + dz * side * VOI_XUNG.push * g;
+        const nz = o.z - dx * side * VOI_XUNG.push * g;
+        if (navOf(battle)) pushTo(battle, o, clampField(nx, FIELD.w), clampField(nz, FIELD.d));
+        else {
+          o.x = nx;
+          o.z = nz;
+          placeFree(battle, o);
+        }
       }
       o.stun = Math.max(o.stun ?? 0, bo4 ? BO_BON.voiXung.stun : VOI_XUNG.stun);
     }

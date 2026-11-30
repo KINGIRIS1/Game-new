@@ -980,7 +980,8 @@ function mienPieces(o: MienOpts, detail: number): Piece[] {
     if (!k && o.ngoc !== undefined) {
       const r = W * 0.46;
       const g = new THREE.SphereGeometry(r, segs(12, detail, 8), segs(10, detail, 6));
-      g.translate(0, (o.finial !== undefined ? h * 1.1 : h) + r * 0.8, 0);
+      // Ngồi trên mặt đỉnh chóp (bậc trên cùng cao tới h × 1,19), chỉ hơi chạm mặt chóp.
+      g.translate(0, (o.finial !== undefined ? h * 1.19 : h) + r * 0.85, 0);
       g.applyMatrix4(m);
       out.push(prim(g, o.ngoc, 'head', 'glow'));
     }

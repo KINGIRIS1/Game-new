@@ -310,6 +310,8 @@ describe('Chiêu Lôi đài của tướng truyền thuyết', () => {
 /** Map 1, đội `doi` (đã về), đứng giữa khu đầu, không Tự đánh. */
 function tranDa(doi: Parameters<typeof datDoi>[1]): Battle {
   const s = coLoi(5);
+  // Gióng đã nhổ tre (có Nhổ tre quật giặc).
+  s.giong.whipBroken = true;
   s.truyenThuyet = { ve: [...TUONG_TT_IDS] };
   s.daNgoai.map = 1;
   s.daNgoai.tuDanh = false;
@@ -460,5 +462,62 @@ describe('Kỹ năng dã ngoại của tướng truyền thuyết', () => {
       const sk = { thachSanh: 'danThan', coTam: 'chimVangAnh', chuDongTu: 'gayThan', lieuHanh: 'quatTien', lacLongQuan: 'dietNgu', auCo: 'tramTrung' }[k];
       expect(b.skillCd[sk as never] ?? 0, k).toBeGreaterThan(0);
     }
+  });
+});
+
+describe('Hất lùi, lao tới ở dã ngoại: boss đứng yên, không ai lọt vào vật cản', () => {
+  /** Vật cản tròn có chỗ trống `trong` ô ở phía tây (dọc z = c.z). */
+  const canTrong = (trong: number) => {
+    const bc = boCuc(1);
+    const c = bc.can.find((c) => c.r >= 0.8 && c.x > 12 && [0.6, 1.5, 3, trong].every((k) => sdCan(bc, c.x - c.r - k, c.z) > 0.5))!;
+    expect(c).toBeDefined();
+    return { bc, c };
+  };
+
+  /** Chỉ còn boss đứng gần tướng `kind`, cách `cach` ô về phía đông; boss bền để còn đứng sau đòn. */
+  const chiBoss = (b: Battle, kind: string, cach: number) => {
+    const h = b.fighters.find((f) => f.kind === kind)!;
+    const boss = b.fighters.find((f) => f.nha?.khu === -1)!;
+    expect(boss).toBeDefined();
+    for (const q of b.fighters) if (q.side === 'giac' && q !== boss) q.x = boss.x + 60;
+    boss.hp = boss.maxHp = 1e6;
+    h.x = boss.x - cach;
+    h.z = boss.z;
+    return boss;
+  };
+
+  it('Nhổ tre, Voi xung trận không dời boss, boss vẫn mất máu', () => {
+    for (const [kind, sk] of [['giong', 'nhoTre'], ['trungTrac', 'voiXung']] as const) {
+      const b = tranDa([kind]);
+      const boss = chiBoss(b, kind, 1.2);
+      const p = { x: boss.x, z: boss.z };
+      expect(useSkill(b, sk), sk).toBe(true);
+      expect(boss.hp, sk).toBeLessThan(boss.maxHp);
+      expect({ x: boss.x, z: boss.z }, sk).toEqual(p);
+    }
+  });
+
+  it('Nhổ tre hất quái vào vật cản thì quái trượt ra ngoài', () => {
+    const b = tranDa(['giong']);
+    const { bc, c } = canTrong(3);
+    const { h, gan } = donQuai(b, 'giong', 2, 40);
+    gan.x = c.x - c.r - bodyRadius(gan.kind) - 0.05;
+    gan.z = c.z;
+    h.x = gan.x - 1.5;
+    h.z = c.z;
+    expect(useSkill(b, 'nhoTre')).toBe(true);
+    expect(sdCan(bc, gan.x, gan.z)).toBeGreaterThanOrEqual(bodyRadius(gan.kind) - 1e-6);
+  });
+
+  it('Voi xung trận lao về phía vật cản thì voi dừng ngoài vật cản', () => {
+    const b = tranDa(['trungTrac']);
+    const { bc, c } = canTrong(5.5);
+    const { h, gan } = donQuai(b, 'trungTrac', 2, 40);
+    gan.x = c.x - c.r - 0.6;
+    gan.z = c.z;
+    h.x = c.x - c.r - 5;
+    h.z = c.z;
+    expect(useSkill(b, 'voiXung')).toBe(true);
+    expect(sdCan(bc, h.x, h.z)).toBeGreaterThanOrEqual(bodyRadius(h.kind) - 1e-6);
   });
 });
