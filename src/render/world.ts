@@ -3214,7 +3214,10 @@ export class World {
     const spot = dien && caoLoAtDien(state) ? this.courtSpot(dien, 'caoLo') : null;
     const key = spot ? `${spot.x}:${spot.y}:${spot.z}:${spot.ry}` : '';
     if (this.caoLo?.key === key) return;
-    if (this.caoLo) this.scene.remove(this.caoLo.obj);
+    if (this.caoLo) {
+      this.scene.remove(this.caoLo.obj);
+      disposeModel(this.caoLo.obj);
+    }
     this.caoLo = undefined;
     if (!spot) return;
     const obj = makeCaoLo();

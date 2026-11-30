@@ -23,6 +23,10 @@ describe('Màn hình vào game', () => {
     const s = createInitialState(1000);
     markStory(s, 'mo');
     expect(tomTat(s, 1000).moi).toBe(false);
+    // Mới xem lời mở Con Rồng cháu Tiên rồi tắt game cũng đã là chơi tiếp (tải bản trên mây phải hỏi ghi đè).
+    const r = createInitialState(1000);
+    markStory(r, 'rongTien');
+    expect(tomTat(r, 1000).moi).toBe(false);
   });
 
   it('chương theo nhiệm vụ đã nhận', () => {

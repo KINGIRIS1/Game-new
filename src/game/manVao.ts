@@ -30,7 +30,8 @@ export function chapterOf(s: GameState): Chapter {
 
 export function tomTat(s: GameState, now: number): TomTat {
   return {
-    moi: !s.story.seen.includes('mo'),
+    // Chưa xem đoạn truyện nào (kể cả lời mở Con Rồng cháu Tiên) mới là game mới.
+    moi: s.story.seen.length === 0,
     chapter: chapterOf(s),
     dien: dienLevel(s),
     dan: s.dan,

@@ -1166,7 +1166,9 @@ export function questProgress(state: GameState): { have: number; need: number } 
     have = state.troops[goal.unit];
     need = goal.amount;
   } else if (goal.kind === 'thuyBinhHeld') {
-    have = state.raid.thuyBinhHeld;
+    // Vua đã xuống biển thì thủy binh Triệu thôi đánh kinh đô (`nextFoe` chỉ ra lũ): coi như đã giữ, kẻo người thắng
+    // nhanh tới màn 32 mà chưa giữ được đợt thủy binh nào bị kẹt nhiệm vụ, không sang được chương 5.
+    have = state.adv.bien ? Math.max(goal.amount, state.raid.thuyBinhHeld) : state.raid.thuyBinhHeld;
     need = goal.amount;
   } else if (goal.kind === 'hanHeld') {
     have = state.raid.hanHeld;

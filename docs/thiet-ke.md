@@ -92,7 +92,7 @@ Tài liệu này ghi lại các quyết định đã chốt với chủ dự án
   - Công trình ra ngoài màn hình (kéo cảnh đi, camera ra đảo) thì vòng ẩn, không kẹp ở mép.
 - **Màn hình vào game**: hiện mỗi lần mở game (tải trang), trước khi vào kinh đô.
   - Trên cùng là mặt trống đồng Đông Sơn làm biểu tượng: ngôi sao 14 cánh ở giữa, các vòng vạch, vòng tròn chấm giữa, răng cưa, và sáu chim Lạc bay ngược chiều kim đồng hồ (vòng chim xoay chậm). Dưới là tên game ("Thời đại" chữ nhỏ giãn, "Văn Lang" chữ to) và một dòng giới thiệu. Không có dòng tên các nhân vật.
-  - Dưới cùng là thẻ tóm tắt bản lưu (chương đang chơi và tên truyện của chương, hay "Đã hết truyện"; cấp Điện; số dân; đã vắng bao lâu) và nút **Chơi tiếp**. Chưa xem đoạn truyện mở đầu thì coi là game mới: thẻ ghi "Kinh đô mới, chờ người dựng nước", nút là **Bắt đầu**. Góc trên có nút bật, tắt tiếng.
+  - Dưới cùng là thẻ tóm tắt bản lưu (chương đang chơi và tên truyện của chương, hay "Đã hết truyện"; cấp Điện; số dân; đã vắng bao lâu) và nút **Chơi tiếp**. Chưa xem đoạn truyện nào (kể cả lời mở Con Rồng cháu Tiên) thì coi là game mới: thẻ ghi "Kinh đô mới, chờ người dựng nước", nút là **Bắt đầu**. Góc trên có nút bật, tắt tiếng.
   - Màn hình hiện ngay khi trang tải, trong lúc dựng cảnh 3D; lúc ấy nút ghi "Đang dựng kinh đô…" và chưa bấm được. Dựng xong thì lớp phủ mờ đi, kinh đô của bản lưu hiện ra ở giữa màn hình (trên và dưới phủ màu giấy cho dễ đọc chữ), camera trôi chậm quanh chỗ nhìn ban đầu.
   - Luật chơi đứng yên ở màn hình này: thời gian nằm ở đây tính như lúc vắng mặt. Bấm nút thì nghe ba tiếng trống đồng, màn hình mờ đi, camera lướt về chỗ nhìn ban đầu, giao diện chính hiện ra, rồi mới tới bảng báo thu hoạch lúc vắng, kết quả trận và đoạn truyện đang chờ như trước.
   - Màn rộng mà thấp (điện thoại): biểu tượng và tên bên trái, thẻ và nút bên phải.
@@ -1407,7 +1407,7 @@ Giá cấp 8 khoảng gấp 2 cấp 7, sản lượng tăng khoảng 30% (cấp 
 - **Lịch đợt**:
   - từ khi vào chương 4 tới đoạn 3: **thủy binh và lũ thay phiên**. Đợt thủy binh đầu tới 3 phút sau đoạn "Cầu hôn" (tính từ lúc nhận thưởng nhiệm vụ Đền Cổ Loa, cũng là lúc kể đoạn ấy);
   - từ đoạn 3 tới khi vua xuống biển: **ba đợt thay phiên**, thủy binh → quân Triệu trên bộ → lũ;
-  - từ Hết truyện chương 4 (vua đã xuống biển, `adv.bien`) tới khi vào chương 5: **chỉ còn lũ** (đợt 3 của bản rà soát): Triệu Đà đã lấy Âu Lạc nên thôi đánh kinh đô cũ. Lời kết đoạn "Ngọc trai, giếng nước" và nhiệm vụ Điện 9 nói rõ điều này;
+  - từ Hết truyện chương 4 (vua đã xuống biển, `adv.bien`) tới khi vào chương 5: **chỉ còn lũ** (đợt 3 của bản rà soát): Triệu Đà đã lấy Âu Lạc nên thôi đánh kinh đô cũ. Lời kết đoạn "Ngọc trai, giếng nước" và nhiệm vụ Điện 9 nói rõ điều này. Màn 25–32 không khóa theo nhiệm vụ, nên người thắng nhanh tới màn 32 mà chưa giữ được đợt thủy binh nào thì nhiệm vụ "Chống thủy binh" coi như xong khi vua xuống biển (kẻo kẹt, không sang được chương 5);
   - vẫn 15 phút một đợt, trinh sát báo trước 60 giây. Nút "Nghênh chiến ngay" gọi đợt kế tiếp.
 - **Thủy binh** đợt thứ n: `9 + n` lính thủy (tối đa 18), `5 + n` cung thuyền (tối đa 12), `2 + ⌊(n + 1)/2⌋` lính rìu (tối đa 7), máu ×(2,0 + 0,12 × (n − 1)).
 - **Thuyền**: mỗi thuyền chở 6 lính. Thuyền hiện ở mép sông phía nam hoặc phía đông, chèo vào bờ gần nhất, thả lính lên đất. Trinh sát báo hướng kèm dải đỏ trên mặt sông. Từ khi có biển Đông, trong lúc báo đoàn thuyền từ khơi vào cửa biển, ngược sông tới đúng chỗ ấy (xem Kế hoạch: biển Đông, bến thuyền khơi); trận không đổi.
@@ -2614,7 +2614,7 @@ Sáu đoạn, mỗi đoạn kể đúng một lần, theo thứ tự, sau các �
 
 - Màn hình Hết truyện cũ (sau chương 4) giữ nguyên, nay thành đoạn chuyển sang chương 5, vì câu cuối đã dẫn sang Mê Linh. Điện 9 vẫn mở khi xem màn hình ấy. (Đợt 3 của bản rà soát đổi tên màn hình ấy thành "Hết thời Văn Lang, Âu Lạc".)
 - Màn hình Hết truyện mới: năm dòng tóm tắt năm chương (thêm một dòng: "Hai Bà Trưng thề ở Hát Môn, đuổi Tô Định, giữ nước tới hơi thở cuối cùng"), rồi câu cuối (điều 8). Nút Chơi tiếp. Mở lại được từ bảng Lạc hầu. Màn hình vào game ghi "Chương 5" và "đã hết truyện" theo màn hình mới.
-- **Anh linh các đời** (đợt 3 của bản rà soát, `anhLinh`): ngay sau màn hình Hết truyện mới, một đoạn ba thẻ nói rõ phần chơi sau truyện: kinh đô thành đất thiêng, anh linh các đời quy về; kể tên năm người anh hùng của dã ngoại map 6–10; Lạc hầu gọi người chơi là "người giữ đất tổ đời nay" và chỉ lối qua cổng cuối Rừng Mê Linh.
+- **Anh linh các đời** (đợt 3 của bản rà soát, `anhLinh`): ngay sau màn hình Hết truyện mới, một đoạn ba thẻ nói rõ phần chơi sau truyện: kinh đô thành đất thiêng, anh linh các đời quy về; kể tên năm người anh hùng của dã ngoại map 6–10; Lạc hầu gọi người chơi là "người giữ đất tổ đời nay" và chỉ lối qua cổng cuối Rừng Mê Linh. Bản lưu cũ đã đón tướng dã ngoại nào rồi thì không kể đoạn này.
 
 ### Hai Bà Trưng (hai tướng, mỗi bà một voi)
 

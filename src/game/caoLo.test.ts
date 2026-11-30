@@ -343,6 +343,20 @@ describe('truyện, vua xuống biển và Đền Cuông', () => {
     s.questIndex = ids.indexOf('denCuong');
     expect(questProgress(s)).toEqual({ have: 0, need: 1 });
   });
+
+  it('chưa giữ được đợt thủy binh nào mà vua đã xuống biển: nhiệm vụ chống thủy binh coi như xong, không kẹt', () => {
+    const ids = QUESTS.map((q) => q.id);
+    const s = ch4();
+    s.questIndex = ids.indexOf('chongThuyBinh');
+    s.raid.thuyBinhHeld = 0;
+    expect(questProgress(s)).toEqual({ have: 0, need: 1 });
+    // Thắng nhanh tới màn 32: từ đó thủy binh thôi đánh (chỉ còn lũ), nên nhiệm vụ phải xong được.
+    s.campaign.cleared = CH4_LAST;
+    s.adv.bien = true;
+    s.raid.foe = 'thuy';
+    expect(nextFoe(s)).toBe('thuy');
+    expect(questProgress(s)).toEqual({ have: 1, need: 1 });
+  });
 });
 
 describe('bản lưu phiên bản 14', () => {

@@ -7,6 +7,7 @@ import { CAO_LO_AT, LONG_NGONG_AT, advAtSea } from './caoLo';
 import { inChapter4 } from './chuong4';
 import { HIEU_TRIEU_AT, LANG_BAC_AT, LUY_LAU_AT, chuong5Won, inChapter5, maVienCame } from './chuong5';
 import { advJoined, inChapter3, ruaVangCame } from './coLoa';
+import { TUONG_DA_IDS } from './defs';
 import type { GameState, StoryId } from './game';
 import { giongAppeared, giongReady } from './giong';
 import { inChapter2, sonJoined } from './son';
@@ -101,8 +102,9 @@ const STORY_WHEN: Record<StoryId, (s: GameState) => boolean> = {
   // Thắng màn 40: giữ Cấm Khê cho dân rút về núi, Hai Bà gieo mình xuống sông Hát. Sau đó là màn hình Hết truyện mới.
   songHat: chuong5Won,
   hetTruyen5: chuong5Won,
-  // Ngay sau Hết truyện chương 5: anh linh các đời về chầu, dẫn sang dã ngoại map 6–10.
-  anhLinh: chuong5Won,
+  // Ngay sau Hết truyện chương 5: anh linh các đời về chầu, dẫn sang dã ngoại map 6–10. Bản lưu cũ đã đón tướng dã
+  // ngoại nào rồi thì không kể (thẻ cuối mời đi đón các vị).
+  anhLinh: (s) => chuong5Won(s) && !TUONG_DA_IDS.some((id) => tuongDaVe(s, id)),
   // Hạ boss map 6 dã ngoại lần đầu: Bà Triệu về theo đội dã ngoại.
   baTrieu: (s) => tuongDaVe(s, 'baTrieu'),
   // Hạ boss map 7 lần đầu: Triệu Quang Phục về.
