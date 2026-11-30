@@ -11,6 +11,7 @@ import type { GameState, StoryId } from './game';
 import { giongAppeared, giongReady } from './giong';
 import { inChapter2, sonJoined } from './son';
 import { tuongDaVe } from './tuongDa';
+import { ttVe } from './tuongTt';
 
 const STORY_ORDER: StoryId[] = [
   'mo',
@@ -47,6 +48,11 @@ const STORY_ORDER: StoryId[] = [
   'maiThucLoan',
   'ngoQuyen',
   'lyThuongKiet',
+  'thachSanh',
+  'coTam',
+  'chuDongTu',
+  'lieuHanh',
+  'lacLongQuan',
 ];
 const STORY_WHEN: Record<StoryId, (s: GameState) => boolean> = {
   mo: () => true,
@@ -101,6 +107,12 @@ const STORY_WHEN: Record<StoryId, (s: GameState) => boolean> = {
   ngoQuyen: (s) => tuongDaVe(s, 'ngoQuyen'),
   // Hạ boss map 10 lần đầu: Lý Thường Kiệt về.
   lyThuongKiet: (s) => tuongDaVe(s, 'lyThuongKiet'),
+  // Thắng tầng Thử tài lần đầu: tướng truyền thuyết về.
+  thachSanh: (s) => ttVe(s, 'thachSanh'),
+  coTam: (s) => ttVe(s, 'coTam'),
+  chuDongTu: (s) => ttVe(s, 'chuDongTu'),
+  lieuHanh: (s) => ttVe(s, 'lieuHanh'),
+  lacLongQuan: (s) => ttVe(s, 'lacLongQuan'),
 };
 
 /** Đoạn truyện đến lúc kể mà người chơi chưa xem, theo đúng thứ tự. */

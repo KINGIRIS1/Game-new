@@ -5,6 +5,7 @@
 
 import { heroSetups, type Battle, type HeroKind, type HeroSetup } from './battle';
 import { laTuongDa, tuongDaVe } from './tuongDa';
+import { laTuongTt, ttVe } from './tuongTt';
 import { CAO_LO_AT, caoLoJoined, caoLoSetup } from './caoLo';
 import { HAI_BA_KINDS, chuong5Won, haiBaJoined, haiBaSetups, hieuTrieuOpen, isHaiBa, restHaiBa } from './chuong5';
 import { advJoined, advSetup } from './coLoa';
@@ -185,6 +186,8 @@ function tuongGoc(s: GameState, kind: HeroKind): HeroSetup | null {
   if (kind === 'caoLo') return caoLoJoined(s) ? { kind, bamboo: false, glow: false, non: false, lenhBan: s.caoLo.lenhBan } : null;
   // Tướng dã ngoại: về khi hạ boss map của mình lần đầu.
   if (laTuongDa(kind)) return tuongDaVe(s, kind) ? { kind, bamboo: false, glow: false, non: false } : null;
+  // Tướng truyền thuyết: về khi thắng tầng Thử tài của Lôi đài lần đầu.
+  if (laTuongTt(kind)) return ttVe(s, kind) ? { kind, bamboo: false, glow: false, non: false } : null;
   if (!haiBaJoined(s)) return null;
   // Hai Bà: như khi ra phó bản (hiển linh sau truyện; Trưng Nhị có Hiệu triệu khi đã mở).
   return { kind, bamboo: false, glow: chuong5Won(s), non: false, ...(kind === 'trungNhi' ? { hieuTrieu: hieuTrieuOpen(s) } : {}) };

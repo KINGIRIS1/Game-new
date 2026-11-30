@@ -2,6 +2,8 @@
 // Không phụ thuộc DOM hay Three.js để test được bằng Vitest.
 
 import type { DauThanhState } from './dauThat';
+import { ganLienKet, ghiThan, type LienKetState, type ThanGhi } from './lienKet';
+import type { TruyenThuyetState } from './tuongTt';
 import { plannedBoats, startBattle, stepBattle, type Battle, type RaidSide } from './battle';
 import { updateCampaign } from './campaign';
 import { initialCaoLo } from './caoLo';
@@ -143,6 +145,8 @@ export interface RaidResult {
   do?: RoiDo;
   /** Lính ngã được khiêng về nhà thuốc nam (`nhaThuoc.ts`). */
   thuong?: Record<UnitType, number>;
+  /** Thắng trận có liên kết tướng đang bật: các liên kết được thêm thân (`lienKet.ts`). */
+  than?: ThanGhi[];
 }
 
 export type { Foe };
@@ -206,6 +210,8 @@ export interface StageResult {
   do?: RoiDo;
   /** Lính ngã được khiêng về nhà thuốc nam (`nhaThuoc.ts`). */
   thuong?: Record<UnitType, number>;
+  /** Thắng trận có liên kết tướng đang bật: các liên kết được thêm thân (`lienKet.ts`). */
+  than?: ThanGhi[];
 }
 
 export interface CampaignState {
@@ -329,7 +335,13 @@ export type StoryId =
   /** Hạ Lưu Hoằng Tháo ở map 9 lần đầu: Ngô Quyền về. */
   | 'ngoQuyen'
   /** Hạ Quách Quỳ ở map 10 lần đầu: Lý Thường Kiệt về. */
-  | 'lyThuongKiet';
+  | 'lyThuongKiet'
+  /** Thắng tầng Thử tài của Lôi đài lần đầu: tướng truyền thuyết về (tầng 49: Lạc Long Quân và Âu Cơ cùng về). */
+  | 'thachSanh'
+  | 'coTam'
+  | 'chuDongTu'
+  | 'lieuHanh'
+  | 'lacLongQuan';
 
 /** Một lời mời đổi hàng của thuyền buôn: đưa `give`, nhận `get`. */
 export interface Offer {
@@ -426,6 +438,10 @@ export interface GameState {
   loiDai?: LoiDaiState;
   /** Bản đồ Việt Nam (`vietNam.ts`): tỉnh đã chọn, chức Bồ chính. Trường tùy chọn nên không lên phiên bản lưu. */
   vietNam?: VietNamState;
+  /** Liên kết tướng (`lienKet.ts`): điểm thân mỗi liên kết. Trường tùy chọn nên không lên phiên bản lưu. */
+  lienKet?: LienKetState;
+  /** Tướng truyền thuyết đã về (`tuongTt.ts`). Trường tùy chọn nên không lên phiên bản lưu. */
+  truyenThuyet?: TruyenThuyetState;
 }
 
 export type FailReason =
@@ -1898,6 +1914,8 @@ function finishRaid(state: GameState): void {
     // Giữ được kinh đô thì có khi rơi đồ cho tướng (`trangBi.ts`), cấp đồ theo chương đang chơi.
     const roi = roiDo(state, 'giu', chapterOf(state));
     if (roi) raid.lastResult.do = roi;
+    const than = ghiThan(state, battle.lk ?? []);
+    if (than.length) raid.lastResult.than = than;
   }
   if (flood) {
     raid.floods += 1;
@@ -2051,7 +2069,9 @@ function updateRaid(state: GameState, ms: number, busy = false): void {
     raid.phase = 'battle';
     const foe = raid.foe;
     // Chương 5: Hai Bà cùng ra trận (bà nào kiệt sức thì bà kia ra một mình).
-    const [hero = null, hero2 = null] = heroesFor(state, foeChapter(state, foe));
+    // Liên kết tướng bật khi bạn liên kết đã về (`lienKet.ts`), cộng như chỉ số đồ.
+    const lk = ganLienKet(state, heroesFor(state, foeChapter(state, foe)));
+    const [hero = null, hero2 = null] = lk.heroes;
     raid.battle = startBattle(state, raid.wave + 1, raid.side, {
       // Lẫy nỏ thần đã bị tráo: giữ kinh đô thì An Dương Vương không còn Nỏ thần.
       hero: hero?.kind === 'anDuong' && state.adv.layTrao ? { ...hero, layTrao: true } : hero,
@@ -2077,6 +2097,7 @@ function updateRaid(state: GameState, ms: number, busy = false): void {
       arms: state.arms,
       huan: huanTiers(state),
     });
+    if (lk.bat.length) raid.battle.lk = lk.bat.map((x) => x.id);
     return;
   }
   if (raid.phase === 'battle' && raid.battle) {

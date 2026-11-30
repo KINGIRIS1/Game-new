@@ -6,7 +6,7 @@
 // chọn chiêu rồi chạm mục tiêu (đòn thường được chọn sẵn: chạm thẳng một địch là đánh).
 
 import type { GameState } from '../game/game';
-import type { ThanThuId } from '../game/defs';
+import { LOI_DAI, type ThanThuId } from '../game/defs';
 import {
   CHIEU,
   canDanhTang,
@@ -14,6 +14,8 @@ import {
   chonDuoc,
   chonThuLoi,
   datDoiLoi,
+  datDoiThu,
+  soNguoi,
   doiLoi,
   loiNay,
   moTran,
@@ -23,6 +25,7 @@ import {
   tranXem,
   tuChon,
   tuongLoi,
+  thanLoi,
   xongTran,
   type LoiKind,
   type LoiThuong,
@@ -32,6 +35,7 @@ import {
 } from '../game/loiDai';
 import { nuTuongList } from '../game/nuTuong';
 import { thuCo } from '../game/thanThu';
+import { lienKetBat } from '../game/lienKet';
 import type { LoiDaiCanh } from '../render/loiDai';
 import { vi } from '../text/vi';
 import { LoiTranUi, loiKetQuaHtml } from './loiDai';
@@ -102,8 +106,9 @@ export class LoiDau {
   /** Dựng người của trận `this.b` và hàng tướng đứng chầu (tướng đã về mà không lên đài). */
   private datCanh(): void {
     const s = this.d.state();
-    const doi = doiLoi(s);
-    this.canh.dat(this.b, tuongLoi(s).filter((k) => !doi.includes(k)).slice(0, CHAU_MAX), nuTuongList(s));
+    // Người đang đứng trên sân (cả tướng truyền thuyết đang thử tài) không đứng chầu.
+    const tren = new Set<string>(this.b.units.map((u) => u.kind));
+    this.canh.dat(this.b, tuongLoi(s).filter((k) => !tren.has(k)).slice(0, CHAU_MAX), nuTuongList(s));
   }
 
   private datLai(): void {
@@ -191,6 +196,11 @@ export class LoiDau {
       const ten = chieu.ai < 0 ? vi.thanThu.ten[chieu.chieu] : vi.loiDai.chieu[chieu.chieu];
       this.ui.bao(ten, chieu.ai < 0 ? ((-1 - chieu.ai) as 0 | 1) : b.units[chieu.ai].phe);
     }
+    // Xa luân chiến: báo đợt sau vào sân; trùm nổi giận cũng báo giữa màn hình.
+    if (ev.some((e) => e.t === 'den')) this.hen.push({ luc: this.tg + r.trung + 0.45, lam: () => this.ui.bao(`🔁 ${vi.loiDai.denDot}`, 1) });
+    if (ev.some((e) => e.t === 'gian')) this.hen.push({ luc: this.tg + r.trung, lam: () => this.ui.bao(`😡 ${vi.loiDai.noiGian}`, 1) });
+    // Thiên thời: báo vòng mới và sân đổi.
+    for (const e of ev) if (e.t === 'vong') this.ui.bao(`${vi.loiDai.sanIcon[e.san]} ${vi.loiDai.sanVong(e.n, vi.loiDai.san[e.san])}`, 0);
     this.hen.push({
       luc: this.tg + r.trung,
       lam: () => {
@@ -199,6 +209,8 @@ export class LoiDau {
           else if (e.t === 'hoi') this.ui.noiChu(`+${e.n}`, this.d.screenAt(e.id, 0.8), 'hoi');
           else if (e.t === 'hu' && e.on) this.ui.noiChu(`${vi.loiDai.huIcon[e.hu]} ${vi.loiDai.huTen[e.hu]}`, this.d.screenAt(e.id, 1.15), 'hu');
           else if (e.t === 'boLuot') this.ui.noiChu(`💫 ${vi.loiDai.boLuot}`, this.d.screenAt(e.id, 1.15), 'hu');
+          else if (e.t === 'hop') this.ui.noiChu(`${vi.lienKet.icon} ${vi.lienKet.hopKich}`, this.d.screenAt(e.ai, 1.15), 'hu');
+          else if (e.t === 'gian') this.ui.noiChu(`😡 ${vi.loiDai.noiGian}`, this.d.screenAt(e.id, 1.2), 'mat');
         }
         this.ui.veThe(b, this.mucIds());
       },
@@ -260,11 +272,13 @@ export class LoiDau {
       this.ket = 'hien';
       const s = this.d.state();
       const thuong: LoiThuong | null = xongTran(s, b);
+      const than = thanLoi(s, b);
       this.d.play(b.kq === 'thang' ? 'claim' : 'error');
       this.d.commit();
       const sau = this.tangSau();
-      this.qua = b.kq === 'thang' && this.tuQua && sau ? { con: QUA_CHO, tang: sau } : null;
-      this.ui.ketQua(loiKetQuaHtml(b, thuong, sau, this.qua ? QUA_CHO : 0));
+      // Tự qua màn dừng trước tầng Thử tài (đội ít người, người chơi tự chọn).
+      this.qua = b.kq === 'thang' && this.tuQua && sau && soNguoi(sau) === LOI_DAI.doi ? { con: QUA_CHO, tang: sau } : null;
+      this.ui.ketQua(loiKetQuaHtml(b, thuong, sau, this.qua ? QUA_CHO : 0, than));
       this.ban = true;
       return;
     }
@@ -307,7 +321,8 @@ export class LoiDau {
     if (this.xep) {
       const s = this.d.state();
       this.ui.veTopXep(b);
-      this.ui.veXep({ co: tuongLoi(s), doi: doiLoi(s), thuCo: thuCo(s), thu: thuLoi(s), tuDanh: this.tuDanh, tuQua: this.tuQua, nhanh: this.nhanh });
+      const doi = doiLoi(s, b.tang);
+      this.ui.veXep({ co: tuongLoi(s), doi, n: soNguoi(b.tang), thuCo: thuCo(s), thu: thuLoi(s), tuDanh: this.tuDanh, tuQua: this.tuQua, nhanh: this.nhanh, lk: lienKetBat(s, doi, 'doi') });
       this.canh.chi(null, []);
       return;
     }
@@ -352,10 +367,18 @@ export class LoiDau {
     if (this.qua) this.dungQua();
     switch (act) {
       case 'loiDoi': {
-        // Xếp đội: chạm chip tướng để thêm vào đội hay bỏ ra (đội còn ít nhất một tướng).
+        // Xếp đội: chạm chip tướng để thêm vào đội hay bỏ ra (đội còn ít nhất một tướng). Tầng Thử tài ít người: chạm
+        // tướng ngoài đội thì đưa vào, đẩy người vào trước nhất ra; đội thường giữ nguyên.
         if (!this.xep) return;
         const hero = el.dataset.hero as LoiTuong;
-        const doi = doiLoi(s);
+        const n = soNguoi(b.tang);
+        const doi = doiLoi(s, b.tang);
+        if (n < LOI_DAI.doi) {
+          if (doi.includes(hero)) return;
+          if (!datDoiThu(s, [...doi, hero].slice(-n)).ok) return this.d.play('error');
+          this.d.play('tap');
+          return this.xepLai();
+        }
         const next = doi.includes(hero) ? doi.filter((k) => k !== hero) : [...doi, hero];
         if (!next.length || !datDoiLoi(s, next).ok) return this.d.play('error');
         this.d.play('tap');

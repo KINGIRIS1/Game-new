@@ -2,13 +2,14 @@
 // trời ngày đêm (`troi.ts`), đêm yêu tinh, cảnh Tết (cây nêu, dây cờ, mâm bánh, người gói bánh) và các hiệu ứng khi đặt công trình.
 
 import * as THREE from 'three';
-import { BUILDINGS, FIELD, NGAY_MS, NU_TUONG_IDS, TUONG_DA_IDS, UNITS, UNIT_TYPES, XAY_O_MS, isBridge, isRoad, type BuildingType, type NuTuongId, type Terrain, type TuongId, type UnitType } from '../game/defs';
+import { BUILDINGS, FIELD, NGAY_MS, NU_TUONG_IDS, TUONG_DA_IDS, TUONG_TT_IDS, UNITS, UNIT_TYPES, XAY_O_MS, isBridge, isRoad, type BuildingType, type NuTuongId, type Terrain, type TuongId, type TuongTtId, type UnitType } from '../game/defs';
 import { raidSpawnBand, type Battle, type RaidSide } from '../game/battle';
 import { caoLoAtDien } from '../game/caoLo';
 import { HAI_BA_KINDS, haiBaJoined, type HaiBaKind } from '../game/chuong5';
 import { advLook, inChapter3, ruaVangCame, type AdvLook } from '../game/coLoa';
 import { inChapter4 } from '../game/chuong4';
 import { doanhCount, gateToward, generals, heroPost, tuongJoined } from '../game/doanhTrai';
+import { ttVe } from '../game/tuongTt';
 import { nuTuongList } from '../game/nuTuong';
 import { dienLevel, occupancy, stairWall, upcomingBoats, upgradeCostOf, type Building, type GameState } from '../game/game';
 import { giongLook, type GiongLook } from '../game/giong';
@@ -38,12 +39,13 @@ import { IsoCamera, type CamBounds } from './camera';
 import { DOOR_OPEN, banhChung, banhGiay } from './buildings';
 import { PERSON_SCALE, type LinhTap, type LotOpts } from './congTrinh/chung';
 import { BEP_TET_SEAT } from './congTrinh/bep';
-import { DIEN_LOT, bannerHeight, courtSlot } from './congTrinh/dien';
+import { DIEN_LOT, bannerHeight, courtSlot, type TuongSan } from './congTrinh/dien';
 import { doanhTraiHeroSpot, linhTapCount } from './congTrinh/doanhTrai';
 import { soChong } from './congTrinh/nhaThuoc';
 import { soThuong } from '../game/nhaThuoc';
 import type { Swim } from './congTrinh/hoKimQuy';
-import { CONG_TRINH, lotModel } from './congTrinh/index';
+import { CONG_TRINH, lotModel, vienK } from './congTrinh/index';
+import { DEN_RONG_TIEN, DEN_TUONG_CO, denSlot } from './congTrinh/denRongTien';
 import { makeRuaVang } from './beasts';
 import { buildDecor, buildRoadDrape, disposeDecor, isBatchedDecor, type DecorSpot } from './decor';
 import { buildWild, disposeWild, wildSpots } from './oTrong';
@@ -53,7 +55,7 @@ import { DON_DAO_Y, SHORE_LAND, SeaLife, animateSea, buildSea, buildSeaMist, dao
 import { CAU_STEP, donGac, makeDonDao } from './congTrinh/donDao';
 import { makeThuyenChien, type LinhCho } from './thuyenChien';
 import { makeSoldier } from './soldier';
-import { makeAnDuong, makeBaTrieu, makeCaoLo, makeMaiThucLoan, makeNgoQuyen, makeLyThuongKiet, makeTrieuQuangPhuc, makeGiong, makeLacTuong, makeNuTuong, makeSonTinh, makeTrungNhi, makeTrungTrac } from './heroes';
+import { makeAnDuong, makeBaTrieu, makeCaoLo, makeMaiThucLoan, makeNgoQuyen, makeLyThuongKiet, makeTrieuQuangPhuc, makeGiong, makeLacTuong, laTuongTtHinh, makeTuongTt, makeNuTuong, makeSonTinh, makeTrungNhi, makeTrungTrac } from './heroes';
 
 /** Người đứng chầu là nữ tướng (chương 5), không phải tướng chỉ huy. */
 const isNuTuong = (t: TuongId | NuTuongId): t is NuTuongId => (NU_TUONG_IDS as string[]).includes(t);
@@ -3051,10 +3053,19 @@ export class World {
    * Chỗ tướng `tuong` đứng chầu trong sân Điện, hai bên lối giữa trước ngai vàng (ô `t` trong bản vẽ Điện,
    * `courtSlot`), và góc quay mặt, theo hướng Điện đã xoay. Móng Điện phẳng nên đứng cùng độ cao mặt sân.
    */
-  private courtSpot(dien: Building, tuong: TuongId | NuTuongId): Required<HeroSpot> {
+  private courtSpot(dien: Building, tuong: TuongSan): Required<HeroSpot> {
     const c = courtSlot(tuong);
     const at = this.dienPoint(dien, c.x, c.z);
     return { x: at.x, y: this.groundY(dien.x, dien.z) + 0.05, z: at.z, ry: c.ry + rotAngle(dien.rot) };
+  }
+
+  /** Chỗ tướng truyền thuyết `t` đứng ở sân Đền Rồng Tiên `den` (`denSlot`), theo cỡ đền đã co vừa móng và hướng đền. */
+  private denSpot(den: Building, t: TuongTtId): Required<HeroSpot> {
+    const def = BUILDINGS.denRongTien;
+    const k = (def.w / DEN_RONG_TIEN.tiles) * vienK('denRongTien');
+    const c = denSlot(t);
+    const at = turnLocal(den.rot, c.x * k, c.z * k);
+    return { x: wx(den.x) + def.w / 2 + at.x, y: this.groundY(den.x, den.z) + c.y * k, z: wz(den.z) + def.d / 2 + at.z, ry: c.ry + rotAngle(den.rot) };
   }
 
   /** Chỗ tướng đứng trong sân doanh trại. Chưa có doanh trại thì null. */
@@ -3078,7 +3089,7 @@ export class World {
    * Chỗ đứng của tướng: tướng đã cùng ra trận (Gióng tráng sĩ, Sơn Tinh đã rước dâu) ở doanh trại;
    * Gióng lúc nhỏ cho dân nuôi, Sơn Tinh lúc cầu hôn đứng chầu trong sân Điện (chưa có doanh trại thì tướng cũng ở đó).
    */
-  private heroHome(state: GameState, tuong: TuongId, atBarracks: boolean): HeroSpot | null {
+  private heroHome(state: GameState, tuong: TuongSan & TuongId, atBarracks: boolean): HeroSpot | null {
     if (atBarracks) {
       const spot = this.barracksSpot(state, tuong);
       if (spot) return spot;
@@ -3229,6 +3240,11 @@ export class World {
       for (const n of nuTuongList(state)) want.set(n, this.courtSpot(dien, n));
       // Tướng dã ngoại đã về đứng chầu trong sân.
       for (const t of TUONG_DA_IDS) if (tuongJoined(state, t)) want.set(t, this.courtSpot(dien, t));
+    }
+    // Tướng truyền thuyết đã về đứng ở sân Đền Rồng Tiên (đền đang đứng trên kinh đô, kể cả hư; cất kho thì không).
+    const den = state.buildings.find((b) => b.type === 'denRongTien');
+    if (den) for (const t of TUONG_TT_IDS) if (ttVe(state, t)) want.set(t, this.denSpot(den, t));
+    if (dien) {
       for (const t of generals(state)) {
         const ghost =
           (t === 'giong' && !giongLook(state)) ||
@@ -3267,8 +3283,11 @@ export class World {
                         ? makeNgoQuyen({ onFoot: true })
                         : t === 'lyThuongKiet'
                           ? makeLyThuongKiet()
-                          : makeLacTuong();
-      obj.scale.setScalar(t === 'sonTinh' ? 0.95 : 0.9);
+                          : laTuongTtHinh(t)
+                            ? makeTuongTt(t)
+                            : makeLacTuong();
+      // Tướng truyền thuyết ở sân đền nhỏ hơn tướng ở sân Điện cho vừa sân, thấp hơn tượng tổ trên bệ.
+      obj.scale.setScalar(laTuongTtHinh(t) ? DEN_TUONG_CO : t === 'sonTinh' ? 0.95 : 0.9);
       obj.position.set(spot.x, spot.y, spot.z);
       obj.rotation.y = spot.ry;
       this.scene.add(obj);

@@ -3,8 +3,7 @@
 import { initHuongDan, markHuongDan, nextHuongDan, type HuongDanId } from './game/huongDan';
 import { ChiTay, huongDanBat, luuHuongDan } from './ui/huongDan';
 import './style.css';
-import { LOI_DAI } from './game/defs';
-import { canDanhTang, capNhatTuan, chuongTang, doiLoi, laLoiTuong, loiNay, tuanCua, type LoiKind } from './game/loiDai';
+import { canDanhTang, capNhatTuan, chuongTang, doiLoi, laLoiTuong, loiNay, soNguoi, tuanCua, type LoiKind } from './game/loiDai';
 import { KIEU_CHUONG, taoChau, taoNguoi } from './render/loiDai';
 import { LoiDau } from './ui/loiDaiTran';
 import { apKhung } from './ui/khungDong';
@@ -32,6 +31,7 @@ import { HinhTuong, veBanNguoi, type MacTuong } from './render/hinhTuong';
 import { monTen, preloadMon } from './ui/trangBi';
 import { armySpace, autoGuard, fieldCap, fitArmy, setGuard } from './game/doanhTrai';
 import { markNuHinted, nextNuHint, nuTuongList } from './game/nuTuong';
+import { coLienKet } from './game/lienKet';
 import { forgeNoThan, inChapter3, wallRings } from './game/coLoa';
 import { offer, tetOpen } from './game/tet';
 import { ganhPreview, giapDuong, markGanhHinted, needsGanhHint, vungGanh } from './game/vanChuyen';
@@ -465,6 +465,13 @@ async function start(): Promise<void> {
     hud.toast(vi.ui.cayDaHint, false, 8000);
   };
 
+  /** Liên kết tướng đầu tiên đủ người: Lạc hầu gợi ý một lần. */
+  const showLkHint = () => {
+    if (state.hinted.includes('lienKet') || !coLienKet(state)) return;
+    state.hinted = [...state.hinted, 'lienKet'];
+    hud.toast(vi.lienKet.hint, false, 8000);
+  };
+
   /** Lần đầu có món đồ: Lạc hầu gợi ý một lần việc mặc đồ cho tướng. */
   const showDoHint = () => {
     if (!state.trangBi.kho.length || state.hinted.includes('trangBi')) return;
@@ -550,6 +557,7 @@ async function start(): Promise<void> {
     showDaoHint();
     showCayDaHint();
     showDoHint();
+    showLkHint();
     showDaHint();
     showThuHint();
     showGanhHint();
@@ -1287,7 +1295,15 @@ async function start(): Promise<void> {
         hud.toast(`${vi.trangBi.roi}: ${monTen(m)}`);
       }
       if (th.satDo && lead) daNoi(vi.daNgoai.satFloat(th.satDo), lead.x, lead.z, 'mon', 2.4);
-      if (th.len || th.mon.length || th.boss) save();
+      // Liên kết tướng thêm thân: chữ nổi trên tướng đầu, lên cấp thì báo.
+      for (const t of th.than ?? []) {
+        if (lead) daNoi(`${vi.lienKet.icon} ${vi.lienKet.them(vi.lienKet.ten[t.id])}`, lead.x, lead.z, 'len', 3);
+        if (t.len) {
+          play('upgrade');
+          hud.toast(vi.lienKet.lenCap(vi.lienKet.ten[t.id], t.cap));
+        }
+      }
+      if (th.len || th.mon.length || th.boss || th.than?.length) save();
       if (ngaTruoc === null && da.nga !== null) hud.toast(vi.daNgoai.caDoiNga, true);
       if (r.chuaDuCap) {
         play('error');
@@ -1342,7 +1358,7 @@ async function start(): Promise<void> {
     const check = canDanhTang(state, tang);
     if (!check.ok) return fail(check.reason);
     // Lên đài thì xếp đội ngay trên sân; `thang` (chụp thử) vào trận luôn nên phải đủ ba tướng.
-    if (thang && doiLoi(state).length < LOI_DAI.doi) return fail('loiDoiSai');
+    if (thang && doiLoi(state, tang).length < soNguoi(tang)) return fail('loiDoiSai');
     if (mode.kind !== 'view') exitMode();
     select(null);
     hud.closeCampaign();

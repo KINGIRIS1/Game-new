@@ -24,6 +24,7 @@ async function dung(kind: HeroKind, anh: boolean): Promise<THREE.Group> {
   if (kind === 'maiThucLoan') return h.makeMaiThucLoan({ anh });
   if (kind === 'ngoQuyen') return h.makeNgoQuyen({ anh });
   if (kind === 'lyThuongKiet') return h.makeLyThuongKiet({ anh });
+  if (h.laTuongTtHinh(kind)) return h.makeTuongTt(kind, { anh });
   return h.makeTrungNhi({ anh });
 }
 

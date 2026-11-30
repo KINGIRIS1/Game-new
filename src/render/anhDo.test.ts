@@ -12,7 +12,7 @@ describe('ảnh món trang bị vẽ sẵn', () => {
     const { MON_IDS } = await import('./doTuong');
     const { monHash } = await import('./anhDo');
     const { ANH_DO_DAU } = await import('./anhDoDau');
-    expect(MON_IDS).toHaveLength(44);
+    expect(MON_IDS).toHaveLength(68);
     const files = Object.keys(import.meta.glob('../../public/anh-do/*.webp'));
     const missing = MON_IDS.filter((k) => !files.includes(`../../public/anh-do/${k}.webp`));
     expect(missing, 'thiếu ảnh').toEqual([]);

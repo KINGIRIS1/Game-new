@@ -3,12 +3,12 @@
 
 import * as THREE from 'three';
 import { heroSetups, isThanThu, type Battle, type Fighter, type FighterKind } from '../game/battle';
-import { FIRE, HIEU_TRIEU, HILL, VOI_XUNG, LIEN_CHAU, MA_VIEN_VOLLEY, RALLY_BEAT, ROCKS, SKILLS, SMASH, SWIMMERS, TT_WAVE, type NuTuongId, type UnitType } from '../game/defs';
+import { FIRE, HIEU_TRIEU, HILL, QUAT_TIEN, VOI_XUNG, LIEN_CHAU, MA_VIEN_VOLLEY, RALLY_BEAT, ROCKS, SKILLS, SMASH, SWIMMERS, TT_WAVE, type NuTuongId, type UnitType } from '../game/defs';
 import { isBeast, makeBeast, makeRuaVang } from './beasts';
 import { makeThanThu, quayHao } from './thanThu';
 import { dangThu } from '../game/thanThu';
 import { isMonster, makeMonster } from './monsters';
-import { makeAnDuong, makeBaTrieu, makeCaoLo, makeGiong, makeNuTuong, makeSonTinh, makeMaiThucLoan, makeNgoQuyen, makeLyThuongKiet, makeThuyTinh, makeTrieuQuangPhuc, makeTrungNhi, makeTrungTrac } from './heroes';
+import { makeAnDuong, makeBaTrieu, makeCaoLo, makeGiong, makeNuTuong, makeSonTinh, makeMaiThucLoan, makeNgoQuyen, makeLyThuongKiet, makeThuyTinh, makeTrieuQuangPhuc, makeTrungNhi, makeTrungTrac, laTuongTtHinh, makeTuongTt } from './heroes';
 import { LAU_THUYEN_SINK, makeEnemyBoat, makeFighter, makeMountain } from './models';
 import { C } from './palette';
 import type { Poser } from './rig';
@@ -202,6 +202,12 @@ export const SCALE: Partial<Record<FighterKind, number>> = {
   maiThucLoan: 0.8,
   ngoQuyen: 0.8,
   lyThuongKiet: 0.8,
+  thachSanh: 0.8,
+  coTam: 0.8,
+  chuDongTu: 0.8,
+  lieuHanh: 0.8,
+  lacLongQuan: 0.78,
+  auCo: 0.78,
   toDinh: 1,
 };
 /** Thứ đi dưới nước: lâu thuyền, lính còn trên thuyền, thủy quái. Qua ô cầu thì đi dưới gầm, không lên mặt cầu. */
@@ -232,6 +238,13 @@ const auraGeo = new THREE.RingGeometry(0.3, 0.46, 24).rotateX(-Math.PI / 2);
 /** Mọi vòng sáng dưới chân dùng chung một chất liệu, đổi độ sáng một lần mỗi khung hình. */
 const auraMat = new THREE.MeshBasicMaterial({ color: C.ember, transparent: true, opacity: 0.6, depthWrite: false });
 const waterBallGeo = new THREE.SphereGeometry(0.09, 8, 6);
+/** Phép đánh xa của tướng truyền thuyết: Cô Tấm hạt vàng anh, Liễu Hạnh cánh hoa đỏ, Âu Cơ lông chim trắng sáng. */
+const phepGeo = new THREE.SphereGeometry(0.11, 8, 6);
+const PHEP_MAT = {
+  coTam: new THREE.MeshBasicMaterial({ color: C.fxVang, toneMapped: false }),
+  lieuHanh: new THREE.MeshBasicMaterial({ color: 0xff7a8a, toneMapped: false }),
+  auCo: new THREE.MeshBasicMaterial({ color: 0xfff6f0, toneMapped: false }),
+} as const;
 const waterBallMat = new THREE.MeshBasicMaterial({ color: 0x9fd4e8 });
 /** Dời non: núi đá trồi lên trong chừng này giây (lần lượt từng mỏm), đứng tới giây CRAG_HOLD, lún hẳn ở CRAG_LIFE. */
 const CRAG_RISE = 0.18;
@@ -684,6 +697,8 @@ export class BattleView {
             ? makeNgoQuyen({ anh })
             : f.kind === 'lyThuongKiet'
             ? makeLyThuongKiet({ anh })
+            : laTuongTtHinh(f.kind)
+            ? makeTuongTt(f.kind, { anh })
             : f.kind === 'trungTrac'
             ? makeTrungTrac({ glow, anh })
             : f.kind === 'trungNhi'
@@ -1590,6 +1605,113 @@ export class BattleView {
    * Nam quốc sơn hà: Lý Thường Kiệt ngâm thơ, vòng đỏ son loang tới tầm thơ (`r` ô), bốn chữ "Nam quốc sơn hà" vàng bay
    * lên thành cột trên đầu ông rồi tan; quân ta trong vòng hồi máu (đốm xanh); giặc nao núng có vòng xám tím dưới chân (`syncNao`).
    */
+  /** Tướng truyền thuyết `kind` đang làm phép: đặt tư thế kỹ năng. */
+  private ttCast(battle: Battle, kind: FighterKind): void {
+    const hero = battle.fighters.find((f) => f.kind === kind);
+    const view = hero && this.fighters.get(hero.id);
+    if (view) view.cast = CAST_TIME;
+  }
+
+  /** Giặc còn đứng trong `r` (đã nhân `geo`) quanh `x`, `z`. */
+  private giacQuanh(battle: Battle, x: number, z: number, r: number): Fighter[] {
+    return battle.fighters.filter((f) => f.side === 'giac' && f.state !== 'dead' && f.state !== 'gone' && Math.hypot(f.x - x, f.z - z) <= r);
+  }
+
+  /** Đàn thần (Thạch Sanh): tiếng đàn vàng loang ra từng đợt, giặc trong tầm đứng sững, sao choáng quanh đầu. */
+  private danThan(battle: Battle, x: number, z: number, r: number): void {
+    this.ttCast(battle, 'thachSanh');
+    const s = this.scale;
+    const rr = r * this.geo;
+    this.hu.loe(this.at(x, z, 1.1 * s), { mau: C.fxVang, size: 2.2 * s, life: 0.45 });
+    for (let i = 0; i < 3; i++) this.hu.soc(this.at(x, z), { mau: C.fxVang, r: rr * (0.55 + 0.22 * i), delay: 0.12 * i, life: 0.7, loi: i === 0, sang: 0.55 });
+    this.hu.vong(this.at(x, z), { mau: 0x8a6a22, r: rr * 0.9, delay: 0.05, life: 1.4 });
+    this.hu.hat(this.at(x, z), { mau: C.fxVang, n: 22, r: rr * 0.6, h: 2.2 * s, size: 0.6, delay: 0.1, life: 1.6 });
+    for (const f of this.giacQuanh(battle, x, z, rr)) {
+      const view = this.fighters.get(f.id);
+      if (view) this.hu.choang(view.obj, { mau: C.fxVang, cao: 2 / view.obj.scale.x, delay: 0.2, life: 1.8 });
+    }
+  }
+
+  /** Chim vàng anh (Cô Tấm): đàn hạt vàng tỏa ra từ tay bà, sà xuống mổ giặc trong tầm. */
+  private chimVangAnh(battle: Battle, x: number, z: number, r: number): void {
+    this.ttCast(battle, 'coTam');
+    const s = this.scale;
+    const rr = r * this.geo;
+    this.hu.loe(this.at(x, z, 1.8 * s), { mau: C.fxVang, size: 2.4 * s, life: 0.45 });
+    this.hu.tia(this.at(x, z, 1.6 * s), { mau: C.fxVang, n: 24, toc: 6, len: 0.35, up: 0.6, life: 0.8 });
+    this.hu.soc(this.at(x, z), { mau: C.fxVang, r: rr, delay: 0.15, life: 0.7, loi: false });
+    this.giacQuanh(battle, x, z, rr).forEach((f, i) => {
+      const delay = 0.25 + (i % 8) * 0.05;
+      this.hu.hat(this.at(f.x, f.z), { mau: C.fxVang, n: 6, r: 0.35, h: 1.6 * s, size: 0.35, delay, life: 0.9 });
+      this.hu.loe(this.at(f.x, f.z, 1 * s), { mau: C.fxVang, size: 1 * s, delay: delay + 0.15, life: 0.3 });
+    });
+  }
+
+  /** Gậy thần (Chử Đồng Tử): cột sáng xanh ở người được dựng dậy hay hồi máu, sóng xanh dưới chân ông. */
+  private gayThan(battle: Battle, x: number, z: number, tx: number, tz: number, n: number): void {
+    this.ttCast(battle, 'chuDongTu');
+    const s = this.scale;
+    this.hu.loe(this.at(x, z, 2 * s), { mau: C.fxXanh, size: 2 * s, life: 0.4 });
+    this.hu.soc(this.at(x, z), { mau: C.fxXanh, r: 1.6 * s, life: 0.6 });
+    this.hu.cot(this.at(tx, tz), { mau: C.fxXanh, r: 0.55 * s, h: 4.5 * s, delay: 0.25, life: 1.1, sang: 0.7 });
+    this.hu.hat(this.at(tx, tz), { mau: 0xd8ffd0, n: 18, r: 0.6, h: 2.6 * s, size: 0.4, delay: 0.3, life: 1.4 });
+    this.hu.vong(this.at(tx, tz), { mau: C.heal, r: 1.3 * s, delay: 0.25, life: 1.2 });
+    // Người ngã được dựng dậy: mỗi người một cột sáng mảnh.
+    if (n > 0)
+      battle.fighters
+        .filter((f) => f.side === 'ta' && f.state !== 'dead' && f.state !== 'gone' && Math.hypot(f.x - tx, f.z - tz) > 0.2)
+        .slice(0, n)
+        .forEach((f, i) => this.hu.cot(this.at(f.x, f.z), { mau: C.fxXanh, r: 0.3 * s, h: 3 * s, delay: 0.35 + i * 0.06, life: 0.9, sang: 0.6 }));
+  }
+
+  /** Quạt tiên (Liễu Hạnh): luồng gió đỏ thắm quét một dải, bụi cuộn, giặc trong dải bị hất lùi. */
+  private quatTien(battle: Battle, x: number, z: number, tx: number, tz: number): void {
+    this.ttCast(battle, 'lieuHanh');
+    const s = this.scale;
+    const yaw = Math.atan2(-(tz - z), tx - x);
+    this.hu.duong(this.at(x, z), this.at(tx, tz), { mau: 0xff6a7a, rong: QUAT_TIEN.rong * this.geo, delay: 0.1, life: 0.9 });
+    this.hu.tia(this.at(x, z, 1 * s), { mau: 0xffb0b8, n: 30, toc: 10, len: 0.6, day: 0.05, yaw, xoe: 0.35, up: 0.1, delay: 0.1, life: 0.6 });
+    for (let i = 1; i <= 5; i++) {
+      const k = i / 5;
+      this.hu.bui(this.at(lerp(x, tx, k), lerp(z, tz, k), 0.3), { mau: C.fxBui, size: 1.1 * s, delay: 0.1 + 0.06 * i, life: 0.8 });
+    }
+    this.hu.loe(this.at(x, z, 1.3 * s), { mau: C.fxDo, size: 2 * s, life: 0.4 });
+  }
+
+  /** Diệt Ngư Tinh (Lạc Long Quân): sóng biển dâng thành vòng quanh ông, nước tóe lên, giặc trong vòng bị chậm. */
+  private dietNgu(battle: Battle, x: number, z: number, r: number): void {
+    this.ttCast(battle, 'lacLongQuan');
+    const s = this.scale;
+    const rr = r * this.geo;
+    this.hu.loe(this.at(x, z, 1.6 * s), { mau: C.fxNuoc, size: 2.6 * s, life: 0.45 });
+    for (let i = 0; i < 3; i++) this.hu.soc(this.at(x, z), { mau: i === 1 ? C.fxTrang : C.fxNuoc, r: rr * (0.5 + 0.25 * i), delay: 0.3 + 0.1 * i, life: 0.8, sang: 0.6 });
+    this.hu.vong(this.at(x, z), { mau: 0x1f5a6a, r: rr, delay: 0.3, life: 1.5 });
+    for (let i = 0; i < 14; i++) {
+      const a = (i / 14) * Math.PI * 2;
+      this.hu.tia(this.at(x + Math.cos(a) * rr * 0.85, z + Math.sin(a) * rr * 0.85, 0.3), { mau: C.fxNuoc, n: 4, toc: 5, len: 0.4, up: 1.6, delay: 0.35 + 0.015 * i, life: 0.7 });
+    }
+    for (const f of this.giacQuanh(battle, x, z, rr)) this.hu.loe(this.at(f.x, f.z, 0.8 * s), { mau: C.fxNuoc, size: 1.1 * s, delay: 0.45, life: 0.35 });
+  }
+
+  /** Bọc trăm trứng (Âu Cơ): hoa văn xanh nở đúng vùng hồi máu, cột sáng hồng ở chỗ bà, nghĩa binh chạy ra. */
+  private tramTrung(battle: Battle, x: number, z: number, r: number, n: number): void {
+    this.ttCast(battle, 'auCo');
+    const s = this.scale;
+    const rr = r * this.geo;
+    const c = this.at(x, z);
+    this.hu.cot(c, { mau: 0xffc8d8, r: 0.55 * s, h: 4.5 * s, delay: 0.15, life: 1, sang: 0.6 });
+    this.hu.vong(c, { mau: C.heal, r: rr, delay: 0.1, life: 1.8 });
+    this.hu.soc(c, { mau: C.fxXanh, r: rr, delay: 0.35, life: 0.8 });
+    this.hu.hat(c, { mau: 0xfff6f0, n: 28, r: rr * 0.8, h: 2.4 * s, size: 0.5, delay: 0.3, life: 1.6 });
+    battle.fighters
+      .filter((f) => f.side === 'ta' && f.state !== 'dead' && f.state !== 'gone' && f.kind !== 'nghiaBinh' && Math.hypot(f.x - x, f.z - z) <= rr)
+      .forEach((f, i) => this.hu.cot(this.at(f.x, f.z), { mau: C.fxXanh, r: 0.22 * s, h: 1.3 * s, delay: 0.45 + (i % 8) * 0.04, life: 0.7, sang: 0.55 }));
+    battle.fighters
+      .filter((f) => f.kind === 'nghiaBinh' && f.state !== 'dead' && f.state !== 'gone' && !this.fighters.has(f.id))
+      .slice(0, n)
+      .forEach((f, i) => this.hu.bui(this.at(f.x, f.z, 0.25), { mau: C.fxBui, size: 1.1 * s, delay: 0.3 + i * 0.05, life: 0.8 }));
+  }
+
   private namQuoc(battle: Battle, x: number, z: number, r: number): void {
     const { x: ox, z: oz } = this.offset;
     const hero = battle.fighters.find((f) => f.kind === 'lyThuongKiet');
@@ -1735,6 +1857,8 @@ export class BattleView {
                 ? new THREE.Mesh(boltGeo, goldMat)
                 : e.by === 'caoLo'
                   ? new THREE.Mesh(bronzeBoltGeo, bronzeBoltMat)
+                  : e.by === 'coTam' || e.by === 'lieuHanh' || e.by === 'auCo'
+                  ? new THREE.Mesh(phepGeo, PHEP_MAT[e.by])
                   : e.by === 'noTrieu' || e.by === 'noHan' || e.by === 'noNgo' || e.by === 'noLuong' || e.by === 'noDuong' || e.by === 'noTong'
                   ? new THREE.Mesh(darkBoltGeo, darkBoltMat)
                   : new THREE.Mesh(arrowGeo, arrowMat);
@@ -1839,6 +1963,12 @@ export class BattleView {
       if (e.kind === 'hacDe') this.hacDe(battle, e.x, e.z, e.r ?? 3);
       if (e.kind === 'tho') this.namQuoc(battle, e.x, e.z, e.r ?? 6);
       if (e.kind === 'coc' && e.tx !== undefined && e.tz !== undefined) this.cocBachDang(battle, e.tx, e.tz, e.len ?? 6, e.r ?? 2.5, e.seq);
+      if (e.kind === 'dan') this.danThan(battle, e.x, e.z, e.r ?? 4);
+      if (e.kind === 'chim') this.chimVangAnh(battle, e.x, e.z, e.r ?? 5);
+      if (e.kind === 'gay') this.gayThan(battle, e.x, e.z, e.tx ?? e.x, e.tz ?? e.z, e.n ?? 0);
+      if (e.kind === 'quat' && e.tx !== undefined && e.tz !== undefined) this.quatTien(battle, e.x, e.z, e.tx, e.tz);
+      if (e.kind === 'songThan') this.dietNgu(battle, e.x, e.z, e.r ?? 4.5);
+      if (e.kind === 'trung') this.tramTrung(battle, e.x, e.z, e.r ?? 6, e.n ?? 0);
       if (e.kind === 'escape') {
         // Tô Định chạy thoát khỏi bãi: bụi tung ở mép bãi phía giặc.
         for (let i = 0; i < 6; i++) this.addPuff(e.x + (i - 2.5) * 0.35 + ox, this.heightAt(e.x, e.z) + 0.25, e.z + oz, C.earth, i * 0.05, 0.9, 1.8);

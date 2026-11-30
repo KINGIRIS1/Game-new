@@ -576,6 +576,29 @@ d.camera(cx, cz, 2.6);`,
     truocKhiChup: `const b = s.buildings.find((b) => b.type === 'dien'); d.camera(b.x + 9, b.z + 9, 1.25);`,
   },
   chuong5: { mo: 'Kinh đô chương 5 (Điện 8, có doanh trại), đã thắng màn 33', truoc: CHUONG5(33) },
+  'den-rong-tien-tuong': {
+    mo: 'Như chuong5, Điện 10, dựng Đền Rồng Tiên, đủ sáu tướng truyền thuyết đã về đứng ở sân đền; nhìn gần đền',
+    truoc: `${CHUONG5(33)}
+s.buildings.find((b) => b.type === 'dien').level = 10;
+s.resources = { gao: 9e6, voOc: 9e6, datDa: 9e6, sat: 9e6, go: 9e6 };
+s.khoanh = [...new Set([...s.khoanh, ...K.squareKhoanh(K.AREA[K.AREA.length - 1])])];
+M.placeAnywhere(s, 'denRongTien');
+d.xongHet();
+s.truyenThuyet = { ve: ['thachSanh', 'coTam', 'chuDongTu', 'lieuHanh', 'lacLongQuan', 'auCo'] };`,
+    truocKhiChup: `const b = s.buildings.find((b) => b.type === 'denRongTien'); d.camera(b.x + 4, b.z + 4, 2.2);`,
+  },
+  'den-rong-tien-xoay': {
+    mo: 'Như den-rong-tien-tuong, đền xoay một nấc (90°), nhìn như trong game',
+    truoc: `${CHUONG5(33)}
+s.buildings.find((b) => b.type === 'dien').level = 10;
+s.resources = { gao: 9e6, voOc: 9e6, datDa: 9e6, sat: 9e6, go: 9e6 };
+s.khoanh = [...new Set([...s.khoanh, ...K.squareKhoanh(K.AREA[K.AREA.length - 1])])];
+M.placeAnywhere(s, 'denRongTien');
+d.xongHet();
+s.buildings.find((b) => b.type === 'denRongTien').rot = 1;
+s.truyenThuyet = { ve: ['thachSanh', 'coTam', 'chuDongTu', 'lieuHanh', 'lacLongQuan', 'auCo'] };`,
+    truocKhiChup: `const b = s.buildings.find((b) => b.type === 'denRongTien'); d.camera(b.x + 4, b.z + 4, 1.2);`,
+  },
   'chieu-ta': { mo: 'Như kinh-do, lúc chiều tà', truoc: KINH_DO, gio: 'chieu' },
   dem: { mo: 'Như kinh-do, giữa đêm', truoc: KINH_DO, gio: 'dem' },
   'rang-dong': { mo: 'Như kinh-do, lúc rạng đông', truoc: KINH_DO, gio: 'rang' },
@@ -721,6 +744,25 @@ d.camera(cx, cz, 2.6);`,
     sau: `d.tocDo(4); d.loiXep(50);`,
     doi: 20000,
   },
+  'loi-dai-thu-tai': {
+    mo: 'Như loi-dai, xếp đội tầng 49 (Thử tài 2 đấu 2: Lạc Long Quân và Âu Cơ thử sức), chọn hai tướng',
+    truoc: LOI_DAI_23.replace('tang: 23', 'tang: 48'),
+    sau: `d.tocDo(4); d.loiXep(49);`,
+    doi: 20000,
+  },
+  'loi-dai-thu-tai-tran': {
+    mo: 'Như loi-dai, tầng 9 (Thử tài 1 đấu 1 với Thạch Sanh), Tự đánh, chụp sau 6 giây',
+    truoc: LOI_DAI_23.replace('tang: 23', 'tang: 8'),
+    sau: `d.tocDo(4); d.loiDai(9, true);`,
+    doi: 12000,
+  },
+  'loi-dai-tt': {
+    mo: 'Đủ sáu tướng truyền thuyết đã về; đội Lạc Long Quân, Âu Cơ, Chử Đồng Tử đánh tầng 24, Tự đánh, chụp sau 7 giây',
+    truoc: `${LOI_DAI_23}
+s.truyenThuyet = { ve: ['thachSanh', 'coTam', 'chuDongTu', 'lieuHanh', 'lacLongQuan', 'auCo'] }; s.loiDai.doi = ['lacLongQuan', 'auCo', 'chuDongTu'];`,
+    sau: `d.tocDo(4); d.loiDai(24, true);`,
+    doi: 14000,
+  },
   'loi-dai-tran': {
     mo: 'Như loi-dai, lên đài tầng 24: sân chầu, Vua Hùng trên thềm, hai đội, chờ người chơi chọn chiêu',
     truoc: LOI_DAI_23,
@@ -744,6 +786,41 @@ d.camera(cx, cz, 2.6);`,
     truoc: `${CHUONG5(35)}\n${DU_TUONG}\ns.daNgoai.boss = s.daNgoai.boss.map(() => 1); s.loiDai = { tang: 49, doi: ['baTrieu', 'ngoQuyen', 'giong'], thu: 'thuRong', tuDanh: false, nhanh: false };`,
     sau: `d.tocDo(4); d.loiDai(50, true);`,
     doi: 14000,
+  },
+  'loi-dai-kieu': {
+    mo: 'Như loi-dai, chọn tầng 23 trên lưới: tầng xa luân chiến (biểu tượng ở góc ô), bảng ghi luật kiểu tầng, đội giữ đài hai đợt',
+    truoc: LOI_DAI_23,
+    sau: `document.querySelector('.modal-back .btn.bronze')?.click(); document.querySelector('[data-act=goLoiDai]').click(); document.querySelector('[data-act=loiTang][data-id="23"]').click();`,
+  },
+  'loi-dai-xa-luan': {
+    mo: 'Như loi-dai, lên đài tầng 23 (xa luân chiến), Tự đánh, chụp lúc đợt đầu vừa ngã hết, đợt sau bước vào sân',
+    truoc: `${LOI_DAI_23}\ns.loiDai.tang = 22;`,
+    sau: `d.tocDo(4); const b = d.loiDai(23, true); const t0 = performance.now(); while (performance.now() - t0 < 90000 && !b.sk.some((e) => e.t === 'den')) await new Promise((r) => setTimeout(r, 50));`,
+    doi: 700,
+  },
+  'loi-dai-ho-gia': {
+    mo: 'Như loi-dai, lên đài tầng 25 (hộ giá): Lạc hầu mang ấn đứng sau đội ta có thẻ máu, Tự đánh, chụp sau 5 giây',
+    truoc: `${LOI_DAI_23}\ns.loiDai.tang = 24;`,
+    sau: `d.tocDo(4); d.loiDai(25, true);`,
+    doi: 5000,
+  },
+  'loi-dai-thien-thoi': {
+    mo: 'Như loi-dai, lên đài tầng 26 (thiên thời chương 3: Đêm yêu tinh), Tự đánh, chụp lúc vòng 2 bắt đầu (báo giữa màn hình)',
+    truoc: `${LOI_DAI_23}\ns.loiDai.tang = 25;`,
+    sau: `d.tocDo(4); const b = d.loiDai(26, true); const t0 = performance.now(); while (performance.now() - t0 < 90000 && !b.sk.some((e) => e.t === 'vong')) await new Promise((r) => setTimeout(r, 50));`,
+    doi: 400,
+  },
+  'loi-dai-toc': {
+    mo: 'Như loi-dai, lên đài tầng 28 (tốc chiến: thắng trong 8 vòng), Tự đánh, chụp sau 6 giây: dải trên ghi vòng đỏ',
+    truoc: `${LOI_DAI_23}\ns.loiDai.tang = 27;`,
+    sau: `d.tocDo(4); d.loiDai(28, true);`,
+    doi: 6000,
+  },
+  'loi-dai-trum2': {
+    mo: 'Như loi-dai-moc, trùm Mã Viện vào trận còn sát nửa máu, chụp lúc vừa nổi giận: lóe đỏ, to thêm',
+    truoc: `${CHUONG5(35)}\n${DU_TUONG}\ns.daNgoai.boss = s.daNgoai.boss.map(() => 1); s.loiDai = { tang: 49, doi: ['baTrieu', 'ngoQuyen', 'giong'], thu: 'thuRong', tuDanh: false, nhanh: false };`,
+    sau: `d.tocDo(4); const b = d.loiDai(50, true); const t = b.units.find((u) => u.trum); t.mau = Math.floor(t.mauMax / 2) + 5; const t0 = performance.now(); while (performance.now() - t0 < 90000 && !b.sk.some((e) => e.t === 'gian')) await new Promise((r) => setTimeout(r, 50));`,
+    doi: 850,
   },
   'da-ngoai-tran': {
     mo: 'Như da-ngoai, đội ba tướng ra map 1 (Rừng Phong Châu) đứng ở mép khu 2, Tự đánh, chụp sau 6 giây',

@@ -3099,6 +3099,34 @@ body.man-vao-on #hud > * {
 .do-bo .on { color: var(--green); font-weight: 600; }
 .do-bo .off { color: var(--ink-soft); }
 
+/* Liên kết tướng: mục trong bảng tướng, huy hiệu ở chỗ chọn đội, dòng thêm thân ở bảng kết quả. */
+.lk-box {
+  margin: 10px 0;
+  padding: 8px;
+  border-radius: 12px;
+  background: #fffaf0;
+  border: 1.5px solid var(--line);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.lk-box h4 { margin: 0 0 4px; }
+.lk-row { display: grid; gap: 2px; padding: 6px 0; border-top: 1px dashed var(--line); }
+.lk-row:first-of-type { border-top: none; }
+.lk-dau { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+.lk-cap { font-size: 11px; font-weight: 700; color: #7a4f12; background: #f3d48c; border-radius: 8px; padding: 0 6px; }
+.lk-ais { display: flex; flex-wrap: wrap; gap: 6px; }
+.lk-ai { display: flex; align-items: center; gap: 3px; }
+.lk-ai.xa { opacity: 0.45; filter: grayscale(0.8); }
+.lk-ban { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; background: #e9d9b4; border: 1px solid #b08a4a; }
+.lk-ban.ic { display: inline-flex; align-items: center; justify-content: center; font-size: 14px; }
+.lk-dang { margin: 6px 0 2px; color: var(--green); }
+.lk-luat { margin: 4px 0 0; font-size: 11px; }
+.lk-bat { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 4px 0; font-size: 12px; }
+.lk-chip { display: inline-flex; align-items: center; gap: 3px; padding: 1px 7px; border-radius: 10px; background: #f3e2b5; border: 1px solid #b08a4a; color: #5a3a10; font-size: 11px; white-space: nowrap; }
+.lk-chip b { color: #8a2a12; }
+.lk-than { margin: 6px 0; font-size: 12px; }
+.lk-than .len { color: #8a2a12; font-weight: 700; }
+
 /* Túi đồ: đầu túi, chip lọc theo ô, lưới ô đồ. */
 .do-tui-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; }
 .do-tui-head .muted { font-size: 12px; }
@@ -5108,6 +5136,56 @@ body.man-vao-on #hud > * {
   outline: 2px solid #a3261c;
   outline-offset: 1px;
 }
+/* Kiểu tầng (xa luân chiến, tốc chiến): biểu tượng nhỏ ở góc ô. */
+.loi-kieu {
+  position: absolute;
+  top: -8px;
+  right: -6px;
+  font-size: 10px;
+  line-height: 1;
+  font-style: normal;
+}
+.loi-kieu-dong {
+  margin: 4px 0 8px;
+  padding: 6px 9px;
+  border-radius: 8px;
+  background: #f3e2b5;
+  border: 1px solid #b08a4a;
+  color: #4a2e0c;
+  font-size: 13px;
+}
+.loi-tt-ai {
+  display: block;
+  margin-top: 3px;
+  font-weight: 700;
+  color: #7a4b10;
+}
+/* Thử tài: tướng truyền thuyết vừa về. */
+.loi-tt-ve {
+  margin: 4px 0 6px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #fff1c4, #f1cf72);
+  border: 1px solid #b8862e;
+  color: #4a2e0c;
+  font-weight: 700;
+}
+.loi-dot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+.loi-dot > small {
+  min-width: 56px;
+  color: #6b4a1c;
+  font-weight: 700;
+}
+.loi-chip.trum {
+  border-color: #ffcf4a;
+  box-shadow: 0 0 6px #ffcf4a88;
+}
 .loi-chips {
   display: flex;
   flex-wrap: wrap;
@@ -5194,6 +5272,30 @@ body.man-vao-on #hud > * {
   transform: scale(1.18);
   border-color: #ffcf4a;
   box-shadow: 0 0 8px #ffcf4a;
+}
+/* Xa luân chiến: đợt sau còn chờ ngoài sân thì mờ, vạch ngăn giữa hai đợt. */
+.loi-tt-o.sau {
+  opacity: 0.55;
+  filter: grayscale(0.5);
+}
+.loi-tt-vach {
+  width: 2px;
+  align-self: stretch;
+  margin: 2px 3px;
+  background: #e0604a;
+  border-radius: 1px;
+  flex: none;
+}
+.loi-dot-top,
+.loi-san {
+  color: #ffcf4a;
+  font-weight: 700;
+  white-space: nowrap;
+}
+/* Tốc chiến: số vòng giới hạn tô đỏ cho dễ thấy. */
+.loi-gap {
+  color: #ff9a7a;
+  font-weight: 700;
 }
 .loi-the,
 .loi-noi {
@@ -5453,6 +5555,19 @@ body.man-vao-on #hud > * {
   flex-wrap: wrap;
   gap: 6px;
 }
+/* Chip tướng, chip thú, rồi dòng liên kết đang bật ngay dưới (màn thấp: chip một hàng, liên kết dưới hàng ấy). */
+.loi-xep-chon,
+.loi-xep-cac {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.loi-xep .lk-bat {
+  margin: 0;
+  color: #f4e3b4;
+  text-shadow: 0 1px 2px #000;
+}
 .loi-xep-o {
   position: relative;
   width: 48px;
@@ -5599,6 +5714,15 @@ body.man-vao-on #hud > * {
     padding: 6px 4px;
   }
   .loi-xep-hang {
+    flex-wrap: nowrap;
+  }
+  .loi-xep-cac {
+    flex-direction: row;
+  }
+  .loi-xep-chon {
+    gap: 3px;
+  }
+  .loi-xep .lk-bat {
     flex-wrap: nowrap;
   }
   .loi-xep-note {

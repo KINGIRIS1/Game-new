@@ -7,6 +7,7 @@ import { caoLoJoined } from './caoLo';
 import { inChapter5 } from './chuong5';
 import { advJoined } from './coLoa';
 import { laTuongDa, tuongDaVe } from './tuongDa';
+import { laTuongTt, ttVe } from './tuongTt';
 import { BUILDINGS, DOANH_MAX, FIELD_CAP, GUARD_CAP, TUONG_IDS, UNITS, UNIT_TYPES, type TuongId, type UnitType } from './defs';
 import { dienLevel, type Building, type FailReason, type GameState, type Result } from './game';
 import { giongReady } from './giong';
@@ -35,6 +36,7 @@ export function tuongJoined(s: GameState, id: TuongId): boolean {
   if (id === 'caoLo') return caoLoJoined(s);
   if (id === 'trungTrac' || id === 'trungNhi') return inChapter5(s);
   if (laTuongDa(id)) return tuongDaVe(s, id);
+  if (laTuongTt(id)) return ttVe(s, id);
   return true;
 }
 

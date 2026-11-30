@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CH2_QUEST_START, GIFT_IDS, LOI_DAI, LOI_HE, LOI_MOC, TUONG_DA_IDS } from './defs';
+import { CH2_QUEST_START, GIFT_IDS, LOI_DAI, LOI_HE, LOI_MOC, TUONG_DA_IDS, TUONG_TT_IDS } from './defs';
 import { createInitialState } from './game';
 import { GEAR_IDS, GIONG_FEED } from './defs';
 
@@ -15,14 +15,18 @@ import {
   capNhatTuan,
   chieuCua,
   choCua,
-  chuongTang,
   conSong,
   datDoiLoi,
   doiGoiY,
   doiLoi,
   doiTang,
+  dotNay,
   heBac,
   isLoiDaiState,
+  kieuTang,
+  tuongThuTai,
+  soDot,
+  vongNay,
   laMoc,
   loiDaiMo,
   moTran,
@@ -42,35 +46,11 @@ import {
   tuDanhHet,
   tuongLoi,
   xongTran,
-  type LoiSetup,
   type LoiTran,
   type LoiTuong,
 } from './loiDai';
 import { deserialize, serialize } from './save';
-
-/** Đội của người chơi thường ở từng chương: ba tướng truyện mới về nhất (tầng chương 1 đánh khi đã sang chương 2). */
-const DOI_THUONG: Record<number, LoiTuong[]> = {
-  1: ['lacTuong', 'giong', 'sonTinh'],
-  2: ['lacTuong', 'giong', 'sonTinh'],
-  3: ['giong', 'sonTinh', 'anDuong'],
-  4: ['sonTinh', 'anDuong', 'caoLo'],
-  5: ['caoLo', 'trungTrac', 'trungNhi'],
-};
-/**
- * Người chơi chuẩn theo chương `c` của tầng: đồ vừa (chừng bốn món phẩm giữa của chương, cường hóa lưng chừng) và đồ tốt
- * (gần hết mức của chương: bốn món phẩm cao nhất, cường hóa gần kịch).
- */
-const DO_VUA = (c: number) => ({ mau: 0.05 + 0.05 * c, danh: 0.05 + 0.05 * c, toc: 0.03 * c, uy: 0.06 * c, giap: 0.02 * c, hoi: 0.02 * c });
-const DO_TOT = (c: number) => ({ mau: 0.07 + 0.07 * c, danh: 0.07 + 0.07 * c, toc: 0.05 * c, uy: 0.08 * c, giap: 0.04 * c, hoi: 0.04 * c });
-
-function danhTang(tang: number, coDo: 'khong' | 'vua' | 'tot', bac = 0): LoiTran {
-  const may = doiTang(tang, bac);
-  const c = chuongTang(tang);
-  const ta: LoiSetup[] = DOI_THUONG[c].map((kind) => ({ kind, ...(coDo === 'khong' ? {} : { do: coDo === 'vua' ? DO_VUA(c) : DO_TOT(c) }) }));
-  const b = taoTran(tang, ta, may.doi, null, may.thu);
-  tuDanhHet(b);
-  return b;
-}
+import { danhTang, doiChuan } from './loiChuan';
 
 /** Bản lưu đã có Gióng và Sơn Tinh (đầu chương 2, đủ ba tướng). */
 function coBaTuong() {
@@ -85,18 +65,18 @@ function coBaTuong() {
 const doi2 = (a: LoiTuong[], b: LoiTuong[]) => taoTran(1, a.map((kind) => ({ kind })), b.map((kind) => ({ kind })));
 
 describe('Lôi đài: tướng và chiêu', () => {
-  it('mười hai tướng, mỗi tướng đánh thường và hai chiêu riêng không trùng ai', () => {
-    expect(LOI_TUONG).toHaveLength(12);
+  it('mười tám tướng, mỗi tướng đánh thường và hai chiêu riêng không trùng ai', () => {
+    expect(LOI_TUONG).toHaveLength(18);
     const all = LOI_TUONG.flatMap((k) => CHIEU_TUONG[k]);
-    expect(new Set(all).size).toBe(24);
+    expect(new Set(all).size).toBe(36);
     for (const k of LOI_TUONG) expect(chieuCua(k)).toEqual(['danh', ...CHIEU_TUONG[k]]);
     for (const c of all) expect(CHIEU[c].cho).toBeGreaterThanOrEqual(3);
   });
 
-  it('tám tướng một kỹ năng được thêm đúng tám chiêu mới', () => {
-    expect(CHIEU_MOI).toHaveLength(8);
+  it('mười bốn tướng một kỹ năng được thêm đúng mười bốn chiêu mới', () => {
+    expect(CHIEU_MOI).toHaveLength(14);
     const co = LOI_TUONG.filter((k) => CHIEU_TUONG[k].some((c) => CHIEU_MOI.includes(c)));
-    expect(co).toEqual(['lacTuong', 'trungTrac', 'trungNhi', ...TUONG_DA_IDS]);
+    expect(co).toEqual(['lacTuong', 'trungTrac', 'trungNhi', ...TUONG_DA_IDS, ...TUONG_TT_IDS]);
   });
 
   it('tối đa tám hiệu ứng trạng thái', () => {
@@ -271,14 +251,20 @@ describe('Lôi đài: luật lượt', () => {
 });
 
 describe('Lôi đài: 50 tầng', () => {
-  it('đủ 50 tầng, mỗi tầng một đội ba người; tầng mốc là tướng giặc, từ tầng 20 có thú bóng', () => {
+  it('đủ 50 tầng, mỗi tầng (mỗi đợt) một đội ba người, tầng Thử tài một hai người; tầng mốc là tướng giặc, từ tầng 20 có thú bóng', () => {
     expect(LOI_HE).toHaveLength(LOI_DAI.tang);
     for (let t = 1; t <= LOI_DAI.tang; t++) {
       const may = doiTang(t);
-      expect(may.doi).toHaveLength(3);
+      if (kieuTang(t) === 'thuTai') {
+        expect(may.doi.map((d) => d.kind)).toEqual(tuongThuTai(t));
+        expect(may.thu).toBeNull();
+        continue;
+      }
+      expect(may.doi).toHaveLength(kieuTang(t) === 'xaLuan' ? 6 : 3);
       expect(new Set(may.doi.map((d) => d.kind)).size).toBeGreaterThanOrEqual(2);
       if (laMoc(t)) {
         expect(may.doi.map((d) => d.kind)).toEqual(LOI_MOC[t / 10 - 1].doi);
+        expect(may.doi.map((d) => !!d.trum)).toEqual([false, true, false]);
         expect(!!may.thu).toBe(t >= 20);
       } else expect(may.thu).toBeNull();
       // Bóng tướng dã ngoại chỉ ở tầng 41–50.
@@ -318,6 +304,217 @@ describe('Lôi đài: 50 tầng', () => {
     expect(satTang(25, 4)).toBe(Math.round(satTang(25) * (1 + 4 * LOI_DAI.bacSat)));
     // Đồ vừa qua được tầng thường ở bậc 0 nhưng tới bậc cao thì hết qua nổi tầng chín của chương.
     expect(danhTang(49, 'vua', LOI_DAI.bacMax).kq).toBe('thua');
+  });
+});
+
+describe('Lôi đài: kiểu trận', () => {
+  const doiTa = (tang: number) => doiChuan(tang, 'tot');
+
+  it('kiểu theo tầng thứ mấy trong chương: 3 xa luân, 5 hộ giá, 6 thiên thời, 8 tốc chiến, 9 thử tài, 10 đánh trùm, còn lại thường', () => {
+    for (let c = 0; c < 5; c++) {
+      expect(kieuTang(c * 10 + 3)).toBe('xaLuan');
+      expect(kieuTang(c * 10 + 5)).toBe('hoGia');
+      expect(kieuTang(c * 10 + 6)).toBe('thienThoi');
+      expect(kieuTang(c * 10 + 8)).toBe('toc');
+      expect(kieuTang(c * 10 + 9)).toBe('thuTai');
+      expect(kieuTang(c * 10 + 10)).toBe('trum');
+      for (const i of [1, 2, 4, 7]) expect(kieuTang(c * 10 + i)).toBe('thuong');
+    }
+  });
+
+  it('hộ giá: Lạc hầu đứng sau đội ta, không ra lượt, giặc nhắm ông trước, ông ngã là thua', () => {
+    const may = doiTang(25);
+    const ta = doiTa(25);
+    const b = taoTran(25, ta, may.doi);
+    const lh = b.units.find((u) => u.npc)!;
+    expect(lh.kind).toBe('lacHau');
+    expect(lh.phe).toBe(0);
+    expect(lh.id).toBe(3);
+    const tb = b.units.slice(0, 3).reduce((n, u) => n + u.mauMax, 0) / 3;
+    expect(lh.mauMax).toBe(Math.round(tb * 1.6));
+    expect(lh.chieu).toEqual([]);
+    // Không có trong thứ tự lượt; đồng đội không chọn ông làm mục tiêu Cờ lệnh; giặc chọn được ông.
+    expect(thuTu(b, 20)).not.toContain(lh.id);
+    const giac = b.units.find((u) => u.phe === 1)!;
+    expect(mucDuoc(b, giac).some((t) => t.id === lh.id)).toBe(true);
+    // Giặc tới lượt thì đánh Lạc hầu.
+    let lan = 0;
+    for (let i = 0; i < 200 && !b.kq && lan < 3; i++) {
+      const ai = toiLuot(b);
+      if (ai === null) break;
+      if (ai >= 0 && b.units[ai].phe === 1) {
+        const c = tuChon(b);
+        if (c.muc !== undefined) {
+          expect(c.muc).toBe(lh.id);
+          lan++;
+        }
+        ra(b, c.chieu, c.muc);
+      } else if (ai < 0) ra(b);
+      else ra(b, 0, mucDuoc(b, b.units[ai])[0].id);
+    }
+    expect(lan).toBe(3);
+    // Lạc hầu ngã là thua dù đội ta còn đứng.
+    const c = taoTran(25, ta, may.doi);
+    c.units[3].mau = 1;
+    for (let i = 0; i < 400 && !c.kq; i++) {
+      const ai = toiLuot(c);
+      if (ai === null) break;
+      if (ai < 0) ra(c);
+      else if (c.units[ai].phe === 1) ra(c, 0, 3);
+      else ra(c, 0, mucDuoc(c, c.units[ai])[0].id);
+    }
+    expect(c.kq).toBe('thua');
+    expect(c.units.slice(0, 3).some((u) => !u.nga)).toBe(true);
+  });
+
+  it('hộ giá: Lạc hầu là người đội ta trên sân (chiêu cả đội tính cả ông), Lệnh bắn không bắt ông bắn', () => {
+    const may = doiTang(35);
+    const b = taoTran(35, [{ kind: 'anDuong' }, { kind: 'caoLo' }], may.doi);
+    const lh = b.units.find((u) => u.npc)!;
+    expect(lh.id).toBe(2);
+    expect(conSong(b, 0).map((u) => u.id)).toEqual([0, 1, 2]);
+    for (let i = 0; i < 50; i++) {
+      const ai = toiLuot(b);
+      if (ai === 1) break;
+      if (ai !== null && ai < 0) ra(b);
+      else if (ai !== null) ra(b, 0, mucDuoc(b, b.units[ai])[0].id);
+    }
+    const caoLo = b.units[1];
+    caoLo.cd[2] = 0;
+    const dich = mucDuoc(b, caoLo)[0];
+    const n = b.sk.length;
+    expect(ra(b, 2, dich.id)).toBe(true);
+    expect(b.sk.slice(n).filter((e) => e.t === 'mat' && e.id === dich.id)).toHaveLength(2);
+  });
+
+  it('thiên thời: đầu mỗi vòng từ vòng 2 sân đổi theo chương', () => {
+    const san = (tang: number) => {
+      const may = doiTang(tang);
+      const b = taoTran(tang, doiTa(tang), may.doi);
+      tuDanhHet(b);
+      return b;
+    };
+    const nuoc = san(16);
+    expect(nuoc.san).toBe('nuoc');
+    const vong = nuoc.sk.filter((e) => e.t === 'vong');
+    expect(vong.length).toBeGreaterThan(0);
+    expect(vong.map((e) => (e.t === 'vong' ? e.n : 0))).toEqual(vong.map((_, i) => i + 2));
+    // Nước dâng: ngay sau việc vòng là các việc mất máu của mọi người đứng trên sân.
+    const i = nuoc.sk.findIndex((e) => e.t === 'vong');
+    expect(nuoc.sk[i + 1].t).toBe('mat');
+    expect(san(6).san).toBe('trong');
+    expect(san(26).san).toBe('dem');
+    expect(san(36).san).toBe('mua');
+    expect(san(46).san).toBe('lua');
+    // Tầng khác không có thiên thời.
+    expect(san(7).san).toBeUndefined();
+  });
+
+  it('thiên thời Đêm yêu tinh: vòng lẻ đòn thường yếu đi 30%', () => {
+    const may = doiTang(26);
+    const dem = taoTran(26, [{ kind: 'giong' }], may.doi);
+    const ngay = taoTran(27, [{ kind: 'giong' }], may.doi);
+    // Cùng một đòn thường đầu trận (vòng 1, lẻ) vào cùng người.
+    for (const b of [dem, ngay]) {
+      for (let i = 0; i < 20; i++) {
+        const ai = toiLuot(b);
+        if (ai === 0) break;
+        if (ai !== null && ai < 0) ra(b);
+        else if (ai !== null) ra(b, 0, 0);
+      }
+    }
+    const mat = (b: typeof dem) => {
+      const n = b.sk.length;
+      ra(b, 0, 1);
+      const e = b.sk.slice(n).find((x) => x.t === 'mat');
+      return e && e.t === 'mat' ? e.n : 0;
+    };
+    const a = mat(dem);
+    const c = mat(ngay);
+    expect(Math.abs(a - c * 0.7)).toBeLessThanOrEqual(1);
+  });
+
+  it('xa luân chiến: đợt sau đứng ngoài sân tới khi đợt đầu ngã hết, đội ta giữ nguyên máu', () => {
+    const may = doiTang(13);
+    const b = taoTran(13, doiTa(13), may.doi);
+    expect(b.units).toHaveLength(9);
+    const sau = b.units.filter((u) => u.dot === 1);
+    expect(sau).toHaveLength(3);
+    expect(sau.every((u) => u.ngoai)).toBe(true);
+    expect(soDot(b)).toBe(2);
+    expect(dotNay(b)).toBe(1);
+    // Đợt sau chưa ai nhắm được, chưa ra lượt.
+    expect(conSong(b, 1).map((u) => u.id)).toEqual([3, 4, 5]);
+    expect(thuTu(b, 12).some((id) => id >= 6)).toBe(false);
+    // Đợt đầu ngã hết: đợt sau vào sân ở lượt kế, đội ta không đổi gì.
+    b.units[0].mau = 100;
+    const ta = JSON.stringify(b.units.filter((u) => u.phe === 0));
+    for (const u of b.units.slice(3, 6)) u.nga = true;
+    expect(toiLuot(b)).not.toBeNull();
+    expect(b.sk.filter((e) => e.t === 'den')).toEqual([{ t: 'den', ids: [6, 7, 8] }]);
+    expect(conSong(b, 1).map((u) => u.id)).toEqual([6, 7, 8]);
+    expect(dotNay(b)).toBe(2);
+    expect(b.kq).toBeNull();
+    const taSau = b.units.filter((u) => u.phe === 0).map((u) => u.mau);
+    expect(taSau).toEqual(JSON.parse(ta).map((u: { mau: number }) => u.mau));
+  });
+
+  it('xa luân chiến: phải hạ cả hai đợt mới thắng', () => {
+    const may = doiTang(23);
+    const b = taoTran(23, doiTa(23), may.doi);
+    expect(tuDanhHet(b)).toBe('thang');
+    expect(b.sk.filter((e) => e.t === 'den')).toHaveLength(1);
+    expect(b.units.filter((u) => u.phe === 1).every((u) => u.nga)).toBe(true);
+  });
+
+  it('tốc chiến: quá tám vòng là thua; đội máy ít máu hơn, đánh đau hơn', () => {
+    const may = doiTang(18);
+    const b = taoTran(18, [{ kind: 'lacTuong' }], may.doi);
+    expect(b.vong).toBe(8);
+    const thuong = taoTran(17, [], [{ kind: may.doi[0].kind, he: may.doi[0].he }]).units[0];
+    const toc = b.units.find((u) => u.phe === 1 && u.kind === may.doi[0].kind)!;
+    expect(toc.mauMax).toBe(Math.round(thuong.mauMax * 0.7));
+    expect(toc.danh).toBeCloseTo(thuong.danh * 1.3);
+    // Lạc tướng rất trâu mà đánh rất nhẹ: không ngã, không kịp thắng, hết giờ ở vòng 8.
+    const ta = taoTran(18, [{ kind: 'lacTuong', heMau: 100, heDanh: 0.01 }], may.doi);
+    expect(tuDanhHet(ta)).toBe('thua');
+    expect(ta.tg).toBeGreaterThanOrEqual(8);
+    expect(ta.tg).toBeLessThan(9);
+    expect(vongNay(ta)).toBe(8);
+  });
+
+  it('đánh trùm: trùm dưới nửa máu thì nổi giận một lần, xóa hiệu ứng xấu, đánh mạnh thêm, có chiêu Nộ', () => {
+    const may = doiTang(30);
+    const b = taoTran(30, doiTa(30), may.doi, null, may.thu);
+    const trum = b.units.find((u) => u.trum)!;
+    expect(trum.cho).toBe(1);
+    const danh = trum.danh;
+    trum.mau = Math.floor(trum.mauMax / 2) + 1;
+    trum.hu.cham = { luot: 2, v: 0.4 };
+    // Tới lượt người đội ta thì đánh thường vào trùm.
+    for (let i = 0; i < 50; i++) {
+      const ai = toiLuot(b);
+      if (ai !== null && ai >= 0 && b.units[ai].phe === 0) break;
+      ra(b, ...(ai !== null && ai >= 0 ? [0, mucDuoc(b, b.units[ai])[0].id] as const : []));
+    }
+    expect(ra(b, 0, trum.id)).toBe(true);
+    expect(trum.gian).toBe(true);
+    expect(b.sk.filter((e) => e.t === 'gian')).toEqual([{ t: 'gian', id: trum.id }]);
+    expect(trum.hu.cham).toBeUndefined();
+    expect(trum.danh).toBeCloseTo(danh * 1.25);
+    expect(trum.chieu.at(-1)).toBe('giacNo');
+    expect(trum.cd.at(-1)).toBe(0);
+    // Đánh trọn trận: nổi giận đúng một lần.
+    tuDanhHet(b);
+    expect(b.sk.filter((e) => e.t === 'gian')).toHaveLength(1);
+  });
+
+  it('tất định: cùng tầng, cùng đội thì ra cùng trận (cả ba kiểu mới)', () => {
+    for (const t of [3, 8, 10, 33, 38, 40]) {
+      const a = danhTang(t, 'vua');
+      const b = danhTang(t, 'vua');
+      expect(JSON.stringify(a)).toBe(JSON.stringify(b));
+    }
   });
 });
 

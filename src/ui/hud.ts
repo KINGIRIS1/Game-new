@@ -119,6 +119,7 @@ import { advHtml, caoLoHtml } from './coLoa';
 import { buildingName, costHtml, esc, fmt, fmtShort, skillIconImg } from './format';
 import { endingHtml, giongHtml, isEnding, storyHtml } from './giong';
 import { gomRoiHtml, newTuongUi, roiHtml, tuongHtml, tuongMo, type AnhTuong, type TuiChe, type TuongTab, type TuongUi } from './trangBi';
+import { thanHtml } from './lienKet';
 import { doMo, monO } from '../game/trangBi';
 import { bossCho, canLen, daMo, type DaThuong } from '../game/daNgoai';
 import { tuongDau } from '../game/daNgoaiTran';
@@ -3042,6 +3043,7 @@ export class Hud {
         ${flood ? `<div>${vi.ui.floodDrowned(r.drowned.length)}</div>` : ''}
         ${r.boi ? `<div>${vi.ui.phuSaResult(r.boi)}</div>` : ''}
         ${roiHtml(r.do)}
+        ${thanHtml(r.than)}
         ${r.foe === 'thuyHan' && !r.won ? `<div class="muted">⛵ ${vi.ui.shipsLeft}</div>` : ''}
       </div>
       <div class="actions">

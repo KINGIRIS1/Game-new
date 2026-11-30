@@ -2,7 +2,7 @@
 
 import type { HeroKind } from '../game/battle';
 import type { AdvLook } from '../game/coLoa';
-import type { BoDo, BuildingType, CayDaKind, ChallengeKind, Chapter, ChiSo, DaMapId, ODo, EnemyType, GearId, GiftId, NuTuongId, ResourceId, Row, SkillId, TuongId, UnitType } from '../game/defs';
+import type { BoDo, BuildingType, CayDaKind, ChallengeKind, Chapter, ChiSo, DaMapId, ODo, EnemyType, GearId, GiftId, LienKetId, NuTuongId, ResourceId, Row, SkillId, TuongId, TuongTtId, UnitType } from '../game/defs';
 import type { FailReason, StoryId } from '../game/game';
 import type { DangCan, LoaiCham } from '../game/baiChien';
 import type { Bank, Dat, Nghe, Tier } from '../game/benKia';
@@ -39,7 +39,13 @@ type Speaker =
   | 'lyNamDe'
   | 'maiThucLoan'
   | 'ngoQuyen'
-  | 'lyThuongKiet';
+  | 'lyThuongKiet'
+  | 'thachSanh'
+  | 'coTam'
+  | 'chuDongTu'
+  | 'lieuHanh'
+  | 'lacLongQuan'
+  | 'auCo';
 
 export const vi = {
   gameTitle: 'Thời đại Văn Lang',
@@ -752,6 +758,12 @@ export const vi = {
     hacDe: { name: 'Hắc Đế dấy binh', icon: '🏴', desc: 'Mai Thúc Loan phất cờ đen hô quân: cả đội đánh mạnh hơn một lúc, giặc quanh ông xúm vào đánh ông.' },
     cocBachDang: { name: 'Cọc Bạch Đằng', icon: '🪵', desc: 'Ngô Quyền cắm bãi cọc gỗ lim bịt sắt ở chỗ giặc đứng đông nhất: giặc trong bãi đi chậm và mất máu từng giây; thuyền giặc mất máu gấp đôi.' },
     namQuoc: { name: 'Nam quốc sơn hà', icon: '📜', desc: 'Lý Thường Kiệt ngâm bài thơ thần: quân ta quanh ông hồi máu, giặc quanh ông nao núng, đánh yếu đi một lúc.' },
+    danThan: { name: 'Đàn thần', icon: '🪕', desc: 'Thạch Sanh gảy đàn thần: giặc quanh chàng nghe tiếng đàn thì bủn rủn tay chân, ngừng đánh một lúc.' },
+    chimVangAnh: { name: 'Chim vàng anh', icon: '🐦', desc: 'Đàn chim vàng anh bay ra từ tay Cô Tấm, mổ giặc quanh nàng: giặc mất máu và đi chậm.' },
+    gayThan: { name: 'Gậy thần', icon: '🪄', desc: 'Chử Đồng Tử giơ gậy thần: tướng, thần thú đã ngã đứng dậy; người ít máu nhất hồi nhiều máu.' },
+    quatTien: { name: 'Quạt tiên', icon: '🪭', desc: 'Mẫu Liễu Hạnh phẩy quạt tiên: luồng gió quét một dải về phía giặc, giặc mất máu và bị hất lùi.' },
+    dietNgu: { name: 'Diệt Ngư Tinh', icon: '🌊', desc: 'Lạc Long Quân hô sóng thần dâng thành vòng quanh mình: giặc mất máu, đi chậm; thuyền giặc mất gấp đôi.' },
+    tramTrung: { name: 'Bọc trăm trứng', icon: '🥚', desc: 'Âu Cơ mở bọc trăm trứng: quân ta quanh bà hồi máu, nghĩa binh chạy ra đánh giúp.' },
   } satisfies Record<SkillId, { name: string; icon: string; desc: string }>,
 
   gear: {
@@ -809,6 +821,12 @@ export const vi = {
     maiThucLoan: { name: 'Mai Thúc Loan', icon: '🐃' },
     ngoQuyen: { name: 'Ngô Quyền', icon: '🌊' },
     lyThuongKiet: { name: 'Lý Thường Kiệt', icon: '📜' },
+    thachSanh: { name: 'Thạch Sanh', icon: '🪕' },
+    coTam: { name: 'Cô Tấm', icon: '🐦' },
+    chuDongTu: { name: 'Chử Đồng Tử', icon: '🪄' },
+    lieuHanh: { name: 'Mẫu Liễu Hạnh', icon: '🪭' },
+    lacLongQuan: { name: 'Lạc Long Quân', icon: '🐉' },
+    auCo: { name: 'Âu Cơ', icon: '🥚' },
   } satisfies Record<Speaker, { name: string; icon: string }>,
 
   /**
@@ -1176,6 +1194,57 @@ export const vi = {
         { who: 'lacHau', text: 'Tâu bệ hạ, Lý Thường Kiệt về theo đội dã ngoại. Ông có Nam quốc sơn hà: ngâm thơ thần, quân ta quanh ông hồi máu, giặc quanh ông đánh yếu đi. Ông chỉ đánh ở dã ngoại.' },
       ],
     },
+    thachSanh: {
+      title: 'Thạch Sanh',
+      lines: [
+        { who: 'ke', text: 'Ngày xưa có chàng Thạch Sanh mồ côi cha mẹ, sống một mình dưới gốc đa, ngày ngày lên rừng đốn củi. Thiên thần xuống dạy chàng đủ phép võ nghệ.' },
+        { who: 'ke', text: 'Chàng chém chằn tinh, bắn rơi đại bàng bằng cung tên vàng, cứu công chúa. Mười tám nước chư hầu kéo quân sang đánh, chàng gảy đàn thần: quân giặc nghe tiếng đàn thì bủn rủn tay chân, không còn muốn đánh.' },
+        { who: 'ke', text: 'Chàng đem niêu cơm thần ra mời quân giặc. Niêu cơm bé xíu mà ăn mãi không hết, quân giặc cúi đầu xin rút về nước.' },
+        { who: 'thachSanh', text: 'Đàn thần của ta không giết người, chỉ cho người bỏ giáo. Thử tài xong rồi, ta xin theo bệ hạ.' },
+        { who: 'lacHau', text: 'Tâu bệ hạ, Thạch Sanh về với kinh đô. Chàng có Đàn thần: giặc quanh chàng ngừng đánh một lúc. Chàng đánh ở dã ngoại và Lôi đài; kinh đô có Đền Rồng Tiên thì chàng đứng chầu ở đó.' },
+      ],
+    },
+    coTam: {
+      title: 'Cô Tấm',
+      lines: [
+        { who: 'ke', text: 'Tấm mồ côi mẹ, ở với dì ghẻ và em Cám, ngày đêm làm lụng vất vả. Bụt hiện lên giúp Tấm: con cá bống, đôi hài thêu, rồi Tấm thành hoàng hậu.' },
+        { who: 'ke', text: 'Mẹ con Cám hại Tấm mấy lần. Tấm hóa chim vàng anh, hóa cây xoan đào, hóa khung cửi, rồi hóa vào quả thị chín vàng.' },
+        { who: 'ke', text: 'Bà cụ hàng nước đem quả thị về. Từ quả thị, Tấm bước ra têm trầu cánh phượng. Vua nhận ra miếng trầu, đón Tấm về cung.' },
+        { who: 'coTam', text: 'Thị ơi thị rụng bị bà, bà để bà ngửi chứ bà không ăn. Thử tài xong rồi, Tấm xin theo bệ hạ.' },
+        { who: 'lacHau', text: 'Tâu bệ hạ, Cô Tấm về với kinh đô. Nàng có Chim vàng anh: đàn chim mổ giặc quanh nàng, giặc mất máu và đi chậm. Nàng đánh ở dã ngoại và Lôi đài.' },
+      ],
+    },
+    chuDongTu: {
+      title: 'Chử Đồng Tử',
+      lines: [
+        { who: 'ke', text: 'Đời Hùng Vương thứ ba, ở làng Chử Xá có chàng Chử Đồng Tử nghèo tới mức hai cha con chỉ có một cái khố. Cha mất, chàng đóng khố cho cha, mình ở trần, ngày ngày câu cá bên sông.' },
+        { who: 'ke', text: 'Công chúa Tiên Dung đi thuyền qua, quây màn tắm đúng chỗ chàng vùi mình trong cát. Thấy duyên trời định, nàng lấy chàng làm chồng.' },
+        { who: 'ke', text: 'Chàng theo nhà sư Phật Quang học đạo, được gậy thần và nón thần. Gậy thần cứu người ốm dậy; nón thần cắm xuống, một đêm hóa thành quách cung điện ở bãi Tự Nhiên.' },
+        { who: 'chuDongTu', text: 'Gậy này cứu người chứ không đánh người. Ai ngã xuống, gậy dựng dậy. Ta xin theo bệ hạ.' },
+        { who: 'lacHau', text: 'Tâu bệ hạ, Chử Đồng Tử về với kinh đô, một vị trong Tứ bất tử. Ngài có Gậy thần: tướng đã ngã đứng dậy, người ít máu nhất hồi nhiều máu. Ngài đánh ở dã ngoại và Lôi đài.' },
+      ],
+    },
+    lieuHanh: {
+      title: 'Mẫu Liễu Hạnh',
+      lines: [
+        { who: 'ke', text: 'Trên thiên đình, công chúa Liễu Hạnh lỡ tay làm vỡ chén ngọc, bị giáng xuống trần gian.' },
+        { who: 'ke', text: 'Bà đi khắp nơi, giúp người hiền, răn kẻ ác. Người đời lập đền thờ bà ở Phủ Giầy, Sòng Sơn, Phố Cát, tôn bà là Mẫu Thượng Thiên.' },
+        { who: 'ke', text: 'Cùng Tản Viên Sơn Thánh, Phù Đổng Thiên Vương, Chử Đạo Tổ, bà là một trong Tứ bất tử của người Việt.' },
+        { who: 'lieuHanh', text: 'Ta thử tài người nước Nam, thấy lòng người vững như núi. Ta giúp bệ hạ một tay.' },
+        { who: 'lacHau', text: 'Tâu bệ hạ, Mẫu Liễu Hạnh về với kinh đô: Tứ bất tử đã đủ cả bốn vị! Bà có Quạt tiên: luồng gió quét một dải giặc, giặc mất máu và bị hất lùi. Bà đánh ở dã ngoại và Lôi đài.' },
+      ],
+    },
+    lacLongQuan: {
+      title: 'Lạc Long Quân và Âu Cơ',
+      lines: [
+        { who: 'ke', text: 'Thuở xưa, Lạc Long Quân nòi rồng ở dưới biển, sức khỏe vô địch. Ngài diệt Ngư Tinh ở biển Đông, Hồ Tinh, Mộc Tinh trên đất liền, dạy dân trồng lúa, làm nhà.' },
+        { who: 'ke', text: 'Âu Cơ dòng tiên ở núi cao. Hai người gặp nhau, kết duyên. Âu Cơ sinh ra một bọc trăm trứng, nở ra trăm người con.' },
+        { who: 'ke', text: 'Năm mươi con theo cha xuống biển, năm mươi con theo mẹ lên non. Người con trưởng làm vua, xưng là Hùng Vương.' },
+        { who: 'lacLongQuan', text: 'Các con cháu giữ nước giỏi lắm. Ta với nàng về đứng ở đền, trông cho trăm họ.' },
+        { who: 'auCo', text: 'Có việc gì khó, cứ gọi nhau, giúp nhau, đừng quên nhau.' },
+        { who: 'lacHau', text: 'Tâu bệ hạ, Lạc Long Quân và Âu Cơ về với kinh đô. Lạc Long Quân có Diệt Ngư Tinh: sóng thần dâng quanh ngài, giặc mất máu và đi chậm. Âu Cơ có Bọc trăm trứng: quân ta quanh bà hồi máu, nghĩa binh chạy ra. Hai vị đánh ở dã ngoại và Lôi đài.' },
+      ],
+    },
   } satisfies Record<StoryId, { title: string; lines: { who: Speaker; text: string }[] }>,
 
   /** Vùng đất bên kia sông: khoảnh, trinh sát, điểm lạ. */
@@ -1189,7 +1258,7 @@ export const vi = {
       phucSuc: { icon: '🪶', name: 'Phục sức' },
       baoVat: { icon: '💎', name: 'Bảo vật' },
     } satisfies Record<ODo, { icon: string; name: string }>,
-    bo: { phuDong: 'Phù Đổng', tanVien: 'Tản Viên', coLoa: 'Cổ Loa', caoLo: 'Cao Lỗ', trungTrac: 'Trưng Trắc', trungNhi: 'Trưng Nhị', nuiNua: 'Núi Nưa', daTrach: 'Dạ Trạch', vanAn: 'Vạn An', bachDang: 'Bạch Đằng', nhuNguyet: 'Như Nguyệt' } satisfies Record<BoDo, string>,
+    bo: { phuDong: 'Phù Đổng', tanVien: 'Tản Viên', coLoa: 'Cổ Loa', caoLo: 'Cao Lỗ', trungTrac: 'Trưng Trắc', trungNhi: 'Trưng Nhị', nuiNua: 'Núi Nưa', daTrach: 'Dạ Trạch', vanAn: 'Vạn An', bachDang: 'Bạch Đằng', nhuNguyet: 'Như Nguyệt', thachSanh: 'Thạch Sanh', coTam: 'Cô Tấm', chuDongTu: 'Chử Đồng Tử', lieuHanh: 'Liễu Hạnh', lacLongQuan: 'Lạc Long Quân', auCo: 'Âu Cơ' } satisfies Record<BoDo, string>,
     mon: {
       phuDong: { vuKhi: 'Roi sắt', giap: 'Giáp sắt', phucSuc: 'Ngựa sắt', baoVat: 'Tre đằng ngà' },
       tanVien: { vuKhi: 'Gậy thần', giap: 'Giáp đồng hoa văn', phucSuc: 'Áo choàng lá rừng', baoVat: 'Đá thiêng Tản Viên' },
@@ -1202,6 +1271,12 @@ export const vi = {
       vanAn: { vuKhi: 'Đại đao', giap: 'Giáp da trâu', phucSuc: 'Áo bào đen', baoVat: 'Ấn Hắc Đế' },
       bachDang: { vuKhi: 'Giáo dài', giap: 'Giáp sắt', phucSuc: 'Ngựa chiến', baoVat: 'Cọc lim bịt sắt' },
       nhuNguyet: { vuKhi: 'Kiếm Như Nguyệt', giap: 'Giáp trụ', phucSuc: 'Áo choàng đỏ', baoVat: 'Cuộn thơ thần' },
+      thachSanh: { vuKhi: 'Búa thần', giap: 'Áo da chằn tinh', phucSuc: 'Cung tên vàng', baoVat: 'Đàn thần' },
+      coTam: { vuKhi: 'Cành xoan đào', giap: 'Áo tứ thân', phucSuc: 'Giỏ bống', baoVat: 'Quả thị' },
+      chuDongTu: { vuKhi: 'Gậy thần', giap: 'Áo lụa Tự Nhiên', phucSuc: 'Nón thần', baoVat: 'Ngọc Nhất Dạ' },
+      lieuHanh: { vuKhi: 'Quạt tiên', giap: 'Áo đỏ Thượng Thiên', phucSuc: 'Khăn chầu', baoVat: 'Chén ngọc' },
+      lacLongQuan: { vuKhi: 'Kiếm Long Quân', giap: 'Giáp vảy rồng', phucSuc: 'Áo choàng sóng biển', baoVat: 'Ngọc Long Cung' },
+      auCo: { vuKhi: 'Lông chim tiên', giap: 'Yếm hoa tiên', phucSuc: 'Áo choàng lông chim', baoVat: 'Bọc trăm trứng' },
     } satisfies Record<BoDo, Record<ODo, string>>,
     pham: ['', 'Thường', 'Tốt', 'Quý', 'Huyền thoại'],
     chiSo: {
@@ -1225,6 +1300,12 @@ export const vi = {
       vanAn: 'Hắc Đế dấy binh +30% → +40% sức đánh, 8 → 10 giây',
       bachDang: 'Cọc Bạch Đằng bãi cọc 2,5 → 3,2 ô, 6 → 8 giây',
       nhuNguyet: 'Nam quốc sơn hà hồi 20% → 25% máu, giặc yếu đi 30% → 40%',
+      thachSanh: 'Đàn thần giặc ngừng đánh 2 → 3 giây',
+      coTam: 'Chim vàng anh 70 → 100 sát thương, chậm 3 → 4 giây',
+      chuDongTu: 'Gậy thần hồi 40% → 55% máu, dựng dậy với 30% → 45% máu',
+      lieuHanh: 'Quạt tiên dài 6 → 8 ô, 100 → 130 sát thương',
+      lacLongQuan: 'Diệt Ngư Tinh vòng 4,5 → 5,5 ô, 110 → 140 sát thương',
+      auCo: 'Bọc trăm trứng hồi 25% → 32% máu, 4 → 6 nghĩa binh',
     } satisfies Record<BoDo, string>,
     boOf: (bo: string) => `Bộ ${bo}`,
     boCua: (bo: string, tuong: string) => `Bộ ${bo} (của ${tuong})`,
@@ -1296,6 +1377,59 @@ export const vi = {
     loatToast: (n: number, sat: string) => `Phân giải ${n} món, được ${sat}`,
     hint: 'Tướng vừa được một món đồ! Mở ô Tướng 🎖️ để mặc đồ cho tướng; cường hóa đồ ở lò rèn.',
     open: '⚜️ Trang bị',
+  },
+
+  lienKet: {
+    tieuDe: 'Liên kết',
+    icon: '🔗',
+    ten: {
+      chiEm: 'Chị em họ Trưng',
+      coLoa: 'Vua tôi Cổ Loa',
+      phaAn: 'Phá giặc Ân',
+      batTu: 'Tứ bất tử',
+      anhThu: 'Anh thư nước Việt',
+      haoKiet: 'Hào kiệt dựng cờ',
+      songNui: 'Sông núi nước Nam',
+      rongTien: 'Con Rồng cháu Tiên',
+      conLac: 'Con Lạc cháu Hồng',
+      meNghi: 'Mẫu nghi thiên hạ',
+      mongRong: 'Móng rồng Dạ Trạch',
+      truYeu: 'Trừ yêu diệt quái',
+      oHien: 'Ở hiền gặp lành',
+    } satisfies Record<LienKetId, string>,
+    loi: {
+      chiEm: 'Hai chị em cùng thề ở Hát Môn, cùng cưỡi voi ra trận.',
+      coLoa: 'Vua giữ thành, tướng chế nỏ: nỏ thần bắn một phát mười mũi.',
+      phaAn: 'Lạc tướng đánh trống, tráng sĩ làng Gióng xông lên phá giặc Ân.',
+      batTu: 'Tản Viên, Phù Đổng, Chử Đồng Tử, Liễu Hạnh: Tứ bất tử của người Việt.',
+      anhThu: 'Hai Bà Trưng và Bà Triệu: những người đàn bà cầm quân giữ nước.',
+      haoKiet: 'Núi Nưa, đầm Dạ Trạch, thành Vạn An: hào kiệt nối nhau dựng cờ.',
+      songNui: 'Cọc Bạch Đằng và bài thơ thần sông Như Nguyệt.',
+      rongTien: 'Cha Rồng xuống biển, mẹ Tiên lên non: gốc của trăm họ.',
+      conLac: 'Lạc tướng giữ nước cho con cháu nòi Rồng.',
+      meNghi: 'Quốc Mẫu Âu Cơ sinh trăm trứng, Thánh Mẫu Liễu Hạnh giáng trần giúp đời.',
+      mongRong: 'Chử Đồng Tử hiện về trao móng rồng cho Triệu Quang Phục.',
+      truYeu: 'Thạch Sanh diệt chằn tinh, An Dương Vương trừ yêu tinh gà trắng.',
+      oHien: 'Thạch Sanh hiền lành diệt chằn tinh, Cô Tấm hiền lành hóa thân trở về: ở hiền gặp lành.',
+    } satisfies Record<LienKetId, string>,
+    /** Tên, biểu tượng tướng truyền thuyết (khi chưa về vẫn hiện trong liên kết, mờ đi). */
+    ttTen: { thachSanh: 'Thạch Sanh', coTam: 'Cô Tấm', chuDongTu: 'Chử Đồng Tử', lieuHanh: 'Mẫu Liễu Hạnh', lacLongQuan: 'Lạc Long Quân', auCo: 'Âu Cơ' } satisfies Record<TuongTtId, string>,
+    ttIcon: { thachSanh: '🪓', coTam: '🐦', chuDongTu: '🪄', lieuHanh: '🪭', lacLongQuan: '🐲', auCo: '🪶' } satisfies Record<TuongTtId, string>,
+    cap: (n: number) => `Cấp ${n}`,
+    than: (n: number, can: number | null) => (can === null ? `Thân ${n} · cấp cao nhất` : `Thân ${n}/${can}`),
+    can: (n: number, tong: number) => (n === tong ? `cần đủ ${tong} người` : `cần ${n} trong ${tong} người`),
+    chuaVe: 'chưa về',
+    luat: 'Lôi đài, dã ngoại: đủ người cùng đội thì bật. Phó bản, thử thách, đồn, giữ kinh đô: tướng ra trận có bạn liên kết đã về thì bật. Mỗi tướng tính hai liên kết cấp cao nhất. Thắng trận có liên kết đang bật thì thêm thân, đủ thân lên cấp.',
+    phoi: 'Từ cấp 3: Hợp kích ở Lôi đài (ra chiêu riêng thì bạn đánh theo), Hô ứng ở dã ngoại (dùng kỹ năng thì bạn bớt 2 giây hồi).',
+    khong: 'Tướng này chưa có liên kết nào.',
+    dangBat: 'Liên kết đang bật',
+    chuaBat: 'Chưa liên kết nào bật',
+    phoBan: 'Ở phó bản, giữ kinh đô đang cộng',
+    them: (ten: string) => `${ten} +1 thân`,
+    themN: (ten: string, n: number) => `${ten} +${n} thân`,
+    lenCap: (ten: string, cap: number) => `${ten} lên cấp ${cap}!`,
+    hopKich: 'Hợp kích',
+    hint: 'Có liên kết tướng đang bật! Tướng cùng truyện ra trận với nhau được thêm sức; thắng trận thì liên kết thêm thân, lên cấp. Xem ở bảng Tướng, mục Chi tiết.',
   },
 
   benKia: {
@@ -1825,7 +1959,32 @@ export const vi = {
     boLuot: 'Choáng!',
     thang: 'Thắng!',
     thua: 'Thua',
-    thuaHet: 'Hết 30 vòng',
+    thuaHet: (n: number) => `Hết ${n} vòng`,
+    kieu: { thuong: 'Tầng thường', xaLuan: 'Xa luân chiến', hoGia: 'Hộ giá', thienThoi: 'Thiên thời', toc: 'Tốc chiến', thuTai: 'Thử tài', trum: 'Đánh trùm' } as Record<string, string>,
+    kieuIcon: { thuong: '', xaLuan: '🔁', hoGia: '📜', thienThoi: '🌦️', toc: '⏱️', thuTai: '🌟', trum: '👑' } as Record<string, string>,
+    kieuLuat: {
+      thuong: () => '',
+      hoGia: () => 'Lạc hầu mang ấn theo đội ta lên đài: không ra đòn, giặc nhắm đánh ông trước, ông ngã là thua. Che ông bằng khiêu khích, khiên, hồi máu.',
+      thienThoi: (c?: number) => `Đầu mỗi vòng sân đổi: ${['', 'Trống trận: người ít máu nhất mỗi bên được ra lượt sớm hơn', 'Nước dâng: mọi người mất 4% máu', 'Đêm yêu tinh: vòng lẻ đòn thường yếu đi 30%', 'Mưa tên: người nhiều máu nhất mỗi bên mất 5% máu', 'Lửa hiệu: ai đang tăng sức đánh được thêm một lượt'][c ?? 0]}.`,
+      xaLuan: () => 'Đội giữ đài ra hai đợt: ba võ sĩ ra trước, ngã hết thì đội chính bước vào. Đội ta giữ nguyên máu, chiêu đang chờ và hiệu ứng.',
+      toc: (vong: number) => `Phải thắng trong ${vong} vòng. Đội giữ đài ít máu hơn nhưng đánh đau hơn.`,
+      thuTai: (n?: number) =>
+        `Tướng truyền thuyết thử sức: mỗi bên ${n === 2 ? 'hai người' : 'một người'}. Thắng lần đầu thì ${n === 2 ? 'hai vị' : 'vị ấy'} về với kinh đô.`,
+      trum: (nguong: number, danh: number) =>
+        `Trùm đứng giữa: máu dưới ${nguong}% thì nổi giận, xóa hiệu ứng xấu, đánh mạnh thêm ${danh}%, có thêm chiêu Nộ đánh cả ba.`,
+    } as Record<string, (a?: number, b?: number) => string>,
+    dot: (n: number, max: number) => `Đợt ${n}/${max}`,
+    thuTaiAi: (ten: string) => `Thử sức: ${ten}`,
+    thuTaiChon: (n: number) => `Thử tài: chọn ${n === 2 ? 'hai tướng' : 'một tướng'} lên đài`,
+    ttVe: (ten: string) => `🌟 ${ten} về với kinh đô!`,
+    ttDaVe: 'đã về',
+    lacHau: 'Lạc hầu',
+    thuaLacHau: 'Lạc hầu ngã, ấn rơi xuống sân',
+    san: { trong: 'Trống trận', nuoc: 'Nước dâng', dem: 'Đêm yêu tinh', mua: 'Mưa tên', lua: 'Lửa hiệu' } as Record<string, string>,
+    sanIcon: { trong: '🥁', nuoc: '🌊', dem: '🌙', mua: '🏹', lua: '🔥' } as Record<string, string>,
+    sanVong: (n: number, ten: string) => `Vòng ${n} · ${ten}`,
+    denDot: 'Đợt sau vào sân!',
+    noiGian: 'Nổi giận!',
     vuaBan: 'Vua Hùng ban thưởng',
     khongThuong: 'Tầng đã qua tuần này: không có thưởng.',
     thuaNote: 'Thua không mất gì. Đổi đội hình, mặc thêm đồ rồi lên đài lại.',
@@ -1862,16 +2021,31 @@ export const vi = {
       trieuRut: 'Triều rút',
       namQuoc: 'Nam quốc sơn hà',
       tienPhat: 'Tiên phát chế nhân',
+      danThan: 'Đàn thần',
+      buaThan: 'Búa diệt chằn tinh',
+      chimVangAnh: 'Chim vàng anh',
+      quaThi: 'Quả thị',
+      gayThan: 'Gậy thần',
+      nonThan: 'Nón thần',
+      quatTien: 'Quạt tiên',
+      giangPhuc: 'Giáng phúc',
+      dietNgu: 'Sóng thần',
+      khiRong: 'Khí rồng',
+      tramTrung: 'Trăm trứng',
+      mauNghi: 'Mẫu nghi',
       giacChem: 'Chém mạnh',
       giacQuet: 'Quét ngang',
       giacChoang: 'Đòn choáng',
       giacHo: 'Hô quân',
+      giacNo: 'Nộ',
     } as Record<string, string>,
     chieuIcon: {
       danh: '⚔️', trongTran: '🥁', coLenh: '🚩', phunLua: '🔥', nhoTre: '🎋', bocDoi: '⛰️', doiNon: '🪨', noThan: '🏹', ruaVang: '🐢',
       lienChau: '🎯', lenhBan: '📯', voiXung: '🐘', loiThe: '🙏', hieuTrieu: '🚩', tienPhong: '🗡️', chemCaKinh: '🐋', dapSong: '🌊',
       ngayAn: '🌫️', mongRong: '🐲', hacDe: '👑', phaAch: '⛓️', cocBachDang: '🪵', trieuRut: '🌀', namQuoc: '📜', tienPhat: '⚡',
-      giacChem: '🗡️', giacQuet: '💥', giacChoang: '💫', giacHo: '📢',
+      danThan: '🪕', buaThan: '🔨', chimVangAnh: '🐦', quaThi: '🍊', gayThan: '🪄', nonThan: '👒', quatTien: '🪭', giangPhuc: '✨',
+      dietNgu: '🌊', khiRong: '🐉', tramTrung: '🥚', mauNghi: '🌸',
+      giacChem: '🗡️', giacQuet: '💥', giacChoang: '💫', giacHo: '📢', giacNo: '😡',
     } as Record<string, string>,
     chieuTa: {
       danh: 'Đánh một địch.',
@@ -1899,10 +2073,23 @@ export const vi = {
       trieuRut: 'Đánh cả ba; địch đang chậm hay mất máu dần chịu gấp đôi.',
       namQuoc: 'Hồi 14% máu cả đội; cả ba địch yếu đòn 2 lượt.',
       tienPhat: 'Đòn mạnh vào một địch, làm chậm 2 lượt.',
+      danThan: 'Đánh nhẹ cả ba địch, làm chậm 2 lượt.',
+      buaThan: 'Đòn mạnh vào một địch; địch đang choáng hay chậm chịu gấp đôi.',
+      chimVangAnh: 'Mổ một địch, mất máu dần 2 lượt.',
+      quaThi: 'Người ít máu nhất đội ta (kể cả mình) hồi 30% máu, hết hiệu ứng xấu.',
+      gayThan: 'Dựng dậy một đồng đội đã ngã với 30% máu; không ai ngã thì người ít máu nhất hồi 30% máu.',
+      nonThan: 'Che cả đội: bớt 30% sát thương 2 lượt.',
+      quatTien: 'Đánh cả ba địch, đẩy lùi thanh hành động.',
+      giangPhuc: 'Cả đội tăng 25% sức đánh 2 lượt, hồi 8% máu.',
+      dietNgu: 'Đánh cả ba địch, làm chậm một lượt.',
+      khiRong: 'Cả đội tăng 30% sức đánh 2 lượt.',
+      tramTrung: 'Hồi 20% máu cho cả đội.',
+      mauNghi: 'Xóa hiệu ứng xấu một đồng đội, che bớt 50% sát thương 2 lượt.',
       giacChem: 'Chém mạnh một người.',
       giacQuet: 'Quét cả ba người.',
       giacChoang: 'Đánh choáng một người.',
       giacHo: 'Cả đội giặc tăng sức đánh.',
+      giacNo: 'Trùm nổi giận đánh cả ba người.',
     } as Record<string, string>,
     thuKy: {
       thuLac: 'Bổ nhào đánh cả ba địch.',
@@ -2582,8 +2769,8 @@ export const vi = {
     barracksCap: (cap: number, per: number, doanh: number) => `Doanh trại giữ ${cap} chỗ: ${doanh} doanh, mỗi doanh ${per} chỗ`,
     /** Bốn thẻ của bảng doanh trại. */
     barracksTabs: { quan: 'Luyện quân', giu: 'Giữ kinh đô', trai: 'Trại' },
-    tuongNames: { lacTuong: 'Lạc tướng', giong: 'Thánh Gióng', sonTinh: 'Sơn Tinh', anDuong: 'An Dương Vương', caoLo: 'Cao Lỗ', trungTrac: 'Trưng Trắc', trungNhi: 'Trưng Nhị', baTrieu: 'Bà Triệu', trieuQuangPhuc: 'Triệu Quang Phục', maiThucLoan: 'Mai Thúc Loan', ngoQuyen: 'Ngô Quyền', lyThuongKiet: 'Lý Thường Kiệt' } satisfies Record<TuongId, string>,
-    tuongIcons: { lacTuong: '🥁', giong: '🐎', sonTinh: '⛰️', anDuong: '🏹', caoLo: '🎯', trungTrac: '🐘', trungNhi: '🚩', baTrieu: '🗡️', trieuQuangPhuc: '🐉', maiThucLoan: '🐃', ngoQuyen: '🌊', lyThuongKiet: '📜' } satisfies Record<TuongId, string>,
+    tuongNames: { lacTuong: 'Lạc tướng', giong: 'Thánh Gióng', sonTinh: 'Sơn Tinh', anDuong: 'An Dương Vương', caoLo: 'Cao Lỗ', trungTrac: 'Trưng Trắc', trungNhi: 'Trưng Nhị', baTrieu: 'Bà Triệu', trieuQuangPhuc: 'Triệu Quang Phục', maiThucLoan: 'Mai Thúc Loan', ngoQuyen: 'Ngô Quyền', lyThuongKiet: 'Lý Thường Kiệt', thachSanh: 'Thạch Sanh', coTam: 'Cô Tấm', chuDongTu: 'Chử Đồng Tử', lieuHanh: 'Mẫu Liễu Hạnh', lacLongQuan: 'Lạc Long Quân', auCo: 'Âu Cơ' } satisfies Record<TuongId, string>,
+    tuongIcons: { lacTuong: '🥁', giong: '🐎', sonTinh: '⛰️', anDuong: '🏹', caoLo: '🎯', trungTrac: '🐘', trungNhi: '🚩', baTrieu: '🗡️', trieuQuangPhuc: '🐉', maiThucLoan: '🐃', ngoQuyen: '🌊', lyThuongKiet: '📜', thachSanh: '🪕', coTam: '🐦', chuDongTu: '🪄', lieuHanh: '🪭', lacLongQuan: '🐉', auCo: '🥚' } satisfies Record<TuongId, string>,
     guardInfo: (used: number, cap: number) => `Giữ kinh đô: ${used}/${cap} chỗ (theo cấp Điện)`,
     guardAutoNote: 'Đang bố trí tự động: mọi lính giữ kinh đô cho tới đủ chỗ, giữ tỉ lệ binh chủng. Bấm − + để tự bố trí.',
     guardManualNote: 'Lính chết được quân dự trữ bù vào.',
@@ -2820,7 +3007,7 @@ export const vi = {
     campaignTitle3: 'Giữ thành Cổ Loa',
     campaignHint3: 'Ba màn đầu lên núi Thất Diệu diệt yêu tinh. Từ màn 20, An Dương Vương cầm nỏ thần cùng ra trận đánh quân Triệu Đà.',
     advWinTitle: 'Triệu Đà thua chạy!',
-    heroNames: { giong: 'Gióng', sonTinh: 'Sơn Tinh', anDuong: 'An Dương Vương', caoLo: 'Cao Lỗ', trungTrac: 'Trưng Trắc', trungNhi: 'Trưng Nhị', baTrieu: 'Bà Triệu', trieuQuangPhuc: 'Triệu Quang Phục', maiThucLoan: 'Mai Thúc Loan', ngoQuyen: 'Ngô Quyền', lyThuongKiet: 'Lý Thường Kiệt' } satisfies Record<HeroKind, string>,
+    heroNames: { giong: 'Gióng', sonTinh: 'Sơn Tinh', anDuong: 'An Dương Vương', caoLo: 'Cao Lỗ', trungTrac: 'Trưng Trắc', trungNhi: 'Trưng Nhị', baTrieu: 'Bà Triệu', trieuQuangPhuc: 'Triệu Quang Phục', maiThucLoan: 'Mai Thúc Loan', ngoQuyen: 'Ngô Quyền', lyThuongKiet: 'Lý Thường Kiệt', thachSanh: 'Thạch Sanh', coTam: 'Cô Tấm', chuDongTu: 'Chử Đồng Tử', lieuHanh: 'Mẫu Liễu Hạnh', lacLongQuan: 'Lạc Long Quân', auCo: 'Âu Cơ' } satisfies Record<HeroKind, string>,
     campaignTitle4: 'Đường ra biển',
     campaignHint4: 'Màn 25 An Dương Vương cầm nỏ dẹp cướp sông. Từ màn 26, Cao Lỗ cầm quân. Màn 32 cầm chân giặc cho vua ra biển.',
     campaignTitle5: 'Từ Hát Môn tới Cấm Khê',

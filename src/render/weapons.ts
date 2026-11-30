@@ -812,3 +812,217 @@ export function coLenhLa(s: Parts): void {
   for (const sx of [-1, 1]) p.cyl(0.06, 0.06, 0.006, C.hanRed, sx * 0.009, -h / 2 - 0.01, -w / 2, [0, 0, Math.PI / 2], 10);
   for (const y of [-0.05, -h + 0.03]) p.cone(0.022, 0.08, C.hanRed, 0, y, -w - 0.03, [-Math.PI / 2, 0, 0], 5);
 }
+
+// ---------- Đồ của sáu tướng truyền thuyết ----------
+
+/**
+ * Búa thần của Thạch Sanh: cán gỗ dài, đuôi cán bịt gỗ sẫm, đai vàng dưới đầu búa; đầu búa sắt to bản, lưỡi sáng hướng
+ * +z, sống búa sẫm phía sau. Gốc ở chỗ tay nắm, đầu búa hướng +y.
+ */
+export function buaThachSanh(s: Parts): void {
+  const p = s.plain;
+  p.cyl(0.024, 0.029, 0.68, C.wood, 0, 0.2, 0, undefined, 7);
+  p.cyl(0.032, 0.032, 0.045, C.woodDark, 0, -0.13, 0, undefined, 7);
+  s.band.cyl(0.034, 0.034, 0.04, C.gold, 0, 0.43, 0, undefined, 8);
+  p.box(0.075, 0.12, 0.15, IRON, 0, 0.52, 0.06);
+  p.box(0.08, 0.16, 0.03, C.songBac, 0, 0.52, 0.145);
+  p.box(0.07, 0.08, 0.08, IRON_DARK, 0, 0.52, -0.055);
+}
+
+/**
+ * Đàn thần của Thạch Sanh: đàn nguyệt thùng tròn gỗ sẫm, mặt đàn gỗ sáng, cần dài có phím, đầu cần cong, ba dây.
+ * Tâm thùng đàn ở gốc, cần hướng +y, mặt đàn quay +z.
+ */
+export function danThan(s: Parts): void {
+  const p = s.plain;
+  p.cyl(0.15, 0.15, 0.05, C.woodDark, 0, 0, 0, [Math.PI / 2, 0, 0], 16);
+  s.band.cyl(0.13, 0.13, 0.052, C.wood, 0, 0, 0.002, [Math.PI / 2, 0, 0], 16);
+  p.cyl(0.025, 0.025, 0.012, C.gold, 0, 0, 0.03, [Math.PI / 2, 0, 0], 10);
+  p.box(0.045, 0.42, 0.03, C.woodDark, 0, 0.34, 0);
+  for (let i = 0; i < 5; i++) p.box(0.052, 0.008, 0.036, C.gold, 0, 0.18 + i * 0.06, 0.004);
+  p.box(0.05, 0.1, 0.035, C.wood, 0, 0.58, -0.02, [0.45, 0, 0]);
+  for (const x of [-0.012, 0, 0.012]) p.box(0.003, 0.56, 0.003, C.cream, x, 0.2, 0.022);
+  p.cone(0.02, 0.12, C.red, 0.06, -0.14, 0.02, [Math.PI + 0.3, 0, 0.3], 6);
+}
+
+/** Cung tên vàng của Thạch Sanh đeo sau lưng: cung vàng cong một cánh, dây đỏ, ba mũi tên vàng bó lại. Tâm ở giữa cung. */
+export function cungVang(s: Parts): void {
+  const p = s.plain;
+  const R = 0.5;
+  const a = Math.PI * 0.72;
+  const cx = 0.03 + R * Math.cos(a / 2);
+  p.add(new THREE.TorusGeometry(R, 0.02, 6, 20, a), C.gold, cx, 0, 0, [0, 0, Math.PI - a / 2]);
+  for (const sd of [-1, 1]) p.sphere(0.026, C.goldDark, 0.03, sd * R * Math.sin(a / 2), 0, [1, 1, 1], 6);
+  s.band.cyl(0.026, 0.026, 0.08, C.gold, cx - R, 0, 0, undefined, 8);
+  p.box(0.004, 2 * R * Math.sin(a / 2), 0.004, C.red, 0.03, 0, 0);
+  for (const dx of [-0.02, 0, 0.02]) {
+    p.cyl(0.006, 0.006, 0.6, C.gold, 0.1 + dx, 0.05, 0.02, [0, 0, 0.12], 5);
+    p.cone(0.014, 0.05, C.goldDark, 0.1 + dx - 0.04, 0.37, 0.02, [0, 0, 0.12], 4);
+  }
+}
+
+/**
+ * Cành xoan đào Cô Tấm cầm: cành gầy nâu ba nhánh, lá xanh thon, chùm hoa tím hồng nhỏ; một quả thị vàng buộc dây ở
+ * gốc. Gốc ở chỗ tay nắm, ngọn hướng +y.
+ */
+export function canhXoanDao(s: Parts): void {
+  const p = s.plain;
+  p.cyl(0.012, 0.016, 0.5, C.wood, 0, 0.18, 0, undefined, 6);
+  const nhanh: [number, number, number][] = [
+    [0.36, -0.5, 0.18],
+    [0.42, 0.55, 0.16],
+  ];
+  for (const [y, a, l] of nhanh) p.cyl(0.007, 0.009, l, C.wood, Math.sin(a) * l * 0.5, y + 0.05, 0, [0, 0, -a], 5);
+  const hoa: [number, number, number][] = [
+    [0, 0.45, 0],
+    [-0.09, 0.47, 0.02],
+    [0.1, 0.5, -0.01],
+    [0.04, 0.38, 0.03],
+  ];
+  for (const [x, y, z] of hoa) {
+    p.sphere(0.03, C.xoanDao, x, y, z, [1, 0.8, 1], 6);
+    p.sphere(0.012, C.gold, x, y + 0.012, z + 0.02, [1, 1, 1], 4);
+  }
+  for (const [x, y] of [
+    [-0.05, 0.3],
+    [0.06, 0.26],
+    [0.02, 0.4],
+  ] as const)
+    p.sphere(0.024, C.bamboo, x, y, 0, [0.45, 1.4, 0.2], 5);
+}
+
+/** Quả thị chín vàng (bảo vật Cô Tấm): quả tròn hơi dẹt, núm xanh, cuống; `canh`: treo dưới cành thị ngắn có lá. Đáy ở y = 0. */
+export function quaThi(s: Parts, r = 0.11, canh = false): void {
+  const p = s.plain;
+  p.sphere(r, C.vangAnh, 0, r * 0.85, 0, [1, 0.85, 1], 12);
+  for (let i = 0; i < 4; i++) {
+    const a = (i / 4) * Math.PI * 2;
+    p.sphere(r * 0.28, C.bamboo, Math.cos(a) * r * 0.25, r * 1.6, Math.sin(a) * r * 0.25, [1, 0.35, 1], 5);
+  }
+  p.cyl(r * 0.07, r * 0.07, r * 0.35, C.woodDark, 0, r * 1.8, 0, undefined, 5);
+  if (!canh) return;
+  const y = r * 1.95;
+  p.cyl(0.01, 0.014, r * 2.2, C.wood, 0, y + r * 1.1, 0, [0, 0, 0.15], 5);
+  for (const [dx, dy] of [
+    [-0.05, 0.55],
+    [0.05, 0.85],
+    [-0.03, 1.15],
+  ] as const)
+    p.sphere(0.024, C.bamboo, dx, y + r * dy * 1.6, 0, [0.5, 1.5, 0.22], 5);
+}
+
+/** Chim vàng anh đậu (vai Cô Tấm, bảo vật): mình vàng, cánh đen, mỏ hồng, mắt đen. Chân ở gốc, đầu hướng +z. */
+export function chimVangAnh(s: Parts, k = 1): void {
+  const p = s.plain;
+  p.sphere(0.05 * k, C.vangAnh, 0, 0.05 * k, 0, [0.9, 0.85, 1.3], 8);
+  p.sphere(0.034 * k, C.vangAnh, 0, 0.1 * k, 0.05 * k, [1, 1, 1], 8);
+  p.cone(0.012 * k, 0.04 * k, 0xe88a8a, 0, 0.1 * k, 0.095 * k, [Math.PI / 2, 0, 0], 4);
+  for (const sd of [-1, 1]) {
+    p.sphere(0.008 * k, C.ink, sd * 0.022 * k, 0.11 * k, 0.075 * k, [1, 1, 1], 4);
+    p.box(0.01 * k, 0.035 * k, 0.07 * k, C.ink, sd * 0.042 * k, 0.06 * k, -0.01 * k, [0.25, 0, 0]);
+  }
+  p.box(0.03 * k, 0.012 * k, 0.07 * k, C.ink, 0, 0.04 * k, -0.08 * k, [0.4, 0, 0]);
+}
+
+/**
+ * Gậy thần của Chử Đồng Tử: cán gỗ mấu dài, đầu gậy cong như móc, quả bầu nậm vàng nâu buộc dây đỏ, hai dải lụa xanh.
+ * Gốc ở chỗ tay nắm, đầu gậy hướng +y.
+ */
+export function gayChuDongTu(s: Parts): void {
+  const p = s.plain;
+  p.cyl(0.024, 0.03, 1.3, C.wood, 0, 0.4, 0, undefined, 7);
+  for (const y of [-0.15, 0.15, 0.55, 0.85]) p.sphere(0.034, C.woodDark, 0, y, 0, [1, 0.7, 1], 6);
+  p.cyl(0.022, 0.024, 0.16, C.wood, 0.05, 1.1, 0, [0, 0, -0.8], 6);
+  p.sphere(0.026, C.woodDark, 0.11, 1.14, 0, [1, 1, 1], 6);
+  // Bầu nậm treo ở móc.
+  p.sphere(0.05, C.nonLa, 0.12, 1.0, 0, [1, 1.05, 1], 9);
+  p.sphere(0.034, C.nonLa, 0.12, 1.08, 0, [1, 1, 1], 8);
+  p.cyl(0.012, 0.012, 0.03, C.red, 0.12, 1.115, 0, undefined, 6);
+  for (const sd of [-1, 1]) p.box(0.006, 0.26, 0.04, C.luaXanh, sd * 0.03, 0.85, 0.03, [0.15 * sd, 0, 0.18 * sd]);
+}
+
+/** Ngọc Nhất Dạ (bảo vật Chử Đồng Tử): viên ngọc xanh ngọc trên đài sen vàng, đài đặt trên cuống sen cao. Đáy ở y = 0. */
+export function ngocNhatDa(s: Parts): void {
+  const p = s.plain;
+  p.cyl(0.07, 0.09, 0.03, C.goldDark, 0, 0.015, 0, undefined, 12);
+  p.cyl(0.018, 0.024, 0.2, C.gold, 0, 0.13, 0, undefined, 8);
+  const y = 0.22;
+  p.cyl(0.11, 0.06, 0.05, C.gold, 0, y + 0.025, 0, undefined, 12);
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    p.sphere(0.045, C.gold, Math.cos(a) * 0.09, y + 0.07, Math.sin(a) * 0.09, [0.6, 0.5, 1], 5);
+  }
+  s.band.sphere(0.085, C.luaXanh, 0, y + 0.15, 0, [1, 1, 1], 12);
+  p.sphere(0.03, 0xffffff, 0.03, y + 0.19, 0.06, [1, 1, 1], 6);
+}
+
+/**
+ * Quạt tiên của Liễu Hạnh: quạt xòe nửa vòng, mặt quạt đỏ thắm viền vàng, nan tre, đinh vàng, tua đỏ. Gốc ở đinh quạt
+ * (chỗ tay nắm), quạt xòe về +y, mặt quạt quay +z.
+ */
+export function quatTien(s: Parts): void {
+  const p = s.plain;
+  const R = 0.34;
+  const mo = Math.PI * 0.9;
+  // Hình quạt tiện từ trụ: góc θ quanh trục trụ, xoay trụ nằm ngang thì θ = π hướng +y.
+  p.add(new THREE.CylinderGeometry(R, R, 0.012, 18, 1, false, Math.PI - mo / 2, mo), C.thuongThien, 0, 0.04, 0, [Math.PI / 2, 0, 0]);
+  s.band.add(new THREE.CylinderGeometry(R + 0.006, R + 0.006, 0.014, 18, 1, true, Math.PI - mo / 2, mo), C.gold, 0, 0.04, 0, [Math.PI / 2, 0, 0]);
+  p.add(new THREE.CylinderGeometry(R * 0.42, R * 0.42, 0.016, 12, 1, false, Math.PI - mo / 2, mo), C.thuongThienDark, 0, 0.04, 0.002, [Math.PI / 2, 0, 0]);
+  for (let i = 0; i <= 6; i++) {
+    const a = -mo / 2 + (i / 6) * mo;
+    p.box(0.008, R * 0.95, 0.006, C.bamboo, Math.sin(a) * R * 0.47, 0.04 + Math.cos(a) * R * 0.47, 0.01, [0, 0, -a]);
+  }
+  p.sphere(0.022, C.gold, 0, 0.04, 0.012, [1, 1, 1], 6);
+  p.cone(0.02, 0.12, C.red, 0, -0.04, 0, [Math.PI, 0, 0], 6);
+}
+
+/** Chén ngọc (bảo vật Liễu Hạnh: chén ngọc thiên đình bà lỡ tay làm vỡ): chén ngọc xanh chân cao trên đế vàng, một vết rạn vàng. Đáy y = 0. */
+export function chenNgoc(s: Parts): void {
+  const p = s.plain;
+  p.cyl(0.06, 0.075, 0.03, C.gold, 0, 0.015, 0, undefined, 12);
+  p.cyl(0.02, 0.03, 0.2, C.gold, 0, 0.13, 0, undefined, 10);
+  p.sphere(0.035, C.gold, 0, 0.13, 0, [1, 0.6, 1], 8);
+  s.band.cyl(0.12, 0.05, 0.12, C.ngocLong, 0, 0.29, 0, undefined, 16);
+  // Lòng chén ngọc sẫm, miệng chén viền vàng.
+  p.cyl(0.108, 0.108, 0.006, 0x2a8a80, 0, 0.335, 0, undefined, 16);
+  p.add(new THREE.TorusGeometry(0.118, 0.008, 5, 20), C.gold, 0, 0.35, 0, [Math.PI / 2, 0, 0]);
+  p.box(0.006, 0.1, 0.004, C.gold, 0.08, 0.29, 0.075, [0, 0.8, 0.4]);
+}
+
+/** Lông chim tiên Âu Cơ cầm: lông vũ trắng dài thuôn, sống lông vàng, ngọn hơi cong. Gốc ở chỗ tay nắm, ngọn hướng +y. */
+export function longChimTien(s: Parts): void {
+  const p = s.plain;
+  p.cyl(0.008, 0.012, 0.62, C.gold, 0, 0.24, 0, undefined, 5);
+  for (let i = 0; i < 6; i++) {
+    const y = 0.12 + i * 0.075;
+    const w = 0.07 * Math.sin(Math.PI * (0.15 + (i / 6) * 0.8));
+    p.sphere(0.03, C.longChim, 0, y, 0, [w / 0.03, 1.7, 0.18], 8);
+  }
+  p.sphere(0.018, C.goldDark, 0, -0.07, 0, [1, 1, 1], 6);
+}
+
+/** Bọc trăm trứng (bảo vật Âu Cơ): túi vải hồng phấn thuôn cao thắt nút vàng, trứng trắng ló miệng bọc. Đáy y = 0. */
+export function bocTramTrung(s: Parts): void {
+  const p = s.plain;
+  s.band.sphere(0.14, 0xf2b8c0, 0, 0.17, 0, [1, 1.25, 1], 14);
+  p.cyl(0.07, 0.1, 0.08, 0xf2b8c0, 0, 0.36, 0, undefined, 12);
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
+    p.sphere(0.035, C.longChim, Math.cos(a) * 0.045, 0.42, Math.sin(a) * 0.045, [0.85, 1.1, 0.85], 7);
+  }
+  p.sphere(0.04, C.longChim, 0, 0.45, 0, [0.85, 1.1, 0.85], 7);
+  p.add(new THREE.TorusGeometry(0.075, 0.016, 5, 14), C.gold, 0, 0.33, 0, [Math.PI / 2, 0, 0]);
+}
+
+/** Ngọc Long Cung (bảo vật Lạc Long Quân): ngọc trắng sáng trên ngọn vòng rồng vàng uốn xoắn lên từ đế. Đáy y = 0. */
+export function ngocLongCung(s: Parts): void {
+  const p = s.plain;
+  p.cyl(0.09, 0.11, 0.03, C.goldDark, 0, 0.015, 0, undefined, 12);
+  for (let i = 0; i < 18; i++) {
+    const a = (i / 18) * Math.PI * 3;
+    p.sphere(0.028 - i * 0.0009, C.gold, Math.cos(a) * 0.08, 0.04 + i * 0.017, Math.sin(a) * 0.08, [1, 1, 1], 6);
+  }
+  p.sphere(0.04, C.gold, 0.08, 0.04, 0, [1.3, 0.9, 0.9], 8);
+  s.band.sphere(0.085, C.ngocLong, 0, 0.42, 0, [1, 1, 1], 14);
+  p.sphere(0.032, 0xffffff, 0.03, 0.46, 0.06, [1, 1, 1], 6);
+}

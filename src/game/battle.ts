@@ -75,6 +75,18 @@ import {
   COC_BACH_DANG,
   LY_THUONG_KIET,
   NAM_QUOC,
+  THACH_SANH,
+  DAN_THAN,
+  CO_TAM,
+  CHIM_VANG_ANH,
+  CHU_DONG_TU,
+  GAY_THAN,
+  LIEU_HANH,
+  QUAT_TIEN,
+  LAC_LONG_QUAN,
+  DIET_NGU,
+  AU_CO,
+  TRAM_TRUNG,
   TT_SUMMON,
   TT_WAVE,
   UNITS,
@@ -103,6 +115,8 @@ import {
   type ThanThuId,
   type FighterStats,
   type HuanBranch,
+  LIEN_KET_SO,
+  type LienKetId,
   type NuTuongId,
   type Foe,
   type Resources,
@@ -134,12 +148,19 @@ export type RaidSide = 'bac' | 'tay' | 'nam' | 'dong' | 'namXa' | 'dongXa';
  * Tướng ra trận cùng quân ta: Thánh Gióng, Sơn Tinh, An Dương Vương, Cao Lỗ, hay Hai Bà Trưng (chương 5). Mỗi trận một
  * tướng, riêng Hai Bà: mỗi bà một voi, cùng ra một trận.
  */
-export type HeroKind = 'giong' | 'sonTinh' | 'anDuong' | 'caoLo' | 'trungTrac' | 'trungNhi' | 'baTrieu' | 'trieuQuangPhuc' | 'maiThucLoan' | 'ngoQuyen' | 'lyThuongKiet';
+export type HeroKind =
+  | 'giong' | 'sonTinh' | 'anDuong' | 'caoLo' | 'trungTrac' | 'trungNhi'
+  | 'baTrieu' | 'trieuQuangPhuc' | 'maiThucLoan' | 'ngoQuyen' | 'lyThuongKiet'
+  | 'thachSanh' | 'coTam' | 'chuDongTu' | 'lieuHanh' | 'lacLongQuan' | 'auCo';
 /** Lính thường, giặc, tướng, hoặc nghĩa binh (Hiệu triệu của Trưng Nhị gọi ra). */
 export type FighterKind = UnitType | EnemyType | HeroKind | 'nghiaBinh' | ThanThuId;
 /** Thần thú (chỉ ở dã ngoại, `thanThu.ts`): ngã thì nằm chờ như tướng, không chết. */
 export const isThanThu = (k: FighterKind): k is ThanThuId => k in THAN_THU;
-export const HERO_KINDS: HeroKind[] = ['giong', 'sonTinh', 'anDuong', 'caoLo', 'trungTrac', 'trungNhi', 'baTrieu', 'trieuQuangPhuc', 'maiThucLoan', 'ngoQuyen', 'lyThuongKiet'];
+export const HERO_KINDS: HeroKind[] = [
+  'giong', 'sonTinh', 'anDuong', 'caoLo', 'trungTrac', 'trungNhi',
+  'baTrieu', 'trieuQuangPhuc', 'maiThucLoan', 'ngoQuyen', 'lyThuongKiet',
+  'thachSanh', 'coTam', 'chuDongTu', 'lieuHanh', 'lacLongQuan', 'auCo',
+];
 /** Tướng của truyện: ra phó bản, giữ kinh đô, giữ thành trong Đấu thành (tướng dã ngoại chỉ đánh ở dã ngoại). */
 export const HERO_TRUYEN: HeroKind[] = ['giong', 'sonTinh', 'anDuong', 'caoLo', 'trungTrac', 'trungNhi'];
 export const isHero = (k: FighterKind): k is HeroKind => (HERO_KINDS as FighterKind[]).includes(k);
@@ -285,7 +306,19 @@ export interface BattleEvent {
     /** Cọc Bạch Đằng: Ngô Quyền cắm bãi cọc bán kính `r` ô ở (tx, tz), đứng `len` giây. */
     | 'coc'
     /** Nam quốc sơn hà: Lý Thường Kiệt ở (x, z) ngâm thơ, vòng `r` ô: quân ta hồi máu, giặc nao núng `len` giây. */
-    | 'tho';
+    | 'tho'
+    /** Đàn thần: Thạch Sanh ở (x, z) gảy đàn, giặc trong vòng `r` ô ngừng đánh `len` giây. */
+    | 'dan'
+    /** Chim vàng anh: đàn chim bay ra từ Cô Tấm ở (x, z), mổ giặc trong vòng `r` ô, giặc chậm `len` giây. */
+    | 'chim'
+    /** Gậy thần: Chử Đồng Tử ở (x, z) giơ gậy, người ở (tx, tz) hồi máu; `n` người đứng dậy. */
+    | 'gay'
+    /** Quạt tiên: Liễu Hạnh ở (x, z) quạt luồng gió dài `len` ô về phía (tx, tz). */
+    | 'quat'
+    /** Diệt Ngư Tinh: sóng thần dâng thành vòng `r` ô quanh Lạc Long Quân ở (x, z), giặc chậm `len` giây. */
+    | 'songThan'
+    /** Bọc trăm trứng: Âu Cơ ở (x, z) mở bọc, quân ta trong vòng `r` ô hồi máu, `n` nghĩa binh chạy ra. */
+    | 'trung';
   x: number;
   z: number;
   tx?: number;
@@ -396,6 +429,13 @@ export interface Battle {
   arms: Record<UnitType, number>;
   /** Bậc huân công của từng nhánh (0–4): thêm máu và sức đánh. Bản lưu cũ không có thì coi như 0. */
   huan?: Record<HuanBranch, number>;
+  /**
+   * Liên kết tướng đang bật lúc vào trận (`lienKet.ts`; chỉ số đã gắn vào `HeroSetup.trangBi`): thắng thì mỗi liên kết
+   * thêm thân. Không có liên kết thì không có trường.
+   */
+  lk?: LienKetId[];
+  /** Dã ngoại: các nhóm tướng cùng liên kết cấp 3 (Hô ứng: một người dùng kỹ năng thì bạn bớt giây hồi kỹ năng). */
+  lien?: HeroKind[][];
   /** Trận thử thách phó bản: kiểu thử thách. */
   /** Trận ngoài bãi đánh đồn giặc bên kia sông (khoảnh có đồn) thay cho một màn phó bản; `wave` khi ấy là 0. */
   camp?: number;
@@ -468,6 +508,18 @@ export const statsOf = (k: FighterKind): FighterStats =>
                 ? NGO_QUYEN
               : k === 'lyThuongKiet'
                 ? LY_THUONG_KIET
+              : k === 'thachSanh'
+                ? THACH_SANH
+              : k === 'coTam'
+                ? CO_TAM
+              : k === 'chuDongTu'
+                ? CHU_DONG_TU
+              : k === 'lieuHanh'
+                ? LIEU_HANH
+              : k === 'lacLongQuan'
+                ? LAC_LONG_QUAN
+              : k === 'auCo'
+                ? AU_CO
               : k === 'nghiaBinh'
                 ? NGHIA_BINH
                 : k in THAN_THU
@@ -637,6 +689,12 @@ export function heroSkills(hero: HeroSetup): SkillId[] {
   if (hero.kind === 'maiThucLoan') return ['hacDe'];
   if (hero.kind === 'ngoQuyen') return ['cocBachDang'];
   if (hero.kind === 'lyThuongKiet') return ['namQuoc'];
+  if (hero.kind === 'thachSanh') return ['danThan'];
+  if (hero.kind === 'coTam') return ['chimVangAnh'];
+  if (hero.kind === 'chuDongTu') return ['gayThan'];
+  if (hero.kind === 'lieuHanh') return ['quatTien'];
+  if (hero.kind === 'lacLongQuan') return ['dietNgu'];
+  if (hero.kind === 'auCo') return ['tramTrung'];
   return hero.bamboo ? ['phunLua', 'nhoTre'] : ['phunLua'];
 }
 
@@ -2998,6 +3056,22 @@ export function skillOwner(battle: Battle, skill: SkillId): Fighter | undefined 
   return battle.fighters.find((f) => f.side === 'ta' && isHero(f.kind) && isAlive(f) && allSkillsOf(f.kind).includes(skill));
 }
 
+/**
+ * Hô ứng (liên kết cấp 3 ở dã ngoại, `lienKet.ts`): `kind` vừa dùng kỹ năng thì bạn cùng liên kết còn đứng trên sân
+ * (chưa ngã) bớt giây hồi kỹ năng.
+ */
+function hoUng(battle: Battle, kind: HeroKind): void {
+  const ban = new Set<HeroKind>();
+  for (const g of battle.lien ?? []) if (g.includes(kind)) for (const k of g) if (k !== kind) ban.add(k);
+  for (const k of ban) {
+    if (!battle.fighters.some((f) => f.side === 'ta' && f.kind === k && isAlive(f))) continue;
+    for (const sk of allSkillsOf(k)) {
+      const cd = battle.skillCd[sk];
+      if (cd !== undefined && cd > 0) battle.skillCd[sk] = Math.max(0, cd - LIEN_KET_SO.hoUng);
+    }
+  }
+}
+
 export function skillReady(battle: Battle, skill: SkillId): boolean {
   if (battle.outcome || !battle.skills.includes(skill) || (battle.skillCd[skill] ?? 0) > 0) return false;
   if (skill === 'trongTran') return alliesLeft(battle) > 0;
@@ -3032,6 +3106,7 @@ export function useSkill(battle: Battle, skill: SkillId): boolean {
   const own = hero ? doTa(battle, hero.kind) : undefined;
   const bo4 = !!own?.bo4;
   battle.skillCd[skill] = def.cooldown * (1 - (own?.hoi ?? 0));
+  if (battle.lien && hero) hoUng(battle, hero.kind as HeroKind);
   // Ngoài bãi mọi người bền hơn, nên đòn kỹ năng cũng mạnh lên tương ứng.
   const scale =
     (battle.mode === 'field' ? FIELD.hpMul : (battle.hpMul ?? 1)) * (1 + battle.bonus + (battle.huan?.tuong ?? 0) * HUAN_BONUS + (own?.uy ?? 0));
@@ -3277,6 +3352,113 @@ export function useSkill(battle: Battle, skill: SkillId): boolean {
     }
     hero.swing = 0.3;
     emit(battle, { kind: 'tho', x: hero.x, z: hero.z, len: NAM_QUOC.t, r: NAM_QUOC.tam });
+  } else if (skill === 'danThan') {
+    // Đàn thần: Thạch Sanh gảy đàn, giặc quanh chàng nghe tiếng đàn thì buông vũ khí, ngừng đánh một lúc.
+    const t = bo4 ? BO_BON.danThan.t : DAN_THAN.t;
+    for (const o of battle.fighters) {
+      if (o.side === 'ta' || !isAlive(o) || o.state === 'dead' || !reaches('thachSanh', o)) continue;
+      if (dist(o.x - hero.x, o.z - hero.z) <= DAN_THAN.tam * g) o.stun = Math.max(o.stun ?? 0, t);
+    }
+    hero.swing = 0.3;
+    emit(battle, { kind: 'dan', x: hero.x, z: hero.z, len: t, r: DAN_THAN.tam });
+  } else if (skill === 'chimVangAnh') {
+    // Chim vàng anh: đàn chim bay ra từ Cô Tấm mổ giặc quanh nàng, giặc mất máu và đi chậm.
+    const dmg = (bo4 ? BO_BON.chimVangAnh.dmg : CHIM_VANG_ANH.dmg) * scale;
+    const t = bo4 ? BO_BON.chimVangAnh.t : CHIM_VANG_ANH.t;
+    for (const o of battle.fighters) {
+      if (o.side === 'ta' || !isAlive(o) || o.state === 'dead') continue;
+      if (dist(o.x - hero.x, o.z - hero.z) > CHIM_VANG_ANH.tam * g) continue;
+      damageFighter(battle, { kind: 'coTam', dmg }, o);
+      if (isAlive(o)) o.slow = Math.max(o.slow ?? 0, t);
+    }
+    hero.swing = 0.3;
+    emit(battle, { kind: 'chim', x: hero.x, z: hero.z, len: t, r: CHIM_VANG_ANH.tam });
+  } else if (skill === 'gayThan') {
+    // Gậy thần: Chử Đồng Tử giơ gậy, tướng và thần thú đã ngã đứng dậy (dã ngoại), người ít máu nhất hồi nhiều máu.
+    const day = bo4 ? BO_BON.gayThan.day : GAY_THAN.day;
+    const hoi = bo4 ? BO_BON.gayThan.hoi : GAY_THAN.hoi;
+    const dung = new Set<Fighter>();
+    if (battle.da) {
+      const setups = [battle.hero, battle.hero2, ...(battle.heroThem ?? [])];
+      for (const o of battle.fighters) {
+        if (o.side !== 'ta' || o.state !== 'gone' || !(isHero(o.kind) || isThanThu(o.kind))) continue;
+        dung.add(o);
+        o.state = 'move';
+        o.hp = o.maxHp * day;
+        o.stun = 0;
+        const su = setups.find((h) => h?.kind === o.kind);
+        if (su) su.down = false;
+        battle.da.mau[o.id] = o.hp;
+      }
+    }
+    const n = dung.size;
+    let it: Fighter | null = null;
+    for (const o of battle.fighters) {
+      if (o.side !== 'ta' || !isAlive(o) || o.state === 'dead' || o.state === 'gone' || dung.has(o)) continue;
+      if (!it || o.hp / o.maxHp < it.hp / it.maxHp) it = o;
+    }
+    if (it) it.hp = Math.min(it.maxHp, it.hp + it.maxHp * hoi);
+    hero.swing = 0.3;
+    emit(battle, { kind: 'gay', x: hero.x, z: hero.z, tx: it?.x ?? hero.x, tz: it?.z ?? hero.z, n });
+  } else if (skill === 'quatTien') {
+    // Quạt tiên: Mẫu Liễu Hạnh phẩy quạt, luồng gió quét một dải về phía giặc gần nhất, giặc mất máu và bị hất lùi.
+    const len = (bo4 ? BO_BON.quatTien.len : QUAT_TIEN.len) * g;
+    const dmg = (bo4 ? BO_BON.quatTien.dmg : QUAT_TIEN.dmg) * scale;
+    const target = nearestEnemyOf(battle, hero);
+    if (target) {
+      const d = dist(target.x - hero.x, target.z - hero.z) || 1;
+      const dx = (target.x - hero.x) / d;
+      const dz = (target.z - hero.z) / d;
+      for (const o of battle.fighters) {
+        if (o.side === 'ta' || !isAlive(o) || o.state === 'dead') continue;
+        const along = (o.x - hero.x) * dx + (o.z - hero.z) * dz;
+        const across = Math.abs((o.x - hero.x) * dz - (o.z - hero.z) * dx);
+        if (along < -0.3 || along > len || across > (QUAT_TIEN.rong * g) / 2) continue;
+        damageFighter(battle, { kind: 'lieuHanh', dmg }, o);
+        if (!isAlive(o) || o.ship) continue;
+        const nx = o.x + dx * QUAT_TIEN.day * g;
+        const nz = o.z + dz * QUAT_TIEN.day * g;
+        if (navOf(battle)) pushTo(battle, o, clampField(nx, khungW(battle)), clampField(nz, khungD(battle)));
+        else {
+          o.x = nx;
+          o.z = nz;
+        }
+      }
+      hero.face = Math.atan2(dx, dz);
+      emit(battle, { kind: 'quat', x: hero.x, z: hero.z, tx: hero.x + dx * len, tz: hero.z + dz * len, len: len / g });
+    }
+    hero.swing = 0.3;
+  } else if (skill === 'dietNgu') {
+    // Diệt Ngư Tinh: Lạc Long Quân hô sóng thần dâng thành vòng quanh mình, giặc mất máu, đi chậm; thuyền mất gấp bội.
+    const r = (bo4 ? BO_BON.dietNgu.r : DIET_NGU.r) * g;
+    const dmg = (bo4 ? BO_BON.dietNgu.dmg : DIET_NGU.dmg) * scale;
+    for (const o of battle.fighters) {
+      if (o.side === 'ta' || !isAlive(o) || o.state === 'dead' || dist(o.x - hero.x, o.z - hero.z) > r) continue;
+      damageFighter(battle, { kind: 'lacLongQuan', dmg: o.ship || o.kind === 'lauThuyen' ? dmg * DIET_NGU.thuyen : dmg }, o);
+      if (isAlive(o)) o.slow = Math.max(o.slow ?? 0, DIET_NGU.t);
+    }
+    hero.swing = 0.3;
+    emit(battle, { kind: 'songThan', x: hero.x, z: hero.z, len: DIET_NGU.t, r: r / g });
+  } else if (skill === 'tramTrung') {
+    // Bọc trăm trứng: Âu Cơ mở bọc, quân ta quanh bà hồi máu, nghĩa binh chạy ra (bù cho đủ số người).
+    const hoi = bo4 ? BO_BON.tramTrung.hoi : TRAM_TRUNG.hoi;
+    const count = bo4 ? BO_BON.tramTrung.n : TRAM_TRUNG.n;
+    const alive = battle.fighters.filter((f) => f.kind === 'nghiaBinh' && isAlive(f)).length;
+    const n = Math.max(0, count - alive);
+    const hpMul = battle.mode === 'field' ? FIELD.hpMul : (battle.hpMul ?? 1);
+    for (let i = 0; i < n; i++) {
+      const a = (i / Math.max(1, n)) * Math.PI * 2 + battle.t;
+      const f = newFighter(battle, 'ta', 'nghiaBinh', clampField(hero.x + dsin(a) * 0.9 * g, khungW(battle)), clampField(hero.z + dcos(a) * 0.9 * g, khungD(battle)), NGHIA_BINH.hp * hpMul);
+      f.face = hero.face;
+      placeFree(battle, f);
+      battle.fighters.push(f);
+    }
+    for (const o of battle.fighters) {
+      if (o.side !== 'ta' || !isAlive(o) || o.state === 'gone') continue;
+      if (dist(o.x - hero.x, o.z - hero.z) <= TRAM_TRUNG.tam * g) o.hp = Math.min(o.maxHp, o.hp + o.maxHp * hoi);
+    }
+    hero.swing = 0.3;
+    emit(battle, { kind: 'trung', x: hero.x, z: hero.z, r: TRAM_TRUNG.tam, n });
   } else {
     // Dời non: đá mọc lên dưới chân mọi kẻ địch quanh Sơn Tinh, giữ chân chúng vài giây.
     for (const o of battle.fighters) {

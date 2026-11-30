@@ -10,12 +10,12 @@ import * as THREE from 'three';
 import { BO_DO, O_DO, type BoDo, type ODo } from '../game/defs';
 import { bakeVoiTran } from './beasts';
 import { GRIP_L, GRIP_R, HUMAN, type HumanRig } from './body';
-import { CAO_QUIVER, MIEN, VOI_TRANG, aoBaoDen, aoLauSay, baoTenDong, bakeIronHorse, bakeNguaChien, aoChoangDo, giapDaTrau, giapSatBachDang, giapTru, giapVayDong, giongWeapon, mongRong, sonStaff, type TheCamTuong } from './heroes';
+import { CAO_QUIVER, CUNG_VANG_AT, MIEN, VOI_TRANG, aoBaoDen, aoChoangLongChim, aoChoangSongBien, aoDaChanTinh, aoLuaTuNhien, aoThuongThien, aoTuThan, giapVayRong, gioBong, khanChau, nonThan, yemHoaTien, aoLauSay, baoTenDong, bakeIronHorse, bakeNguaChien, aoChoangDo, giapDaTrau, giapSatBachDang, giapTru, giapVayDong, giongWeapon, mongRong, sonStaff, type TheCamTuong } from './heroes';
 import { armor, chestDisc, cloak, diadem, mien, pauldrons, shoulderRocks, skirtArmor, studs } from './nanDo';
 import { C } from './palette';
 import { RigBuilder, bakeRig } from './rig';
 import { ToonModel, inkThin } from './toon';
-import { IRON, IRON_DARK, LEATHER, arrow, bow, coLac, crossbowParts, daoVanAn, giaoBachDang, giaoDaTrach, kiemNhuNguyet, guomDong, guomNuiNua, hornTrumpet, repeatingCrossbow, type Parts } from './weapons';
+import { IRON, IRON_DARK, LEATHER, arrow, bocTramTrung, bow, buaThachSanh, canhXoanDao, chenNgoc, coLac, cungVang, danThan, gayChuDongTu, longChimTien, ngocLongCung, ngocNhatDa, quaThi, quatTien, crossbowParts, daoVanAn, giaoBachDang, giaoDaTrach, kiemNhuNguyet, guomDong, guomNuiNua, hornTrumpet, repeatingCrossbow, type Parts } from './weapons';
 
 export type MonId = `${BoDo}-${ODo}`;
 export const monId = (bo: BoDo, o: ODo): MonId => `${bo}-${o}`;
@@ -544,7 +544,52 @@ export const MON_VE: Record<MonId, VeMon> = {
   'nhuNguyet-giap': { cho: 'than', mac: giapTru, rieng: tren(giapTru, true), xoay: [0, 0.45, 0] },
   'nhuNguyet-phucSuc': { cho: 'lung', mac: aoChoangDo, rieng: tren(aoChoangDo, true), xoay: [0, Math.PI - 0.6, 0] },
   'nhuNguyet-baoVat': { cho: 'bay', rieng: toon(cuonThoThan), xoay: [0.1, 0.35, 0] },
+
+  // Bộ Thạch Sanh (tướng truyền thuyết, tầng Thử tài 9).
+  'thachSanh-vuKhi': { cho: 'tay', cam: 'dung', mac: tayPhai(buaThachSanh), rieng: toon(buaThachSanh), xoay: [0, 0.4, -Math.PI / 4] },
+  'thachSanh-giap': { cho: 'than', mac: aoDaChanTinh, rieng: tren(aoDaChanTinh, true), xoay: [0, 0.45, 0] },
+  'thachSanh-phucSuc': { cho: 'lung', mac: (h) => h.local('chest', CUNG_VANG_AT[0], CUNG_VANG_AT[1], cungVang), rieng: toon(cungVang), xoay: [0, 0.3, -0.6] },
+  'thachSanh-baoVat': { cho: 'bay', rieng: toon(danThan), xoay: [0, 0.35, -0.55] },
+
+  // Bộ Cô Tấm (tầng Thử tài 19).
+  'coTam-vuKhi': { cho: 'tay', cam: 'dung', mac: tayPhai(canhXoanDao), rieng: toon(canhXoanDao), xoay: [0, 0.3, -0.35] },
+  'coTam-giap': { cho: 'than', mac: aoTuThan, rieng: tren(aoTuThan, true), xoay: [0, 0.45, 0] },
+  'coTam-phucSuc': { cho: 'lung', mac: gioBong, rieng: tren(gioBong, true), xoay: [0, Math.PI - 0.6, 0] },
+  'coTam-baoVat': { cho: 'bay', rieng: toon((m) => quaThi(m, 0.11, true)), xoay: [0.2, 0.3, 0] },
+
+  // Bộ Chử Đồng Tử (tầng Thử tài 29).
+  'chuDongTu-vuKhi': { cho: 'tay', cam: 'dung', mac: tayPhai(gayChuDongTu), rieng: toon(gayChuDongTu), xoay: [0, 0.3, -Math.PI / 4] },
+  'chuDongTu-giap': { cho: 'than', mac: aoLuaTuNhien, rieng: tren(aoLuaTuNhien, true), xoay: [0, 0.45, 0] },
+  'chuDongTu-phucSuc': { cho: 'dau', mac: nonThan, rieng: () => trenGoi(nonThan), xoay: [0.3, 0.35, 0] },
+  'chuDongTu-baoVat': { cho: 'bay', rieng: toon(ngocNhatDa), xoay: [0.2, 0.3, 0] },
+
+  // Bộ Liễu Hạnh (tầng Thử tài 39).
+  'lieuHanh-vuKhi': { cho: 'tay', cam: 'kiem', mac: tayPhai(quatTien), rieng: toon(quatTien), xoay: [0, 0.35, 0] },
+  'lieuHanh-giap': { cho: 'than', mac: aoThuongThien, rieng: tren(aoThuongThien, true), xoay: [0, 0.45, 0] },
+  'lieuHanh-phucSuc': { cho: 'dau', mac: khanChau, rieng: () => trenGoi(khanChau), xoay: [0.12, 0.35, 0] },
+  'lieuHanh-baoVat': { cho: 'bay', rieng: toon(chenNgoc), xoay: [0.35, 0.3, 0] },
+
+  // Bộ Lạc Long Quân (tầng Thử tài 49).
+  'lacLongQuan-vuKhi': { cho: 'tay', cam: 'kiem', mac: tayPhai(guomDong), rieng: toon(guomDong), xoay: [0, 1.2, -Math.PI / 4] },
+  'lacLongQuan-giap': { cho: 'than', mac: giapVayRong, rieng: tren(giapVayRong, true), xoay: [0, 0.45, 0] },
+  'lacLongQuan-phucSuc': { cho: 'lung', mac: aoChoangSongBien, rieng: tren(aoChoangSongBien, true), xoay: [0, Math.PI - 0.6, 0] },
+  'lacLongQuan-baoVat': { cho: 'bay', rieng: toon(ngocLongCung), xoay: [0.2, 0.3, 0] },
+
+  // Bộ Âu Cơ (tầng Thử tài 49).
+  'auCo-vuKhi': { cho: 'tay', cam: 'dung', mac: tayPhai(longChimTien), rieng: toon(longChimTien), xoay: [0, 0.3, -0.5] },
+  'auCo-giap': { cho: 'than', mac: yemHoaTien, rieng: tren(yemHoaTien, true), xoay: [0, 0.45, 0] },
+  'auCo-phucSuc': { cho: 'lung', mac: aoChoangLongChim, rieng: tren(aoChoangLongChim, true), xoay: [0, Math.PI - 0.6, 0] },
+  'auCo-baoVat': { cho: 'bay', rieng: toon(bocTramTrung), xoay: [0.2, 0.3, 0] },
 };
+
+/** Đồ đội đầu đặt trên gối đỏ (như miện vàng Cổ Loa): chân đồ ngang mặt gối. */
+function trenGoi(draw: (h: HumanRig) => void): THREE.Group {
+  const g = tren(draw, false)();
+  const m = new ToonModel(inkThin);
+  goiDo(m, 0.79);
+  g.add(m.group());
+  return g;
+}
 
 /** Mô hình đứng riêng của món, đặt theo góc chụp ảnh (`xoay`). */
 export function monModel(id: MonId): THREE.Group {

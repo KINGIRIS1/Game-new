@@ -3,7 +3,7 @@
 // (world.ts dựng tướng ở `courtSlot`), cờ, trống, voi đá, lầu trống, cổng tứ trụ. Bản vẽ ở docs/bo-cuc-cong-trinh.md.
 
 import * as THREE from 'three';
-import type { NuTuongId, TuongId } from '../../game/defs';
+import type { NuTuongId, TuongId, TuongTtId } from '../../game/defs';
 import { above5, banner, bird, birdSpread, boatRoof, drum, drumTower, type Roof, roofFor, stiltHall } from '../buildings';
 import { bakeVuaHung, VUA_SEAT } from '../heroes';
 import { Lot, type Zone } from '../lot';
@@ -74,7 +74,9 @@ export const bannerHeight = (level: number) => (level >= 6 ? 3.2 : 2.9);
  * như ô `t`, nên số chỗ: 14 hàng ngai phải (Lý Thường Kiệt), 15 hàng ba trái (Mai Thúc Loan), 16 hàng ba phải (Triệu
  * Quang Phục), 17 giữa hàng ba và hàng gần cổng bên trái (Ngô Quyền). Tướng đứng trong sân không cưỡi thú.
  */
-const COURT_SLOT: Record<TuongId | NuTuongId, number> = {
+/** Tướng truyền thuyết đứng ở Đền Rồng Tiên, không đứng ở sân Điện. */
+export type TuongSan = Exclude<TuongId, TuongTtId> | NuTuongId;
+const COURT_SLOT: Record<TuongSan, number> = {
   lacTuong: 1,
   giong: 2,
   sonTinh: 5,
@@ -94,7 +96,7 @@ const COURT_SLOT: Record<TuongId | NuTuongId, number> = {
 };
 
 /** Chỗ tướng `t` đứng chầu (tọa độ móng Điện) và hướng mặt: quay vào lối giữa, chếch ra phía cổng cho dễ thấy mặt. */
-export function courtSlot(t: TuongId | NuTuongId): { x: number; z: number; ry: number } {
+export function courtSlot(t: TuongSan): { x: number; z: number; ry: number } {
   const n = COURT_SLOT[t];
   const t14 = DIEN_LOT.cells('t');
   const c = n < t14.length ? t14[n] : DIEN_LOT.cells('u')[n - t14.length];

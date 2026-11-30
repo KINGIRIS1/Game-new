@@ -37,7 +37,8 @@ import { roll } from './ngauNhien';
 import { tuongSetup } from './son';
 import { tuongDaVe } from './tuongDa';
 import { thuSetup } from './thanThu';
-import { doCua, doMo, roiDo, type Mon } from './trangBi';
+import { doCua, doMo, roiDo, type ChiSoDo, type Mon } from './trangBi';
+import { chiSoLk, ganLk, ghiThanDa, gopLk, lienKetBat, nhomHoUng, type ThanGhi } from './lienKet';
 
 const ok = <T>(value: T): Result<T> => ({ ok: true, value });
 const fail = (reason: FailReason): Result<never> => ({ ok: false, reason });
@@ -119,6 +120,8 @@ export interface DaThuong {
   mon: Mon[];
   /** Kho đồ đầy: món tự phân giải ra chừng này sắt. */
   satDo: number;
+  /** Liên kết tướng vừa thêm thân (`lienKet.ts`). */
+  than?: ThanGhi[];
 }
 
 const thuongRong = (): DaThuong => ({ giet: 0, boss: 0, exp: 0, len: 0, cua: { gao: 0, voOc: 0, datDa: 0, sat: 0, go: 0 }, mon: [], satDo: 0 });
@@ -237,10 +240,29 @@ export function quaCong(s: GameState, toi: number): Result<'kinhDo' | DaMapId> {
 /** Dựng trận trên map đội đang ở, cho phần vẽ. */
 export function moMap(s: GameState): Battle {
   const d = s.daNgoai;
-  const heroes = doiNay(s)
-    .map((k) => tuongSetup(s, k))
-    .filter((h) => h !== null);
-  return taoTranDa({ id: s.nextBattleId++, map: d.map, heroes, cap: d.cap, cho: d.cho, tuDanh: d.tuDanh, boss: bossCo(s, d.map), thu: thuSetup(s, capBonus(d.cap)) });
+  const doi = doiNay(s);
+  const goc = doi.map((k) => tuongSetup(s, k)).filter((h) => h !== null);
+  // Liên kết tướng: đủ người cùng trong đội thì bật (`lienKet.ts`), cấp 3 có Hô ứng.
+  const bat = lienKetBat(s, doi, 'doi');
+  const heroes = ganLk(goc, bat);
+  const lien = nhomHoUng(bat, doi);
+  return taoTranDa({
+    id: s.nextBattleId++,
+    map: d.map,
+    heroes,
+    cap: d.cap,
+    cho: d.cho,
+    tuDanh: d.tuDanh,
+    boss: bossCo(s, d.map),
+    thu: thuSetup(s, capBonus(d.cap)),
+    ...(bat.length ? { lk: bat.map((x) => x.id) } : {}),
+    ...(lien.length ? { lien } : {}),
+  });
+}
+
+/** Chỉ số đồ và liên kết tướng `k` mang ra dã ngoại với đội `doi` (để treo máy tính như đánh thật). */
+function doDa(s: GameState, k: HeroKind, bat: ReturnType<typeof lienKetBat>): ChiSoDo | undefined {
+  return gopLk(doCua(s, k), chiSoLk(k, bat));
 }
 
 /**
@@ -254,6 +276,9 @@ export function capNhatDa(s: GameState, b: Battle): { thuong: DaThuong; sang: nu
     thuongMot(s, da.map, g, out);
     if (g.boss) s.daNgoai.boss[da.map - 1] = s.clock + DA_BOSS_MS;
   }
+  // Liên kết đang bật: mỗi `LIEN_KET_SO.quai` quái, mỗi boss hạ trên map thêm một thân.
+  const than = ghiThanDa(s, b.lk ?? [], da.giet.length, da.giet.filter((g) => g.boss).length);
+  if (than.length) out.than = than;
   da.giet.length = 0;
   const cho = choDoi(b);
   if (cho) s.daNgoai.cho = cho;
@@ -300,9 +325,11 @@ export function tiSuc(s: GameState, khu: number): number {
   const bonus = capBonus(d.cap);
   let dps = 0;
   let hp = 0;
-  for (const k of doiNay(s)) {
+  const doi = doiNay(s);
+  const bat = lienKetBat(s, doi, 'doi');
+  for (const k of doi) {
     const st = statsOf(k);
-    const g = doCua(s, k);
+    const g = doDa(s, k, bat);
     dps += (st.dmg * (1 + bonus + (g?.danh ?? 0)) * (1 + (g?.toc ?? 0)) * (1 + HERO_CLEAVE.share * 0.6)) / st.cooldown;
     hp += (st.hp * FIELD.hpMul * (1 + bonus + (g?.mau ?? 0))) / (1 - (g?.giap ?? 0));
   }

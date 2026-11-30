@@ -10,6 +10,8 @@ import { isDauThanhState } from './dauThat';
 import { isThanThuState } from './thanThu';
 import { isLoiDaiState } from './loiDai';
 import { isVietNamState } from './vietNam';
+import { isLienKetState } from './lienKet';
+import { isTruyenThuyetState } from './tuongTt';
 import { deflateSync, inflateSync } from 'fflate';
 import {
   ARMS,
@@ -88,6 +90,9 @@ export function deserialize(json: string): GameState | undefined {
   if (upgraded.loiDai !== undefined && !isLoiDaiState(upgraded.loiDai)) delete upgraded.loiDai;
   // Bản đồ Việt Nam sai dạng thì coi như chưa chọn tỉnh, không bỏ cả bản lưu.
   if (upgraded.vietNam !== undefined && !isVietNamState(upgraded.vietNam)) delete upgraded.vietNam;
+  // Liên kết tướng sai dạng thì thân về 0; tướng truyền thuyết sai dạng thì coi như chưa ai về.
+  if (upgraded.lienKet !== undefined && !isLienKetState(upgraded.lienKet)) delete upgraded.lienKet;
+  if (upgraded.truyenThuyet !== undefined && !isTruyenThuyetState(upgraded.truyenThuyet)) delete upgraded.truyenThuyet;
   lowerRiverBed(upgraded);
   cleanXay(upgraded);
   return upgraded;

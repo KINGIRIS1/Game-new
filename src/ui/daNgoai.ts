@@ -10,6 +10,8 @@ import { capBonus, capKhu, tuongDau } from '../game/daNgoaiTran';
 import type { GameState } from '../game/game';
 import { chiSoTuong } from '../game/trangBi';
 import { formatDuration, vi } from '../text/vi';
+import { lienKetBat } from '../game/lienKet';
+import { lkHuyHieu } from './lienKet';
 
 const t = () => vi.daNgoai;
 
@@ -93,7 +95,7 @@ export function daNgoaiHtml(s: GameState): string {
   return `<h3>🌿 ${T.title}</h3>
     <p class="muted">${T.intro}</p>
     ${capBarHtml(s)}
-    <h4>${T.doiTitle}</h4><div class="da-heroes">${chips}</div><p class="muted small">${T.doiNote}</p>
+    <h4>${T.doiTitle}</h4><div class="da-heroes">${chips}</div>${lkHuyHieu(lienKetBat(s, doi, 'doi'))}<p class="muted small">${T.doiNote}</p>
     <div class="da-btns">${btns}<button class="btn small ${d.tuDanh ? 'bronze' : 'ghost'}" data-act="daTuDanh" title="${T.tuDanhTitle}">${T.tuDanh}${d.tuDanh ? ' ✓' : ''}</button></div>
     <div class="stat"><span>⏳ ${T.treoTitle}</span><b>${treo}</b></div>
     <h4>${T.mapsTitle}</h4><div class="da-maps">${maps}</div>
