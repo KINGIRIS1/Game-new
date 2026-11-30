@@ -1601,10 +1601,6 @@ export class BattleView {
     if (view.nao) view.nao.scale.setScalar(1.0 + 0.08 * Math.sin(this.time * 3));
   }
 
-  /**
-   * Nam quốc sơn hà: Lý Thường Kiệt ngâm thơ, vòng đỏ son loang tới tầm thơ (`r` ô), bốn chữ "Nam quốc sơn hà" vàng bay
-   * lên thành cột trên đầu ông rồi tan; quân ta trong vòng hồi máu (đốm xanh); giặc nao núng có vòng xám tím dưới chân (`syncNao`).
-   */
   /** Tướng truyền thuyết `kind` đang làm phép: đặt tư thế kỹ năng. */
   private ttCast(battle: Battle, kind: FighterKind): void {
     const hero = battle.fighters.find((f) => f.kind === kind);
@@ -1648,7 +1644,7 @@ export class BattleView {
   }
 
   /** Gậy thần (Chử Đồng Tử): cột sáng xanh ở người được dựng dậy hay hồi máu, sóng xanh dưới chân ông. */
-  private gayThan(battle: Battle, x: number, z: number, tx: number, tz: number, n: number): void {
+  private gayThan(battle: Battle, x: number, z: number, tx: number, tz: number, ids: number[]): void {
     this.ttCast(battle, 'chuDongTu');
     const s = this.scale;
     this.hu.loe(this.at(x, z, 2 * s), { mau: C.fxXanh, size: 2 * s, life: 0.4 });
@@ -1656,12 +1652,11 @@ export class BattleView {
     this.hu.cot(this.at(tx, tz), { mau: C.fxXanh, r: 0.55 * s, h: 4.5 * s, delay: 0.25, life: 1.1, sang: 0.7 });
     this.hu.hat(this.at(tx, tz), { mau: 0xd8ffd0, n: 18, r: 0.6, h: 2.6 * s, size: 0.4, delay: 0.3, life: 1.4 });
     this.hu.vong(this.at(tx, tz), { mau: C.heal, r: 1.3 * s, delay: 0.25, life: 1.2 });
-    // Người ngã được dựng dậy: mỗi người một cột sáng mảnh.
-    if (n > 0)
-      battle.fighters
-        .filter((f) => f.side === 'ta' && f.state !== 'dead' && f.state !== 'gone' && Math.hypot(f.x - tx, f.z - tz) > 0.2)
-        .slice(0, n)
-        .forEach((f, i) => this.hu.cot(this.at(f.x, f.z), { mau: C.fxXanh, r: 0.3 * s, h: 3 * s, delay: 0.35 + i * 0.06, life: 0.9, sang: 0.6 }));
+    // Người ngã được dựng dậy: mỗi người một cột sáng mảnh, đúng chỗ người ấy.
+    ids.forEach((id, i) => {
+      const f = battle.fighters.find((o) => o.id === id);
+      if (f) this.hu.cot(this.at(f.x, f.z), { mau: C.fxXanh, r: 0.3 * s, h: 3 * s, delay: 0.35 + i * 0.06, life: 0.9, sang: 0.6 });
+    });
   }
 
   /** Quạt tiên (Liễu Hạnh): luồng gió đỏ thắm quét một dải, bụi cuộn, giặc trong dải bị hất lùi. */
@@ -1712,6 +1707,10 @@ export class BattleView {
       .forEach((f, i) => this.hu.bui(this.at(f.x, f.z, 0.25), { mau: C.fxBui, size: 1.1 * s, delay: 0.3 + i * 0.05, life: 0.8 }));
   }
 
+  /**
+   * Nam quốc sơn hà: Lý Thường Kiệt ngâm thơ, vòng đỏ son loang tới tầm thơ (`r` ô), bốn chữ "Nam quốc sơn hà" vàng bay
+   * lên thành cột trên đầu ông rồi tan; quân ta trong vòng hồi máu (đốm xanh); giặc nao núng có vòng xám tím dưới chân (`syncNao`).
+   */
   private namQuoc(battle: Battle, x: number, z: number, r: number): void {
     const { x: ox, z: oz } = this.offset;
     const hero = battle.fighters.find((f) => f.kind === 'lyThuongKiet');
@@ -1965,7 +1964,7 @@ export class BattleView {
       if (e.kind === 'coc' && e.tx !== undefined && e.tz !== undefined) this.cocBachDang(battle, e.tx, e.tz, e.len ?? 6, e.r ?? 2.5, e.seq);
       if (e.kind === 'dan') this.danThan(battle, e.x, e.z, e.r ?? 4);
       if (e.kind === 'chim') this.chimVangAnh(battle, e.x, e.z, e.r ?? 5);
-      if (e.kind === 'gay') this.gayThan(battle, e.x, e.z, e.tx ?? e.x, e.tz ?? e.z, e.n ?? 0);
+      if (e.kind === 'gay') this.gayThan(battle, e.x, e.z, e.tx ?? e.x, e.tz ?? e.z, e.ids ?? []);
       if (e.kind === 'quat' && e.tx !== undefined && e.tz !== undefined) this.quatTien(battle, e.x, e.z, e.tx, e.tz);
       if (e.kind === 'songThan') this.dietNgu(battle, e.x, e.z, e.r ?? 4.5);
       if (e.kind === 'trung') this.tramTrung(battle, e.x, e.z, e.r ?? 6, e.n ?? 0);

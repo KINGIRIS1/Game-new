@@ -46,7 +46,7 @@ import {
   kiemNhuNguyet,
   repeatingCrossbow,
 } from '../src/render/weapons';
-import { giongWeapon, royalAxe, sonStaff } from '../src/render/heroes';
+import { bakeLacLongQuan, bakeVuaHung, giongWeapon, royalAxe, sonStaff } from '../src/render/heroes';
 
 interface Entry {
   ten: string;
@@ -63,6 +63,14 @@ interface Entry {
   xoay?: number;
   /** Cột riêng của mục này thay cho cột của nhóm. */
   cot?: [string, Act][];
+  /** Tâm khung nhìn cao bao nhiêu (đơn vị ô), mặc định 0,7 × `co`; đặt ngang đầu để chụp gần mũ, miện. */
+  nhin?: number;
+}
+
+/** Mỗi lần gọi dựng người kế trong danh sách (để một hàng đặt nhiều người cạnh nhau, mỗi cột một người). */
+function lanLuot(ds: (() => THREE.Group)[]): () => THREE.Group {
+  let i = 0;
+  return () => ds[i++ % ds.length]();
 }
 
 /** Các tư thế chụp, theo cột. */
@@ -490,6 +498,35 @@ export const NHOM: Record<string, Entry[]> = {
     { ten: 'Âu Cơ bọc trăm trứng', tao: () => makeTuongTt('auCo'), co: 1.9, cach: 1.4, cot: CHEM_COT },
     { ten: 'Lạc Long Quân (đủ bộ)', tao: () => makeTuongTt('lacLongQuan', { anh: true }), co: 1.9, cach: 1.4, cot: ANH_COT },
   ],
+  // Miện lá các tướng nam cạnh nhau, chụp gần đầu: Lạc Long Quân (tướng, tượng ở đền), Vua Hùng (tượng ngồi ngai),
+  // An Dương Vương, Sơn Tinh, Cao Lỗ, Ngô Quyền, Lý Thường Kiệt.
+  mien: [
+    {
+      ten: 'Miện lá (trái sang phải): Lạc Long Quân, tượng Lạc Long Quân, Vua Hùng ngồi, An Dương Vương, Sơn Tinh, Cao Lỗ, Ngô Quyền, Lý Thường Kiệt',
+      tao: lanLuot([() => makeTuongTt('lacLongQuan'), bakeLacLongQuan, bakeVuaHung, () => makeAnDuong(), () => makeSonTinh(), () => makeCaoLo(), () => makeNgoQuyen({ onFoot: true }), () => makeLyThuongKiet()]),
+      co: 0.62,
+      cach: 0.95,
+      cao: 520,
+      nhin: 1.55,
+      cot: Array.from({ length: 8 }, (_, i) => [`${i + 1}`, { act: 'stand' }] as [string, Act]),
+    },
+    {
+      ten: 'Lạc Long Quân: đứng, thủ, ra đòn, diệt Ngư Tinh, thắng',
+      tao: () => makeTuongTt('lacLongQuan'),
+      co: 0.95,
+      cach: 1.25,
+      cao: 520,
+      nhin: 1.3,
+      cot: [
+        ['Đứng', { act: 'stand' }],
+        ['Thủ', { act: 'fight' }],
+        ['Ra đòn', { act: 'fight', strike: 0.12 }],
+        ['Kỹ năng 0,35', { act: 'fight', skill: 0.35, time: 0.35 }],
+        ['Kỹ năng 0,72', { act: 'fight', skill: 0.72, time: 0.72 }],
+        ['Thắng', { act: 'win' }],
+      ],
+    },
+  ],
   thanThu: [
     { ten: 'Chim Lạc (dáng lớn)', tao: () => makeThanThu('thuLac', 1), co: 2.0, cach: 2.2 },
     { ten: 'Chim Lạc (dáng thần)', tao: () => makeThanThu('thuLac', 2), co: 2.5, cach: 2.8 },
@@ -567,7 +604,7 @@ export function chup(nhom: string, huong = -0.6): { ten: string; anh: string; co
     });
     const aspect = w / h;
     const cam = new THREE.OrthographicCamera(-half * aspect, half * aspect, half, -half, 0.1, 100);
-    const target = new THREE.Vector3(0, half * 0.7, 0);
+    const target = new THREE.Vector3(0, e.nhin ?? half * 0.7, 0);
     cam.position.set(Math.cos(EL) * Math.sin(AZ), Math.sin(EL), Math.cos(EL) * Math.cos(AZ)).multiplyScalar(40).add(target);
     cam.lookAt(target);
     renderer.render(scene, cam);

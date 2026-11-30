@@ -4,7 +4,9 @@
 // - Phó bản, thử thách, đồn, giữ kinh đô (tướng cố định theo chương): tướng ra trận có bạn liên kết đã về (`'duyen'`).
 // - Đấu thành, giặc chung, trận đảo không có liên kết: máy chủ đánh lại trận, không biết cấp liên kết.
 // Chỉ số liên kết đi chung đường với chỉ số đồ (`HeroSetup.trangBi`, `LoiSetup.do`) nên `battle.ts` đọc như đồ. Chuẩn
-// độ khó mọi màn, thử thách, tầng tính không có liên kết (test không gọi `ganLienKet`), như huân công và nữ tướng.
+// độ khó mọi màn, thử thách, đồn, tầng tính không có liên kết (`testkit.ts`, `loiChuan.ts` không gọi `ganLienKet`),
+// như huân công và nữ tướng. Trận giữ kinh đô thì khác: test lũ, yêu tinh, quân Triệu và người chơi mô phỏng chạy
+// trận qua `updateRaid` (`game.ts`) nên có liên kết như người chơi thật (vd. Phá Ân khi Gióng đã về), thắng thì lên cấp.
 
 import type { HeroKind, HeroSetup } from './battle';
 import { CHI_SO, CHI_SO_TRAN, LIEN_KET, LIEN_KET_IDS, LIEN_KET_SO, type ChiSo, type LienKetId, type LkTuong } from './defs';

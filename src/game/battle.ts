@@ -135,6 +135,7 @@ import { bridgeUp, farSideBank, garrisonPosts } from './benKia';
 import { floodHits } from './terrain';
 import type { ChiSoDo } from './trangBi';
 import type { DaNha, DaTran } from './daNgoaiTran';
+import { boCuc, truotCan } from './daNgoaiMap';
 import type { QuanDaoId } from './bien';
 import { baiById, capNhatNav, chamAt, dayRa, huongTheo, kep, que, taoNav, truot, type Nav, type Toi } from './baiChien';
 
@@ -311,7 +312,7 @@ export interface BattleEvent {
     | 'dan'
     /** Chim vàng anh: đàn chim bay ra từ Cô Tấm ở (x, z), mổ giặc trong vòng `r` ô, giặc chậm `len` giây. */
     | 'chim'
-    /** Gậy thần: Chử Đồng Tử ở (x, z) giơ gậy, người ở (tx, tz) hồi máu; `n` người đứng dậy. */
+    /** Gậy thần: Chử Đồng Tử ở (x, z) giơ gậy, người ở (tx, tz) hồi máu; `n` người đứng dậy (id ở `ids`). */
     | 'gay'
     /** Quạt tiên: Liễu Hạnh ở (x, z) quạt luồng gió dài `len` ô về phía (tx, tz). */
     | 'quat'
@@ -335,6 +336,8 @@ export interface BattleEvent {
   r?: number;
   len?: number;
   n?: number;
+  /** Gậy thần: id những người vừa đứng dậy (để vẽ cột sáng đúng người). */
+  ids?: number[];
 }
 
 /** Thuyền giặc của thủy binh Triệu: chèo từ (x0, z0) vào bờ ở (tx, tz), rời đi sau `delay` giây. */
@@ -1461,6 +1464,8 @@ function pushTo(battle: Battle, f: Fighter, x: number, z: number): void {
 function placeFree(battle: Battle, f: Fighter): void {
   const nav = navOf(battle);
   if (nav) dayRa(nav.bai, bodyRadius(f.kind), f);
+  // Dã ngoại: trượt ra khỏi vật cản của map, giữ trong map.
+  else if (battle.da) truotCan(boCuc(battle.da.map), bodyRadius(f.kind), f);
 }
 
 export function emit(battle: Battle, e: Omit<BattleEvent, 'seq'>): void {
@@ -3399,7 +3404,7 @@ export function useSkill(battle: Battle, skill: SkillId): boolean {
     }
     if (it) it.hp = Math.min(it.maxHp, it.hp + it.maxHp * hoi);
     hero.swing = 0.3;
-    emit(battle, { kind: 'gay', x: hero.x, z: hero.z, tx: it?.x ?? hero.x, tz: it?.z ?? hero.z, n });
+    emit(battle, { kind: 'gay', x: hero.x, z: hero.z, tx: it?.x ?? hero.x, tz: it?.z ?? hero.z, n, ids: [...dung].map((o) => o.id) });
   } else if (skill === 'quatTien') {
     // Quạt tiên: Mẫu Liễu Hạnh phẩy quạt, luồng gió quét một dải về phía giặc gần nhất, giặc mất máu và bị hất lùi.
     const len = (bo4 ? BO_BON.quatTien.len : QUAT_TIEN.len) * g;
@@ -3415,13 +3420,15 @@ export function useSkill(battle: Battle, skill: SkillId): boolean {
         const across = Math.abs((o.x - hero.x) * dz - (o.z - hero.z) * dx);
         if (along < -0.3 || along > len || across > (QUAT_TIEN.rong * g) / 2) continue;
         damageFighter(battle, { kind: 'lieuHanh', dmg }, o);
-        if (!isAlive(o) || o.ship) continue;
+        // Thuyền không hất; boss dã ngoại đứng yên trong vòng đá như khi rồng phun nước.
+        if (!isAlive(o) || o.ship || o.nha?.khu === -1) continue;
         const nx = o.x + dx * QUAT_TIEN.day * g;
         const nz = o.z + dz * QUAT_TIEN.day * g;
         if (navOf(battle)) pushTo(battle, o, clampField(nx, khungW(battle)), clampField(nz, khungD(battle)));
         else {
           o.x = nx;
           o.z = nz;
+          placeFree(battle, o);
         }
       }
       hero.face = Math.atan2(dx, dz);

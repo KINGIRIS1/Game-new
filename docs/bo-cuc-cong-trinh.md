@@ -704,7 +704,7 @@ D D . . . 7 . , , . 7 . . . D D
 
 - `H` đền chính: mười cột son trên chân đá, vách gỗ dải hoa văn, cửa giữa có mặt trống đồng trên trán, hai ô cửa sổ song gỗ, xà son; mái cong hai tầng lợp ngói viền đồng vàng, tầng trên trên gác lửng có hàng ô cửa, chim Lạc đồng hai đầu nóc.
 - `N` thềm: nền đá hai bậc phủ cả `H` và `N`, ba bậc đá lên giữa thềm, hai lan can đá có đầu rồng xanh ở chân.
-- `Q` tượng Lạc Long Quân trên bệ đá hai bậc, bên hồ: mũ đồng vành vàng có hai sừng rồng và chùm lông chim, áo dài xanh biển, giáp vảy rồng xanh lục, hộ tâm mặt trống đồng, áo choàng xanh rêu viền bọt sóng, râu đen, gươm đồng dựng trước vai (`bakeLacLongQuan` ở `heroes.ts`).
+- `Q` tượng Lạc Long Quân trên bệ đá hai bậc, bên hồ: miện lá vàng bảy lá lòng ngọc biển, hai sừng rồng vàng, ngọc rồng trên chóp (`mienLlq`, như tướng Lạc Long Quân), áo dài xanh biển, giáp vảy rồng xanh lục, hộ tâm mặt trống đồng, áo choàng xanh rêu viền bọt sóng, râu đen, gươm đồng dựng trước vai (`bakeLacLongQuan` ở `heroes.ts`).
 - `A` tượng Âu Cơ trên bệ đá hai bậc, bên núi: áo hồng phấn, váy dài trắng ngà, áo choàng lông chim trắng, tóc dài búi cài trâm, mũ lông chim hai tầng trắng hồng vành vàng, hai tay chắp trước ngực (`bakeAuCo`). Hai tượng hơi chếch vào lối giữa.
 - `L` lư hương đồng ba chân trên trụ đá trước thềm.
 - `O` bọc trăm trứng: bệ đá tròn, chậu đá hoa sen hai vòng cánh, trứng trắng ngà chất bốn tầng thành ụ.

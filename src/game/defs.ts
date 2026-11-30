@@ -3243,7 +3243,7 @@ export const LOI_THU = {
  * chương thì thắng tầng mốc. Mỗi tầng một đội khác nhau nên số không tăng đều: tìm bằng mô phỏng, tầng thường thứ i của
  * chương bằng (62 + 3,7 × i)% ngưỡng thua của người có đồ vừa (66% ở tầng đầu, 95% ở tầng thứ chín), tầng mốc là trung
  * bình nhân của ngưỡng thua đồ vừa và đồ tốt. Ngưỡng tính theo luật của chính kiểu tầng (`LOI_KIEU`); tầng mốc 20–50
- * còn trên ngưỡng của đồ vừa có liên kết cấp 3 (tầng 10 không được: xem docs). Tìm lại bằng
+ * còn trên ngưỡng của đồ vừa có liên kết cấp 3 (tầng 10 thì không: chủ dự án chọn giữ 1,54, xem docs). Tìm lại bằng
  * `node scripts/tim-loi-he.mjs` (chuẩn ở `loiChuan.ts`). Bậc khó nhân thêm `1 + LOI_DAI.bacHe × bậc` (`heBac`).
  */
 export const LOI_HE: number[] = [
