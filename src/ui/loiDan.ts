@@ -79,13 +79,17 @@ interface Bong {
   h: number;
 }
 
-/** Cuộc trò chuyện đang dò: dân đang thấy, trọng số bốc người nói (bốc rồi thì 0), người nói đã chọn, người đáp còn phải xét. */
+/**
+ * Cuộc trò chuyện đang dò: dân đang thấy, trọng số bốc người nói (bốc rồi thì 0), người nói đã chọn, người đáp còn
+ * phải xét, người đáp đã chốt (`undefined`: còn dò, `null`: không ai đáp).
+ */
 interface Dang {
   all: Diem[];
   w: number[];
   boc: number;
   a: Diem | null;
   thu: Diem[];
+  ban?: Diem | null;
 }
 
 interface Diem {
@@ -148,7 +152,6 @@ export class LoiDan {
     this.imLang = im || !vung || !this.bat;
     if (this.imLang || !vung) {
       this.tat();
-      this.dang = null;
       this.cho = Math.max(this.cho, 3);
       return;
     }
@@ -207,8 +210,9 @@ export class LoiDan {
     this.cho = 0;
   }
 
-  /** Xóa mọi bong bóng đang hiện, chờ cuộc sau. */
+  /** Xóa mọi bong bóng đang hiện, bỏ lượt dò dở, chờ cuộc sau. */
   private tat(): void {
+    this.dang = null;
     if (!this.bongs.length) return;
     for (const b of this.bongs) b.el?.remove();
     this.bongs = [];
@@ -256,7 +260,8 @@ export class LoiDan {
   /**
    * Hết giờ chờ: dò người nói (bốc theo trọng số, nghiêng về người gần giữa phần màn hình còn thấy) rồi người đáp. Mỗi
    * khung chỉ bắn một tia xét người bị che (`danKhuat` tốn chừng nửa mili giây ở kinh đô lớn) cho khỏi giật; cuộc trò
-   * chuyện chậm vài khung, không ai thấy. Người bị che thì bốc lại, tối đa vài lần.
+   * chuyện chậm vài khung, không ai thấy. Người bị che thì bốc lại, tối đa vài lần. Dò người đáp xong thì khung chốt
+   * xét lại người nói (người đi gánh có thể vừa khuất sau mái nhà), rồi mới nói.
    */
   private buocDo(state: GameState, nguon: DanNguon, vung: Vung): void {
     if (!this.dang) {
@@ -289,21 +294,34 @@ export class LoiDan {
       g.w[i] = 0;
       const a = g.all[i];
       if (nguon.danKhuat(a.d.ref)) return;
-      g.a = a;
       g.thu = this.banThu(a, g.all);
-      if (g.thu.length) return;
-    } else {
-      const x = g.thu.shift()!;
-      if (nguon.danKhuat(x.d.ref)) {
-        if (g.thu.length) return;
-      } else {
-        this.dang = null;
-        if (!this.noi(state, nguon, g.a, x)) this.cho = 3;
+      // Không ai để xét đáp: người nói vừa xét xong, nói luôn.
+      if (!g.thu.length) {
+        this.noiDo(state, nguon, a, null);
         return;
       }
+      g.a = a;
+      g.ban = undefined;
+      return;
     }
+    if (g.ban === undefined) {
+      const x = g.thu.shift()!;
+      if (!nguon.danKhuat(x.d.ref)) g.ban = x;
+      else if (!g.thu.length) g.ban = null;
+      return;
+    }
+    // Khung chốt: người nói khuất rồi thì bỏ, bốc người khác.
+    if (nguon.danKhuat(g.a.d.ref)) {
+      g.a = null;
+      return;
+    }
+    this.noiDo(state, nguon, g.a, g.ban);
+  }
+
+  /** Hết lượt dò: nói; không có câu nào hợp thì chờ ít lâu. */
+  private noiDo(state: GameState, nguon: DanNguon, a: Diem, ban: Diem | null): void {
     this.dang = null;
-    if (!this.noi(state, nguon, g.a!, null)) this.cho = 3;
+    if (!this.noi(state, nguon, a, ban)) this.cho = 3;
   }
 
   private chon(state: GameState, nguon: DanNguon, a: Diem, ban: Diem | null): LoiChon | null {
@@ -317,7 +335,6 @@ export class LoiDan {
     const loi = this.chon(state, nguon, a, ban);
     if (!loi) return false;
     this.tat();
-    this.dang = null;
     this.gan.push(loi.id);
     if (this.gan.length > LOI_DAN.gan) this.gan.shift();
     this.lich(a.d.ref, loi, ban?.d.ref, false);

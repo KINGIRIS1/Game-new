@@ -4730,13 +4730,28 @@ Chủ dự án muốn dân trong kinh đô (nông dân, thợ rèn…) có lời
 
 - Hoàn cảnh đang có (`hoanCanh`): buổi theo đồng hồ chơi (chỉ khi cài đặt Ngày đêm bật), Tết đang mở, giặc đang báo trước (theo loại giặc; lũ và yêu tinh riêng), thiếu gạo, vừa đánh xong (2 phút đồng hồ chơi, giao diện nhớ, không lưu), chương đang chơi.
 - Hoàn cảnh gấp (giặc, lũ, yêu tinh, đói) có thì 70% lời nói về nó, 30% lời theo nghề (không xen lời hoàn cảnh thường, lời chương). Không có hoàn cảnh gấp thì hoàn cảnh thường (buổi, Tết, vừa đánh xong) 40%; phần còn lại thì lời chương 20% (tức 12% tất cả), lời theo nghề 48%. Nhóm được chọn hết câu hợp thì lấy nhóm khác.
-- Vừa đánh xong (`xemTran`): mỗi khung xét chính đối tượng state, số đợt, số đợt giữ được và đã thấy trận đang đánh chưa. Chỉ báo vừa thắng (số đợt giữ được tăng) hay vừa thua khi cùng state, đã thấy trận đang đánh rồi số đợt tăng. Tải bản lưu, nhập mã, chơi lại (state mới) hay trận lúc vắng thì không tính.
+- Vừa đánh xong (`xemTran`): mỗi khung xét chính đối tượng state, số đợt, số đợt giữ được và đồng hồ chơi lúc thấy trận đang đánh lần cuối. Chỉ báo vừa thắng (số đợt giữ được tăng) hay vừa thua khi đủ ba điều:
+  - cùng state;
+  - đã thấy trận đang đánh;
+  - số đợt tăng mà đồng hồ chơi mới trôi không quá 2 giây (`LOI_DAN.tranKe`) kể từ lần cuối thấy trận.
+- Không tính các trường hợp:
+  - tải bản lưu, nhập mã, chơi lại (state mới);
+  - trận lúc vắng;
+  - quay lại sau khi ẩn thẻ trình duyệt (đồng hồ nhảy). Ẩn quá 5 giây thì `applyOffline` chạy, trận đứng lại; ẩn dưới 5 giây thì trận có thể xong trong lúc đuổi kịp.
 - Có người đáp thì 65% là đối đáp. Lời theo nghề thì người đáp phải cùng nghề (trừ mục ghi `ban`); lời hoàn cảnh thì ai đáp cũng được. Không nói lại 16 câu vừa nói.
 
 ### Bong bóng (`src/ui/loiDan.ts`, `World.danThay`, `danDiem`, `danKhuat`)
 
 - Chọn người nói trong số dân đang thấy (người đứng ở công trình, thợ trên giàn giáo, người đi gánh), nghiêng về người gần giữa màn hình; người bị công trình che mất thân (mái Điện, mái nhà trước) thì không nói, kẻo bong bóng chỉ vào mái nhà.
-- Xét bị che (`danKhuat`): một tia từ camera dừng ở ngực người ấy. Tia bỏ qua mảnh đang ẩn, người dân, viền mực, và công trình mà khối cầu bao (nhớ 2 giây, `cauBao`) không cắt đoạn tia. Ở kinh đô Điện 10, máy cloud đo được chừng 0,5 ms mỗi tia (bản đầu 1,1 ms), nhìn gần đền lớn tới 0,9 ms. Vì vậy mỗi khung chỉ bắn một tia: dò người nói rồi người đáp, mỗi khung xét một người (`buocDo`, tối đa 4 lần bốc người nói, 4 người đáp), cuộc trò chuyện chỉ chậm vài khung. Chạm người dân thì xét luôn trong một lần.
+- Xét bị che (`danKhuat`): một tia từ camera dừng ở ngực người ấy. Tia bỏ qua:
+  - mảnh đang ẩn, người dân, viền mực;
+  - công trình mà khối cầu bao (`cauBao`) không cắt đoạn tia.
+- Khối cầu bao nhớ nửa giây, vừa một lượt dò, để phần đang chuyển động, đang lớn (thuyền chèo quanh bến, Rùa Vàng, giàn giáo) không ra ngoài khối cầu đã nhớ. InstancedMesh, BatchedMesh tính mọi bản.
+- Số đo ở kinh đô Điện 10 trên máy cloud:
+  - chừng 0,5 ms mỗi tia (bản đầu 1,1 ms), nhìn gần đền lớn tới 0,9 ms;
+  - tính lại khối cầu bao cả kinh đô 0,04 ms (lần đầu 1,1 ms).
+- Vì vậy mỗi khung chỉ bắn một tia (`buocDo`): bốc người nói (tối đa 4 lần), rồi mỗi khung xét một người đáp (tối đa 4 người). Khung chốt xét lại người nói (người đi gánh có thể vừa khuất sau mái nhà) rồi mới nói. Cuộc trò chuyện chỉ chậm vài khung.
+- Chạm người dân thì xét luôn trong một lần.
 - Người đáp: người khác cùng công trình (cùng nghề trước), không thì người gần nhất trong 110 điểm ảnh.
 - Câu đầu hiện 2,6–5 giây theo độ dài; câu đáp hiện trước lúc câu đầu tắt 0,2 giây, câu đầu còn thêm 1 giây. Hai bóng chồng nhau thì bóng sau dịch ngang (đuôi vẫn chỉ tới người nói) hay xếp lên trên; hết chỗ thì bóng trước tắt luôn.
 - Giấy kem viền đồng, chữ mực nâu, đuôi nhọn chỉ xuống người nói, hiện, tắt mờ dần.

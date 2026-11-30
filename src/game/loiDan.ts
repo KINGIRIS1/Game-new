@@ -22,6 +22,11 @@ export const LOI_DAN = {
   doi: 0.65,
   /** Không nói lại các câu vừa nói gần đây. */
   gan: 16,
+  /**
+   * Trận xong mà đồng hồ chơi đã trôi quá chừng này mili giây kể từ lần cuối thấy trận đang đánh (vòng lặp đuổi kịp
+   * sau khi ẩn thẻ trình duyệt) thì không tính là vừa đánh xong. Khung thường cách nhau vài chục mili giây.
+   */
+  tranKe: 2000,
 } as const;
 
 export interface HoanOpts {
@@ -53,12 +58,15 @@ export function hoanCanh(s: GameState, o: HoanOpts): HoanCanh[] {
   return out;
 }
 
-/** Mốc để biết vừa đánh xong: nhớ chính đối tượng state, số đợt, số đợt giữ được, đã thấy trận đang đánh chưa. */
+/**
+ * Mốc để biết vừa đánh xong: nhớ chính đối tượng state, số đợt, số đợt giữ được, và đồng hồ chơi lúc thấy trận đang
+ * đánh lần cuối (`null`: chưa thấy trong đợt này).
+ */
 export interface MocTran {
   s: GameState;
   wave: number;
   giu: number;
-  danh: boolean;
+  thay: number | null;
 }
 
 /** Số đợt giặc, lũ, yêu tinh đã giữ được. */
@@ -69,18 +77,19 @@ const giuDuoc = (s: GameState): number => {
 
 /**
  * Xét mỗi khung xem vừa đánh xong một đợt chưa: cùng một state (tải bản lưu, chơi lại là state mới), đã thấy trận
- * đang đánh, rồi số đợt tăng. Thắng nếu số đợt giữ được tăng theo. Số đợt tăng mà không thấy trận (vừa tải bản lưu,
- * trận lúc vắng) thì chỉ ghi mốc mới.
+ * đang đánh, rồi số đợt tăng mà đồng hồ chơi mới trôi không quá `LOI_DAN.tranKe` kể từ lúc ấy. Thắng nếu số đợt giữ
+ * được tăng theo. Số đợt tăng mà không thấy trận (vừa tải bản lưu, trận lúc vắng) hay đồng hồ đã nhảy (quay lại sau
+ * khi ẩn thẻ) thì chỉ ghi mốc mới.
  */
 export function xemTran(truoc: MocTran | null, s: GameState): { moc: MocTran; kq: 'thang' | 'thua' | null } {
   const r = s.raid;
-  const danh = r.phase === 'battle';
+  const thay = r.phase === 'battle' ? s.clock : null;
   if (truoc && truoc.s === s && r.wave === truoc.wave) {
-    return { moc: danh && !truoc.danh ? { ...truoc, danh } : truoc, kq: null };
+    return { moc: thay === null ? truoc : { ...truoc, thay }, kq: null };
   }
   const giu = giuDuoc(s);
-  const xong = truoc !== null && truoc.s === s && truoc.danh && r.wave > truoc.wave;
-  return { moc: { s, wave: r.wave, giu, danh }, kq: xong ? (giu > truoc.giu ? 'thang' : 'thua') : null };
+  const xong = truoc !== null && truoc.s === s && truoc.thay !== null && r.wave > truoc.wave && s.clock - truoc.thay <= LOI_DAN.tranKe;
+  return { moc: { s, wave: r.wave, giu, thay }, kq: xong ? (giu > truoc.giu ? 'thang' : 'thua') : null };
 }
 
 export interface LoiChon {
