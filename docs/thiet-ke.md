@@ -4660,13 +4660,37 @@ Tầng thứ i trong 10 tầng của mỗi chương:
 - **Đánh ở đâu**: như tướng dã ngoại, đánh ở dã ngoại và Lôi đài; ở phó bản chỉ góp vào liên kết (đã thu nạp là đủ); không ra Đấu thành.
 - **Bản lưu**: `GameState.truyenThuyet` tùy chọn riêng (`ve`: tướng đã về), có `isTruyenThuyetState`. Không để trong `loiDai` (sai dạng thì cả phần bị bỏ, mất tướng), không suy từ tầng đã qua (tầng làm mới mỗi tuần).
 - **Thử tài**: đội ta lấy n người đầu của đội lưu làm gợi ý, người chơi đổi ở bước xếp đội. Chuẩn: người mạnh nhất (tầng 49: hai người mạnh nhất) của đội chuẩn chương ấy mặc đồ vừa thắng ở mức (62 + 3,7 × 9)% ngưỡng thua. Đánh lại trong tuần chỉ có thưởng thường.
-- **Mỗi tướng làm đủ như tướng dã ngoại** (danh sách việc theo PR Lý Thường Kiệt): chỉ số, kỹ năng, `SKILLS`, bộ đồ bốn món rơi ở Lôi đài khi tướng đã về (`BO_TT`, `BO_HAI`, `BO_BON`); `HeroKind`, `HERO_KINDS`, `statsOf`, `heroSkills`, `allSkillsOf`, nhánh `useSkill`; `HERO_STATS` ở `trangBi.ts`; `tuongGoc`; `TAM_KY`; `CHIEU_TUONG`; đoạn truyện; dáng có xương ở `heroes.ts` (Lạc Long Quân, Âu Cơ dựng từ `drawLacLongQuan`, `drawAuCo` của tượng Đền Rồng Tiên; Liễu Hạnh, Cô Tấm đội búp lá như các nữ tướng), kỹ năng ở `battleView.ts`, nặn sẵn, hình tướng, ảnh món, ảnh kỹ năng; `kiemMon` nhận bộ mới nên đóng gói lại `luat.js`.
+- **Mỗi tướng làm đủ như tướng dã ngoại** (danh sách việc theo PR Lý Thường Kiệt): chỉ số, kỹ năng, `SKILLS`, bộ đồ bốn món rơi ở Lôi đài khi tướng đã về (`BO_TT`, `BO_HAI`, `BO_BON`); `HeroKind`, `HERO_KINDS`, `statsOf`, `heroSkills`, `allSkillsOf`, nhánh `useSkill`; `HERO_STATS` ở `trangBi.ts`; `tuongGoc`; `TAM_KY`; `CHIEU_TUONG`; đoạn truyện; dáng có xương ở `heroes.ts` (Lạc Long Quân, Âu Cơ dựng từ `drawLacLongQuan`, `drawAuCo` của tượng Đền Rồng Tiên; Liễu Hạnh, Cô Tấm đội búp lá như các nữ tướng), kỹ năng ở `battleView.ts`, nặn sẵn, hình tướng, ảnh món, ảnh kỹ năng; `kiemMon` nhận bộ mới nên đóng gói lại `luat.js`. Đầu: Mẫu Liễu Hạnh đội khăn chầu, Cô Tấm vấn khăn mỏ quạ (không đội búp lá như nữ tướng).
 - **Đứng ở Đền Rồng Tiên (chủ dự án chọn)**: cả sáu tướng truyền thuyết đứng ở Đền Rồng Tiên, không đứng ở sân Điện; sân Điện giữ nguyên 18 chỗ.
   - Hai hàng ba người hai bên lối giữa, trên sân lát đá từ bệ tượng tới bọc trăm trứng. Bên hồ (trái, phía tượng Lạc Long Quân): Lạc Long Quân đứng gần tượng mình nhất, rồi Chử Đồng Tử, Thạch Sanh. Bên núi (phải, phía tượng Âu Cơ): Âu Cơ đứng gần tượng mình nhất, rồi Mẫu Liễu Hạnh, Cô Tấm.
   - Hai tượng giữ nguyên (đền vẫn thờ); Lạc Long Quân, Âu Cơ về thì đứng trước bệ tượng của mình.
   - Thêm ô con `t` vào `DEN_RONG_TIEN_LOT`, né chỗ thầy cúng bên lư hương và người dâng lễ bên bọc trứng; ô con chính xác chọn khi chụp thử ở PR 4 rồi sửa bản vẽ ở `docs/bo-cuc-cong-trinh.md`. `denSlot` ở `denRongTien.ts` như `courtSlot`; World `denSpot` như `courtSpot`, xoay theo hướng đền, đưa vào `syncCourt`. Tướng đứng không cưỡi thú.
   - Chưa dựng đền (đền mở ở chương 5, Điện 10) hay đền đang cất trong kho thì tướng truyền thuyết không đứng ở kinh đô; vẫn có ở bảng tướng, Lôi đài (đứng chầu trên thềm khi không lên đài), dã ngoại. Đền hư thì tướng vẫn đứng.
   - Cảnh chụp `den-rong-tien-tuong` (đủ sáu tướng, nhìn như trong game và nhìn gần, cả khi đền xoay).
+
+**Đã làm (PR 4–8: sáu tướng truyền thuyết, làm chung một lượt)**
+- Luật:
+  - `TuongTtId`, `TUONG_TT_IDS`, `TT_TANG` (`defs.ts`); tầng thứ 9 mỗi chương là Thử tài (`LOI_KIEU.thuTai`), mỗi bên số người bằng số tướng thử; thắng lần đầu thì tướng về (`GameState.truyenThuyet`, `ttVe` ở `tuongTt.ts`), có đoạn truyện kể một lần.
+  - Chỉ số trên bãi (máu, sức đánh, tầm, tốc chạy, nhịp đánh): Thạch Sanh 640, 22, 1,2, 1,9, 1,0; Cô Tấm 540, 16, 3,5, 2,0, 0,9; Chử Đồng Tử 580, 16, 1,2, 1,8, 1,05; Mẫu Liễu Hạnh 560, 18, 4, 1,8, 1,05; Lạc Long Quân 700, 23, 1,6, 1,9, 1,0; Âu Cơ 540, 15, 4, 1,8, 1,1.
+  - Kỹ năng dã ngoại (hồi giây; bộ 4 món):
+    - Đàn thần 16 giây: giặc trong 4 ô choáng 2 giây (bộ 4 món: 3 giây).
+    - Chim vàng anh 14 giây: giặc trong 5 ô mất 70 máu, chậm 3 giây (100, 4 giây).
+    - Gậy thần 20 giây: người ít máu nhất hồi 40% máu, tướng, thần thú đã ngã đứng dậy với 30% máu (55%, 45%).
+    - Quạt tiên 14 giây: dải dài 6, rộng 3 ô, 100 máu, lùi 2 ô (dài 8, 130 máu).
+    - Diệt Ngư Tinh 15 giây: vòng 4,5 ô, 110 máu, chậm 3 giây, thuyền mất gấp đôi (5,5 ô, 140 máu).
+    - Bọc trăm trứng 24 giây: quân ta trong 6 ô hồi 25% máu, gọi đủ 4 nghĩa binh (32%, 6 nghĩa binh).
+  - Chiêu Lôi đài (`CHIEU`, hệ số sức đánh `he`, chờ lượt `cho`): Đàn thần (cả ba ×0,4, chậm 2 lượt), Búa thần (×2,1, gấp đôi vào địch đang choáng hay chậm); Chim vàng anh (×1,4, mất máu dần 2 lượt), Quả thị (hồi 30%, xóa hiệu ứng xấu người ít máu nhất); Gậy thần (dựng dậy với 30% máu, không ai ngã thì hồi), Nón thần (khiên cả đội 2 lượt); Quạt tiên (cả ba ×0,9, đẩy lùi thanh hành động 25%), Giáng phúc (tăng sức đánh cả đội 2 lượt, hồi chút máu); Sóng thần (cả ba ×1,1, chậm 1 lượt), Khí rồng (tăng sức đánh cả đội 2 lượt); Trăm trứng (hồi cả đội 20%), Mẫu nghi (xóa hiệu ứng xấu, khiên một người 50%, 2 lượt).
+  - Bộ đồ (`BO_TT`; rơi ở Lôi đài khi tướng đã về; máy chủ nhận từ chương của tầng thử, `BO_TT_CHUONG`): hai món +10% sức đánh (Thạch Sanh), +8% tốc đánh (Cô Tấm), +8% hồi kỹ năng (Chử Đồng Tử), +10% uy lực (Liễu Hạnh), +8% giáp (Lạc Long Quân), +10% máu (Âu Cơ); bốn món như dòng ngoặc ở trên. Tên món: Búa thần, Áo da chằn tinh, Cung tên vàng, Đàn thần; Cành xoan đào, Áo tứ thân, Giỏ bống, Quả thị; Gậy thần, Áo lụa Tự Nhiên, Nón thần, Ngọc Nhất Dạ; Quạt tiên, Áo đỏ Thượng Thiên, Khăn chầu, Chén ngọc; Kiếm Long Quân, Giáp vảy rồng, Áo choàng sóng biển, Ngọc Long Cung; Lông chim tiên, Yếm hoa tiên, Áo choàng lông chim, Bọc trăm trứng.
+  - Hệ số tầng Thử tài (`LOI_HE`): tầng 9 0,98; 19 1,34; 29 2,14; 39 1,90; 49 1,53.
+- Hình (`render/heroes.ts`, `makeTuongTt`, `laTuongTtHinh`):
+  - Thạch Sanh: áo da chằn tinh, khăn đỏ có vành, cung vàng sau lưng, búa vác vai khi đứng; đàn thần chỉ hiện lúc dùng kỹ năng.
+  - Cô Tấm: áo tứ thân, yếm đỏ, khăn mỏ quạ, giỏ bống sau lưng, chim vàng anh trên vai, cầm cành xoan đào; đánh thường là chim bay ra.
+  - Chử Đồng Tử: áo lụa xanh, nón lá, chống gậy thần.
+  - Mẫu Liễu Hạnh: áo đỏ Thượng Thiên, khăn chầu đỏ viền vàng, quạt tiên.
+  - Lạc Long Quân, Âu Cơ: dựng từ `drawLacLongQuan`, `drawAuCo` của tượng (nhận `ThayDo`; tượng ở đền y như cũ, dấu ảnh công trình không đổi); Âu Cơ ra trận thêm yếm hoa tiên và cầm lông chim tiên.
+  - Hiệu ứng kỹ năng ở `battleView.ts` ghép từ `hieuUng.ts`; 24 món ở `doTuong.ts`; ảnh 12 chiêu vẽ bằng Meshy ở `public/anh-ky-nang/`.
+- Đền Rồng Tiên: ô con `t` trong `DEN_RONG_TIEN_LOT`, `denSlot`, cỡ người ở sân đền `DEN_TUONG_CO` 0,6 (`denRongTien.ts`); World `denSpot` trong `syncCourt`.
+- Cảnh chụp: `den-rong-tien-tuong`, `loi-dai-thu-tai`, `loi-dai-thu-tai-tran`, `loi-dai-tt`; nhóm `node scripts/chup-nhan-vat.mjs tuongTt`. Test: `tuongTt.test.ts`.
 
 **Đợt 2: anh hùng đời sau** (chỉ phác, làm kế hoạch riêng khi xong đợt 1): đi cùng dã ngoại map 11–15 như map 6–10 (mỗi map quái, trùm, một tướng về khi hạ trùm lần đầu; `DA_MAP_CUOI` dời ra map 15). Ứng viên: Trần Hưng Đạo (Bạch Đằng 1288, trùm Ô Mã Nhi), Yết Kiêu, Lê Lợi (Chi Lăng, trùm Liễu Thăng), Nguyễn Trãi, Quang Trung (Ngọc Hồi, trùm Tôn Sĩ Nghị), Bùi Thị Xuân. Liên kết dự kiến: Bạch Đằng giang (Ngô Quyền, Trần Hưng Đạo), Bình Ngô (Lê Lợi, Nguyễn Trãi), Tây Sơn (Quang Trung, Bùi Thị Xuân).
 
