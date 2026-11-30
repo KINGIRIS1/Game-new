@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { LOI_LUC, LOI_NGHE, NHOM_DAN, type HoanCanh, type LoiMuc } from '../text/loiDan';
 import { createInitialState, type GameState } from './game';
-import { HOAN_CHUONG, HOAN_GAP, HOAN_THUONG, chonLoi, hoanCanh, thoiGianNoi } from './loiDan';
+import { HOAN_CHUONG, HOAN_GAP, HOAN_THUONG, chonLoi, hoanCanh, thoiGianNoi, xemTran } from './loiDan';
 import { gioBuoi } from './ngayDem';
 
 /** Số giả ngẫu nhiên lặp lại được (mulberry32). */
@@ -147,18 +147,58 @@ describe('Lời dân: chọn câu', () => {
     expect(gac).toBeGreaterThan(50);
   });
 
-  it('không lấy lời của hoàn cảnh đang không có; hoàn cảnh gấp chiếm phần lớn', () => {
+  it('không lấy lời của hoàn cảnh đang không có; hoàn cảnh gấp chiếm phần lớn, còn lại là lời theo nghề', () => {
     const s = moi();
     const r = rng(4);
     let giac = 0;
     for (let i = 0; i < 500; i++) {
-      const l = chonLoi('thoRen', 'loRen', ['giacAn', 'c1'], s, { ban: 'thoRen', rand: r })!;
+      const l = chonLoi('thoRen', 'loRen', ['giacAn', 'dem', 'c1'], s, { ban: 'thoRen', rand: r })!;
       const kho = l.id.split(':')[0];
-      expect(['thoRen', 'giacAn', 'c1']).toContain(kho);
+      // Có hoàn cảnh gấp thì không xen lời đêm hay lời chương.
+      expect(['thoRen', 'giacAn']).toContain(kho);
       if (kho === 'giacAn') giac++;
     }
     expect(giac / 500).toBeGreaterThan(0.6);
     expect(giac / 500).toBeLessThan(0.8);
+  });
+
+  it('không có hoàn cảnh gấp: lời hoàn cảnh thường, chương, nghề theo đúng phần', () => {
+    const s = moi();
+    const r = rng(9);
+    const dem = { dem: 0, c1: 0, thoRen: 0 } as Record<string, number>;
+    const n = 4000;
+    for (let i = 0; i < n; i++) dem[chonLoi('thoRen', 'loRen', ['dem', 'c1'], s, { ban: 'thoRen', rand: r })!.id.split(':')[0]]++;
+    // Đêm 40%; phần còn lại 60% thì chương 20% (12%), nghề 48%.
+    expect(dem.dem / n).toBeGreaterThan(0.36);
+    expect(dem.dem / n).toBeLessThan(0.44);
+    expect(dem.c1 / n).toBeGreaterThan(0.09);
+    expect(dem.c1 / n).toBeLessThan(0.15);
+    expect(dem.thoRen / n).toBeGreaterThan(0.44);
+    expect(dem.thoRen / n).toBeLessThan(0.52);
+  });
+
+  it('câu nói về thuyền giặc chỉ khi đúng giặc đi thuyền đang tới', () => {
+    const s = moi();
+    s.story.seen.push('noThan', 'meLinh');
+    s.raid.phase = 'warning';
+    const r = rng(10);
+    const cua = (foe: GameState['raid']['foe'], h: HoanCanh) => {
+      s.raid.foe = foe;
+      const ids = new Set<string>();
+      for (let i = 0; i < 600; i++) {
+        const l = chonLoi('linhGac', 'choiCanh', [h], s, { ban: 'linhGac', rand: r })!;
+        if (l.id.startsWith(`${h}:`)) ids.add(l.id);
+      }
+      return [...ids].map((id) => LOI_LUC[h][+id.split(':')[1]]);
+    };
+    const thuyen = (ms: LoiMuc[]) => ms.filter((m) => m.foe).map((m) => m.foe);
+    expect(thuyen(cua('trieu', 'giacTrieu'))).toEqual([]);
+    expect(thuyen(cua('thuyBinh', 'giacTrieu'))).toEqual([['thuyBinh']]);
+    expect(thuyen(cua('han', 'giacHan'))).toEqual([]);
+    expect(thuyen(cua('thuyHan', 'giacHan'))).toEqual([['thuyHan']]);
+    // Mục ghi `foe` nào cũng là loại giặc khớp hoàn cảnh của nó.
+    for (const m of LOI_LUC.giacTrieu) for (const f of m.foe ?? []) expect(['trieu', 'thuyBinh']).toContain(f);
+    for (const m of LOI_LUC.giacHan) for (const f of m.foe ?? []) expect(['han', 'thuyHan']).toContain(f);
   });
 
   it('lời hoàn cảnh ghi `nghe` thì chỉ nhóm ấy nói', () => {
@@ -198,5 +238,59 @@ describe('Lời dân: chọn câu', () => {
     const gan = all.slice(0, -1);
     for (let i = 0; i < 50; i++) expect(chonLoi('thoDa', 'baiDa', [], s, { ban: 'thoDa', gan, rand: r })!.id).toBe(all[all.length - 1]);
     expect(chonLoi('thoDa', 'baiDa', [], s, { ban: 'thoDa', gan: all, rand: r })).not.toBeNull();
+  });
+});
+
+describe('Lời dân: vừa đánh xong', () => {
+  it('trận đang đánh rồi số đợt tăng: giữ được thì thắng, không thì thua', () => {
+    const s = moi();
+    let { moc, kq } = xemTran(null, s);
+    expect(kq).toBeNull();
+    s.raid.phase = 'warning';
+    ({ moc, kq } = xemTran(moc, s));
+    s.raid.phase = 'battle';
+    ({ moc, kq } = xemTran(moc, s));
+    ({ moc, kq } = xemTran(moc, s));
+    expect(kq).toBeNull();
+    // Xong trận: giữ được.
+    s.raid.phase = 'idle';
+    s.raid.wave += 1;
+    s.raid.won += 1;
+    ({ moc, kq } = xemTran(moc, s));
+    expect(kq).toBe('thang');
+    // Khung sau không báo lại.
+    ({ moc, kq } = xemTran(moc, s));
+    expect(kq).toBeNull();
+    // Trận sau thua.
+    s.raid.phase = 'battle';
+    ({ moc, kq } = xemTran(moc, s));
+    s.raid.phase = 'idle';
+    s.raid.wave += 1;
+    ({ kq } = xemTran(moc, s));
+    expect(kq).toBe('thua');
+  });
+
+  it('tải bản lưu có số đợt cao hơn (state mới) thì không báo', () => {
+    const s = moi();
+    let { moc } = xemTran(null, s);
+    s.raid.phase = 'battle';
+    ({ moc } = xemTran(moc, s));
+    const tai = moi();
+    tai.raid.wave = 7;
+    tai.raid.won = 5;
+    const sau = xemTran(moc, tai);
+    expect(sau.kq).toBeNull();
+    expect(xemTran(sau.moc, tai).kq).toBeNull();
+  });
+
+  it('số đợt tăng mà không thấy trận đang đánh (trận lúc vắng) thì không báo', () => {
+    const s = moi();
+    let { moc } = xemTran(null, s);
+    s.raid.wave += 1;
+    s.raid.won += 1;
+    const r = xemTran(moc, s);
+    expect(r.kq).toBeNull();
+    moc = r.moc;
+    expect(xemTran(moc, s).kq).toBeNull();
   });
 });

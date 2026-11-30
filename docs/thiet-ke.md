@@ -4722,21 +4722,25 @@ Chủ dự án muốn dân trong kinh đô (nông dân, thợ rèn…) có lời
 ### Lời (`src/text/loiDan.ts`)
 
 - Mười hai nhóm người nói: nông dân, thương nhân bến, thợ đá, thợ rèn, người giữ kho, phụ nữ, Lạc hầu, lính gác, thợ mộc (cả thợ xẻ), ngư dân, nhà thuốc (lang y, người hái thuốc), thợ xây (thợ trên giàn giáo, nhà thợ hồ). Mỗi nhóm 7–14 mục; mười bảy hoàn cảnh, mỗi hoàn cảnh 4–8 mục; tổng chừng 190 câu.
-- Mỗi mục là câu lẻ hay đối đáp hai câu. Mục có thể ghi chỗ đứng (`o`: phụ nữ ở bếp nói chuyện nồi bánh, nông dân ở chuồng lợn nói chuyện lợn), nhóm nói (`nghe`: chỉ thợ rèn nói "khuya rồi mà lò vẫn đỏ lửa"), nhóm đáp (`ban`: Lạc hầu nói, lính gác đáp), và đoạn truyện (`sau`, `truoc`): dân không kể trước truyện, chưa xem đoạn Gióng vươn vai thì chỉ đồn có cậu bé lên ba chưa biết nói.
+- Mỗi mục là câu lẻ hay đối đáp hai câu. Mục có thể ghi chỗ đứng (`o`: phụ nữ ở bếp nói chuyện nồi bánh, nông dân ở chuồng lợn nói chuyện lợn), nhóm nói (`nghe`: chỉ thợ rèn nói "khuya rồi mà lò vẫn đỏ lửa"), nhóm đáp (`ban`: Lạc hầu nói, lính gác đáp), đoạn truyện (`sau`, `truoc`): dân không kể trước truyện, chưa xem đoạn Gióng vươn vai thì chỉ đồn có cậu bé lên ba chưa biết nói, và loại giặc (`foe`): câu về thuyền giặc chỉ nói khi đúng giặc đi thuyền đang tới (thủy binh Triệu, thủy quân Hán).
+- Câu nhắc chuyện trong truyện mốc theo đoạn kể chuyện ấy: Thủy Tinh dâng nước sau `ruocDau` (lũ chỉ tới từ khi Sơn Tinh rước dâu), nỏ thần sau `noThan`, thành Cổ Loa sau `cotDa`, Hai Bà, Tô Định sau `meLinh`; câu đáp "bệ hạ sai sứ giả" không nói trước đoạn sứ giả.
 - Câu tối đa 64 ký tự cho vừa bong bóng hai dòng; không từ hiện đại, tiền là vỏ ốc, người chơi là "bệ hạ".
 
 ### Chọn lời (`src/game/loiDan.ts`)
 
 - Hoàn cảnh đang có (`hoanCanh`): buổi theo đồng hồ chơi (chỉ khi cài đặt Ngày đêm bật), Tết đang mở, giặc đang báo trước (theo loại giặc; lũ và yêu tinh riêng), thiếu gạo, vừa đánh xong (2 phút đồng hồ chơi, giao diện nhớ, không lưu), chương đang chơi.
-- Hoàn cảnh gấp (giặc, lũ, yêu tinh, đói) có thì 70% lời nói về nó; không có thì hoàn cảnh thường (buổi, Tết, vừa đánh xong) 40%; rồi lời chương 20%; còn lại lời theo nghề.
+- Hoàn cảnh gấp (giặc, lũ, yêu tinh, đói) có thì 70% lời nói về nó, 30% lời theo nghề (không xen lời hoàn cảnh thường, lời chương). Không có hoàn cảnh gấp thì hoàn cảnh thường (buổi, Tết, vừa đánh xong) 40%; phần còn lại thì lời chương 20% (tức 12% tất cả), lời theo nghề 48%. Nhóm được chọn hết câu hợp thì lấy nhóm khác.
+- Vừa đánh xong (`xemTran`): mỗi khung xét chính đối tượng state, số đợt, số đợt giữ được và đã thấy trận đang đánh chưa. Chỉ báo vừa thắng (số đợt giữ được tăng) hay vừa thua khi cùng state, đã thấy trận đang đánh rồi số đợt tăng. Tải bản lưu, nhập mã, chơi lại (state mới) hay trận lúc vắng thì không tính.
 - Có người đáp thì 65% là đối đáp. Lời theo nghề thì người đáp phải cùng nghề (trừ mục ghi `ban`); lời hoàn cảnh thì ai đáp cũng được. Không nói lại 16 câu vừa nói.
 
 ### Bong bóng (`src/ui/loiDan.ts`, `World.danThay`, `danDiem`, `danKhuat`)
 
 - Chọn người nói trong số dân đang thấy (người đứng ở công trình, thợ trên giàn giáo, người đi gánh), nghiêng về người gần giữa màn hình; người bị công trình che mất thân (mái Điện, mái nhà trước) thì không nói, kẻo bong bóng chỉ vào mái nhà.
+- Xét bị che (`danKhuat`): một tia từ camera dừng ở ngực người ấy. Tia bỏ qua mảnh đang ẩn, người dân, viền mực, và công trình mà khối cầu bao (nhớ 2 giây, `cauBao`) không cắt đoạn tia. Ở kinh đô Điện 10, máy cloud đo được chừng 0,5 ms mỗi tia (bản đầu 1,1 ms), nhìn gần đền lớn tới 0,9 ms. Vì vậy mỗi khung chỉ bắn một tia: dò người nói rồi người đáp, mỗi khung xét một người (`buocDo`, tối đa 4 lần bốc người nói, 4 người đáp), cuộc trò chuyện chỉ chậm vài khung. Chạm người dân thì xét luôn trong một lần.
 - Người đáp: người khác cùng công trình (cùng nghề trước), không thì người gần nhất trong 110 điểm ảnh.
 - Câu đầu hiện 2,6–5 giây theo độ dài; câu đáp hiện trước lúc câu đầu tắt 0,2 giây, câu đầu còn thêm 1 giây. Hai bóng chồng nhau thì bóng sau dịch ngang (đuôi vẫn chỉ tới người nói) hay xếp lên trên; hết chỗ thì bóng trước tắt luôn.
 - Giấy kem viền đồng, chữ mực nâu, đuôi nhọn chỉ xuống người nói, hiện, tắt mờ dần.
+- Chạm người dân: chọn câu trước, có câu mới cắt cuộc đang nói; đang phải im thì chạm không làm gì.
 - Im (ẩn hết bong bóng) khi: cài đặt tắt; đang xem bãi chiến, dã ngoại, lôi đài, xem lại trận đảo; Đấu thành; trận giữ kinh đô đang đánh; thu nhỏ dưới 0,4 (dân quá nhỏ); mở bảng, ô bật lên, đang đặt công trình (cùng điều kiện như vòng nút); giao diện che kín cảnh.
 - Cài đặt **Lời dân** Bật/Tắt, lưu từng máy, mặc định bật.
 - Chụp: cảnh `loi-dan` (hai thợ rèn đối đáp), `loi-dan-dem` (nông dân nói chuyện đêm trăng); `window.__debug.loiDan(mã công trình, mã câu)` cho người ở đó nói ngay (hai câu cùng hiện, đứng lâu), `loiDanNgay()` cho cuộc sau bắt đầu ngay theo đúng nhịp, `danThay()` kể dân đang thấy.

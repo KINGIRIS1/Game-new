@@ -3,7 +3,7 @@
 // ngân hàng lời ở `text/loiDan.ts`, chỗ đầu người dân trên màn hình ở `World.danThay`, `danDiem`.
 
 import type { GameState } from '../game/game';
-import { LOI_DAN, chonLoi, hoanCanh, loiTheoId, thoiGianNoi, type LoiChon } from '../game/loiDan';
+import { LOI_DAN, chonLoi, hoanCanh, loiTheoId, thoiGianNoi, xemTran, type LoiChon, type MocTran } from '../game/loiDan';
 import type { Job } from '../render/people';
 import type { DanThay } from '../render/world';
 import type { ChoDan, NhomDan } from '../text/loiDan';
@@ -58,6 +58,8 @@ export const NHIP_DAN = {
   conLai: 1,
   /** Người đứng gần (trên màn hình) đáp được. */
   ganDap: 110,
+  /** Bốc người nói, xét người đáp tối đa chừng này người (mỗi người một tia xét bị che). */
+  thu: 4,
   /** Chạm cách đầu người dân chừng này thì người ấy nói; hai lần chạm cách nhau ít nhất `chamNghi` giây. */
   cham: 30,
   chamNghi: 1.5,
@@ -75,6 +77,15 @@ interface Bong {
   el: HTMLElement | null;
   w: number;
   h: number;
+}
+
+/** Cuộc trò chuyện đang dò: dân đang thấy, trọng số bốc người nói (bốc rồi thì 0), người nói đã chọn, người đáp còn phải xét. */
+interface Dang {
+  all: Diem[];
+  w: number[];
+  boc: number;
+  a: Diem | null;
+  thu: Diem[];
 }
 
 interface Diem {
@@ -109,7 +120,11 @@ export class LoiDan {
   private cho: number = NHIP_DAN.dau;
   private gan: string[] = [];
   private chamLuc = -99;
-  private tran: { wave: number; giu: number } | null = null;
+  private tran: MocTran | null = null;
+  /** Khung vừa rồi phải im (`update`): chạm người dân cũng không nói. */
+  private imLang = true;
+  /** Cuộc trò chuyện đang dò người nói, người đáp (`buocDo`): mỗi khung một tia xét người bị che. */
+  private dang: Dang | null = null;
   private sauTran: { kq: 'thang' | 'thua'; den: number } | null = null;
   private bat = loiDanBat();
   private readonly nhe = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -130,21 +145,26 @@ export class LoiDan {
   update(state: GameState, nguon: DanNguon, vung: Vung | null, dt: number, im: boolean): void {
     this.t += dt;
     this.xetTran(state);
-    if (im || !vung || !this.bat) {
+    this.imLang = im || !vung || !this.bat;
+    if (this.imLang || !vung) {
       this.tat();
+      this.dang = null;
       this.cho = Math.max(this.cho, 3);
       return;
     }
     if (!this.bongs.length) {
       this.cho -= dt;
-      if (this.cho <= 0 && !this.batDau(state, nguon, vung)) this.cho = 3;
+      if (this.cho <= 0) this.buocDo(state, nguon, vung);
     }
     this.dat(nguon, vung);
   }
 
-  /** Chạm ở (x, y): có người dân ngay đó thì người ấy nói luôn (cắt cuộc đang nói). Không làm gì khác. */
+  /**
+   * Chạm ở (x, y): có người dân ngay đó thì người ấy nói luôn (cắt cuộc đang nói; không có câu nào hợp thì để yên).
+   * Đang phải im (`update`) thì không làm gì.
+   */
   cham(x: number, y: number, state: GameState, nguon: DanNguon): boolean {
-    if (!this.bat || this.t - this.chamLuc < NHIP_DAN.chamNghi) return false;
+    if (this.imLang || this.t - this.chamLuc < NHIP_DAN.chamNghi) return false;
     let best: Diem | null = null;
     let bd = Infinity;
     for (const d of nguon.danThay()) {
@@ -161,9 +181,7 @@ export class LoiDan {
       }
     }
     if (!best || nguon.danKhuat(best.d.ref)) return false;
-    const all = this.diem(nguon, null);
-    this.tat();
-    if (!this.noi(state, nguon, best, this.banCua(best, all, nguon))) return false;
+    if (!this.noi(state, nguon, best, this.banCua(best, this.diem(nguon, null), nguon))) return false;
     this.chamLuc = this.t;
     return true;
   }
@@ -176,10 +194,10 @@ export class LoiDan {
     const all = this.diem(nguon, null);
     const a = all.find((x) => (bId === undefined || x.d.bId === bId) && !nguon.danKhuat(x.d.ref));
     if (!a) return null;
-    this.tat();
     const ban = this.banCua(a, all, nguon);
     const loi = id ? loiTheoId(id) : this.chon(state, nguon, a, ban);
     if (!loi) return null;
+    this.tat();
     this.lich(a.d.ref, loi, ban?.d.ref, true);
     return loi.id;
   }
@@ -197,12 +215,11 @@ export class LoiDan {
     this.cho = NHIP_DAN.nghi + Math.random() * NHIP_DAN.nghiThem;
   }
 
-  /** Vừa đánh xong một đợt (số đợt tăng): thắng nếu có số đợt giữ được tăng theo. Không lưu. */
+  /** Vừa đánh xong một đợt thì dân nói chuyện thắng, thua một lúc (`xemTran`; tải bản lưu không tính). Không lưu. */
   private xetTran(state: GameState): void {
-    const r = state.raid;
-    const giu = r.won + r.floodsHeld + r.nightsHeld + r.trieuHeld + r.thuyBinhHeld + r.hanHeld + r.thuyHanHeld;
-    if (this.tran && r.wave > this.tran.wave) this.sauTran = { kq: giu > this.tran.giu ? 'thang' : 'thua', den: state.clock + NHIP_DAN.sauTranMs };
-    this.tran = { wave: r.wave, giu };
+    const { moc, kq } = xemTran(this.tran, state);
+    this.tran = moc;
+    if (kq) this.sauTran = { kq, den: state.clock + NHIP_DAN.sauTranMs };
   }
 
   /** Dân đang thấy kèm điểm trên đầu, trong vùng `vung` (null: cả màn hình). */
@@ -216,10 +233,10 @@ export class LoiDan {
   }
 
   /**
-   * Người đáp: cùng công trình cùng nhóm, rồi cùng công trình, rồi đứng gần cùng nhóm, rồi đứng gần; bỏ người bị
-   * công trình che (xét tối đa vài người cho nhẹ).
+   * Người có thể đáp, theo thứ tự xét: cùng công trình cùng nhóm, rồi cùng công trình, rồi đứng gần cùng nhóm, rồi
+   * đứng gần; chỉ vài người đầu (mỗi người một tia xét bị che).
    */
-  private banCua(a: Diem, all: Diem[], nguon: DanNguon): Diem | null {
+  private banThu(a: Diem, all: Diem[]): Diem[] {
     const na = nhomCua(a.d.job, a.d.cho);
     const khac = all.filter((x) => x.d.ref !== a.d.ref);
     const cung = khac.filter((x) => x.d.bId === a.d.bId && x.d.cho === a.d.cho);
@@ -228,41 +245,65 @@ export class LoiDan {
     const gan = khac.filter((x) => kc(x) < NHIP_DAN.ganDap).sort((x, y) => kc(x) - kc(y));
     const cungNhom = (x: Diem) => nhomCua(x.d.job, x.d.cho) === na;
     const thu = [...xao(cung.filter(cungNhom)), ...xao(cung.filter((x) => !cungNhom(x))), ...gan.filter(cungNhom), ...gan.filter((x) => !cungNhom(x))];
-    const da = new Set<string>();
-    for (const x of thu) {
-      if (da.has(x.d.ref)) continue;
-      da.add(x.d.ref);
-      if (!nguon.danKhuat(x.d.ref)) return x;
-      if (da.size >= 4) break;
-    }
-    return null;
+    return [...new Map(thu.map((x) => [x.d.ref, x])).values()].slice(0, NHIP_DAN.thu);
   }
 
-  /** Hết giờ chờ: chọn người nói, nghiêng về người gần giữa phần màn hình còn thấy. */
-  private batDau(state: GameState, nguon: DanNguon, vung: Vung): boolean {
-    const all = this.diem(nguon, vung);
-    if (!all.length) return false;
-    const cx = (vung.left + vung.right) / 2;
-    const cy = (vung.top + vung.bottom) / 2;
-    const r = 0.35 * Math.min(vung.right - vung.left, vung.bottom - vung.top);
-    const w = all.map((x) => 1 / (1 + (Math.hypot(x.p.x - cx, x.p.y - cy) / r) ** 2));
-    // Bốc theo trọng số; người bị công trình che thì bốc lại (tối đa vài lần cho nhẹ).
-    for (let lan = 0; lan < 4; lan++) {
-      let k = Math.random() * w.reduce((s, v) => s + v, 0);
-      let i = all.length - 1;
-      for (let j = 0; j < all.length; j++) {
-        k -= w[j];
-        if (k <= 0) {
-          i = j;
-          break;
-        }
+  /** Người đáp đầu tiên không bị công trình che (xét hết trong một lần: chạm, chụp thử). */
+  private banCua(a: Diem, all: Diem[], nguon: DanNguon): Diem | null {
+    return this.banThu(a, all).find((x) => !nguon.danKhuat(x.d.ref)) ?? null;
+  }
+
+  /**
+   * Hết giờ chờ: dò người nói (bốc theo trọng số, nghiêng về người gần giữa phần màn hình còn thấy) rồi người đáp. Mỗi
+   * khung chỉ bắn một tia xét người bị che (`danKhuat` tốn chừng nửa mili giây ở kinh đô lớn) cho khỏi giật; cuộc trò
+   * chuyện chậm vài khung, không ai thấy. Người bị che thì bốc lại, tối đa vài lần.
+   */
+  private buocDo(state: GameState, nguon: DanNguon, vung: Vung): void {
+    if (!this.dang) {
+      const all = this.diem(nguon, vung);
+      if (!all.length) {
+        this.cho = 3;
+        return;
       }
-      if (w[i] === 0) continue;
-      w[i] = 0;
-      const a = all[i];
-      if (!nguon.danKhuat(a.d.ref)) return this.noi(state, nguon, a, this.banCua(a, all, nguon));
+      const cx = (vung.left + vung.right) / 2;
+      const cy = (vung.top + vung.bottom) / 2;
+      const r = 0.35 * Math.min(vung.right - vung.left, vung.bottom - vung.top);
+      this.dang = { all, w: all.map((x) => 1 / (1 + (Math.hypot(x.p.x - cx, x.p.y - cy) / r) ** 2)), boc: 0, a: null, thu: [] };
     }
-    return false;
+    const g = this.dang;
+    if (!g.a) {
+      if (g.boc >= NHIP_DAN.thu || !g.w.some((v) => v > 0)) {
+        this.dang = null;
+        this.cho = 3;
+        return;
+      }
+      g.boc++;
+      let k = Math.random() * g.w.reduce((s, v) => s + v, 0);
+      let i = -1;
+      for (let j = 0; j < g.all.length; j++) {
+        if (g.w[j] <= 0) continue;
+        i = j;
+        k -= g.w[j];
+        if (k <= 0) break;
+      }
+      g.w[i] = 0;
+      const a = g.all[i];
+      if (nguon.danKhuat(a.d.ref)) return;
+      g.a = a;
+      g.thu = this.banThu(a, g.all);
+      if (g.thu.length) return;
+    } else {
+      const x = g.thu.shift()!;
+      if (nguon.danKhuat(x.d.ref)) {
+        if (g.thu.length) return;
+      } else {
+        this.dang = null;
+        if (!this.noi(state, nguon, g.a, x)) this.cho = 3;
+        return;
+      }
+    }
+    this.dang = null;
+    if (!this.noi(state, nguon, g.a!, null)) this.cho = 3;
   }
 
   private chon(state: GameState, nguon: DanNguon, a: Diem, ban: Diem | null): LoiChon | null {
@@ -271,9 +312,12 @@ export class LoiDan {
     return chonLoi(nhomCua(a.d.job, a.d.cho), a.d.cho, ctx, state, { ban: ban ? nhomCua(ban.d.job, ban.d.cho) : undefined, gan: this.gan });
   }
 
+  /** Chọn câu trước; có câu thì mới tắt bong bóng đang hiện và xếp câu mới. */
   private noi(state: GameState, nguon: DanNguon, a: Diem, ban: Diem | null): boolean {
     const loi = this.chon(state, nguon, a, ban);
     if (!loi) return false;
+    this.tat();
+    this.dang = null;
     this.gan.push(loi.id);
     if (this.gan.length > LOI_DAN.gan) this.gan.shift();
     this.lich(a.d.ref, loi, ban?.d.ref, false);
