@@ -384,6 +384,23 @@ interface GanhInfo {
   ra: { x: number; z: number; mang: boolean; dung: boolean; coHang: boolean; visible: boolean }[];
 }
 
+/** Người dân đang thấy trong khung nhìn (`World.danThay`), cho bong bóng lời dân (`ui/loiDan.ts`). */
+export interface DanThay {
+  /** Mã người: `b<mã công trình>:<thứ tự>` hay `x<mã công trình>:<thứ tự>` (thợ trên giàn giáo). */
+  ref: string;
+  bId: number;
+  /** Đứng ở công trình loại nào, hay ở giàn giáo (`xay`). */
+  cho: BuildingType | 'xay';
+  job: Job;
+  /** Đang đi gánh hàng ngoài đường. */
+  out: boolean;
+}
+
+/** Đỉnh đầu người dân, tính theo cỡ người (người cao chừng 0,95 đơn vị thân). Bong bóng đặt trên đây một chút. */
+const DAU_CAO = 1.08;
+/** Ngực người dân (theo cỡ người): xét người có bị công trình che không. */
+const DAN_NGUC = 0.55;
+
 /** Việc gánh mới của một chỗ: tuyến, hàng, chiều; `bo`: số người đầu ở lại chỗ làm. */
 interface ViecGanh {
   tuyen: TuyenGanh;
@@ -731,6 +748,8 @@ export class World {
   /** Đang có trận trên kinh đô (giữ kinh đô, Đấu thành): dân thôi gánh hàng, về chỗ làm. */
   private cityFight = false;
   private readonly ganhTmp = new THREE.Vector3();
+  private readonly danTmp = new THREE.Vector3();
+  private readonly danTmp2 = new THREE.Vector3();
   /** Đang có trận giữ kinh đô: lính tập trong sân doanh trại đã ra trận, sân để trống. */
   private drillOut = false;
   /** Thuyền trên sông: thuyền xuôi sông Thao (`home` là 'z') tới ngã ba thì rẽ sang sông Đà. */
@@ -3687,10 +3706,80 @@ export class World {
 
   /** Vị trí màn hình của điểm cao `lift` trên mặt đất ở tọa độ ô (x, z) (số thực); null khi ra sau camera. */
   screenAt(x: number, z: number, lift: number): { x: number; y: number } | null {
-    const p = new THREE.Vector3(wx(x), this.groundY(Math.floor(x), Math.floor(z)) + lift, wz(z)).project(this.view.camera);
+    return this.chieu(new THREE.Vector3(wx(x), this.groundY(Math.floor(x), Math.floor(z)) + lift, wz(z)));
+  }
+
+  /** Điểm màn hình của điểm cảnh `p` (đổi luôn `p`); null khi ra sau camera. */
+  private chieu(p: THREE.Vector3): { x: number; y: number } | null {
+    p.project(this.view.camera);
     if (p.z > 1 || p.z < -1) return null;
     const rect = this.renderer.domElement.getBoundingClientRect();
     return { x: rect.left + ((p.x + 1) / 2) * rect.width, y: rect.top + ((1 - p.y) / 2) * rect.height };
+  }
+
+  /**
+   * Dân đang thấy trong khung nhìn khung vừa rồi (người đứng ở công trình, thợ trên giàn giáo, người đi gánh), cho
+   * bong bóng lời dân. `update` đã cắt dân theo khung nhìn (`workerInView`, `buocGanh` đặt `obj.visible`).
+   */
+  danThay(): DanThay[] {
+    const out: DanThay[] = [];
+    const one = (k: 'b' | 'x', id: number, cho: BuildingType | 'xay', people: WorkerView[]) =>
+      people.forEach((w, i) => {
+        if (w.obj.visible) out.push({ ref: `${k}${id}:${i}`, bId: id, cho, job: w.obj.userData.job as Job, out: !!w.out });
+      });
+    for (const [id, v] of this.views) one('b', id, v.type, v.people);
+    for (const [id, v] of this.sites) one('x', id, 'xay', v.people);
+    return out;
+  }
+
+  /** Điểm màn hình trên đỉnh đầu người dân `ref` (`danThay`); null khi người ấy không còn, hay ra ngoài khung nhìn. */
+  danDiem(ref: string): { x: number; y: number } | null {
+    const p = this.danCho(ref, DAU_CAO);
+    return p ? this.chieu(p) : null;
+  }
+
+  /**
+   * Người dân `ref` bị công trình khác (hay mái chính công trình mình) che mất thân: không cho người ấy nói, kẻo bong
+   * bóng chỉ vào mái nhà. Bắn một tia từ camera qua ngực người ấy, xem có trúng công trình nào trước ngực không.
+   */
+  danKhuat(ref: string): boolean {
+    const p = this.danCho(ref, DAN_NGUC);
+    if (!p) return true;
+    const at = this.chieu(p.clone());
+    if (!at) return true;
+    const ray = this.view.setRay(at.x, at.y);
+    const den = this.danTmp2.copy(p).sub(ray.ray.origin).dot(ray.ray.direction);
+    for (const hit of ray.intersectObjects(this.buildingsRoot.children, true)) {
+      if (hit.distance >= den - 0.1) break;
+      // Bỏ qua chính người dân (người khác đứng trước thì không tính là che).
+      let o: THREE.Object3D | null = hit.object;
+      let nguoi = false;
+      while (o && o.userData.buildingId === undefined) {
+        if (o.userData.job !== undefined) nguoi = true;
+        o = o.parent;
+      }
+      if (!nguoi && o?.visible !== false) return true;
+    }
+    return false;
+  }
+
+  /** Điểm cảnh cao `cao` (theo cỡ người) trên chân người dân `ref`; null khi người ấy không còn hay ngoài khung nhìn. */
+  private danCho(ref: string, cao: number): THREE.Vector3 | null {
+    const m = /^([bx])(\d+):(\d+)$/.exec(ref);
+    if (!m) return null;
+    const v = m[1] === 'b' ? this.views.get(+m[2]) : this.sites.get(+m[2]);
+    const w = v?.people[+m[3]];
+    if (!v || !w || !w.obj.visible) return null;
+    // Người đứng ở công trình là con của mô hình công trình (ma trận đã cập nhật ở `update`); người đi gánh đứng
+    // thẳng trong cảnh.
+    const p = this.danTmp.copy(w.obj.position);
+    let s = w.obj.scale.y;
+    if (!w.out) {
+      p.applyMatrix4(v.group.matrix);
+      s *= v.group.scale.y;
+    }
+    p.y += cao * s;
+    return p;
   }
 
   /** Vị trí màn hình của tâm ô (x, z). Dùng cho kiểm thử tự động. */

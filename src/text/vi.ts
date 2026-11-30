@@ -2825,6 +2825,8 @@ export const vi = {
     bongDoOn: 'Bật',
     bongDoOff: 'Tắt',
     bongDoHint: 'Tắt bóng đổ thì nhà cửa, cây cối, quân lính không còn bóng dưới chân, nhưng máy phải vẽ ít hơn hẳn nên chạy mượt hơn, đỡ nóng. Hợp với máy yếu. Lựa chọn này chỉ lưu trên máy này.',
+    loiDan: 'Lời dân',
+    loiDanHint: 'Dân trong kinh đô thỉnh thoảng trò chuyện với nhau, lời theo nghề và theo lúc (đêm, Tết, giặc sắp tới, mùa lũ…). Chạm vào người dân thì người ấy nói ngay. Lựa chọn này chỉ lưu trên máy này.',
     khungDong: 'Khung đồng thau',
     khungDongOn: 'Bật',
     khungDongOff: 'Tắt',

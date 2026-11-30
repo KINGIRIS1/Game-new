@@ -314,6 +314,17 @@ const put = (t, x, z) => { const r = G.place(s, t, x, z); if (!r.ok) throw new E
 put('bep', best.x, best.z);
 for (const t of ['ruongNep', 'vuon', 'chuongLon']) { const p = G.findSpot(s, t, { x: dien.x + 5, z: dien.z + 5 }); put(t, p.x, p.z); }`;
 
+/**
+ * Nhìn gần công trình loại `loai` (ruộng thì lấy cái xa Điện nhất, khỏi bị mái Điện che), cho người ở đó nói câu `id`
+ * của lời dân (`text/loiDan.ts`): hai câu đối đáp cùng hiện, đứng lâu (`window.__debug.loiDan`).
+ */
+const LOI_DAN = (loai, id) => `const dien = s.buildings.find((b) => b.type === 'dien');
+const xa = (b) => Math.hypot(b.x - dien.x, b.z - dien.z);
+const r = s.buildings.filter((b) => b.type === '${loai}' && b.workers >= 2).sort((a, b) => xa(b) - xa(a))[0];
+d.camera(r.x - 1, r.z - 1, 1.5);
+await new Promise((ok) => setTimeout(ok, 600));
+if (!d.loiDan(r.id, '${id}')) throw new Error('Không ai ở ${loai} nói được');`;
+
 /** Nhìn về phía ruộng xa nhất (`RUONG_XA`) rồi bấm Xây kho thóc: bóng kho hiện gần đó, tô vùng gánh hàng đủ 100%. */
 const VUNG_KHO = `const V = await import('/src/game/vanChuyen.ts');
 const r = s.buildings.filter((b) => b.type === 'ruong').sort((a, b) => V.heSoGanh(s, a) - V.heSoGanh(s, b))[0];
@@ -338,6 +349,17 @@ export const CANH = {
     truoc: `${KINH_DO}\n${RUONG_XA}`,
     sau: NHIN_GANH,
     doi: 600,
+  },
+  'loi-dan': {
+    mo: 'Như kinh-do, nhìn gần lò rèn: hai thợ rèn đối đáp trong bong bóng lời dân (hai câu cùng hiện, đứng lâu cho kịp chụp)',
+    truoc: KINH_DO,
+    sau: LOI_DAN('loRen', 'thoRen:0'),
+  },
+  'loi-dan-dem': {
+    mo: 'Như loi-dan, giữa đêm ở ruộng xa Điện nhất: nông dân nói chuyện đêm trăng',
+    truoc: KINH_DO,
+    sau: LOI_DAN('ruong', 'dem:0'),
+    gio: 'dem',
   },
   'hai-thuoc': {
     mo: 'Như kinh-do, có nhà thuốc nam gần Điện, năm thương binh nằm chữa: hai người hái thuốc thay phiên lên bìa rừng hái lá, gùi đầy về (nhìn giữa tuyến)',
