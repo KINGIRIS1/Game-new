@@ -107,3 +107,67 @@ Mức nặng: 🔴 người chơi thấy ngay, mâu thuẫn rõ; 🟠 lộn xộ
 6. **Thần thú** (🟠 7): đổi tên cho khỏi trùng mà không đổi dáng: "Ngựa sắt con" (đúc theo mẫu ngựa Gióng), "Rùa con Kim Quy", giữ gà chín cựa, chim Lạc, rồng. Lời giới thiệu mỗi thú nói rõ quan hệ với nhân vật truyện.
 7. **Chữ** (🟢 10): thống nhất Mị/Mỵ, "bệ hạ" viết thường, sửa câu Lạc tướng ở `kenRe`.
 
+---
+
+## B. Giao diện
+
+Rà code `src/ui/` và chụp năm cảnh ở khổ `fold` (882×344): `chuong5`, `da-ngoai`, `loi-dai`, `viet-nam`, `vong-nut-dien5`.
+
+### B1. Lối vào các chức năng (khi đã mở hết)
+
+| Chức năng | Mở từ đâu | Dạng bảng |
+|---|---|---|
+| Doanh trại, luyện quân, giữ kinh đô | ô Quân ở Dock trái; vòng nút của trại | ngăn kéo, thẻ chữ dọc |
+| Phó bản, thử thách, Huân công | ô Phó bản ở Dock trái; Huân công chỉ qua chip 🎖 trong đầu bảng Phó bản | phủ màn |
+| Xây dựng | ô Xây dựng | ngăn kéo ba cột |
+| Tướng (đồ, chỉ số, liên kết, cấp chung) | ô Tướng | ngăn kéo phủ màn |
+| Truyện bốn tướng (Gióng, Sơn Tinh, An Dương Vương, Cao Lỗ) | vòng nút Điện, bảng Điện, cuối thẻ Chi tiết của bảng tướng | ngăn kéo |
+| Nhiệm vụ, Sổ hướng dẫn, Hết truyện | ô Lạc hầu | ô bật trên Dock |
+| Dã ngoại, Thần thú, Lôi đài, Việt Nam, Đấu thành | cột nút bên phải | phủ màn, **là một bước của bảng Phó bản** |
+| Hội Tết | dòng tin, vòng Điện, vòng bốn công trình Tết, bảng Điện | ngăn kéo |
+| Quần đảo | vòng bến khơi, bảng bến, dòng tin, bảng thợ | ngăn kéo |
+| Bên kia sông, đánh đồn | chạm khoảnh bên kia sông; xếp quân ngay trong ngăn kéo | ngăn kéo |
+| Tài khoản Google, lưu mây | màn hình vào game, Cài đặt, thẻ Đấu thật | ba chỗ |
+
+Màn hình chính khi đã mở hết có 16–17 nút: dải trên 4, Dock 5 cộng nút xoay, cột phải 5, dòng tin 1–2.
+
+### B2. Vấn đề
+
+**🔴 1. Cột phải thực chất vẫn là bảng Phó bản.** Năm nút cột phải là năm bước `step` của `CampaignView` (`src/ui/hud.ts:445-453`). Phó bản là việc đi đánh mà lại nằm ở Dock trái. Huân công cộng sức cho mọi trận nhưng chỉ mở được bằng chip 🎖 trong bảng Phó bản (`hud.ts:2631`), năm bảng cột phải ẩn chip này (`hud.ts:2649-2650`). Thần thú chỉ dùng ở dã ngoại mà có nút riêng, còn bảng Dã ngoại lại không cho chọn thú đi theo (`src/ui/daNgoai.ts:96-104`).
+
+**🔴 2. Lời Lạc hầu có thể mất, và bảy kênh nhắc chạy song song.**
+- Sau mỗi thao tác, `commit()` gọi liền chín hàm gợi ý một lần (`src/main.ts:556-565`). Mỗi hàm đánh dấu đã nhắc rồi mới hiện dòng báo; dòng báo chỉ giữ 3 cái (`hud.ts:3015`), tắt sau 8–9 giây, không xem lại được.
+- Bảy kênh: thẻ nhiệm vụ Lạc hầu, chín lời gợi ý một lần, chỉ tay `huongDan`, lời Lạc hầu trong thẻ màn, dòng tin, dòng báo, lời dân. Chỉ tay và lời gợi ý chỉ tránh trùng nhau ở ba chỗ (`main.ts:455, 490, 509`).
+- Câu `vi.loiDai.hint` (`src/text/vi.ts:1995`) không được gọi ở đâu: người chơi tắt chỉ tay sẽ không được báo khi Lôi đài mở.
+
+**🔴 3. Bảng truyện các tướng bị giấu sâu.** Khi trang bị đã mở, ô Tướng mở thẳng bảng đồ (`hud.ts:778-784`); lối sang truyện nằm cuối thẻ Chi tiết (`src/ui/trangBi.ts:463`): chạm ba lần rồi cuộn. Vòng nút tối đa 7 nút (`src/ui/vongNut.ts:52`), nút riêng bị cắt trước: ảnh `vong-nut-dien5` chỉ còn đúng một nút tướng (Gióng). Bốn nút tướng dùng chung một hình `tuong`.
+
+**🟠 4. Nút chính phải cuộn mới thấy, tiêu đề lặp.** Ảnh `da-ngoai`, `loi-dai`: nút Vào map, Lên đài nằm dưới mép màn hình. Đầu bảng ghi "🌿 Dã ngoại", ngay dưới lại một dòng "🌿 Dã ngoại" (`src/ui/daNgoai.ts:96`); tương tự ở `thanThu.ts:55`, `dauThanh.ts:373, 385`.
+
+**🟠 5. Năm kiểu khung bảng, năm kiểu thẻ.** Khung: ngăn kéo dưới, ngăn kéo phủ màn (bảng tướng), phủ màn `.campaign`, ô bật trên Dock, hộp thoại. Thẻ: chữ xếp dọc (doanh trại), cột biểu tượng đồng (Việt Nam), cặp nút (Đấu thật / Đánh thử), nút số chương, một nút bật qua lại (Chi tiết / Về túi). Cùng phần xếp quân `armyHtml` (`src/ui/campaign.ts:423`) khi nằm trong bảng phủ màn, khi trong ngăn kéo (`src/ui/benKia.ts:53`).
+
+**🟠 6. Emoji lẫn biểu tượng đồng, một hình nhiều nghĩa.**
+- Dock, cột phải, vòng nút dùng biểu tượng đồng (`nutNoi`); dải trên, đầu bảng, chip 🎖 vẫn là emoji. Đội ở bảng Dã ngoại là emoji 🎯🐘🚩 (ảnh `da-ngoai`), trong khi bảng tướng và Lôi đài dùng ảnh tướng.
+- 🏯 vừa là Điện, Đấu thành, đồn đảo, Bồ chính biên; 🐉 vừa là Thần thú, Triệu Quang Phục, Lạc Long Quân; 📜 vừa là Lạc hầu vừa là Lý Thường Kiệt; 🥁 vừa là Lôi đài, Lạc tướng, Lời kể, Trống trận, sân trống đồng, đất Văn Lang.
+- Biểu tượng đồng `xoay` dùng cho cả xoay camera lẫn xoay công trình; `phoBan` dùng cho Đồn đảo.
+
+**🟠 7. Thuật ngữ không thống nhất.**
+- Vòng nút ghi "Giữ thành" (`vi.ts:3173`) mà mở thẻ "Giữ kinh đô".
+- Hai bộ tên tướng: "Gióng" (`vi.ts:3012`) và "Thánh Gióng" (`vi.ts:2772`); vòng nút ghi "An Dương".
+- "Lạc hầu" vừa là người khuyên, vừa là ô nhiệm vụ, vừa là danh hiệu tỉnh (`vi.ts:1838`), vừa là nhân vật phải bảo vệ ở tầng Hộ giá Lôi đài.
+- Thẻ "Bệ hạ" của bảng Việt Nam (`vi.ts:1682`) thật ra là tỉnh của mình.
+- Lời "cường hóa đồ ở lò rèn" (`vi.ts:1378`, `2406`) sai chỗ: nút Cường hóa nằm trong bảng tướng.
+- Sức mạnh rải ở bảy con số: Lực chiến, Huân công, Chiến công, cấp chung, thân, bậc binh khí, phúc lành.
+
+**🟢 8. Màn hình chính chật ở 882×344** (ảnh `chuong5`): số "31/152" trên ô Quân bị cắt; nút Đấu thành đè góc khung đồng; nút xoay camera đè hình đôi hươu.
+
+**🟢 9. Chữ viết cứng ngoài `vi.ts`**: "Cần Điện cấp" ở `hud.ts:1890`, `hud.ts:3087`, `campaign.ts:238`, `vongNut.ts:79`.
+
+### B3. Đề xuất sắp xếp lại giao diện
+
+1. **Hai cột theo việc.** Dock trái giữ việc ở kinh đô: Quân, Xây dựng, Tướng, Lạc hầu. Cột phải gom mọi việc ra trận: Phó bản, Dã ngoại, Lôi đài, Đấu thành, Việt Nam. Mỗi việc một bảng riêng, thôi làm bước của bảng Phó bản.
+2. **Bảng Tướng là nhà của mọi thứ về tướng.** Thêm thẻ Truyện (bốn bảng truyện), thẻ Thần thú, thẻ Sức mạnh (Lực chiến, Huân công, cấp chung, liên kết, binh khí ở một chỗ, ghi rõ cái nào có tác dụng ở đâu). Bỏ nút Thần thú ở cột phải; bảng Dã ngoại có ô chọn thú đi theo. Vòng Điện chỉ còn một nút "Tướng".
+3. **Một khuôn bảng.** Bảng nhiều cột thì phủ màn, bảng công trình thì ngăn kéo. Một kiểu thẻ (cột biểu tượng đồng như bảng Việt Nam). Nút chính bám đáy bảng, không phải cuộn. Bỏ dòng lặp tiêu đề.
+4. **Sổ Lạc hầu.** Mọi lời Lạc hầu vào một hàng đợi, hiện lần lượt từng lời, ghi vào sổ xem lại được (mở từ ô Lạc hầu). Chỉ tay, dòng báo, lời gợi ý lấy chung nguồn ấy. Gọi lời Lôi đài đang bỏ quên.
+5. **Biểu tượng và thuật ngữ.** Mỗi hình một nghĩa; nút và đầu bảng dùng hết biểu tượng đồng. Lập bảng thuật ngữ trong `docs/thiet-ke.md`: chốt "Giữ kinh đô", tên tướng đầy đủ một bộ, thẻ "Bệ hạ" đổi thành "Tỉnh ta", "Lạc hầu" chỉ là người.
+
