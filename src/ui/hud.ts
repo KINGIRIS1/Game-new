@@ -1342,7 +1342,7 @@ export class Hud {
       this.dock.innerHTML = dock;
     }
     this.dock.classList.toggle('quest-ready', done);
-    // Cột bên phải: Dã ngoại, Thần thú mở khi có tướng đầu tiên về; Đấu thành khi có doanh trại (như thẻ Phó bản).
+    // Cột bên phải: Dã ngoại, Thần thú mở từ chương 2 (`daMo`); Đấu thành khi có doanh trại (như thẻ Phó bản).
     const step = this.camp?.step;
     const rail =
       (daMo(state)

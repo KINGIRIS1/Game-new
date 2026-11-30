@@ -2959,6 +2959,11 @@ export interface DaMapDef {
   cap: [number, number];
   /** Cấp chung cần có để qua cổng vào map này. */
   cong: number;
+  /**
+   * Mốc truyện mở cổng vào map này, ngoài việc đã vào chương `chuong` (`mapMo` ở `daNgoai.ts`): `ruaVang` thắng màn
+   * 19 (Rùa Vàng hiện lên), `maVien` Mã Viện đã sang (thắng màn 37), `hetTruyen` đã hết truyện chương 5 (thắng màn 40).
+   */
+  moSau?: 'ruaVang' | 'maVien' | 'hetTruyen';
   /** Nền bãi (màu đất, trời) dùng lại của bãi chiến. */
   terrain: Terrain;
   /** Năm khu quái, yếu tới mạnh: mỗi khu một loại quái chính. */
@@ -3001,6 +3006,7 @@ export const DA_MAP: Record<DaMapId, DaMapDef> = {
     chuong: 3,
     cap: [21, 30],
     cong: 20,
+    moSau: 'ruaVang',
     terrain: 'thatDieu',
     quai: ['quyNui', 'hoTinh', 'linhTrieu', 'noTrieu', 'kyBinh'],
     boss: 'gaTrang',
@@ -3023,6 +3029,7 @@ export const DA_MAP: Record<DaMapId, DaMapDef> = {
     chuong: 5,
     cap: [41, 50],
     cong: 40,
+    moSau: 'maVien',
     terrain: 'langBac',
     quai: ['baoGam', 'ranHo', 'linhHan', 'noHan', 'giapHan'],
     boss: 'maVien',
@@ -3035,6 +3042,7 @@ export const DA_MAP: Record<DaMapId, DaMapDef> = {
     chuong: 5,
     cap: [51, 60],
     cong: 50,
+    moSau: 'hetTruyen',
     terrain: 'nui',
     quai: ['gauNgua', 'voiRung', 'linhNgo', 'noNgo', 'giapNgo'],
     boss: 'lucDan',
@@ -3048,6 +3056,7 @@ export const DA_MAP: Record<DaMapId, DaMapDef> = {
     chuong: 5,
     cap: [61, 70],
     cong: 60,
+    moSau: 'hetTruyen',
     terrain: 'ngap',
     quai: ['tranGam', 'trauRung', 'linhLuong', 'noLuong', 'giapLuong'],
     boss: 'tranBaTien',
@@ -3061,6 +3070,7 @@ export const DA_MAP: Record<DaMapId, DaMapDef> = {
     chuong: 5,
     cap: [71, 80],
     cong: 70,
+    moSau: 'hetTruyen',
     terrain: 'doi',
     quai: ['soiDo', 'teGiac', 'linhDuong', 'noDuong', 'giapDuong'],
     boss: 'duongTuHuc',
@@ -3074,6 +3084,7 @@ export const DA_MAP: Record<DaMapId, DaMapDef> = {
     chuong: 5,
     cap: [81, 90],
     cong: 80,
+    moSau: 'hetTruyen',
     terrain: 'cuaSong',
     quai: ['raiCa', 'ruaBien', 'linhNamHan', 'cungNamHan', 'riuNamHan'],
     boss: 'hoangThao',
@@ -3087,6 +3098,7 @@ export const DA_MAP: Record<DaMapId, DaMapDef> = {
     chuong: 5,
     cap: [91, 100],
     cong: 90,
+    moSau: 'hetTruyen',
     terrain: 'benSong',
     quai: ['naiRung', 'boTot', 'linhTong', 'noTong', 'giapTong'],
     boss: 'quachQuy',

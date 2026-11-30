@@ -4,7 +4,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { damageFighter, isThanThu, type Battle } from './battle';
-import { THAN_THU, THAN_THU_IDS, THAN_THU_NUOI, type ThanThuId } from './defs';
+import { CH2_QUEST_START, THAN_THU, THAN_THU_IDS, THAN_THU_NUOI, type ThanThuId } from './defs';
 import { capNhatDa, datDoi, moMap, nhipTreo } from './daNgoai';
 import { boCuc } from './daNgoaiMap';
 import { capKhu, stepDa } from './daNgoaiTran';
@@ -14,9 +14,10 @@ import { buaCho, buaLen, capThu, choAn, chonThu, dangThu, giaBua, hoiBua, thuCo,
 
 const DT = 0.05;
 
-/** Kinh đô có Gióng (dã ngoại mở), nhiều của. */
+/** Kinh đô có Gióng, đã vào chương 2 (dã ngoại mở), nhiều của. */
 function base(): GameState {
   const s = createInitialState(0);
+  s.questIndex = CH2_QUEST_START;
   s.giong = { fed: 5, gear: { ngua: true, roi: true, giap: true }, whipBroken: true, restUntil: 0, ascended: false };
   s.resources = { gao: 1e7, voOc: 1e7, datDa: 1e7, sat: 1e7, go: 1e7 };
   return s;
@@ -39,6 +40,10 @@ const thuTrong = (b: Battle) => b.fighters.find((f) => f.side === 'ta' && isThan
 describe('thú về', () => {
   it('chưa có tướng thì chưa có thú; dã ngoại mở thì có chim Lạc; hạ boss map 1–4 thì các con sau về', () => {
     expect(thuCo(createInitialState(0))).toEqual([]);
+    // Có Gióng mà còn ở chương 1 thì chưa có thú: dã ngoại mở từ chương 2.
+    const c1 = base();
+    c1.questIndex = 0;
+    expect(thuCo(c1)).toEqual([]);
     const s = base();
     expect(thuCo(s)).toEqual(['thuLac']);
     expect(thuDiTheo(s)).toBe('thuLac');

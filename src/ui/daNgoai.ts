@@ -4,7 +4,7 @@
 
 import type { Battle } from '../game/battle';
 import { DA_MAP, DA_MAP_CUOI, DA_MAP_IDS, DA_TUONG, type DaMapId } from '../game/defs';
-import { bossCho, canLen, daMo, dangTreo, doiNay, khuDangDung, nhipTreo, tuongCo } from '../game/daNgoai';
+import { bossCho, canLen, daMo, dangTreo, doiNay, khuDangDung, mapKhoa, mapMo, nhipTreo, tuongCo, type DaKhoa } from '../game/daNgoai';
 import { boCuc, khuTai } from '../game/daNgoaiMap';
 import { capBonus, capKhu, tuongDau } from '../game/daNgoaiTran';
 import type { GameState } from '../game/game';
@@ -49,13 +49,20 @@ export function miniSvg(s: GameState, map: DaMapId, me: boolean): string {
   const co = bossCho(s, map) === 0;
   const boss = `<circle cx="${bc.boss.x}" cy="${bc.boss.z}" r="${bc.boss.r}" class="mb ${co ? 'co' : ''}"/><text x="${bc.boss.x}" y="${bc.boss.z + 2.6}" class="mt">👑</text>`;
   const cong = (p: { x: number; z: number }, cls: string) => `<rect x="${p.x - 2.2}" y="${p.z - 2.2}" width="4.4" height="4.4" class="mc ${cls}" transform="rotate(45 ${p.x} ${p.z})"/>`;
-  const congSau = bc.congSau ? cong(bc.congSau, map < DA_MAP_CUOI && s.daNgoai.cap < DA_MAP[(map + 1) as DaMapId].cong ? 'khoa' : '') : '';
+  const sau = (map + 1) as DaMapId;
+  const congSau = bc.congSau ? cong(bc.congSau, map < DA_MAP_CUOI && (s.daNgoai.cap < DA_MAP[sau].cong || !mapMo(s, sau)) ? 'khoa' : '') : '';
   const trai = `<circle cx="${bc.trai.x}" cy="${bc.trai.z}" r="2.6" class="mtr"/><text x="${bc.trai.x}" y="${bc.trai.z + 2}" class="mt">⛺</text>`;
   const dot = me ? `<circle class="da-me" cx="${s.daNgoai.cho?.x ?? bc.trai.x}" cy="${s.daNgoai.cho?.z ?? bc.trai.z}" r="2.4"/>` : '';
   // Camera map nhìn thẳng theo trục: x sang phải, z xuống dưới màn hình, như trục SVG (không phải xoay).
   return `<svg class="da-map-svg" viewBox="-2 -2 ${W + 4} ${W + 4}" aria-hidden="true"><g>
     <rect x="0" y="0" width="${W}" height="${W}" rx="4" fill="${NEN[map]}" class="mbg"/>
     <polyline points="${loi}" class="ml"/>${khu}${boss}${cong(bc.congTruoc, '')}${congSau}${trai}${dot}</g></svg>`;
+}
+
+/** Lời khóa của map chưa tới lúc theo truyện (`mapKhoa`): mở ở chương mấy, hay sau mốc truyện nào. */
+export function khoaTen(k: DaKhoa): string {
+  const K = vi.daNgoai.mapKhoa;
+  return 'chuong' in k ? K.chuong(k.chuong) : K[k.moSau];
 }
 
 /** Bản đồ ở nửa trái bảng (chỗ bản đồ phó bản): map đội đang ở hay ở lần cuối. */
@@ -83,7 +90,8 @@ export function daNgoaiHtml(s: GameState): string {
     const cho = bossCho(s, id);
     const here = id === d.map;
     const boss = cho ? T.bossCho(bossTen(id), formatDuration(cho * 1000)) : T.bossCo(bossTen(id));
-    const sub = d.cap < m.cong ? T.mapCong(m.cong) : `${T.mapCap(m.cap[0], m.cap[1])} · ${boss}`;
+    const khoa = mapKhoa(s, id);
+    const sub = khoa ? khoaTen(khoa) : d.cap < m.cong ? T.mapCong(m.cong) : `${T.mapCap(m.cap[0], m.cap[1])} · ${boss}`;
     return `<button class="da-mapi ${here ? 'on' : ''}" data-act="daMap" data-id="${id}" ${toi ? '' : 'disabled'}>
       <b>${id}. ${T.maps[id]}${here ? ` <small>· ${T.mapHere}</small>` : ''}</b><small>${sub}</small></button>`;
   }).join('');

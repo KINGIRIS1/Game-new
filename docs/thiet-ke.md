@@ -3794,7 +3794,7 @@ Chủ dự án yêu cầu: thêm dã ngoại để đánh quái kiếm thêm tà
 - **Mỗi map ít nhất năm loại quái**, phân theo cấp từng khu, và **một boss**.
 - **Chạm để đi, nút Tự đánh**: chạm chỗ nào đội đi tới đó; bật Tự đánh thì đội tự tìm quái gần nhất trong khu đang đứng, đánh, tự dùng kỹ năng.
 - **Bị hạ thì về điểm hồi sinh, không mất gì**: tướng ngã nằm chờ, cả đội ngã thì về điểm hồi sinh gần nhất của map, không mất kinh nghiệm, không mất đồ.
-- **Cổng sang map sau mở theo cấp chung.**
+- **Cổng sang map sau mở theo cấp chung.** Từ đợt 1 của bản rà soát (`docs/de-xuat/ra-soat-du-an.md`, chủ dự án chọn): cổng còn cần truyện đã tới map ấy, xem mục **Mở theo truyện** dưới đây.
 - **Boss mọc lại theo giờ, phải tự đánh**: Tự đánh không nhắm boss, treo máy không tính boss.
 - **Cấp chung chỉ có tác dụng trong dã ngoại.** Phó bản, thử thách, đồn, giữ kinh đô, Đấu thành không đổi, nên chuẩn cân bằng và máy chủ giữ nguyên.
 - **Tối đa 3 tướng, chỉ tướng đi**, không mang lính.
@@ -3810,6 +3810,25 @@ Chủ dự án yêu cầu: thêm dã ngoại để đánh quái kiếm thêm tà
 - Treo máy: số quái hạ mỗi phút = `12 × min(1, max(0,1; √(sức đội / 40)))`, sức đội là (sát thương mỗi giây × máu) của đội chia cho của một con quái khu (`tiSuc`, `nhipTreo`, `DA_TREO`); boss không tính. Test canh treo ra trong khoảng ×0,5–1,3 so với đánh thật cùng khu.
 - Ở kinh đô chọn map ra được (như đi xe ngựa tới trại): chỉ map đã tới bằng cổng và đủ cấp (`chonMap`).
 - Giao diện: nút Dã ngoại ở cột nút bên phải màn hình chính mở thẳng bảng (cấp chung, chọn đội, năm map có giờ boss, treo máy, Ra dã ngoại hay Xem đội, Gọi đội về, Tự đánh); nửa trái là bản đồ map (khu có số, trại, cổng, khu boss mờ khi boss chưa mọc). Trên map: thanh trên ghi map, khu và cấp quái khu, cấp và thanh kinh nghiệm, máu từng tướng; bản đồ nhỏ góc phải có chấm đội và giờ boss; chữ nổi kinh nghiệm, lên cấp, đồ rơi; nút 🏯 xem kinh đô (đội ở lại treo máy), nút Tự đánh, nút kỹ năng. Kéo cảnh thì camera thôi bám đội, chạm đất hay bật Tự đánh thì bám lại. Đang xem map thì giặc không tới kinh đô (như Đấu thành). Bảng "Bệ hạ đã trở lại" thêm dòng dã ngoại và các món rơi (gộp món cùng tên, cùng phẩm, cùng cấp thành một ô ảnh kèm số lượng ×n, phẩm cao trước, không kể từng món; `gomRoiHtml` ở `ui/trangBi.ts`); Lạc hầu báo một lần khi dã ngoại mở.
+
+### Mở theo truyện (đợt 1 của bản rà soát, chủ dự án chọn)
+
+Trước đây dã ngoại mở khi có tướng đầu tiên về (chương 1) và cổng chỉ xét cấp chung, nên người chơi chăm treo máy có thể hạ Thủy Tinh, Triệu Đà, Mã Viện, đón Rùa Vàng, Bà Triệu trước khi truyện kể tới. Nay:
+
+- **Dã ngoại (và thần thú) mở từ chương 2** (`daMo` ở `daNgoai.ts`: có tướng về và đã vào chương 2), cho đầu game khỏi dồn cục. Trang bị vẫn mở ở chương 1. Bản lưu đã mở dã ngoại từ trước (Lạc hầu đã báo, khóa `daNgoai` trong `hinted`, hay đội đã chọn tướng, đã hạ quái, đã sang map 2) thì giữ.
+- **Cổng vào map cần truyện đã tới map ấy**, rồi mới xét cấp chung (`mapKhoa`, `mapMo`; mốc riêng ở `DaMapDef.moSau`):
+
+  | Map | Mở khi |
+  |---|---|
+  | 1. Rừng Phong Châu | dã ngoại mở (chương 2) |
+  | 2. Đầm Tản Viên | chương 2 |
+  | 3. Đồi Thất Diệu | chương 3, thắng màn 19 (Rùa Vàng hiện lên; boss gà trắng, thú Rùa Vàng) |
+  | 4. Cửa sông | chương 4 |
+  | 5. Rừng Mê Linh | chương 5, thắng màn 37 (Mã Viện sang; boss Mã Viện) |
+  | 6–10 | hết truyện chương 5 (thắng màn 40; tướng dã ngoại sống sau Hai Bà) |
+
+- Map đã tới (`xa`) thì giữ, kể cả bản lưu cũ đã đi xa hơn truyện. Thần thú về theo boss map 1–4 nên cũng theo mốc này.
+- Bảng Dã ngoại ghi map chưa tới lúc là "🔒 Mở ở chương 3", "🔒 Mở khi Rùa Vàng hiện lên (thắng màn 19)"…; chạm cổng thì báo mốc còn thiếu (`capNhatDa` trả `chuaToi`). Lạc hầu báo map mới khi đủ cả cấp lẫn truyện.
 
 ### Mười map
 
@@ -4066,7 +4085,7 @@ Chủ dự án yêu cầu: lên kế hoạch nuôi thần thú. Như các kế h
 - Thần thú là **thú trong truyện**.
 - **Chỉ đánh ở dã ngoại**: phó bản, thử thách, đồn, giữ kinh đô, Đấu thành không đổi, nên chuẩn cân bằng và máy chủ giữ nguyên.
 - Nuôi bằng **cho ăn**; thần thú **đi lại, bay trong kinh đô** (chỉ để nhìn).
-- **Mở khi dã ngoại mở**.
+- **Mở khi dã ngoại mở** (từ đợt 1 của bản rà soát: chương 2, xem mục dã ngoại: Mở theo truyện).
 
 ### Đã làm (số cuối, khác đề xuất ở các chỗ sau)
 

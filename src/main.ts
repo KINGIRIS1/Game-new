@@ -9,7 +9,8 @@ import { LoiDau } from './ui/loiDaiTran';
 import { apKhung } from './ui/khungDong';
 import { play, setMuted, stopRally, unlockAudio } from './audio/sfx';
 import { skillReady, startFieldBattle, stepField, useSkill, type Battle, type HeroKind, type FighterKind } from './game/battle';
-import { canLen, capNhatDa, chonMap, daMo, datDoi, doiNay, moMap, quaCong, tichTreo, vaoDa, veKinhDo, type DaThuong } from './game/daNgoai';
+import { canLen, capNhatDa, chonMap, daMo, datDoi, doiNay, mapMo, moMap, quaCong, tichTreo, vaoDa, veKinhDo, type DaThuong } from './game/daNgoai';
+import { khoaTen } from './ui/daNgoai';
 import { choAn, chonThu, thuCo } from './game/thanThu';
 import { capGop, chonChuc, chonTinh, luongGop, muaCua, theoMay, vietNamMo, type BangTinh, type TinhToi } from './game/vietNam';
 import { NEN_GIAC, beginGiac, daoTuan, khoaThuong, phanHa, pushGiac, setupGiac, stepGiac, type GiacBang, type GiacRun, type NhomGiac } from './game/giacChung';
@@ -481,7 +482,7 @@ async function start(): Promise<void> {
     hud.toast(vi.trangBi.hint, false, 8000);
   };
 
-  /** Dã ngoại vừa mở (có tướng đầu tiên về): Lạc hầu báo một lần chỗ vào (nút Dã ngoại ở cột bên phải). */
+  /** Dã ngoại vừa mở (chương 2, `daMo`): Lạc hầu báo một lần chỗ vào (nút Dã ngoại ở cột bên phải). */
   const showDaHint = () => {
     if (!daMo(state)) return;
     if (!state.hinted.includes('daNgoai')) {
@@ -489,9 +490,9 @@ async function start(): Promise<void> {
       // Bật chỉ tay thì Lạc hầu chỉ từng bước (`huongDan.ts`), khỏi báo thêm dòng này.
       if (!huongDanBat()) hud.toast(vi.daNgoai.hint, false, 8000);
     } else {
-      // Đủ cấp sang map mới (Núi Nưa, Đầm Dạ Trạch, Núi Vệ): báo một lần map cao nhất vừa đủ cấp; các map thấp hơn
-      // coi như đã báo (lên cấp nhanh thì khỏi báo map đã qua).
-      const moi = DA_MAP_IDS.filter((id) => vi.daNgoai.hintMap[id] && state.daNgoai.cap >= DA_MAP[id].cong);
+      // Đủ cấp và truyện đã tới map mới (Núi Nưa, Đầm Dạ Trạch, Núi Vệ…): báo một lần map cao nhất vừa mở; các map
+      // thấp hơn coi như đã báo (lên cấp nhanh thì khỏi báo map đã qua).
+      const moi = DA_MAP_IDS.filter((id) => vi.daNgoai.hintMap[id] && state.daNgoai.cap >= DA_MAP[id].cong && mapMo(state, id));
       const cao = moi[moi.length - 1];
       if (cao && !state.hinted.includes(`daNgoai${cao}`)) {
         state.hinted = [...state.hinted, ...moi.map((id) => `daNgoai${id}`).filter((k) => !state.hinted.includes(k))];
@@ -1307,7 +1308,10 @@ async function start(): Promise<void> {
       }
       if (th.len || th.mon.length || th.boss || th.than?.length) save();
       if (ngaTruoc === null && da.nga !== null) hud.toast(vi.daNgoai.caDoiNga, true);
-      if (r.chuaDuCap) {
+      if (r.chuaToi) {
+        play('error');
+        hud.toast(vi.daNgoai.chuaToi(khoaTen(r.chuaToi)), true);
+      } else if (r.chuaDuCap) {
         play('error');
         hud.toast(vi.daNgoai.chuaDuCap(r.chuaDuCap), true);
       }
