@@ -25,7 +25,7 @@ export const ANH_DAU: Record<string, string> = {
   denCuong: '79764d93',
   denHatMon: 'c6c38aa5',
   denPhuDong: 'e20d1c76',
-  denRongTien: '05ac020f',
+  denRongTien: '2e95fe7d',
   denTanVien: '2b23afe5',
   dien: '3f20db03',
   doanhTrai: '71a0ba9c',
