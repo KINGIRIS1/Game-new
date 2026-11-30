@@ -513,16 +513,16 @@ export function denRongTienSpots(): LotSpot[] {
   ];
 }
 
-/**
- * Chỗ sáu tướng truyền thuyết đứng ở sân đền (ô `t`, hai hàng ba người hai bên lối giữa, từ bệ tượng tới bọc trứng):
- * bên hồ Lạc Long Quân sát tượng mình, rồi Chử Đồng Tử, Thạch Sanh; bên núi Âu Cơ sát tượng mình, rồi Liễu Hạnh, Cô
- * Tấm. Quay vào lối giữa, chếch ra phía cổng.
- */
 /** Cỡ tướng đứng ở sân đền (World phóng mô hình tướng): nhỏ hơn tướng ở sân Điện, thấp hơn tượng trên bệ. */
 export const DEN_TUONG_CO = 0.6;
 
 const DEN_SLOT: Record<TuongTtId, number> = { lacLongQuan: 0, auCo: 1, chuDongTu: 2, lieuHanh: 3, thachSanh: 4, coTam: 5 };
 
+/**
+ * Chỗ sáu tướng truyền thuyết đứng ở sân đền (ô `t`, hai hàng ba người hai bên lối giữa, từ bệ tượng tới bọc trứng):
+ * bên hồ Lạc Long Quân sát tượng mình, rồi Chử Đồng Tử, Thạch Sanh; bên núi Âu Cơ sát tượng mình, rồi Liễu Hạnh, Cô
+ * Tấm. Quay vào lối giữa, chếch ra phía cổng.
+ */
 export function denSlot(t: TuongTtId): { x: number; y: number; z: number; ry: number } {
   const c = DEN_RONG_TIEN_LOT.cells('t')[DEN_SLOT[t]];
   return { x: c.x, y: YARD_Y, z: c.z, ry: c.x < 0 ? 0.75 : -0.75 };

@@ -4,7 +4,7 @@
 // phó bản, Đấu thành. Bộ đồ của họ chỉ rơi ở Lôi đài từ tầng Thử tài của họ khi họ đã về.
 
 import { describe, expect, it } from 'vitest';
-import { isAlive, useSkill, type Battle } from './battle';
+import { bodyRadius, isAlive, useSkill, type Battle } from './battle';
 import {
   BO_TT,
   CH2_QUEST_START,
@@ -24,7 +24,7 @@ import {
   type Chapter,
 } from './defs';
 import { datDoi, moMap, tuongCo } from './daNgoai';
-import { boCuc } from './daNgoaiMap';
+import { boCuc, sdCan } from './daNgoaiMap';
 import { stepDa } from './daNgoaiTran';
 import { generals, tuongJoined } from './doanhTrai';
 import { makeSnapshot, validateSnapshot } from './dauThanh';
@@ -369,7 +369,10 @@ describe('Kỹ năng dã ngoại của tướng truyền thuyết', () => {
     expect(giong.state).not.toBe('gone');
     expect(giong.hp / giong.maxHp).toBeCloseTo(GAY_THAN.day, 6);
     expect(son.hp / son.maxHp).toBeCloseTo(0.3 + GAY_THAN.hoi, 6);
-    expect(b.events.find((e) => e.kind === 'gay')!.n).toBe(1);
+    const e = b.events.find((e) => e.kind === 'gay')!;
+    expect(e.n).toBe(1);
+    // Cột sáng vẽ đúng người vừa đứng dậy.
+    expect(e.ids).toEqual([giong.id]);
   });
 
   it('Quạt tiên: quái trong dải mất máu và bị hất lùi xa hơn', () => {
@@ -381,6 +384,34 @@ describe('Kỹ năng dã ngoại của tướng truyền thuyết', () => {
     expect(gan.hp).toBeLessThan(m);
     if (isAlive(gan)) expect(gan.x - h.x).toBeGreaterThan(d0);
     expect(xa.hp).toBe(xa.maxHp);
+  });
+
+  it('Quạt tiên: quái bị hất vào vật cản thì trượt ra ngoài, boss đứng yên', () => {
+    const b = tranDa(['lieuHanh']);
+    const bc = boCuc(1);
+    const { h, gan } = donQuai(b, 'lieuHanh', 2, 40);
+    // Vật cản tròn có chỗ trống phía tây: tướng đứng cách mép 3 ô, quái sát mép, gió hất quái vào giữa vật cản.
+    const c = bc.can.find((c) => c.r >= 0.8 && c.x > 12 && sdCan(bc, c.x - c.r - 3, c.z) > 1 && sdCan(bc, c.x - c.r - 0.6, c.z) > 0.5)!;
+    expect(c).toBeDefined();
+    h.x = c.x - c.r - 3;
+    h.z = c.z;
+    gan.x = c.x - c.r - 0.6;
+    gan.z = c.z;
+    expect(useSkill(b, 'quatTien')).toBe(true);
+    expect(sdCan(bc, gan.x, gan.z)).toBeGreaterThanOrEqual(bodyRadius(gan.kind) - 1e-6);
+
+    const b2 = tranDa(['lieuHanh']);
+    const lh = b2.fighters.find((f) => f.kind === 'lieuHanh')!;
+    const boss = b2.fighters.find((f) => f.nha?.khu === -1)!;
+    expect(boss).toBeDefined();
+    for (const q of b2.fighters) if (q.side === 'giac' && q !== boss) q.x = lh.x + 60;
+    boss.hp = boss.maxHp = 1e6;
+    lh.x = boss.x - 2;
+    lh.z = boss.z;
+    const p = { x: boss.x, z: boss.z };
+    expect(useSkill(b2, 'quatTien')).toBe(true);
+    expect(boss.hp).toBeLessThan(boss.maxHp);
+    expect({ x: boss.x, z: boss.z }).toEqual(p);
   });
 
   it('Diệt Ngư Tinh: quái trong vòng mất máu và đi chậm', () => {
@@ -404,6 +435,20 @@ describe('Kỹ năng dã ngoại của tướng truyền thuyết', () => {
     expect(useSkill(b, 'tramTrung')).toBe(true);
     expect(b.fighters.filter((f) => f.kind === 'nghiaBinh' && isAlive(f))).toHaveLength(TRAM_TRUNG.n);
     expect(giong.hp / giong.maxHp).toBeCloseTo(0.4 + TRAM_TRUNG.hoi, 6);
+  });
+
+  it('Bọc trăm trứng sát vật cản: nghĩa binh không hiện ra trong vật cản', () => {
+    const b = tranDa(['auCo']);
+    const bc = boCuc(1);
+    donQuai(b, 'auCo', 3, 20);
+    const au = b.fighters.find((f) => f.kind === 'auCo')!;
+    const c = bc.can.find((c) => c.r >= 0.8 && sdCan(bc, c.x - c.r - 0.5, c.z) > 0.4)!;
+    au.x = c.x - c.r - 0.5;
+    au.z = c.z;
+    expect(useSkill(b, 'tramTrung')).toBe(true);
+    const nb = b.fighters.filter((f) => f.kind === 'nghiaBinh');
+    expect(nb.length).toBeGreaterThan(0);
+    for (const f of nb) expect(sdCan(bc, f.x, f.z)).toBeGreaterThanOrEqual(bodyRadius(f.kind) - 1e-6);
   });
 
   it('Tự đánh tự dùng kỹ năng của cả sáu tướng khi có quái gần', () => {

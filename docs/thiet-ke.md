@@ -4525,7 +4525,7 @@ Mỗi tướng tính tối đa 2 liên kết (cấp cao trước); cộng xong v
 - Lạc tướng không đánh trên bãi (không có trong `HERO_KINDS`), còn Lạc Long Quân không ra phó bản. Vì vậy `phaAn` bật ở Lôi đài và ở phó bản (Gióng ra trận, Lạc tướng đã về); `conLac` chỉ bật ở Lôi đài.
 - Chủ dự án đổi (khi làm PR 4): Cô Tấm, Mẫu Liễu Hạnh thay Tiên Dung, Lý Ông Trọng, nên Tứ bất tử ghi đủ bốn vị như trong dân gian; bỏ `nhatDa` (Chử Đồng Tử, Tiên Dung) và `khongLo` (Lý Ông Trọng, Gióng), thêm `oHien` và `meNghi`, vẫn mười ba liên kết.
 
-**Chuẩn cân bằng**: như huân công và nữ tướng, chuẩn mọi màn, thử thách và Lôi đài tính không có liên kết. Chặn trên: đội đồ vừa có liên kết cấp 3 vẫn thua bốn tầng mốc 20–50 (`lienKet.test.ts`); tầng 10 chờ chủ dự án chọn (xem Đã làm PR 2). Đội ở đây là đội chuẩn `DOI_THUONG` (`loiChuan.ts`); chương 1 là Lạc tướng, Gióng, Sơn Tinh, vì Lôi đài chỉ mở khi đủ ba tướng. Liên kết là mọi liên kết đội ấy bật được, đều cấp 3.
+**Chuẩn cân bằng**: như huân công và nữ tướng, chuẩn mọi màn, thử thách và Lôi đài tính không có liên kết. Trận giữ kinh đô trong test (lũ, yêu tinh, quân Triệu) và người chơi mô phỏng chạy qua `updateRaid` nên có liên kết như người chơi thật (vd. Phá Ân khi Gióng đã về). Chặn trên: đội đồ vừa có liên kết cấp 3 vẫn thua bốn tầng mốc 20–50 (`lienKet.test.ts`); tầng 10 chờ chủ dự án chọn (xem Đã làm PR 2). Đội ở đây là đội chuẩn `DOI_THUONG` (`loiChuan.ts`); chương 1 là Lạc tướng, Gióng, Sơn Tinh, vì Lôi đài chỉ mở khi đủ ba tướng. Liên kết là mọi liên kết đội ấy bật được, đều cấp 3.
 
 **Số đo khi làm (PR 1).** Tầng mốc hiện chênh rất mỏng giữa hai chuẩn (ngưỡng thua của đồ vừa, hệ số tầng, ngưỡng thua của đồ tốt):
 

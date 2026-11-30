@@ -36,6 +36,7 @@ import {
 import { nuTuongList } from '../game/nuTuong';
 import { thuCo } from '../game/thanThu';
 import { lienKetBat } from '../game/lienKet';
+import { laTuongTt } from '../game/tuongTt';
 import type { LoiDaiCanh } from '../render/loiDai';
 import { vi } from '../text/vi';
 import { LoiTranUi, loiKetQuaHtml } from './loiDai';
@@ -106,8 +107,9 @@ export class LoiDau {
   /** Dựng người của trận `this.b` và hàng tướng đứng chầu (tướng đã về mà không lên đài). */
   private datCanh(): void {
     const s = this.d.state();
-    // Người đang đứng trên sân (cả tướng truyền thuyết đang thử tài) không đứng chầu.
-    const tren = new Set<string>(this.b.units.map((u) => u.kind));
+    // Người đội ta đang đứng trên sân, và tướng truyền thuyết đang thử tài (chính người ấy), không đứng chầu. Bóng
+    // tướng ta ở đội máy chỉ là bóng: tướng thật vẫn đứng chầu.
+    const tren = new Set<string>(this.b.units.filter((u) => u.phe === 0 || laTuongTt(u.kind)).map((u) => u.kind));
     this.canh.dat(this.b, tuongLoi(s).filter((k) => !tren.has(k)).slice(0, CHAU_MAX), nuTuongList(s));
   }
 
