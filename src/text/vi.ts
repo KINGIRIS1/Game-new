@@ -1272,11 +1272,11 @@ export const vi = {
       bachDang: { vuKhi: 'Giáo dài', giap: 'Giáp sắt', phucSuc: 'Ngựa chiến', baoVat: 'Cọc lim bịt sắt' },
       nhuNguyet: { vuKhi: 'Kiếm Như Nguyệt', giap: 'Giáp trụ', phucSuc: 'Áo choàng đỏ', baoVat: 'Cuộn thơ thần' },
       thachSanh: { vuKhi: 'Búa thần', giap: 'Áo da chằn tinh', phucSuc: 'Cung tên vàng', baoVat: 'Đàn thần' },
-      coTam: { vuKhi: 'Cành xoan đào', giap: 'Áo tứ thân', phucSuc: 'Hài thêu', baoVat: 'Quả thị' },
+      coTam: { vuKhi: 'Cành xoan đào', giap: 'Áo tứ thân', phucSuc: 'Giỏ bống', baoVat: 'Quả thị' },
       chuDongTu: { vuKhi: 'Gậy thần', giap: 'Áo lụa Tự Nhiên', phucSuc: 'Nón thần', baoVat: 'Ngọc Nhất Dạ' },
       lieuHanh: { vuKhi: 'Quạt tiên', giap: 'Áo đỏ Thượng Thiên', phucSuc: 'Khăn chầu', baoVat: 'Chén ngọc' },
       lacLongQuan: { vuKhi: 'Kiếm Long Quân', giap: 'Giáp vảy rồng', phucSuc: 'Áo choàng sóng biển', baoVat: 'Ngọc Long Cung' },
-      auCo: { vuKhi: 'Lông chim tiên', giap: 'Áo lông chim', phucSuc: 'Búp lá tiên', baoVat: 'Bọc trăm trứng' },
+      auCo: { vuKhi: 'Lông chim tiên', giap: 'Yếm hoa tiên', phucSuc: 'Áo choàng lông chim', baoVat: 'Bọc trăm trứng' },
     } satisfies Record<BoDo, Record<ODo, string>>,
     pham: ['', 'Thường', 'Tốt', 'Quý', 'Huyền thoại'],
     chiSo: {

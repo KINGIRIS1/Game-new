@@ -692,9 +692,9 @@ B B ~ ~ . H H H H H H . M M M M
 ~ R R ~ . N N N N N N . . M M M
 ~ R R ~ Q Q . . . . A A . . M M
 S S ~ ~ Q Q . . . . A A . . h h
-S S ~ . . . . L L . . . . h h h
-~ ~ ~ . . . . . . . . . . h h .
-~ ~ . . . . . O O . . . . . . .
+S S ~ . t . . L L . . t . h h h
+~ ~ ~ . t . . . . . . t . h h .
+~ ~ . . t . . O O . . t . . . .
 . . . . . . . O O . . . . . . .
 . F . . . . . , , . . . . . F .
 D D . . . 7 . , , . 7 . . . D D
@@ -717,6 +717,7 @@ D D . . . 7 . , , . 7 . . . D D
 - `D` trống đồng trên giá gỗ thấp; `F` cờ xanh nước (trái, bên hồ), cờ vàng núi (phải, bên núi).
 - `B` bụi tre góc sau bên trái.
 - Thầy cúng (Lạc hầu) đứng khấn bên trái lư hương, quay vào đền; chỗ thứ hai là người dâng lễ bên bọc trứng.
+- `t` chỗ sáu tướng truyền thuyết đã về đứng (chủ dự án chọn): hai hàng ba người hai bên lối giữa, trên sân lát đá từ bệ tượng tới bọc trứng, quay vào lối giữa, chếch ra cổng (`denSlot`). Bên hồ: Lạc Long Quân sát tượng mình, rồi Chử Đồng Tử, Thạch Sanh. Bên núi: Âu Cơ sát tượng mình, rồi Liễu Hạnh, Cô Tấm. Né chỗ thầy cúng và người dâng lễ.
 - Đã vẽ (`src/render/congTrinh/denRongTien.ts`).
 
 ## Sân trống đồng: 3×3 (đồ trang trí, đã vẽ)

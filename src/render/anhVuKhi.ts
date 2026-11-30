@@ -29,6 +29,14 @@ export const ANH_MAU: Record<HeroKind, number> = {
   ngoQuyen: 0x6cc4ff,
   // Lý Thường Kiệt: đỏ son Như Nguyệt.
   lyThuongKiet: 0xff6a4a,
+  // Sáu tướng truyền thuyết: vàng cung vàng Thạch Sanh, vàng anh Cô Tấm, xanh lụa Chử Đồng Tử, đỏ hồng Thượng Thiên
+  // Liễu Hạnh, ngọc biển Lạc Long Quân, trắng hồng lông chim Âu Cơ.
+  thachSanh: 0xf2d06a,
+  coTam: 0xffe066,
+  chuDongTu: 0x8fe0ff,
+  lieuHanh: 0xff6a8a,
+  lacLongQuan: 0x5fe0d0,
+  auCo: 0xfff0f4,
 };
 
 /** Lớp trong ôm sát vũ khí; lớp ngoài là quầng (tọa độ mô hình, tướng cao chừng 1,6–2,5). */

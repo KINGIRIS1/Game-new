@@ -5,7 +5,7 @@
 
 import * as THREE from 'three';
 import type { HeroKind } from '../game/battle';
-import type { NuTuongId } from '../game/defs';
+import type { NuTuongId, TuongTtId } from '../game/defs';
 import type { GiongLook } from '../game/giong';
 import { makeVoiTran, quadFall, quadWalk, voiTranSeat, type VoiTranLook, type VoiTranMood } from './beasts';
 import {
@@ -32,18 +32,22 @@ import { Clay, cone, decal, ellipsoid, hit, radiusAt, slab, sphere, type Sdf } f
 import {
   apron,
   armor,
+  basket,
   buckle,
   bun,
   chestDisc,
   cloak,
   diadem,
   hairDown,
+  hat,
   helmet,
+  khan,
   leafSkirt,
   mien,
   necklace,
   pauldrons,
   plumes,
+  sash,
   shoulderRocks,
   skirtArmor,
   streamer,
@@ -65,7 +69,15 @@ import {
   LEATHER,
   arrow,
   bow,
+  buaThachSanh,
+  canhXoanDao,
+  chimVangAnh,
   coLac,
+  cungVang,
+  danThan,
+  gayChuDongTu,
+  longChimTien,
+  quatTien,
   coNuCan,
   coNuLa,
   crossbowParts,
@@ -2623,32 +2635,62 @@ const FEATHER_WHITE = 0xf6f1e6;
  * Lạc Long Quân, giống rồng ở biển: áo dài xanh biển viền vàng, giáp vảy rồng xanh lục, hộ tâm mặt trống đồng, áo
  * choàng xanh rêu viền bọt sóng, mũ đồng vành vàng có hai sừng rồng và chùm lông chim, râu đen, gươm đồng.
  */
-function drawLacLongQuan(h: HumanRig): void {
+function drawLacLongQuan(h: HumanRig, thay: ThayDo = {}): void {
   humanBody(h, { cloth: C.sea, long: true, pattern: true, top: C.serpent, sleeves: C.sea, belt: C.gold, armband: C.gold, collar: C.gold, hem: C.gold });
   buckle(h, { color: C.gold, gem: C.ghost });
-  armor(h, { color: C.serpent, trim: C.gold, rows: 3, scales: true, y0: 0.395, y1: 0.6 });
-  chestDisc(h, { color: C.gold, drum: true, r: 0.06, thick: 0.02 });
-  cloak(h, { color: SEA_MOSS, trim: C.foam, clasp: C.gold, hem: 0.12 });
-  pauldrons(h, { color: C.serpent, trim: C.gold, size: 1.0 });
+  // Giữ đúng thứ tự vẽ của tượng (giáp, hộ tâm, áo choàng, giáp vai) cho tượng ở đền y như cũ.
+  if (!thay.than) {
+    armor(h, { color: C.serpent, trim: C.gold, rows: 3, scales: true, y0: 0.395, y1: 0.6 });
+    chestDisc(h, { color: C.gold, drum: true, r: 0.06, thick: 0.02 });
+  }
+  if (!thay.lung) aoChoangSongBien(h);
+  if (!thay.than) pauldrons(h, { color: C.serpent, trim: C.gold, size: 1.0 });
   humanHead(h, { brows: true, mustache: C.hair, beard: C.hair, beardLen: 0.2 });
   hairCap(h);
-  helmet(h, { color: C.bronze, rim: 0.81, band: C.gold, bandH: 0.04, gem: C.ghost, horns: { color: C.gold, len: 0.16, r: 0.028 } });
-  plumes(h, [C.sea, C.gold, C.cream], { count: 7, len: 0.38, spread: 0.24, y: 0.97, z: -0.06 });
-  h.local('hand', GRIP_R, null, guomDong);
+  if (!thay.dau) {
+    helmet(h, { color: C.bronze, rim: 0.81, band: C.gold, bandH: 0.04, gem: C.ghost, horns: { color: C.gold, len: 0.16, r: 0.028 } });
+    plumes(h, [C.sea, C.gold, C.cream], { count: 7, len: 0.38, spread: 0.24, y: 0.97, z: -0.06 });
+  } else bun(h, { color: C.hair, at: [0, 0.985, -0.01], size: 0.08, tie: C.gold });
+  if (!thay.tay) h.vuKhi(() => h.local('hand', GRIP_R, null, guomDong));
+}
+
+/** Giáp vảy rồng của Lạc Long Quân: giáp vảy xanh lục ba hàng viền vàng, hộ tâm mặt trống đồng, giáp vai vảy rồng. */
+export function giapVayRong(h: HumanRig): void {
+  armor(h, { color: C.serpent, trim: C.gold, rows: 3, scales: true, y0: 0.395, y1: 0.6 });
+  chestDisc(h, { color: C.gold, drum: true, r: 0.06, thick: 0.02 });
+  pauldrons(h, { color: C.serpent, trim: C.gold, size: 1.0 });
+}
+
+/** Áo choàng sóng biển của Lạc Long Quân: xanh rêu biển, gấu viền bọt sóng, khuy vàng. */
+export function aoChoangSongBien(h: HumanRig): void {
+  cloak(h, { color: SEA_MOSS, trim: C.foam, clasp: C.gold, hem: 0.12 });
 }
 
 /**
  * Âu Cơ, giống tiên ở núi: áo hồng phấn, váy dài trắng ngà hoa văn, kiềng vàng, áo choàng lông chim trắng viền vàng;
  * tóc dài xõa lưng, búi cài trâm, búp lá vàng bảy lá lòng hồng phấn.
  */
-function drawAuCo(h: HumanRig): void {
+function drawAuCo(h: HumanRig, thay: ThayDo = {}, tran = false): void {
   humanBody(h, { legs: C.cream, cloth: C.cream, long: true, pattern: true, top: AU_CO_PINK, sleeves: AU_CO_PINK, belt: C.gold, armband: C.gold, collar: C.gold });
   necklace(h, { color: C.gold, r: 0.068, y: 0.578, tilt: 0.25 });
-  cloak(h, { color: FEATHER_WHITE, trim: C.gold, hem: 0.1, flare: 0.08 });
+  // Tướng (không phải tượng): yếm hoa tiên trước ngực, lông chim tiên cầm tay.
+  if (tran && !thay.than) yemHoaTien(h);
+  if (!thay.lung) aoChoangLongChim(h);
   drawWomanFace(h);
   hairDown(h, { color: C.hair, to: 0.4, width: 0.17, locks: 0.17 });
   bun(h, { color: C.hair, at: [0, 0.84, -0.245], size: 0.085, pin: { color: C.gold, len: 0.28, tilt: 0.25, ends: C.red } });
-  bupLa(h, AU_CO_PINK, 2);
+  if (!thay.dau) bupLa(h, AU_CO_PINK, 2);
+  if (tran && !thay.tay) h.vuKhi(() => h.local('hand', GRIP_R, null, longChimTien));
+}
+
+/** Áo choàng lông chim của Âu Cơ: trắng lông chim buông tới gót, viền vàng. */
+export function aoChoangLongChim(h: HumanRig): void {
+  cloak(h, { color: FEATHER_WHITE, trim: C.gold, hem: 0.1, flare: 0.08 });
+}
+
+/** Yếm hoa tiên của Âu Cơ: yếm trắng lông chim thêu hoa văn, viền vàng, mặt trời trống đồng hồng phấn giữa ngực. */
+export function yemHoaTien(h: HumanRig): void {
+  yem(h, { color: C.longChim, pattern: true, trim: C.gold, disc: AU_CO_PINK, top: 0.58, bottom: 0.4, half: 0.55 });
 }
 
 /** Tượng Lạc Long Quân bản tĩnh cho Đền Rồng Tiên: đứng thẳng, gươm đồng dựng trước vai phải. */
@@ -2676,6 +2718,419 @@ export function bakeAuCo(): THREE.Group {
     b.armR.rotation.set(-1.15, 0, -0.42);
     gripHands(b, ARM * K_TO);
   });
+}
+
+// ---------- Sáu tướng truyền thuyết (về qua tầng Thử tài của Lôi đài) ----------
+
+/** Cỡ thân: Thạch Sanh như Lý Thường Kiệt; Cô Tấm như Hai Bà đứng chầu; Chử Đồng Tử, Liễu Hạnh nhỉnh hơn chút; Lạc Long Quân, Âu Cơ bằng tượng ở đền. */
+const K_TS = 1.38;
+const K_CT = K_LAC;
+const K_CDT = 1.35;
+const K_LH = 1.32;
+
+/** Cung tên vàng đeo chéo sau lưng Thạch Sanh (chỗ, góc). */
+export const CUNG_VANG_AT: [V3, V3] = [
+  [0.0, 0.52, -0.17],
+  [0.1, 0, 0.55],
+];
+
+/** Áo da chằn tinh của Thạch Sanh: giáp vảy xanh rêu bốn hàng viền sẫm, vạt da vảy che hông, giáp vai da vảy. */
+export function aoDaChanTinh(h: HumanRig): void {
+  skirtArmor(h, { color: C.chanTinh, trim: C.chanTinhDark, rows: 2, to: 0.24, panels: [0, Math.PI / 2, Math.PI], half: 0.42 });
+  armor(h, { color: C.chanTinh, trim: C.chanTinhDark, rows: 4, scales: true, y0: 0.39, y1: 0.6, thick: 0.016 });
+  pauldrons(h, { color: C.chanTinhDark, trim: C.chanTinh, size: 1.0 });
+}
+
+/**
+ * Thạch Sanh, chàng tiều phu dưới gốc đa: áo nâu tiều phu, khăn đỏ buộc trán, búi tóc; áo da chằn tinh xanh vảy;
+ * cung tên vàng đeo sau lưng; búa thần cầm tay phải. Đàn thần cầm tay trái chỉ hiện lúc gảy đàn (kỹ năng).
+ */
+function drawThachSanh(h: HumanRig, thay: ThayDo = {}): void {
+  humanBody(h, { cloth: C.tieuPhu, pattern: true, flaps: true, top: C.tieuPhu, belt: C.woodDark, armband: C.gold, bracer: LEATHER_DARK, bracerTrim: C.gold });
+  buckle(h, { color: C.gold, gem: C.chanTinh });
+  if (!thay.than) aoDaChanTinh(h);
+  if (!thay.lung) h.local('chest', CUNG_VANG_AT[0], CUNG_VANG_AT[1], cungVang);
+  humanHead(h, { brows: true });
+  hairCap(h);
+  bun(h, { color: C.hair, at: [0, 0.985, -0.01], size: 0.08, tie: C.yemDo });
+  if (!thay.dau) {
+    diadem(h, { color: C.yemDo, y: 0.81, h: 0.036, puff: 0.012 });
+    streamer(h, { from: [0, 0.83, -0.2], dir: [0.25, -1, -0.45], len: 0.16, width: 0.036, color: C.yemDo });
+  }
+  // Đàn thần cầm tay trái (giấu đi trừ lúc gảy): cần đàn trong tay, thùng đàn chếch về bên phải trước bụng.
+  if (!thay.hinh) h.local('handL', [GRIP_L[0] + 0.3, GRIP_L[1], GRIP_L[2] + 0.1], [0, 0, Math.PI / 2], danThan);
+  if (!thay.tay) h.vuKhi(() => h.local('hand', GRIP_R, null, buaThachSanh));
+}
+
+/**
+ * Thạch Sanh: nghỉ, đi thì búa dựng bên phải; đánh thì vung búa từ trên vai bổ xuống. `skill` (Đàn thần): tay trái
+ * nâng đàn ngang bụng, tay phải gảy, đầu nghiêng theo tiếng đàn; rồi cất đàn. `win`: giơ búa lên trời.
+ */
+function poseThachSanh(b: Human, a: Act): void {
+  beginPose(b, a.time);
+  const t = a.time ?? 0;
+  // Nghỉ: búa vác trên vai phải, đầu búa sau vai.
+  b.armR.rotation.set(-0.85, 0, 0.3);
+  b.hand.rotation.set(-0.8 + 0.03 * Math.sin(t * 1.3), 0, -0.25);
+  b.armL.rotation.set(-0.15, 0, -0.22);
+  let dan = false;
+  if (a.act === 'dead') fallPose(b, a.fall ?? 1);
+  else if (a.skill !== undefined) {
+    const k = a.skill;
+    const up = smooth(k, 0, 0.15) * (1 - smooth(k, 0.85, 1));
+    dan = up > 0.03;
+    const gay = Math.sin(k * 70) * up;
+    stance(b, 0.1 * up, 0.1 * up);
+    b.chest.rotation.set(0.06 * up, 0.15 * up, 0);
+    b.head.rotation.set(0.12 * up, 0, 0.12 * up * Math.sin(k * 9));
+    b.armL.rotation.set(lerp(-0.15, -0.75, up), lerp(0, 0.75, up), lerp(-0.22, 0, up));
+    b.handL.rotation.set(0, lerp(0, -0.2, up), lerp(0, -0.35, up));
+    b.armR.rotation.set(lerp(-0.85, -0.55 - 0.08 * gay, up), lerp(0, -0.45, up), lerp(0.3, 0.05, up));
+    b.hand.rotation.set(lerp(-0.8, -0.3, up), 0, lerp(-0.25, -0.08, up));
+  } else if (a.win !== undefined) {
+    const w = a.win;
+    b.armR.rotation.set(lerp(-0.85, -3.0, w), 0, lerp(0.3, 0.3, w));
+    b.armL.rotation.set(lerp(-0.15, -2.4, w), 0, lerp(-0.22, -0.5, w));
+    b.hand.rotation.set(lerp(-0.8, -0.15, w), 0, lerp(-0.25, 0, w));
+    b.chest.rotation.x = -0.1 * w;
+  } else if (a.act === 'walk') {
+    const sw = walkCycle(b, a.phase ?? 0, (a.stride ?? 0.5) * 0.85);
+    b.armR.rotation.set(-0.85 + 0.06 * sw, 0, 0.3);
+    b.hand.rotation.set(-0.8, 0, -0.25);
+    b.armL.rotation.set(-0.15 - 0.25 * sw, 0, -0.22);
+  } else if (a.act === 'fight') {
+    // Thủ: búa giơ cao trên vai phải. Bổ: búa vụt xuống trước mặt, người cúi theo.
+    const e = strikeCurve(a.strike, 0.28, 0.45);
+    stance(b, lerp(0.25, 0.48, e), lerp(0.22, 0.38, e));
+    b.chest.rotation.set(lerp(-0.1, 0.35, e), lerp(0.25, -0.15, e), 0);
+    b.head.rotation.set(lerp(0, -0.3, e), -b.chest.rotation.y, 0);
+    b.armR.rotation.set(lerp(-2.9, -1.2, e), 0, 0.15);
+    b.hand.rotation.set(lerp(-0.6, 0.85, e), 0, 0);
+    b.armL.rotation.set(lerp(-0.5, -0.9, e), 0, -0.3);
+  }
+  hide(b.handL, !dan);
+  gripHands(b, ARM * K_TS);
+}
+
+/** Thạch Sanh đi bộ cầm búa thần. */
+export function makeThachSanh(opts: { anh?: boolean } = {}): THREE.Group {
+  const r = new RigBuilder({ ...BASE, ...bigHuman('base', [0, 0, 0], K_TS) });
+  r.ghiAnh = !!opts.anh;
+  drawBig(r, [0, 0, 0], K_TS, drawThachSanh);
+  const shape = r.build();
+  const { group, bones } = skinRig(shape);
+  return anhNeu(finish(group, (a) => poseThachSanh(bones as unknown as Human, a)), shape, 'thachSanh', opts.anh);
+}
+
+/** Áo tứ thân của Cô Tấm: yếm đỏ viền vàng trước ngực, hai vạt áo nâu non buông trước, thắt lưng xanh. */
+export function aoTuThan(h: HumanRig): void {
+  yem(h, { color: C.yemDo, trim: C.gold, top: 0.58, bottom: 0.4, half: 0.5 });
+  skirtArmor(h, { color: C.tuThan, trim: C.goldDark, rows: 1, to: 0.1, panels: [Math.PI / 2 - 0.42, Math.PI / 2 + 0.42], half: 0.3 });
+}
+
+/** Khăn mỏ quạ của Cô Tấm: khăn đen vấn trùm tóc, hai góc khăn chụm thành mỏ nhọn chĩa ra trước trán như mỏ con quạ. */
+export function khanMoQua(h: HumanRig): void {
+  khan(h, { color: C.khanMoQua, rolls: 1 });
+  h.local('head', [0, 0.92, 0.17], [1.05, 0, 0], (s) => {
+    s.plain.add(new THREE.ConeGeometry(0.075, 0.13, 4), C.khanMoQua, 0, 0.05, 0, [0, Math.PI / 4, 0], [1.15, 1, 0.38]);
+  });
+}
+
+/** Giỏ bống của Cô Tấm: giỏ tre nhỏ đeo sau lưng, dây đeo qua vai, con cá bống thò đầu ra miệng giỏ. */
+export function gioBong(h: HumanRig): void {
+  basket(h, { color: 0xc8a060, dark: 0x8a6a3a, at: [0.04, 0.4, -0.2], r0: 0.06, r1: 0.09, h: 0.16, bulge: 0.02, tilt: [0.25, 0, 0], rim: 0x8a6a3a });
+  h.local('chest', [0.05, 0.57, -0.23], [-0.7, 0.3, 0.2], (s) => {
+    const p = s.plain;
+    p.sphere(0.03, 0x9a7a3a, 0, 0.03, 0, [0.8, 1.6, 0.7], 7);
+    p.cone(0.022, 0.05, 0x7a5a2a, 0, -0.025, 0, [Math.PI, 0, 0], 4);
+    for (const sd of [-1, 1]) p.sphere(0.006, C.ink, sd * 0.016, 0.065, 0.012, [1, 1, 1], 4);
+  });
+}
+
+/**
+ * Cô Tấm, ở hiền gặp lành: váy đen dài, áo tứ thân nâu non, yếm đỏ, thắt lưng xanh, khăn mỏ quạ đen; chim vàng anh
+ * đậu vai trái; cành xoan đào cầm tay phải.
+ */
+function drawCoTam(h: HumanRig, thay: ThayDo = {}): void {
+  humanBody(h, { legs: C.vayDen, cloth: C.vayDen, long: true, pattern: false, top: C.tuThan, sleeves: C.tuThan, belt: C.luaXanh, collar: C.yemDo });
+  if (!thay.than) aoTuThan(h);
+  if (!thay.lung) gioBong(h);
+  drawWomanFace(h);
+  if (!thay.dau) khanMoQua(h);
+  else bun(h, { color: C.hair, at: [0, 0.84, -0.245], size: 0.085, tie: C.yemDo });
+  h.local('chest', [-0.17, 0.605, -0.02], [0, -0.35, 0], (s) => chimVangAnh(s, 0.95));
+  if (!thay.tay) h.vuKhi(() => h.local('hand', GRIP_R, null, canhXoanDao));
+}
+
+/**
+ * Tướng phép (Cô Tấm, Liễu Hạnh, Âu Cơ): nghỉ, đi thì nâng đồ phép trước người bên phải; đánh thì vẩy đồ phép về phía
+ * giặc. `skill`: `goi` giơ cao đồ phép, tay trái giơ lên gọi (chim vàng anh, Bọc trăm trứng); `quet` vung quạt quét
+ * ngang trước mặt (Quạt tiên). `win`: giơ đồ phép lên trời.
+ */
+function posePhep(b: Human, a: Act, k: number, ky: 'goi' | 'quet'): void {
+  beginPose(b, a.time);
+  const t = a.time ?? 0;
+  if (a.act === 'walk') walkCycle(b, a.phase ?? 0, (a.stride ?? 0.5) * 0.75);
+  const sw = a.act === 'walk' ? Math.sin(a.phase ?? 0) : 0;
+  // Quạt cầm dựng bên vai; cành, lông chim nâng chếch trước người.
+  const nghi = ky === 'quet' ? -0.35 : 0.4;
+  const tayR = ky === 'quet' ? -0.75 : -0.5;
+  b.armR.rotation.set(tayR + 0.12 * sw, 0, 0.22);
+  b.hand.rotation.set(nghi + 0.04 * Math.sin(t * 1.4), 0, -0.12);
+  b.armL.rotation.set(-0.15 - 0.22 * sw, 0, -0.22);
+  if (a.act === 'dead') {
+    fallPose(b, a.fall ?? 1);
+    b.hand.rotation.x = -0.6;
+  } else if (a.skill !== undefined) {
+    const s = a.skill;
+    const up = smooth(s, 0, 0.25) * (1 - smooth(s, 0.8, 1));
+    if (ky === 'quet') {
+      const q = smooth(s, 0.2, 0.62);
+      stance(b, 0.35 * up, 0.3 * up);
+      b.chest.rotation.set(0.12 * up, lerp(0.55, -0.45, q) * up, 0);
+      b.head.rotation.set(0, -b.chest.rotation.y * 0.6, 0);
+      b.armR.rotation.set(lerp(tayR, -1.45, up), lerp(0, lerp(0.85, -0.75, q), up), lerp(0.22, 0.1, up));
+      b.hand.rotation.set(lerp(nghi, 1.35, up), lerp(0, lerp(0.85, -0.75, q), up), lerp(-0.12, -0.5, up));
+      b.armL.rotation.set(lerp(-0.15, -0.6, up), 0, lerp(-0.22, -0.7, up));
+    } else {
+      b.chest.rotation.set(-0.15 * up, 0, 0);
+      b.head.rotation.set(-0.3 * up, 0, 0);
+      b.armR.rotation.set(lerp(tayR, -2.85, up), 0, lerp(0.22, 0.3, up));
+      b.hand.rotation.set(lerp(nghi, -0.05, up), 0, 0);
+      b.armL.rotation.set(lerp(-0.15, -2.2, up), 0, lerp(-0.22, -0.75, up));
+      b.handL.rotation.set(0, 0, 0);
+    }
+  } else if (a.win !== undefined) {
+    const w = a.win;
+    b.armR.rotation.set(lerp(tayR, -2.9, w), 0, lerp(0.22, 0.28, w));
+    b.hand.rotation.set(lerp(nghi, -0.1, w), 0, 0);
+    b.armL.rotation.set(lerp(-0.15, -0.5, w), 0, -0.4);
+    b.chest.rotation.x = -0.1 * w;
+  } else if (a.act === 'fight') {
+    // Thủ: đồ phép giơ chếch trên vai. Phép: vẩy mạnh về trước, chỉ thẳng vào giặc.
+    const e = strikeCurve(a.strike, 0.3, 0.5);
+    stance(b, lerp(0.2, 0.38, e), lerp(0.18, 0.3, e));
+    b.chest.rotation.set(lerp(-0.05, 0.2, e), lerp(0.25, -0.15, e), 0);
+    b.head.rotation.set(0, -b.chest.rotation.y, 0);
+    b.armR.rotation.set(lerp(-2.3, -1.45, e), 0, lerp(0.35, 0.1, e));
+    b.hand.rotation.set(lerp(-0.35, 1.35, e), 0, 0);
+    b.armL.rotation.set(lerp(-0.4, -0.25, e), 0, -0.35);
+  }
+  gripHands(b, ARM * k);
+}
+
+/** Cô Tấm đi bộ cầm cành xoan đào, chim vàng anh trên vai. */
+export function makeCoTam(opts: { anh?: boolean } = {}): THREE.Group {
+  const r = new RigBuilder({ ...BASE, ...bigHuman('base', [0, 0, 0], K_CT) });
+  r.ghiAnh = !!opts.anh;
+  drawBig(r, [0, 0, 0], K_CT, drawCoTam);
+  const shape = r.build();
+  const { group, bones } = skinRig(shape);
+  return anhNeu(finish(group, (a) => posePhep(bones as unknown as Human, a, K_CT, 'goi')), shape, 'coTam', opts.anh);
+}
+
+/** Áo lụa Tự Nhiên của Chử Đồng Tử: áo lụa xanh khoác ngoài viền vàng, dải lụa vắt chéo, vạt lụa buông trước sau. */
+export function aoLuaTuNhien(h: HumanRig): void {
+  armor(h, { color: C.luaXanh, trim: C.gold, y0: 0.39, y1: 0.6, thick: 0.01 });
+  sash(h, { color: C.luaXanhDark, width: 0.045 });
+  skirtArmor(h, { color: C.luaXanh, trim: C.luaXanhDark, rows: 1, to: 0.16, panels: [Math.PI / 2, -Math.PI / 2], half: 0.34 });
+}
+
+/** Nón thần của Chử Đồng Tử: nón lá chóp, viền nón nâu. */
+export function nonThan(h: HumanRig): void {
+  hat(h, { kind: 'non', color: C.nonLa, trim: C.woodDark, r: 0.28, h: 0.29, tilt: -0.14 });
+}
+
+/** Chử Đồng Tử: chàng đánh cá nghèo bến Chử Xá, áo trong ngà, khố xanh sẫm, áo lụa Tự Nhiên, nón thần, gậy thần. */
+function drawChuDongTu(h: HumanRig, thay: ThayDo = {}): void {
+  humanBody(h, { cloth: C.luaXanhDark, long: true, pattern: true, top: C.cream, sleeves: C.luaXanh, belt: C.gold, armband: C.gold, collar: C.luaXanhDark });
+  if (!thay.than) aoLuaTuNhien(h);
+  humanHead(h, {});
+  hairCap(h);
+  if (!thay.dau) nonThan(h);
+  else bun(h, { color: C.hair, at: [0, 0.985, -0.01], size: 0.075, tie: C.luaXanhDark });
+  if (!thay.tay) h.vuKhi(() => h.local('hand', GRIP_R, null, gayChuDongTu));
+}
+
+/**
+ * Chử Đồng Tử: nghỉ, đi thì chống gậy; đánh thì vung gậy bổ. `skill` (Gậy thần): hai tay giơ gậy quá đầu, rồi chúc đầu
+ * gậy xuống trước mặt như chỉ vào người ngã, đứng lại. `win`: giơ gậy lên trời.
+ */
+function poseChuDongTu(b: Human, a: Act): void {
+  beginPose(b, a.time);
+  const t = a.time ?? 0;
+  b.armR.rotation.z = 0.25;
+  b.hand.rotation.set(0.05 + 0.04 * Math.sin(t * 1.3), 0, -0.08);
+  b.armL.rotation.set(-0.15, 0, -0.22);
+  if (a.act === 'dead') fallPose(b, a.fall ?? 1);
+  else if (a.skill !== undefined) {
+    const k = a.skill;
+    const up = k < 0.5 ? smooth(k, 0, 0.3) : 1 - smooth(k, 0.5, 0.65);
+    const chi = k >= 0.5 ? smooth(k, 0.5, 0.65) * (1 - smooth(k, 0.85, 1)) : 0;
+    b.armR.rotation.set(lerp(lerp(0, -3.0, up), -1.3, chi), 0, 0.2);
+    b.armL.rotation.set(lerp(lerp(-0.15, -2.6, up), -1.1, chi), lerp(0, 0.5, chi), lerp(-0.22, -0.3, up));
+    b.hand.rotation.set(lerp(lerp(0.05, -0.2, up), 1.05, chi), 0, 0);
+    b.chest.rotation.x = 0.2 * chi - 0.1 * up;
+    b.head.rotation.x = 0.2 * chi - 0.15 * up;
+  } else if (a.win !== undefined) {
+    const w = a.win;
+    b.armR.rotation.set(-3.0 * w, 0, 0.25);
+    b.armL.rotation.set(lerp(-0.15, -2.5, w), 0, -0.4 * w);
+    b.hand.rotation.set(lerp(0.05, -0.2, w), 0, 0);
+  } else if (a.act === 'walk') {
+    const sw = walkCycle(b, a.phase ?? 0, (a.stride ?? 0.5) * 0.8);
+    b.armR.rotation.x = -0.2 + 0.2 * sw;
+    b.hand.rotation.set(0.25, 0, -0.08);
+    b.armL.rotation.set(-0.15 - 0.25 * sw, 0, -0.22);
+  } else if (a.act === 'fight') {
+    const e = strikeCurve(a.strike, 0.25, 0.45);
+    stance(b, lerp(0.2, 0.42, e), lerp(0.2, 0.34, e));
+    b.chest.rotation.set(lerp(-0.08, 0.3, e), lerp(0.2, -0.2, e), 0);
+    b.armR.rotation.set(lerp(-2.8, -1.2, e), 0, 0.15);
+    b.hand.rotation.set(lerp(-0.6, 1.0, e), 0, 0);
+    b.armL.rotation.set(lerp(-0.5, -0.8, e), 0, -0.3);
+  }
+  gripHands(b, ARM * K_CDT);
+}
+
+/** Chử Đồng Tử đội nón thần, chống gậy thần. */
+export function makeChuDongTu(opts: { anh?: boolean } = {}): THREE.Group {
+  const r = new RigBuilder({ ...BASE, ...bigHuman('base', [0, 0, 0], K_CDT) });
+  r.ghiAnh = !!opts.anh;
+  drawBig(r, [0, 0, 0], K_CDT, drawChuDongTu);
+  const shape = r.build();
+  const { group, bones } = skinRig(shape);
+  return anhNeu(finish(group, (a) => poseChuDongTu(bones as unknown as Human, a)), shape, 'chuDongTu', opts.anh);
+}
+
+/** Áo đỏ Thượng Thiên của Liễu Hạnh: áo đỏ thắm hoa văn viền vàng ôm thân, hộ tâm vàng, vạt áo đỏ buông trước. */
+export function aoThuongThien(h: HumanRig): void {
+  armor(h, { color: C.thuongThien, trim: C.gold, pattern: true, y0: 0.39, y1: 0.6, thick: 0.012 });
+  chestDisc(h, { color: C.gold, drum: true, r: 0.05, thick: 0.014 });
+  skirtArmor(h, { color: C.thuongThien, trim: C.gold, rows: 1, to: 0.1, panels: [Math.PI / 2], half: 0.32 });
+}
+
+/** Khăn chầu của Liễu Hạnh: khăn đỏ thắm vấn ba lớp xen vàng, trước trán cài đóa vàng khảm ngọc đỏ, hai cánh vàng. */
+export function khanChau(h: HumanRig): void {
+  khan(h, { color: C.thuongThien, roll: C.gold, rolls: 3 });
+  h.local('head', [0, 0.92, 0.2], [-0.2, 0, 0], (s) => {
+    const p = s.plain;
+    p.cyl(0.045, 0.045, 0.016, C.gold, 0, 0, 0, [Math.PI / 2, 0, 0], 12);
+    p.sphere(0.02, C.red, 0, 0, 0.012, [1, 1, 0.7], 7);
+    for (const sd of [-1, 1]) p.sphere(0.03, C.gold, sd * 0.06, 0.03, -0.01, [1.4, 0.55, 0.25], 6);
+    // Ngọn vàng vút lên trước khăn, ba nhánh lá đồng hai bên.
+    p.cone(0.022, 0.17, C.gold, 0, 0.11, -0.01, undefined, 5);
+    for (const sd of [-1, 1]) p.cone(0.014, 0.1, C.gold, sd * 0.035, 0.08, -0.01, [0, 0, -sd * 0.45], 4);
+  });
+}
+
+/**
+ * Mẫu Liễu Hạnh, công chúa Thượng Thiên giáng trần: áo đỏ Thượng Thiên, váy đỏ sẫm dài, kiềng vàng, khăn chầu đỏ
+ * vấn vàng, tóc dài xõa lưng; quạt tiên cầm tay phải.
+ */
+function drawLieuHanh(h: HumanRig, thay: ThayDo = {}): void {
+  humanBody(h, { legs: C.thuongThienDark, cloth: C.thuongThienDark, long: true, pattern: true, top: C.thuongThien, sleeves: C.thuongThien, belt: C.gold, armband: C.gold, collar: C.gold, wideSleeves: true });
+  necklace(h, { color: C.gold, r: 0.068, y: 0.578, tilt: 0.25 });
+  if (!thay.than) aoThuongThien(h);
+  drawWomanFace(h);
+  hairDown(h, { color: C.hair, to: 0.42, width: 0.17, locks: 0.15 });
+  if (!thay.dau) khanChau(h);
+  else bun(h, { color: C.hair, at: [0, 0.84, -0.245], size: 0.085, pin: { color: C.gold, len: 0.28, tilt: 0.25, ends: C.red } });
+  if (!thay.tay) h.vuKhi(() => h.local('hand', GRIP_R, null, quatTien));
+}
+
+/** Liễu Hạnh cầm quạt tiên. */
+export function makeLieuHanh(opts: { anh?: boolean } = {}): THREE.Group {
+  const r = new RigBuilder({ ...BASE, ...bigHuman('base', [0, 0, 0], K_LH) });
+  r.ghiAnh = !!opts.anh;
+  drawBig(r, [0, 0, 0], K_LH, drawLieuHanh);
+  const shape = r.build();
+  const { group, bones } = skinRig(shape);
+  return anhNeu(finish(group, (a) => posePhep(bones as unknown as Human, a, K_LH, 'quet')), shape, 'lieuHanh', opts.anh);
+}
+
+/**
+ * Lạc Long Quân: nghỉ, đi thì gươm chúc mũi xuống bên phải; đánh thì vung gươm từ trên vai chém chéo xuống. `skill`
+ * (Diệt Ngư Tinh): giơ gươm lên trời gọi sóng, rồi chém mạnh xuống trước mặt, người khom theo; đứng lại. `win`: giơ
+ * gươm lên trời.
+ */
+function poseLacLongQuan(b: Human, a: Act): void {
+  beginPose(b, a.time);
+  const t = a.time ?? 0;
+  if (a.act === 'walk') walkCycle(b, a.phase ?? 0, (a.stride ?? 0.5) * 0.85);
+  const sw = a.act === 'walk' ? Math.sin(a.phase ?? 0) : 0;
+  b.armL.rotation.set(-0.15 - 0.25 * sw, 0, -0.2);
+  b.armR.rotation.set(-0.25 + 0.2 * sw, 0, 0.2);
+  b.hand.rotation.set(2.3 + 0.02 * Math.sin(t * 1.3), 0, -0.15);
+  if (a.act === 'dead') {
+    fallPose(b, a.fall ?? 1);
+    b.hand.rotation.x = -0.9;
+  } else if (a.skill !== undefined) {
+    const k = a.skill;
+    const up = k < 0.45 ? smooth(k, 0, 0.3) : 1 - smooth(k, 0.45, 0.6);
+    const chem = k >= 0.45 ? smooth(k, 0.45, 0.6) * (1 - smooth(k, 0.85, 1)) : 0;
+    stance(b, 0.45 * chem, 0.4 * chem);
+    b.hips.position.y -= 0.05 * chem;
+    b.chest.rotation.set(0.4 * chem - 0.15 * up, 0, 0);
+    b.head.rotation.set(-0.25 * up - 0.2 * chem, 0, 0);
+    b.armR.rotation.set(lerp(lerp(-0.25, -3.05, up), -1.0, chem), 0, lerp(0.2, 0.05, Math.max(up, chem)));
+    b.hand.rotation.set(lerp(lerp(2.3, -0.1, up), 1.45, chem), 0, 0);
+    b.armL.rotation.set(lerp(-0.15, -0.9, Math.max(up, chem)), 0, lerp(-0.2, -0.6, up));
+  } else if (a.win !== undefined) {
+    const w = a.win;
+    b.armR.rotation.set(lerp(-0.3, -2.95, w), 0, lerp(0.18, 0.25, w));
+    b.hand.rotation.set(lerp(2.3, -0.1, w), 0, 0);
+    b.armL.rotation.set(lerp(-0.15, -0.5, w), 0, -0.35);
+    b.chest.rotation.x = -0.12 * w;
+  } else if (a.act === 'fight') {
+    const e = strikeCurve(a.strike, 0.3, 0.5);
+    stance(b, lerp(0.3, 0.5, e), lerp(0.28, 0.4, e));
+    b.hips.position.z += 0.05 * e;
+    b.chest.rotation.set(lerp(-0.05, 0.35, e), lerp(0.35, -0.35, e), 0);
+    b.head.rotation.set(lerp(0.05, -0.25, e), -b.chest.rotation.y, 0);
+    b.armR.rotation.set(lerp(-2.6, -0.9, e), lerp(0, -0.3, e), lerp(0.45, -0.1, e));
+    b.hand.rotation.set(lerp(-0.6, 1.4, e), 0, 0);
+    b.armL.rotation.set(lerp(-0.6, -0.3, e), 0, -0.35);
+  }
+  gripHands(b, ARM * K_TO);
+}
+
+/** Lạc Long Quân ra trận (cùng dáng tượng ở đền): giáp vảy rồng, áo choàng sóng biển, gươm đồng. */
+export function makeLacLongQuan(opts: { anh?: boolean } = {}): THREE.Group {
+  const r = new RigBuilder({ ...BASE, ...bigHuman('base', [0, 0, 0], K_TO) });
+  r.ghiAnh = !!opts.anh;
+  drawBig(r, [0, 0, 0], K_TO, drawLacLongQuan);
+  const shape = r.build();
+  const { group, bones } = skinRig(shape);
+  return anhNeu(finish(group, (a) => poseLacLongQuan(bones as unknown as Human, a)), shape, 'lacLongQuan', opts.anh);
+}
+
+/** Âu Cơ ra trận (cùng dáng tượng ở đền): thêm yếm hoa tiên, cầm lông chim tiên. */
+export function makeAuCo(opts: { anh?: boolean } = {}): THREE.Group {
+  const r = new RigBuilder({ ...BASE, ...bigHuman('base', [0, 0, 0], K_TO) });
+  r.ghiAnh = !!opts.anh;
+  drawBig(r, [0, 0, 0], K_TO, (h) => drawAuCo(h, {}, true));
+  const shape = r.build();
+  const { group, bones } = skinRig(shape);
+  return anhNeu(finish(group, (a) => posePhep(bones as unknown as Human, a, K_TO, 'goi')), shape, 'auCo', opts.anh);
+}
+
+/** Dựng tướng truyền thuyết theo mã (không nạp defs.ts: worker nặn sẵn chỉ nạp mã nhân vật). */
+const TT_MAKE: Record<TuongTtId, (o: { anh?: boolean }) => THREE.Group> = {
+  thachSanh: makeThachSanh,
+  coTam: makeCoTam,
+  chuDongTu: makeChuDongTu,
+  lieuHanh: makeLieuHanh,
+  lacLongQuan: makeLacLongQuan,
+  auCo: makeAuCo,
+};
+
+/** `kind` là tướng truyền thuyết có hình. */
+export const laTuongTtHinh = (kind: string): kind is TuongTtId => kind in TT_MAKE;
+
+/** Tướng truyền thuyết `kind` có xương, đủ tư thế. `anh`: mặc đủ bốn món bộ mình. */
+export function makeTuongTt(kind: TuongTtId, opts: { anh?: boolean } = {}): THREE.Group {
+  return TT_MAKE[kind](opts);
 }
 
 // ---------- Bốn nữ tướng của Hai Bà ----------
@@ -2900,10 +3355,10 @@ export function makeNuTuong(kind: NuTuongId, opts: { glow?: boolean } = {}): THR
 export type TheCamTuong = 'dung' | 'kiem' | 'no' | 'cung';
 
 /** Thế cầm vũ khí của chính tướng (khi chưa mặc vũ khí khác). */
-export const CAM_GOC: Record<HeroKind, TheCamTuong> = { giong: 'dung', sonTinh: 'dung', anDuong: 'no', caoLo: 'no', trungTrac: 'kiem', trungNhi: 'cung', baTrieu: 'kiem', trieuQuangPhuc: 'dung', maiThucLoan: 'dung', ngoQuyen: 'dung', lyThuongKiet: 'kiem' };
+export const CAM_GOC: Record<HeroKind, TheCamTuong> = { giong: 'dung', sonTinh: 'dung', anDuong: 'no', caoLo: 'no', trungTrac: 'kiem', trungNhi: 'cung', baTrieu: 'kiem', trieuQuangPhuc: 'dung', maiThucLoan: 'dung', ngoQuyen: 'dung', lyThuongKiet: 'kiem', thachSanh: 'dung', coTam: 'dung', chuDongTu: 'dung', lieuHanh: 'kiem', lacLongQuan: 'kiem', auCo: 'dung' };
 
 /** Cỡ thân người từng tướng khi đứng (Hai Bà đứng cùng cỡ Lạc tướng như ở sân Điện). */
-const K_DUNG: Record<HeroKind, number> = { giong: K_GIONG, sonTinh: K_SON, anDuong: K_ADV, caoLo: K_CAO, trungTrac: K_LAC, trungNhi: K_LAC, baTrieu: K_LAC, trieuQuangPhuc: K_TQP, maiThucLoan: K_MTL, ngoQuyen: K_NQ, lyThuongKiet: K_LTK };
+const K_DUNG: Record<HeroKind, number> = { giong: K_GIONG, sonTinh: K_SON, anDuong: K_ADV, caoLo: K_CAO, trungTrac: K_LAC, trungNhi: K_LAC, baTrieu: K_LAC, trieuQuangPhuc: K_TQP, maiThucLoan: K_MTL, ngoQuyen: K_NQ, lyThuongKiet: K_LTK, thachSanh: K_TS, coTam: K_CT, chuDongTu: K_CDT, lieuHanh: K_LH, lacLongQuan: K_TO, auCo: K_TO };
 
 /** Tư thế đứng chân dung theo thế cầm vũ khí, như các tướng đứng chầu trong sân Điện. */
 function poseChanDung(b: Human, cam: TheCamTuong, k: number): void {
@@ -2950,6 +3405,12 @@ export function bakeTuongDung(kind: HeroKind, thay: ThayDo, cam: TheCamTuong, th
     else if (kind === 'maiThucLoan') drawMaiThucLoan(h, t);
     else if (kind === 'ngoQuyen') drawNgoQuyen(h, t);
     else if (kind === 'lyThuongKiet') drawLyThuongKiet(h, t);
+    else if (kind === 'thachSanh') drawThachSanh(h, t);
+    else if (kind === 'coTam') drawCoTam(h, t);
+    else if (kind === 'chuDongTu') drawChuDongTu(h, t);
+    else if (kind === 'lieuHanh') drawLieuHanh(h, t);
+    else if (kind === 'lacLongQuan') drawLacLongQuan(h, t);
+    else if (kind === 'auCo') drawAuCo(h, t, true);
     else drawTrungNhi(h, t);
     them(h, k);
   });

@@ -7,6 +7,7 @@
 // lần như các đền.
 
 import * as THREE from 'three';
+import type { TuongTtId } from '../../game/defs';
 import { banner, boatRoof, drum, TILE, TILE_DARK, type Roof } from '../buildings';
 import { bakeAuCo, bakeLacLongQuan } from '../heroes';
 import { Lot } from '../lot';
@@ -25,9 +26,9 @@ export const DEN_RONG_TIEN_LOT = new Lot(8, [
   '~RR~.NNNNNN..MMM',
   '~RR~QQ....AA..MM',
   'SS~~QQ....AA..hh',
-  'SS~....LL....hhh',
-  '~~~..........hh.',
-  '~~.....OO.......',
+  'SS~.t..LL..t.hhh',
+  '~~~.t......t.hh.',
+  '~~..t..OO..t....',
   '.......OO.......',
   '.F.....,,.....F.',
   'DD...7.,,.7...DD',
@@ -510,6 +511,18 @@ export function denRongTienSpots(): LotSpot[] {
     { job: 'lacHau', x: L.x - 0.42, y: YARD_Y, z: L.z + 0.18, ry: Math.PI - 0.4 },
     { job: 'phuNu', x: O.x + 0.72, y: YARD_Y, z: O.z + 0.1, ry: -Math.PI / 2 - 0.2 },
   ];
+}
+
+/**
+ * Chỗ sáu tướng truyền thuyết đứng ở sân đền (ô `t`, hai hàng ba người hai bên lối giữa, từ bệ tượng tới bọc trứng):
+ * bên hồ Lạc Long Quân sát tượng mình, rồi Chử Đồng Tử, Thạch Sanh; bên núi Âu Cơ sát tượng mình, rồi Liễu Hạnh, Cô
+ * Tấm. Quay vào lối giữa, chếch ra phía cổng.
+ */
+const DEN_SLOT: Record<TuongTtId, number> = { lacLongQuan: 0, auCo: 1, chuDongTu: 2, lieuHanh: 3, thachSanh: 4, coTam: 5 };
+
+export function denSlot(t: TuongTtId): { x: number; y: number; z: number; ry: number } {
+  const c = DEN_RONG_TIEN_LOT.cells('t')[DEN_SLOT[t]];
+  return { x: c.x, y: YARD_Y, z: c.z, ry: c.x < 0 ? 0.75 : -0.75 };
 }
 
 export const DEN_RONG_TIEN: CongTrinh = { tiles: 8, make: makeDenRongTien, spots: denRongTienSpots, view: { half: 5.4, lookY: 0.8, px: 64 } };

@@ -26,6 +26,7 @@ import {
   makeGiong,
   makeLacTuong,
   makeLyThuongKiet,
+  makeTuongTt,
   makeMaiThucLoan,
   makeNgoQuyen,
   makeNuTuong,
@@ -71,7 +72,7 @@ const THEM_Y = SAN.bac * SAN.soBac;
 /** Phóng người trên sân so với cỡ trong trận thường. */
 const CO = 1.5;
 /** Ai đánh từ xa thì đứng tại chỗ ra đòn. */
-const BAN_XA: LoiKind[] = ['anDuong', 'caoLo', 'trungNhi', 'cung', 'no', 'lacTuong'];
+const BAN_XA: LoiKind[] = ['anDuong', 'caoLo', 'trungNhi', 'coTam', 'lieuHanh', 'auCo', 'cung', 'no', 'lacTuong'];
 
 /** Màu hiệu ứng của từng chiêu (đòn thường: trắng). */
 const MAU: Partial<Record<ChieuId | ThanThuId, number>> = {
@@ -99,6 +100,18 @@ const MAU: Partial<Record<ChieuId | ThanThuId, number>> = {
   trieuRut: C.fxNuoc,
   namQuoc: C.fxVang,
   tienPhat: C.fxTim,
+  danThan: C.fxVang,
+  buaThan: C.fxDo,
+  chimVangAnh: C.fxVang,
+  quaThi: C.fxXanh,
+  gayThan: C.fxXanh,
+  nonThan: C.fxVang,
+  quatTien: C.fxDo,
+  giangPhuc: C.fxDo,
+  dietNgu: C.fxNuoc,
+  khiRong: C.fxNuoc,
+  tramTrung: C.fxXanh,
+  mauNghi: C.fxVang,
   giacChem: C.fxDo,
   giacQuet: C.fxDo,
   giacChoang: C.fxTim,
@@ -137,6 +150,13 @@ export function taoNguoi(kind: LoiKind, glow = false, anh = false): THREE.Group 
       return makeNgoQuyen({ anh });
     case 'lyThuongKiet':
       return makeLyThuongKiet({ anh });
+    case 'thachSanh':
+    case 'coTam':
+    case 'chuDongTu':
+    case 'lieuHanh':
+    case 'lacLongQuan':
+    case 'auCo':
+      return makeTuongTt(kind, { anh });
     case 'thuyTinh':
       return makeThuyTinh();
     case 'lacHau':
@@ -757,12 +777,14 @@ export class LoiDaiCanh {
       if (danhDich) {
         if (muc.length > 1) this.hu.soc(tam, { mau, r: 3.4 });
         for (const v of muc) if (bi.has(this.idCua(v))) this.trung(v, mau, ky && muc.length === 1);
-        if (c === 'chemCaKinh' || c === 'giacChem' || c === 'tienPhong' || c === 'mongRong') for (const v of muc) this.hu.chem(v.obj.position.clone().setY(1.2), { mau, r: 1.6, yaw: a && a.nha.x < 0 ? 0 : Math.PI });
+        if (c === 'chemCaKinh' || c === 'giacChem' || c === 'tienPhong' || c === 'mongRong' || c === 'buaThan') for (const v of muc) this.hu.chem(v.obj.position.clone().setY(1.2), { mau, r: 1.6, yaw: a && a.nha.x < 0 ? 0 : Math.PI });
         if (c === 'bocDoi' || c === 'doiNon' || c === 'voiXung' || c === 'giacQuet') for (const v of muc) this.hu.bui(v.obj.position.clone().setY(0.3), { mau: C.fxBui, size: 2 });
         if (c === 'noThan' || c === 'lienChau' || c === 'lenhBan' || c === 'namQuoc') for (const v of muc) this.hu.cot(v.obj.position.clone(), { mau, r: 0.5, h: 4 });
+        if (c === 'danThan') for (const v of muc) this.hu.vong(v.nha.clone(), { mau, r: 1.1, life: 1.1 });
+        if (c === 'chimVangAnh') for (const v of muc) this.hu.hat(v.obj.position.clone().setY(1.2), { mau, n: 14, r: 0.5, h: 1.4 });
       } else {
         for (const v of muc) {
-          if (c === 'ruaVang' || c === 'thuRua') this.hu.khien(v.nha.clone(), { mau, r: 1.15, life: 1.4 });
+          if (c === 'ruaVang' || c === 'thuRua' || c === 'nonThan' || c === 'mauNghi') this.hu.khien(v.nha.clone(), { mau, r: 1.15, life: 1.4 });
           else this.hu.cot(v.nha.clone(), { mau, r: 0.7, h: 3.2 });
           this.hu.hat(v.nha.clone(), { mau, n: 10, r: 0.7, h: 2.2 });
         }
@@ -779,6 +801,16 @@ export class LoiDaiCanh {
       for (const id of nga) {
         const v = this.nguoi.get(id);
         if (v) v.nga = true;
+      }
+      // Gậy thần dựng dậy người đã ngã: đứng lên giữa cột sáng xanh.
+      for (const e of sk) {
+        if (e.t !== 'dung') continue;
+        const v = this.nguoi.get(e.id);
+        if (!v) continue;
+        v.nga = false;
+        v.ngaTuoi = 0;
+        this.hu.cot(v.nha.clone(), { mau: C.fxXanh, r: 0.8, h: 4 });
+        this.hu.hat(v.nha.clone(), { mau: C.fxXanh, n: 16, r: 0.7, h: 2.6 });
       }
       for (const id of gian) this.noiGian(id);
       if (het) this.kq = het.kq;
