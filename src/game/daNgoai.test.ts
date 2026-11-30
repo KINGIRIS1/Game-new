@@ -7,7 +7,10 @@
 import { describe, expect, it } from 'vitest';
 import { heroSetups, isHero, startFieldBattle, type Battle, type HeroKind } from './battle';
 import {
+  CH2_QUEST_START,
   CH3_QUEST_START,
+  CH4_QUEST_START,
+  CH5_QUEST_START,
   DA_BOSS_MS,
   DA_CAP,
   DA_KHU,
@@ -27,11 +30,14 @@ import {
   chonMap,
   chuongRoi,
   congExp,
+  daMo,
   dangTreo,
   datDoi,
   doiNay,
   expQuai,
   isDaNgoaiState,
+  mapKhoa,
+  mapMo,
   moMap,
   nhipTreo,
   quaCong,
@@ -40,6 +46,8 @@ import {
   tuongCo,
   vaoDa,
 } from './daNgoai';
+import { YEU_LAST } from './coLoa';
+import { CH5_LAST, MA_VIEN_AT } from './chuong5';
 import { boCuc, khuTai, sdCan, timDuong } from './daNgoaiMap';
 import { capKhu, chamMap, stepDa, tuongDau } from './daNgoaiTran';
 import { applyOffline, createInitialState, type GameState } from './game';
@@ -50,9 +58,10 @@ import { kiemMon, rutMon } from './trangBi';
 
 const DT = 0.05;
 
-/** Kinh đô có Gióng; `them` thêm Sơn Tinh, An Dương Vương cho đội ba tướng. */
+/** Kinh đô có Gióng, đã vào chương 2 (dã ngoại mở); `them` thêm Sơn Tinh, An Dương Vương cho đội ba tướng. */
 function base(them = false): GameState {
   const s = createInitialState(0);
+  s.questIndex = CH2_QUEST_START;
   s.giong = { fed: 5, gear: { ngua: true, roi: true, giap: true }, whipBroken: true, restUntil: 0, ascended: false };
   if (them) {
     for (const g of GIFT_IDS) s.son.gifts[g] = true;
@@ -222,6 +231,82 @@ describe('trận trên map', () => {
   });
 });
 
+describe('mở theo truyện', () => {
+  it('dã ngoại mở từ chương 2; bản lưu đã mở dã ngoại ở chương 1 thì giữ', () => {
+    const s = base();
+    s.questIndex = 0;
+    expect(daMo(s)).toBe(false);
+    expect(vaoDa(s)).toEqual({ ok: false, reason: 'daChuaMo' });
+    // Lạc hầu đã báo dã ngoại mở (bản lưu cũ), hay đội đã từng đi đánh: giữ.
+    s.hinted.push('daNgoai');
+    expect(daMo(s)).toBe(true);
+    const c = base();
+    c.questIndex = 0;
+    c.daNgoai.giet = 3;
+    expect(daMo(c)).toBe(true);
+    expect(daMo(base())).toBe(true);
+  });
+
+  it('cổng sang map cần đã tới chương của map và mốc truyện riêng, rồi mới xét cấp', () => {
+    const s = base();
+    s.daNgoai.cap = 100;
+    const khoa = (id: DaMapId) => mapKhoa(s, id);
+    // Chương 2: map 2 mở; map 3 cần chương 3, rồi thắng màn 19 (Rùa Vàng hiện lên).
+    expect(khoa(2)).toBeNull();
+    expect(khoa(3)).toEqual({ chuong: 3 });
+    expect(quaCong(s, 3)).toEqual({ ok: false, reason: 'daChuaToiTruyen' });
+    s.questIndex = CH3_QUEST_START;
+    expect(khoa(3)).toEqual({ moSau: 'ruaVang' });
+    s.campaign.cleared = YEU_LAST;
+    expect(khoa(3)).toBeNull();
+    expect(khoa(4)).toEqual({ chuong: 4 });
+    s.questIndex = CH4_QUEST_START;
+    s.campaign.cleared = 32;
+    expect(khoa(4)).toBeNull();
+    // Map 5 (boss Mã Viện) cần Mã Viện đã sang; map 6–10 (tướng sau Hai Bà) cần hết truyện chương 5.
+    expect(khoa(5)).toEqual({ chuong: 5 });
+    s.questIndex = CH5_QUEST_START;
+    expect(khoa(5)).toEqual({ moSau: 'maVien' });
+    s.campaign.cleared = MA_VIEN_AT;
+    expect(khoa(5)).toBeNull();
+    for (const id of [6, 7, 8, 9, 10] as DaMapId[]) expect(khoa(id)).toEqual({ moSau: 'hetTruyen' });
+    s.campaign.cleared = CH5_LAST;
+    for (const id of DA_MAP_IDS) expect(khoa(id)).toBeNull();
+  });
+
+  it('chạm cổng map truyện chưa tới thì báo mốc còn thiếu, không sang map', () => {
+    const s = base();
+    s.daNgoai.cap = 100;
+    s.daNgoai.dangO = true;
+    s.daNgoai.map = 2;
+    s.daNgoai.xa = 2;
+    datDoi(s, ['giong']);
+    s.daNgoai.tuDanh = false;
+    const bc = boCuc(2);
+    s.daNgoai.cho = { x: bc.congSau!.x - 4, z: bc.congSau!.z + 4 };
+    const b = moMap(s);
+    expect(chamMap(b, bc.congSau!.x, bc.congSau!.z)).toBe('cong');
+    let r: ReturnType<typeof capNhatDa> | null = null;
+    for (let t = 0; t < 20 && !r?.chuaToi; t += DT) {
+      stepDa(b, DT);
+      r = capNhatDa(s, b);
+    }
+    expect(r!.chuaToi).toEqual({ chuong: 3 });
+    expect(r!.sang).toBeNull();
+    expect(s.daNgoai.map).toBe(2);
+  });
+
+  it('map đã tới thì giữ, kể cả bản lưu cũ đã đi xa hơn truyện', () => {
+    const s = base();
+    s.daNgoai.cap = 60;
+    s.daNgoai.xa = 6;
+    for (const id of [2, 3, 4, 5, 6] as DaMapId[]) expect(mapMo(s, id)).toBe(true);
+    expect(mapKhoa(s, 7)).toEqual({ chuong: 5 });
+    expect(chonMap(s, 6).ok).toBe(true);
+    expect(quaCong(s, 5).ok).toBe(true);
+  });
+});
+
 describe('cấp chung, kinh nghiệm, đồ', () => {
   it('lên cấp theo kinh nghiệm, dừng ở trần; quái thấp cấp cho ít kinh nghiệm', () => {
     const s = base();
@@ -252,7 +337,7 @@ describe('cấp chung, kinh nghiệm, đồ', () => {
 
   it('đồ rơi ở map xa không vượt chương đang chơi (máy chủ Đấu thành nhận được)', () => {
     const s = base(true);
-    expect(chuongRoi(s, 5)).toBe(1);
+    expect(chuongRoi(s, 5)).toBe(2);
     s.questIndex = CH3_QUEST_START;
     expect(chuongRoi(s, 5)).toBe(3);
     expect(chuongRoi(s, 2)).toBe(2);

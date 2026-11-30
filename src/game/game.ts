@@ -555,6 +555,7 @@ export type FailReason =
   | 'daChuaMo'
   | 'daDoiSai'
   | 'daChuaDuCap'
+  | 'daChuaToiTruyen'
   | 'thuChuaVe'
   | 'thuHetBua'
   | 'thuDaTran'

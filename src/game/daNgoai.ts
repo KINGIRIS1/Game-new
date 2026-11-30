@@ -26,6 +26,7 @@ import {
   type BoDo,
   type Chapter,
   type Cost,
+  type DaMapDef,
   type DaMapId,
   type Resources,
 } from './defs';
@@ -33,8 +34,10 @@ import { boCuc, khuTai, type Diem } from './daNgoaiMap';
 import { capBonus, capKhu, choDoi, sucQuai, taoTranDa, type DaGiet } from './daNgoaiTran';
 import { gain, type FailReason, type GameState, type Result } from './game';
 import { chapterOf } from './manVao';
+import { chuong5Won, maVienCame } from './chuong5';
+import { ruaVangCame } from './coLoa';
 import { roll } from './ngauNhien';
-import { tuongSetup } from './son';
+import { inChapter2, tuongSetup } from './son';
 import { tuongDaVe } from './tuongDa';
 import { thuSetup } from './thanThu';
 import { doCua, doMo, roiDo, type ChiSoDo, type Mon } from './trangBi';
@@ -71,8 +74,34 @@ export function initialDaNgoai(): DaNgoaiState {
   return { cap: 1, exp: 0, map: 1, cho: null, dangO: false, doi: [], tuDanh: true, boss: DA_MAP_IDS.map(() => 0), xa: 1, tichMs: 0, du: 0, giet: 0, bossGiet: 0 };
 }
 
-/** Dã ngoại mở khi có tướng đầu tiên về (như trang bị). */
-export const daMo = (s: GameState): boolean => doMo(s);
+/**
+ * Dã ngoại mở từ chương 2, khi đã có tướng về (như trang bị, `doMo`): đầu game đã mở trang bị, thử thách, huân công,
+ * dã ngoại để sang chương 2 cho khỏi dồn cục (docs/de-xuat/ra-soat-du-an.md, câu 5). Bản lưu đã mở dã ngoại từ trước
+ * (Lạc hầu đã báo, hay đội đã đi đánh) thì giữ.
+ */
+export const daMo = (s: GameState): boolean => doMo(s) && (inChapter2(s) || daDaMo(s));
+
+/** Dã ngoại đã mở ở bản lưu này: Lạc hầu đã báo dã ngoại mở (`hinted`), hay đội đã chọn tướng, đã hạ quái. */
+const daDaMo = (s: GameState): boolean =>
+  s.hinted.includes('daNgoai') || s.daNgoai.doi.length > 0 || s.daNgoai.giet > 0 || s.daNgoai.xa > 1;
+
+/** Mốc truyện còn thiếu để mở map `id` (`DaMapDef.moSau`, chương của map); null là đã tới. */
+export type DaKhoa = { chuong: Chapter } | { moSau: NonNullable<DaMapDef['moSau']> };
+
+/**
+ * Map `id` đã tới lúc mở theo truyện chưa: đã vào chương của map (`DaMapDef.chuong`) và qua mốc riêng (`moSau`), để
+ * trùm, thần thú, tướng dã ngoại của map không tới trước khi truyện kể. Cổng còn cần đủ cấp chung (`DaMapDef.cong`).
+ * Map đã tới (`xa`) thì giữ, kể cả bản lưu cũ đã đi xa hơn truyện.
+ */
+export function mapKhoa(s: GameState, id: DaMapId): DaKhoa | null {
+  if (id <= s.daNgoai.xa) return null;
+  const m = DA_MAP[id];
+  if (chapterOf(s) < m.chuong) return { chuong: m.chuong };
+  const toi = m.moSau === 'ruaVang' ? ruaVangCame(s) : m.moSau === 'maVien' ? maVienCame(s) : m.moSau === 'hetTruyen' ? chuong5Won(s) : true;
+  return toi ? null : { moSau: m.moSau! };
+}
+
+export const mapMo = (s: GameState, id: DaMapId): boolean => mapKhoa(s, id) === null;
 
 /** Các tướng đã về, chọn được vào đội. */
 export const tuongCo = (s: GameState): HeroKind[] => HERO_KINDS.filter((k) => tuongSetup(s, k) !== null);
@@ -215,7 +244,7 @@ export const bossCo = (s: GameState, map: DaMapId): boolean => s.clock >= s.daNg
 /** Giây còn lại tới khi boss map `map` mọc lại (0 là đang có). */
 export const bossCho = (s: GameState, map: DaMapId): number => Math.max(0, Math.ceil((s.daNgoai.boss[map - 1] - s.clock) / 1000));
 
-/** Qua cổng sang map `toi` (0 là về kinh đô). Map sau cần đủ cấp chung (`DA_MAP[toi].cong`). */
+/** Qua cổng sang map `toi` (0 là về kinh đô). Map sau cần đã tới lúc theo truyện (`mapMo`) và đủ cấp chung (`DA_MAP[toi].cong`). */
 export function quaCong(s: GameState, toi: number): Result<'kinhDo' | DaMapId> {
   const d = s.daNgoai;
   if (toi <= 0) {
@@ -224,6 +253,7 @@ export function quaCong(s: GameState, toi: number): Result<'kinhDo' | DaMapId> {
   }
   if (!DA_MAP_IDS.includes(toi as DaMapId)) return fail('daDoiSai');
   const id = toi as DaMapId;
+  if (!mapMo(s, id)) return fail('daChuaToiTruyen');
   if (d.cap < DA_MAP[id].cong) return fail('daChuaDuCap');
   const tu = d.map;
   d.map = id;
@@ -267,9 +297,10 @@ function doDa(s: GameState, k: HeroKind, bat: ReturnType<typeof lienKetBat>): Ch
 
 /**
  * Sau mỗi bước trận dã ngoại: tính thưởng các quái vừa hạ, ghi chỗ đội đứng, boss vừa hạ thì hẹn giờ mọc lại. Đội vừa
- * tới cổng thì trả map tới (0 là kinh đô; chưa đủ cấp thì `chuaDuCap` với cấp cần).
+ * tới cổng thì trả map tới (0 là kinh đô; truyện chưa tới thì `chuaToi` với mốc còn thiếu, chưa đủ cấp thì `chuaDuCap`
+ * với cấp cần).
  */
-export function capNhatDa(s: GameState, b: Battle): { thuong: DaThuong; sang: number | null; chuaDuCap?: number } {
+export function capNhatDa(s: GameState, b: Battle): { thuong: DaThuong; sang: number | null; chuaDuCap?: number; chuaToi?: DaKhoa } {
   const da = b.da!;
   const out = thuongRong();
   for (const g of da.giet) {
@@ -295,13 +326,15 @@ export function capNhatDa(s: GameState, b: Battle): { thuong: DaThuong; sang: nu
   }
   let sang: number | null = null;
   let chuaDuCap: number | undefined;
+  let chuaToi: DaKhoa | null = null;
   if (da.sang !== null) {
     const toi = da.sang;
     da.sang = null;
-    if (toi > 0 && s.daNgoai.cap < DA_MAP[toi as DaMapId].cong) chuaDuCap = DA_MAP[toi as DaMapId].cong;
-    else sang = toi;
+    chuaToi = toi > 0 ? mapKhoa(s, toi as DaMapId) : null;
+    if (!chuaToi && toi > 0 && s.daNgoai.cap < DA_MAP[toi as DaMapId].cong) chuaDuCap = DA_MAP[toi as DaMapId].cong;
+    else if (!chuaToi) sang = toi;
   }
-  return { thuong: out, sang, ...(chuaDuCap ? { chuaDuCap } : {}) };
+  return { thuong: out, sang, ...(chuaDuCap ? { chuaDuCap } : {}), ...(chuaToi ? { chuaToi } : {}) };
 }
 
 // ---------- Treo máy ----------

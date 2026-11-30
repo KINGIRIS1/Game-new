@@ -1,6 +1,17 @@
-# Rà soát toàn dự án: cốt truyện, giao diện, tính năng (đề xuất, chờ chủ dự án duyệt)
+# Rà soát toàn dự án: cốt truyện, giao diện, tính năng (chủ dự án đã chọn, đang làm)
 
 Ngày rà: 30/11/2026, trên `main` sau PR #161. Tài liệu này chỉ đề xuất, chưa sửa luật hay code. Mỗi mục có bằng chứng (tệp:dòng) để kiểm lại. Chủ dự án chọn phương án nào thì sửa `docs/thiet-ke.md` cùng lúc với code, như mọi lần.
+
+## Chủ dự án đã chọn (30/11/2026)
+
+Chủ dự án chọn cả sáu phương án khuyên dùng ở mục "Cần chủ dự án chọn" cuối tài liệu:
+
+1. **Ngai vàng đổi người theo chương**: Vua Hùng chương 1–2, An Dương Vương chương 3–4, Trưng Trắc từ màn 36; Vua Hùng thành tượng thờ sau ngai; tên Điện theo kinh đô (A4.2 phương án A, đợt 4).
+2. **Khoảng trống chương 4 → 5 chỉ sửa lời**: "Hết phần hai", trong khoảng trống chỉ có lũ, Lạc tướng giữ thay Cao Lỗ, lời nhiệm vụ Điện 9 mới; không đổi số nhiệm vụ (A4.3 phương án A, đợt 3).
+3. **Có đoạn mở đầu Con Rồng cháu Tiên**, kể đầu game; người chơi cũ không kể lại (A4.5, đợt 3).
+4. **Tướng dã ngoại, tướng truyền thuyết chỉ ghi rõ nơi đánh** (dã ngoại, Lôi đài); không đổi luật (C4.3 vế sau, đợt 2).
+5. **Dời mốc mở, ai đã mở thì giữ** (C4.2). Phần dã ngoại, thần thú sang chương 2 làm luôn ở đợt 1 vì cùng một chỗ trong code; bản đồ Việt Nam, giặc chung sang chương 3 và nút Đấu thành từ Điện 5 để ở đợt 8 như lộ trình.
+6. **Làm đợt 1, 2, 3 lần lượt**, mỗi đợt một PR.
 
 Mức nặng: 🔴 người chơi thấy ngay, mâu thuẫn rõ; 🟠 lộn xộn, khó hiểu; 🟢 nhỏ, sửa chữ là xong.
 
@@ -95,7 +106,7 @@ Mức nặng: 🔴 người chơi thấy ngay, mâu thuẫn rõ; 🟠 lộn xộ
 
 ### A4. Hướng xử lý cụ thể (xếp theo việc nên làm trước)
 
-1. **Khóa dã ngoại theo chương** (🔴 3, sửa luật nhỏ): cổng map 2–5 cần đã vào chương 2–5, map 6–10 cần đã xem Hết truyện chương 5, ngoài cấp chung như cũ. Thêm điều kiện vào `quaCong`, `chonMap` (`src/game/daNgoai.ts`), lời khóa ở `vi.daNgoai`. Treo máy vẫn tích cấp, chỉ chặn cổng. Bản lưu cũ đã vượt thì giữ nguyên, không lùi.
+1. **Khóa dã ngoại theo chương** (🔴 3, sửa luật nhỏ; đã làm ở đợt 1): cổng map 2–5 cần đã vào chương 2–5 (map 3 thêm thắng màn 19, map 5 thêm thắng màn 37, để trùm và Rùa Vàng không tới trước truyện), map 6–10 cần đã hết truyện chương 5, ngoài cấp chung như cũ. Thêm điều kiện vào `quaCong`, `chonMap` (`src/game/daNgoai.ts`), lời khóa ở `vi.daNgoai`. Treo máy vẫn tích cấp, chỉ chặn cổng. Bản lưu cũ đã vượt thì giữ nguyên, không lùi.
 2. **Ai ngồi ngai** (🔴 1): chọn một trong hai:
    - (A, khuyên dùng) ngai đổi người theo chương: Vua Hùng chương 1–2, An Dương Vương chương 3–4, Trưng Trắc từ màn 36; Vua Hùng thành tượng thờ có lư hương trên thềm sau ngai. Tên công trình đổi theo: "Điện Vua Hùng" → "Điện Cổ Loa" → "Điện Mê Linh", hoặc gọi chung "Điện" và ghi tên kinh đô ở dòng phụ.
    - (B, nhẹ hơn) giữ Vua Hùng trên ngai nhưng đổi lời: từ chương 3 Điện là "Điện thờ Vua Hùng", vua đời nay ngồi chầu bên cạnh. Chỉ sửa chữ và một dáng.
@@ -264,7 +275,7 @@ Mỗi đợt là một PR, chạy được, có test; xong đợt này mới san
 
 | Đợt | Việc | Mục | Đổi bản lưu |
 |---|---|---|---|
-| 1 | Khóa dã ngoại, thần thú, tướng dã ngoại theo chương | A4.1, C4.1 | không |
+| 1 | Khóa dã ngoại, thần thú, tướng dã ngoại theo chương; dã ngoại, thần thú mở từ chương 2 (**đã làm**, xem `docs/thiet-ke.md` mục dã ngoại: Mở theo truyện) | A4.1, C4.1, câu 5 | không |
 | 2 | Sửa chữ: Mị/Mỵ, "bệ hạ", Giữ kinh đô / Giữ thành, tên tướng một bộ, "cường hóa ở lò rèn", "Cần Điện cấp" vào `vi.ts`, gọi lời Lôi đài đang bỏ quên, bỏ tiêu đề lặp | A2.10, B2.2, B2.4, B2.7, B2.9 | không |
 | 3 | Mối nối truyện: lời mở Con Rồng cháu Tiên, Lang Liêu kể như việc đang xảy ra, dời "Lông ngỗng", màn hình "Hết phần hai", khoảng trống chương 4 → 5, thẻ "Anh linh các đời" sau truyện | A4.3–A4.5 | không (đoạn truyện mới, người chơi cũ bỏ qua đoạn mở) |
 | 4 | Ai ngồi ngai, tên kinh đô theo chương, tên Điện | A4.2 | không |

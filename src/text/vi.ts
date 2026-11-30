@@ -434,9 +434,10 @@ export const vi = {
     daCoThuyen: 'Bến này đã có thuyền chiến',
     canThuyenChien: 'Cần đóng thuyền chiến ở bến thuyền khơi trước',
     canDonDao: 'Cần dựng đồn đảo trước',
-    daChuaMo: 'Dã ngoại mở khi có tướng đầu tiên về với kinh đô',
+    daChuaMo: 'Dã ngoại mở khi vào chương 2',
     daDoiSai: 'Chọn từ một tới ba tướng đã về',
     daChuaDuCap: 'Chưa đủ cấp để qua cổng',
+    daChuaToiTruyen: 'Truyện chưa tới map này',
     thuChuaVe: 'Thần thú này chưa về',
     loiChuaMo: 'Lôi đài mở khi đủ ba tướng về với kinh đô',
     loiTangKhoa: 'Tầng này chưa mở',
@@ -1638,7 +1639,7 @@ export const vi = {
   thanThu: {
     chip: '🐉 Thần thú',
     title: 'Thần thú',
-    locked: 'Có tướng đầu tiên về thì chim Lạc bay về kinh đô; thần thú theo đội ra dã ngoại.',
+    locked: 'Vào chương 2 thì chim Lạc bay về kinh đô; thần thú theo đội ra dã ngoại.',
     intro: 'Thú thần trong truyện theo bệ hạ: mỗi lần một con đi cùng đội dã ngoại. Cho ăn đủ bữa thì lớn lên, mạnh thêm; ở kinh đô thú đi lại, bay lượn quanh Điện.',
     note: 'Thần thú chỉ ra trận ở dã ngoại; bật Tự đánh thì thú tự dùng kỹ năng. Bữa hồi cả lúc bệ hạ vắng.',
     ten: { thuLac: 'Chim Lạc', thuNgua: 'Ngựa sắt', thuGa: 'Gà chín cựa', thuRua: 'Rùa Vàng', thuRong: 'Rồng' } as Record<string, string>,
@@ -2103,8 +2104,8 @@ export const vi = {
     chip: '🌿 Dã ngoại',
     title: 'Dã ngoại',
     intro: 'Dẫn tối đa ba tướng ra mười map mở đánh quái: được kinh nghiệm, của và đồ. Cấp chung dùng cho mọi tướng, chỉ có tác dụng ở dã ngoại.',
-    locked: 'Dã ngoại mở khi có tướng đầu tiên về.',
-    hint: '📜 Lạc hầu: Tâu bệ hạ, đã có tướng về, có thể dẫn tướng ra dã ngoại đánh quái lấy kinh nghiệm, của và đồ. Chạm nút Dã ngoại bên phải màn hình.',
+    locked: 'Dã ngoại mở khi vào chương 2.',
+    hint: '📜 Lạc hầu: Tâu bệ hạ, nay đã yên giặc Ân, có thể dẫn tướng ra dã ngoại đánh quái lấy kinh nghiệm, của và đồ. Chạm nút Dã ngoại bên phải màn hình.',
     maps: {
       1: 'Rừng Phong Châu',
       2: 'Đầm Tản Viên',
@@ -2133,6 +2134,8 @@ export const vi = {
     mapsTitle: 'Mười map',
     mapCap: (lo: number, hi: number) => `Quái cấp ${lo}–${hi}`,
     mapCong: (n: number) => `🔒 Cổng mở ở cấp ${n}`,
+    /** Map chưa tới lúc theo truyện (`mapKhoa` ở `daNgoai.ts`). */
+    mapKhoa: { chuong: (n: number) => `🔒 Mở ở chương ${n}`, ruaVang: '🔒 Mở khi Rùa Vàng hiện lên (thắng màn 19)', maVien: '🔒 Mở khi Mã Viện sang (thắng màn 37)', hetTruyen: '🔒 Mở khi hết truyện chương 5' },
     mapHere: 'Đội đang ở đây',
     bossCo: (name: string) => `👑 ${name}: đang có`,
     bossCho: (name: string, t: string) => `👑 ${name}: mọc lại sau ${t}`,
@@ -2163,6 +2166,7 @@ export const vi = {
     toCong: (map: string) => `Sang ${map}`,
     toKinhDo: 'Về kinh đô',
     chuaDuCap: (n: number) => `Cổng chưa mở: cần cấp ${n}.`,
+    chuaToi: (khoa: string) => `Cổng chưa mở. ${khoa.replace('🔒 ', '')}.`,
     caDoiNga: 'Cả đội ngã: về trại hồi sức.',
     bossHa: (name: string) => `Đã hạ ${name}! Mọc lại sau 30 phút.`,
     // Báo lúc trở lại
