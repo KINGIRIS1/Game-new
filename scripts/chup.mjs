@@ -721,6 +721,25 @@ d.camera(cx, cz, 2.6);`,
     sau: `d.tocDo(4); d.loiXep(50);`,
     doi: 20000,
   },
+  'loi-dai-thu-tai': {
+    mo: 'Như loi-dai, xếp đội tầng 49 (Thử tài 2 đấu 2: Lạc Long Quân và Âu Cơ thử sức), chọn hai tướng',
+    truoc: LOI_DAI_23.replace('tang: 23', 'tang: 48'),
+    sau: `d.tocDo(4); d.loiXep(49);`,
+    doi: 20000,
+  },
+  'loi-dai-thu-tai-tran': {
+    mo: 'Như loi-dai, tầng 9 (Thử tài 1 đấu 1 với Thạch Sanh), Tự đánh, chụp sau 6 giây',
+    truoc: LOI_DAI_23.replace('tang: 23', 'tang: 8'),
+    sau: `d.tocDo(4); d.loiDai(9, true);`,
+    doi: 12000,
+  },
+  'loi-dai-tt': {
+    mo: 'Đủ sáu tướng truyền thuyết đã về; đội Lạc Long Quân, Âu Cơ, Chử Đồng Tử đánh tầng 24, Tự đánh, chụp sau 7 giây',
+    truoc: `${LOI_DAI_23}
+s.truyenThuyet = { ve: ['thachSanh', 'coTam', 'chuDongTu', 'lieuHanh', 'lacLongQuan', 'auCo'] }; s.loiDai.doi = ['lacLongQuan', 'auCo', 'chuDongTu'];`,
+    sau: `d.tocDo(4); d.loiDai(24, true);`,
+    doi: 14000,
+  },
   'loi-dai-tran': {
     mo: 'Như loi-dai, lên đài tầng 24: sân chầu, Vua Hùng trên thềm, hai đội, chờ người chơi chọn chiêu',
     truoc: LOI_DAI_23,
