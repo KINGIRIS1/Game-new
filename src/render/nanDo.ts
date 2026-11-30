@@ -860,7 +860,7 @@ export interface MienOpts {
   color: number;
   inlay: number;
   bar?: number;
-  /** Số lá: 5 (vua, tướng), 3 (lạc tướng) hay 7 (búp lá cao của nữ tướng). Lá giữa cao `h`, chân lá rộng `w`. */
+  /** Số lá: 5 (vua, tướng), 3 (lạc tướng) hay 7 (búp lá cao của nữ tướng, miện Lạc Long Quân). Lá giữa cao `h`, chân lá rộng `w`. */
   count?: 3 | 5 | 7;
   /** Mỗi lá bên thấp hơn lá kề trong bao nhiêu phần chiều cao (mặc định 0,2); đầu lá rộng gấp mấy chân lá (mặc định 1,42). */
   drop?: number;
@@ -884,6 +884,8 @@ export interface MienOpts {
   discV?: number;
   /** Chóp ba bậc trên đỉnh lá giữa (màu). */
   finial?: number;
+  /** Ngọc tròn phát sáng trên đỉnh lá giữa (trên chóp, nếu có), màu. */
+  ngoc?: number;
   /** Tai xoắn hai bên thái dương (màu). */
   curls?: number;
 }
@@ -973,6 +975,14 @@ function mienPieces(o: MienOpts, detail: number): Piece[] {
       box(m, w0 * 0.62, h * 0.075, thick, 0, h * 0.99, o.finial);
       box(m, w0 * 0.42, h * 0.075, thick, 0, h * 1.06, o.finial);
       box(m, w0 * 0.2, h * 0.1, thick, 0, h * 1.14, o.finial);
+    }
+    // Ngọc phát sáng trên đỉnh lá giữa (đặt trên chóp nếu có).
+    if (!k && o.ngoc !== undefined) {
+      const r = W * 0.46;
+      const g = new THREE.SphereGeometry(r, segs(12, detail, 8), segs(10, detail, 6));
+      g.translate(0, (o.finial !== undefined ? h * 1.1 : h) + r * 0.8, 0);
+      g.applyMatrix4(m);
+      out.push(prim(g, o.ngoc, 'head', 'glow'));
     }
   }
   // Mặt trời trống đồng trước trán, tựa vào chân lá giữa.

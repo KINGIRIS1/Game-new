@@ -2632,8 +2632,20 @@ const AU_CO_PINK = 0xf2b8c0;
 const FEATHER_WHITE = 0xf6f1e6;
 
 /**
+ * Miện lá của Lạc Long Quân: cùng dáng miện lá các tướng nam (vòng sắt, vành vàng hoa văn, quạt lá, nửa mặt trời trống
+ * đồng), uy nghi hơn cả vì ông là tổ các vua Hùng: bảy lá vàng (các tướng nam năm lá), lá giữa cao hơn miện Vua Hùng,
+ * lòng lá khảm ngọc biển màu vảy rồng, nan vàng; chóp ba bậc đội ngọc rồng phát sáng; ngọc biển giữa trán; hai sừng rồng
+ * vàng mọc từ vành vút cao ra sau thay tai xoắn.
+ */
+function mienLlq(h: HumanRig): void {
+  diadem(h, { color: IRON_DARK, y: 0.8, h: 0.03, puff: 0.014 });
+  diadem(h, { color: C.gold, pattern: true, y: 0.828, h: 0.075, puff: 0.01, edge: C.goldDark, gem: C.ghost, glow: true, horns: { color: C.gold, len: 0.22, r: 0.032, out: 0.9 } });
+  mien(h, { ...MIEN, count: 7, around: 0.3, fan: 0.24, drop: 0.16, color: C.gold, inlay: C.serpent, bar: C.gold, disc: C.gold, discRim: C.goldDark, finial: C.gold, ngoc: C.ghost, h: 0.34, w: 0.084, y: 0.89, discR: 0.105 });
+}
+
+/**
  * Lạc Long Quân, giống rồng ở biển: áo dài xanh biển viền vàng, giáp vảy rồng xanh lục, hộ tâm mặt trống đồng, áo
- * choàng xanh rêu viền bọt sóng, mũ đồng vành vàng có hai sừng rồng và chùm lông chim, râu đen, gươm đồng.
+ * choàng xanh rêu viền bọt sóng, miện lá vàng bảy lá có sừng rồng và ngọc rồng (`mienLlq`), râu đen, gươm đồng.
  */
 function drawLacLongQuan(h: HumanRig, thay: ThayDo = {}): void {
   humanBody(h, { cloth: C.sea, long: true, pattern: true, top: C.serpent, sleeves: C.sea, belt: C.gold, armband: C.gold, collar: C.gold, hem: C.gold });
@@ -2647,10 +2659,8 @@ function drawLacLongQuan(h: HumanRig, thay: ThayDo = {}): void {
   if (!thay.than) pauldrons(h, { color: C.serpent, trim: C.gold, size: 1.0 });
   humanHead(h, { brows: true, mustache: C.hair, beard: C.hair, beardLen: 0.2 });
   hairCap(h);
-  if (!thay.dau) {
-    helmet(h, { color: C.bronze, rim: 0.81, band: C.gold, bandH: 0.04, gem: C.ghost, horns: { color: C.gold, len: 0.16, r: 0.028 } });
-    plumes(h, [C.sea, C.gold, C.cream], { count: 7, len: 0.38, spread: 0.24, y: 0.97, z: -0.06 });
-  } else bun(h, { color: C.hair, at: [0, 0.985, -0.01], size: 0.08, tie: C.gold });
+  if (!thay.dau) mienLlq(h);
+  else bun(h, { color: C.hair, at: [0, 0.985, -0.01], size: 0.08, tie: C.gold });
   if (!thay.tay) h.vuKhi(() => h.local('hand', GRIP_R, null, guomDong));
 }
 
