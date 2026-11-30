@@ -1,0 +1,109 @@
+# Rà soát toàn dự án: cốt truyện, giao diện, tính năng (đề xuất, chờ chủ dự án duyệt)
+
+Ngày rà: 30/11/2026, trên `main` sau PR #161. Tài liệu này chỉ đề xuất, chưa sửa luật hay code. Mỗi mục có bằng chứng (tệp:dòng) để kiểm lại. Chủ dự án chọn phương án nào thì sửa `docs/thiet-ke.md` cùng lúc với code, như mọi lần.
+
+Mức nặng: 🔴 người chơi thấy ngay, mâu thuẫn rõ; 🟠 lộn xộn, khó hiểu; 🟢 nhỏ, sửa chữ là xong.
+
+## Tóm tắt
+
+1. **Cốt truyện đúng thứ tự truyền thuyết ở năm chương**, lời kể tốt. Chỗ hỏng nằm ở **mối nối giữa các chương** và **phần sau truyện**: người chơi là ai, kinh đô tên gì, ai ngồi ngai, và sau "Hết truyện" thì đang ở thời nào.
+2. **Hai lần "Hết truyện"** và một khoảng trống giữa chương 4 và chương 5: nước Âu Lạc đã mất mà kinh đô vẫn bị quân Triệu đánh, Cao Lỗ giữ thành hơn hai trăm năm.
+3. **Dã ngoại chỉ khóa theo cấp chung, không theo chương**: người chơi chăm treo máy có thể đánh Thủy Tinh, Triệu Đà, Mã Viện, đón Bà Triệu trước khi truyện kể tới. Đây là lỗi duy nhất làm **truyện kể sai thứ tự** thật sự.
+4. Giao diện và tính năng: xem phần B, C (ghép từ hai lượt rà riêng).
+
+---
+
+## A. Cốt truyện
+
+### A1. Dòng truyện hiện có
+
+| Thứ tự | Đoạn | Thời (truyền thuyết, sử) | Người chơi là | Kinh đô gọi là |
+|---|---|---|---|---|
+| Chương 1 | Giặc Ân, Gióng, Phù Đổng Thiên Vương | Hùng Vương thứ 6 | Vua Hùng | Phong Châu |
+| xen | Bên kia sông (Điện 4) | | Vua Hùng | Phong Châu |
+| xen | Bánh chưng bánh giầy, kể "chuyện xưa" | Hùng Vương thứ 6 (chính đời ấy) | Vua Hùng | |
+| Chương 2 | Sơn Tinh, Thủy Tinh | Hùng Vương thứ 18 ("mười hai đời sau") | Vua Hùng | Phong Châu |
+| Chương 3 | Cột đá thề, Cổ Loa, nỏ thần | ~257 TCN | An Dương Vương | (không đổi tên) |
+| Chương 4 | Mỵ Châu, Trọng Thủy | ~179 TCN | An Dương Vương | (không đổi tên) |
+| **Hết truyện lần 1** | "nước Âu Lạc rơi vào tay Triệu Đà" | | (không ai) | |
+| khoảng trống | Điện 9, công trình cấp 9 | | Cao Lỗ cầm quân | |
+| Chương 5 | Hai Bà Trưng | 40–43 | "hai Bà", rồi Trưng Vương | Mê Linh |
+| **Hết truyện lần 2** | Hai Bà gieo mình sông Hát | | (không ai) | |
+| Sau truyện, dã ngoại | Bà Triệu → Triệu Quang Phục → Mai Thúc Loan → Ngô Quyền → Lý Thường Kiệt | 248 → 1077 | "bệ hạ" | |
+| Sau truyện, Lôi đài | Thạch Sanh, Cô Tấm, Chử Đồng Tử, Liễu Hạnh, Lạc Long Quân và Âu Cơ | không theo thời: Hùng Vương 3, thế kỷ 16, thuở khởi thủy | "bệ hạ" | Lôi đài Phong Châu |
+
+### A2. Điểm chưa hợp lý
+
+**🔴 1. Người chơi là ai, ai ngồi ngai.**
+- Điện tên "Điện Vua Hùng", lời tả "Nơi Vua Hùng trị nước" (`src/text/vi.ts:63-65`), và Vua Hùng ngồi ngai suốt năm chương (`src/render/congTrinh/dien.ts:660`, không xét chương). Từ chương 3 Vua Hùng đã truyền ngôi cho Thục Phán (`vi.ts` đoạn `cotDa`), chương 5 người trị vì là Trưng Vương.
+- Lôi đài ghi "Vua Hùng mở hội tỉ võ trước sân chầu" (`vi.ts:1906-1907`) ở mọi chương.
+- Bảng Việt Nam: "Bệ hạ vẫn là vua ở kinh đô mình, đồng thời chọn một tỉnh và giữ một chức Bồ chính" (`vi.ts:1679`). Bồ chính thời Văn Lang là người coi làng, vua kiêm chức ấy là lạ.
+- Sau Hết truyện chương 5, Hai Bà đã mất mà Lạc hầu vẫn "Tâu bệ hạ" ở đoạn Bà Triệu, Ngô Quyền, Thạch Sanh… (`vi.ts` đoạn `baTrieu` tới `lacLongQuan`). "Bệ hạ" lúc này là ai thì game không nói.
+
+**🔴 2. Hai lần "Hết truyện" và khoảng trống chương 4 → 5.**
+- Màn hình Hết truyện chương 4 nói "nước Âu Lạc rơi vào tay Triệu Đà" (`vi.ts` đoạn `hetTruyen`). Nhưng sau đó kinh đô vẫn bị quân Triệu và thủy binh Triệu đánh thay phiên (`src/game/game.ts:1871-1875`, `nextFoe`), Cao Lỗ cầm quân giữ (đoạn `ngocTrai`).
+- Nhiệm vụ Điện 9 mở bằng câu "Truyện xưa đã kể xong, kinh đô vẫn còn đó" (`vi.ts` quest `dien9`). Người chơi dễ tưởng game đã hết, rồi chương 5 lại hiện ra sau hai nhiệm vụ nâng cấp.
+- Chương 5 cần Cao Lỗ giữ kinh đô khi cả Hai Bà kiệt sức: Cao Lỗ vẫn cầm quân sau hơn hai trăm năm. An Dương Vương thì truyện nói rõ đã "hiển linh"; Cao Lỗ thì không câu nào nói vậy (đoạn `ngocTrai`, `meLinh`).
+
+**🔴 3. Dã ngoại phá thứ tự truyện.** Map dã ngoại chỉ khóa theo cấp chung (`src/game/daNgoai.ts:196`, `DA_MAP` ở `src/game/defs.ts:2977-3100`), mà dã ngoại mở từ khi có tướng đầu tiên (chương 1) và cấp chung tăng cả lúc treo máy.
+- Map 2 boss Thủy Tinh (cổng cấp 10), map 3 gà trắng nghìn năm (cấp 20), map 4 Triệu Đà (30), map 5 Mã Viện (40): người chơi có thể hạ trùm trước khi truyện giới thiệu.
+- Thần thú về khi hạ boss map 1–4 (`src/game/thanThu.ts:42-46`): Rùa Vàng về làm thú nuôi trước đoạn "Rùa Vàng hiện lên" của chương 3.
+- Map 6–10 (cấp 50–90): Bà Triệu (năm 248) có thể về trước Hai Bà Trưng (năm 40). `pendingStory` lấy đoạn đầu tiên đủ điều kiện (`src/game/story.ts:118-120`), nên đoạn "Bà Triệu" sẽ kể chen giữa chương 3, 4. Câu cuối Hết truyện chương 5 ("Hơn hai trăm năm sau, ở núi Nưa…") khi ấy thành nói lại chuyện đã kể.
+
+**🟠 4. Một kinh đô, ba tên, không có câu chuyển.**
+- Màn hình vào game: "Dựng kinh đô Phong Châu" (`vi.ts:1588`). Chương 3 đắp thành Cổ Loa ngay quanh Điện ở ngã ba Bạch Hạc, Mỵ Châu "ngắm sông Hoàng" (đoạn `cauHon`). Chương 5 gọi là Mê Linh.
+- Màn 35 "Thành Cổ Loa: quân Hán chiếm thành Cổ Loa xưa của An Dương Vương. Hai Bà dẫn nghĩa quân lấy lại thành" (`vi.ts:732`), trong khi ba vòng thành Cổ Loa đang đứng nguyên trong kinh đô của người chơi.
+- Chương 5 mở đầu "nước ta bị nhà Hán đô hộ" nhưng người chơi có ngay một kinh đô độc lập, đủ Điện, thành, tướng.
+
+**🟠 5. Bánh chưng bánh giầy kể như chuyện xưa mà lại là chuyện đời này.** Lạc hầu kể "Thuở trước, có đời vua Hùng dẹp yên giặc Ân xong…" (đoạn `langLieu`), mà chính người chơi (Hùng Vương thứ 6) vừa dẹp giặc Ân. Người nói "Vua Hùng" trong đoạn ấy truyền ngôi cho Lang Liêu, tức người chơi truyền ngôi mà không ai để ý.
+
+**🟠 6. Chương 4: màn đánh trước, truyện kể sau.** Màn 29 đã viết "Triệu Đà kéo đại quân sang" (`vi.ts:726`), màn 31 đã viết "Nỏ thần không còn thiêng… Cao Lỗ giữ cổng cho vua cùng Mỵ Châu lên ngựa" (`vi.ts:728`). Đoạn "Lông ngỗng" kể đúng những việc ấy ("vua vẫn ung dung ngồi đánh cờ…") nhưng chỉ hiện sau khi thắng màn 31 (`src/game/caoLo.ts:18`). Người chơi đánh xong cảnh vua bỏ chạy rồi mới nghe kể vua còn đang đánh cờ.
+
+**🟠 7. Thần thú trùng với nhân vật truyện** (`THAN_THU` ở `defs.ts:2022-2032`).
+- Ngựa sắt đã là ngựa Gióng cưỡi trong mọi trận, có tượng ở Đền Phù Đổng; nay thêm một con ngựa sắt làm thú nuôi, cho ăn sắt.
+- Rùa Vàng là thần Kim Quy: kỹ năng của An Dương Vương, đã đưa vua xuống biển, đang bơi ở Hồ Kim Quy; nay thêm một Rùa Vàng thú nuôi cho ăn vỏ ốc, có lúc hai Rùa Vàng cùng ở kinh đô.
+- Gà chín cựa là lễ vật Sơn Tinh đã dâng.
+
+**🟠 8. Gốc tích dân tộc đặt ở cuối.** Lạc Long Quân và Âu Cơ (thuở khởi thủy, tổ của các vua Hùng) là tầng 49, tầng gần chót của Lôi đài (`TT_TANG` ở `defs.ts:1308`), Đền Rồng Tiên mở khi Điện 10 ở chương 5. Truyện Con Rồng cháu Tiên lẽ ra là lời mở đầu, giải thích vì sao có "Điện Vua Hùng".
+
+**🟢 9. Lôi đài mở 10 tầng mỗi chương** (`src/game/loiDai.ts:1155`): Chử Đồng Tử (đời Hùng Vương thứ 3) về ở chương 3, Mẫu Liễu Hạnh (thời Lê) ở chương 4. Chấp nhận được nếu coi Lôi đài là chốn "ngoài thời gian", nhưng game chưa nói vậy.
+
+**🟢 10. Chữ.**
+- "Mị Nương" (chữ i) cạnh "Mỵ Châu" (chữ y) (`vi.ts` `speakers`). Nên chọn một lối viết.
+- "Bệ hạ" viết hoa ở Lôi đài (`vi.ts` `tuanMoiBac`), viết thường ở mọi chỗ khác.
+- Đoạn `kenRe`: Lạc hầu nói "để Lạc tướng giành voi, gà, ngựa", nhưng màn 9–11 Gióng hiển linh ra trận.
+- Đồn bên kia sông bậc 2 là tôm binh, cá sấu đóng đồn trên cạn (`src/game/benKia.ts:420-425`); chương 5 không có đồn nào của quân Hán.
+
+**🟢 11. Biển đảo và bản đồ 34 tỉnh là nội dung thời nay đặt vào thời Văn Lang.** Chủ dự án đã chọn có, giữ nguyên. Chỉ đề xuất lời kể cho khỏi lệch thời: tên Hoàng Sa, Trường Sa ghi kèm "(tên đời sau)" ở lần đầu, bảng Việt Nam nói rõ đây là "non sông đời nay" (xem B3).
+
+### A3. Đề xuất sắp xếp lại
+
+Ý chính: **một kinh đô đất tổ, mỗi chương là một đời người giữ nó.** Giữ nguyên năm chương, chỉ thêm lời mở, sửa mối nối và khóa phần sau truyện theo thời.
+
+| Phần | Đoạn | Đổi gì |
+|---|---|---|
+| **Mở đầu** (mới, 4 thẻ, không đánh) | Con Rồng cháu Tiên | Lạc Long Quân, Âu Cơ, trăm trứng, con trưởng làm Hùng Vương đóng đô Phong Châu. Kể trước đoạn `mo`. Đền Rồng Tiên và tầng 49 về sau nhắc lại đoạn này. |
+| **Phần một: Văn Lang** | Chương 1 Gióng | Giữ. |
+| | Bánh chưng bánh giầy | Kể như việc đang xảy ra: vua (người chơi) mở cuộc thi lễ vật, truyền ngôi cho Lang Liêu. Câu cuối: "Các đời Hùng Vương nối nhau giữ đất Phong Châu". Thành cầu nối tự nhiên sang "mười hai đời sau" của chương 2. |
+| | Chương 2 Sơn Tinh | Giữ. |
+| **Phần hai: Âu Lạc** | Chương 3 | Đoạn `cotDa` thêm một câu: Thục Phán đắp thành mới ngay trên đất kinh đô cũ, gọi là Loa Thành. Kinh đô đổi tên Cổ Loa. Từ đây ngai thuộc An Dương Vương; Vua Hùng thành tượng thờ trong Điện (đúng lời thề giữ đền thờ các vua Hùng). |
+| | Chương 4 | Dời đoạn "Lông ngỗng" lên lúc thắng màn 30 (trước màn 31), để màn 31, 32 đánh sau khi đã nghe kể. Màn hình kết đổi tên "Hết phần hai: Âu Lạc". |
+| **Phần ba: Bắc thuộc** | Khoảng trống (Điện 9) | Hai cách, xem A4. |
+| | Chương 5 | Kinh đô là đất của Lạc tướng Mê Linh (đúng sử: thời đầu nhà Hán vẫn để Lạc tướng coi đất). Đổi màn 35 thành "lấy lại Cổ Loa" ở ngoài kinh đô hoặc nói rõ là "thành Cổ Loa phía đông". Từ màn 36 ngai thuộc Trưng Vương. Cao Lỗ có hào quang hiển linh như An Dương Vương. |
+| **Hết truyện** | sau màn 40 | Chỉ một màn hình "Hết truyện" thật, ở đây. |
+| **Sau truyện: Anh linh các đời** | Dã ngoại map 6–10, Lôi đài | Một thẻ mở đầu nói rõ: kinh đô thành đất thiêng, anh linh các đời về chầu; "bệ hạ" là người giữ đất tổ đời nay. Map 6–10 chỉ mở sau Hết truyện; map 2–5 mở theo chương (xem A4). |
+
+### A4. Hướng xử lý cụ thể (xếp theo việc nên làm trước)
+
+1. **Khóa dã ngoại theo chương** (🔴 3, sửa luật nhỏ): cổng map 2–5 cần đã vào chương 2–5, map 6–10 cần đã xem Hết truyện chương 5, ngoài cấp chung như cũ. Thêm điều kiện vào `quaCong`, `chonMap` (`src/game/daNgoai.ts`), lời khóa ở `vi.daNgoai`. Treo máy vẫn tích cấp, chỉ chặn cổng. Bản lưu cũ đã vượt thì giữ nguyên, không lùi.
+2. **Ai ngồi ngai** (🔴 1): chọn một trong hai:
+   - (A, khuyên dùng) ngai đổi người theo chương: Vua Hùng chương 1–2, An Dương Vương chương 3–4, Trưng Trắc từ màn 36; Vua Hùng thành tượng thờ có lư hương trên thềm sau ngai. Tên công trình đổi theo: "Điện Vua Hùng" → "Điện Cổ Loa" → "Điện Mê Linh", hoặc gọi chung "Điện" và ghi tên kinh đô ở dòng phụ.
+   - (B, nhẹ hơn) giữ Vua Hùng trên ngai nhưng đổi lời: từ chương 3 Điện là "Điện thờ Vua Hùng", vua đời nay ngồi chầu bên cạnh. Chỉ sửa chữ và một dáng.
+3. **Khoảng trống chương 4 → 5** (🔴 2): chọn một trong hai:
+   - (A, khuyên dùng, không đổi số nhiệm vụ) màn hình kết chương 4 đổi thành "Hết phần hai", câu cuối báo trước chương 5; nhiệm vụ Điện 9 đổi lời thành "Hơn hai trăm năm trôi qua, Lạc tướng giữ đất cũ…"; trong khoảng ấy giặc tới kinh đô chỉ là lũ (thôi quân Triệu), tướng giữ là Lạc tướng thay Cao Lỗ.
+   - (B) vào chương 5 ngay khi xem Hết truyện chương 4 (phương án C chủ dự án đã cân nhắc ở chương 5): phải chèn nhiệm vụ, nâng bản lưu.
+4. **Dời "Lông ngỗng"** (🟠 6): `LONG_NGONG_AT` từ 31 xuống 30 (`src/game/caoLo.ts:18`), sửa lời màn 29 bớt câu "Triệu Đà kéo đại quân sang" (để đoạn truyện nói). Test `caoLo.test.ts` canh thứ tự truyện cần sửa theo.
+5. **Lời mở Con Rồng cháu Tiên, sửa Lang Liêu, thẻ "Anh linh các đời"** (🟠 5, 8, 🔴 1): chỉ thêm, sửa chữ ở `vi.stories` và `STORY_ORDER`. Người chơi cũ đã xem `mo` thì không kể lại lời mở (như cách bản lưu 5 bỏ qua đoạn mở đầu).
+6. **Thần thú** (🟠 7): đổi tên cho khỏi trùng mà không đổi dáng: "Ngựa sắt con" (đúc theo mẫu ngựa Gióng), "Rùa con Kim Quy", giữ gà chín cựa, chim Lạc, rồng. Lời giới thiệu mỗi thú nói rõ quan hệ với nhân vật truyện.
+7. **Chữ** (🟢 10): thống nhất Mị/Mỵ, "bệ hạ" viết thường, sửa câu Lạc tướng ở `kenRe`.
+
