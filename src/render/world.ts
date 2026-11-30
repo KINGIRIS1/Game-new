@@ -400,6 +400,8 @@ export interface DanThay {
 const DAU_CAO = 1.08;
 /** Ngực người dân (theo cỡ người): xét người có bị công trình che không. */
 const DAN_NGUC = 0.55;
+/** Khối cầu bao công trình cho tia xét người dân bị che nhớ chừng này mili giây rồi tính lại. */
+const CAU_BAO_MS = 2000;
 
 /** Việc gánh mới của một chỗ: tuyến, hàng, chiều; `bo`: số người đầu ở lại chỗ làm. */
 interface ViecGanh {
@@ -738,6 +740,14 @@ export class World {
   private cayDaKey = '#';
   private readonly ripples = new InstancedBoxes(RIPPLES);
   private readonly buildingsRoot = new THREE.Group();
+  /** Chỗ chứa cú trúng của tia xét người dân bị che (`cheTruoc`), dùng lại cho đỡ rác. */
+  private readonly danTrung: THREE.Intersection[] = [];
+  /** Tia xét người dân bị che (`danKhuat`): riêng, không đụng tia chạm của camera. */
+  private readonly danTia = new THREE.Raycaster();
+  private readonly danNdc = new THREE.Vector2();
+  private readonly danHop = new THREE.Box3();
+  /** Khối cầu bao từng công trình, giàn giáo (`cauBao`). */
+  private readonly danCau = new WeakMap<THREE.Object3D, { cau: THREE.Sphere; luc: number }>();
   private readonly views = new Map<number, BuildingView>();
   /** Khung nhìn của camera, lấy lại mỗi khung để chỉ dân trong tầm nhìn mới hiện và cử động (`workerInView`). */
   private readonly viewFrustum = new THREE.Frustum();
@@ -3740,26 +3750,74 @@ export class World {
 
   /**
    * Người dân `ref` bị công trình khác (hay mái chính công trình mình) che mất thân: không cho người ấy nói, kẻo bong
-   * bóng chỉ vào mái nhà. Bắn một tia từ camera qua ngực người ấy, xem có trúng công trình nào trước ngực không.
+   * bóng chỉ vào mái nhà. Bắn một tia từ camera qua ngực người ấy (tia dừng ở ngực), xem có trúng công trình nào không.
+   * Công trình mà khối cầu bao (`cauBao`) không cắt đoạn tia thì bỏ qua cả cây con.
    */
   danKhuat(ref: string): boolean {
     const p = this.danCho(ref, DAN_NGUC);
     if (!p) return true;
-    const at = this.chieu(p.clone());
-    if (!at) return true;
-    const ray = this.view.setRay(at.x, at.y);
-    const den = this.danTmp2.copy(p).sub(ray.ray.origin).dot(ray.ray.direction);
-    for (const hit of ray.intersectObjects(this.buildingsRoot.children, true)) {
-      if (hit.distance >= den - 0.1) break;
-      // Bỏ qua chính người dân (người khác đứng trước thì không tính là che).
-      let o: THREE.Object3D | null = hit.object;
-      let nguoi = false;
-      while (o && o.userData.buildingId === undefined) {
-        if (o.userData.job !== undefined) nguoi = true;
-        o = o.parent;
-      }
-      if (!nguoi && o?.visible !== false) return true;
+    const cam = this.view.camera;
+    const ndc = this.danTmp2.copy(p).project(cam);
+    if (ndc.z > 1 || ndc.z < -1) return true;
+    const tia = this.danTia;
+    tia.setFromCamera(this.danNdc.set(ndc.x, ndc.y), cam);
+    tia.near = 0;
+    tia.far = p.sub(tia.ray.origin).dot(tia.ray.direction) - 0.1;
+    if (tia.far <= 0) return false;
+    const luc = performance.now();
+    for (const g of this.buildingsRoot.children) {
+      if (!g.visible) continue;
+      const cau = this.cauBao(g, luc);
+      if (!tia.ray.intersectsSphere(cau) || tia.ray.origin.distanceTo(cau.center) - cau.radius > tia.far) continue;
+      if (this.cheTruoc(g, tia)) return true;
     }
+    return false;
+  }
+
+  /**
+   * Khối cầu bao một công trình (hay giàn giáo) trong cảnh, không tính người dân, nới thêm cho lúc nảy, lúc mọc. Tính
+   * từ khối cầu bao sẵn có của từng mảnh, nhớ `CAU_BAO_MS` rồi tính lại (công trình đang mọc lớn dần).
+   */
+  private cauBao(g: THREE.Object3D, luc: number): THREE.Sphere {
+    const nho = this.danCau.get(g);
+    if (nho && luc - nho.luc < CAU_BAO_MS) return nho.cau;
+    const hop = new THREE.Box3();
+    const cau = new THREE.Sphere();
+    const gom = (o: THREE.Object3D): void => {
+      if (o.userData.job !== undefined) return;
+      const m = o as THREE.Mesh & { boundingSphere?: THREE.Sphere | null };
+      if (m.isMesh) {
+        const geo = m.geometry;
+        if (!m.boundingSphere && !geo.boundingSphere) geo.computeBoundingSphere();
+        const bs = m.boundingSphere ?? geo.boundingSphere;
+        if (bs) hop.union(cau.copy(bs).applyMatrix4(m.matrixWorld).getBoundingBox(this.danHop));
+      }
+      for (const c of o.children) gom(c);
+    };
+    g.updateWorldMatrix(true, true);
+    gom(g);
+    if (hop.isEmpty()) cau.set(g.getWorldPosition(new THREE.Vector3()), 0);
+    else hop.getBoundingSphere(cau);
+    cau.radius = cau.radius * 1.2 + 0.2;
+    this.danCau.set(g, { cau, luc });
+    return cau;
+  }
+
+  /**
+   * Tia `tia` trúng mảnh nào của `o` (trước điểm `tia.far`) không. Tự đi cây con thay `intersectObjects` (three.js không
+   * xét `visible`): bỏ cả nhánh đang ẩn và người dân (người khác đứng trước không tính là che), bỏ viền mực (mặt sau
+   * phóng ra, sát mặt màu: dò thêm chỉ tốn gấp đôi), dừng ở cú trúng đầu tiên.
+   */
+  private cheTruoc(o: THREE.Object3D, tia: THREE.Raycaster): boolean {
+    if (!o.visible || o.userData.job !== undefined) return false;
+    const m = o as THREE.Mesh;
+    if (m.isMesh && (Array.isArray(m.material) || m.material.side !== THREE.BackSide)) {
+      const trung = this.danTrung;
+      trung.length = 0;
+      o.raycast(tia, trung);
+      if (trung.length) return true;
+    }
+    for (const c of o.children) if (this.cheTruoc(c, tia)) return true;
     return false;
   }
 

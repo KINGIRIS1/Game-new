@@ -4,7 +4,7 @@
 // hiện đại; tiền là vỏ ốc như trong game, người chơi là "bệ hạ".
 
 import type { BuildingType } from '../game/defs';
-import type { StoryId } from '../game/game';
+import type { Foe, StoryId } from '../game/game';
 
 /** Nhóm người nói: theo nghề (thợ xẻ, thợ mộc chung một nhóm; lang y, người hái thuốc chung một nhóm). */
 export type NhomDan = 'nong' | 'buon' | 'thoDa' | 'thoRen' | 'giuKho' | 'phuNu' | 'lacHau' | 'linhGac' | 'moc' | 'nguDan' | 'thuoc' | 'xay';
@@ -48,6 +48,8 @@ export interface LoiMuc {
   sau?: StoryId;
   /** Chỉ nói khi chưa xem đoạn truyện này (dân không kể trước truyện). */
   truoc?: StoryId;
+  /** Chỉ nói khi giặc đang báo trước là một trong các loại này (câu nói về thuyền giặc chỉ khi giặc đi thuyền tới). */
+  foe?: readonly Foe[];
 }
 
 /** Lời theo nghề. */
@@ -224,14 +226,14 @@ export const LOI_LUC: Record<HoanCanh, readonly LoiMuc[]> = {
     { a: 'Rèn nhanh lên, giáo mác ra lũy ngay!', nghe: ['thoRen'] },
   ],
   giacTrieu: [
-    { a: 'Quân Triệu Đà lại kéo sang rồi!', b: 'Có thành Cổ Loa, có nỏ thần, sợ gì.' },
+    { a: 'Quân Triệu Đà lại kéo sang rồi!', b: 'Có thành Cổ Loa, có nỏ thần, sợ gì.', sau: 'noThan' },
     { a: 'Giặc phương Bắc chẳng bao giờ chịu yên.', b: 'Thì mình cũng chẳng bao giờ chịu khuất.' },
-    { a: 'Thuyền giặc lởn vởn ngoài sông kìa!' },
+    { a: 'Thuyền giặc lởn vởn ngoài sông kìa!', foe: ['thuyBinh'] },
     { a: 'Dồn trâu bò vào trong thành mau!' },
   ],
   giacHan: [
-    { a: 'Quân Hán sắp tới, cờ đỏ rợp trời.', b: 'Có Hai Bà, nghĩa quân chẳng sợ!' },
-    { a: 'Thuyền lớn của giặc Hán to như cái nhà.', b: 'To thì to, nỏ ta bắn vẫn thủng.' },
+    { a: 'Quân Hán sắp tới, cờ đỏ rợp trời.', b: 'Có Hai Bà, nghĩa quân chẳng sợ!', sau: 'meLinh' },
+    { a: 'Thuyền lớn của giặc Hán to như cái nhà.', b: 'To thì to, nỏ ta bắn vẫn thủng.', foe: ['thuyHan'] },
     { a: 'Giặc Hán bắt mò ngọc, săn voi, khổ cả dân.' },
     { a: 'Gánh thóc vào kho, giặc chẳng được hạt nào.' },
   ],
@@ -246,7 +248,7 @@ export const LOI_LUC: Record<HoanCanh, readonly LoiMuc[]> = {
     { a: 'Đêm nay yêu tinh về phá thành đấy.', b: 'Đóng chặt cửa, đốt đuốc cho sáng.' },
     { a: 'Nghe tiếng cú kêu mà dựng cả tóc gáy.' },
     { a: 'Ma trơi lập lòe ngoài bìa rừng kìa!' },
-    { a: 'Con gà trắng trên núi Thất Diệu lại gáy rồi.' },
+    { a: 'Đêm nay cả làng phải thức giữ thành.' },
   ],
   doi: [
     { a: 'Hết gạo rồi, bụng đói cồn cào.', b: 'Bệ hạ ơi, dựng thêm ruộng đi!' },
@@ -268,7 +270,7 @@ export const LOI_LUC: Record<HoanCanh, readonly LoiMuc[]> = {
     { a: 'Phải luyện thêm quân, dựng thêm chòi canh.' },
   ],
   c1: [
-    { a: 'Giặc Ân mạnh quá, ai cứu được nước đây?', b: 'Bệ hạ đã sai sứ giả đi tìm người tài.', truoc: 'suGia' },
+    { a: 'Giặc Ân mạnh quá, ai cứu được nước đây?', b: 'Bệ hạ ắt sẽ tìm được người tài.', truoc: 'suGia' },
     { a: 'Nghe nói ở Phù Đổng có cậu bé lên ba chưa biết nói.', b: 'Thế mà nghe sứ giả rao là cất tiếng gọi mẹ!', sau: 'suGia', truoc: 'vuonVai' },
     { a: 'Cả làng góp gạo nuôi Gióng, ăn bảy nong cơm, ba nong cà!', sau: 'suGia', truoc: 'vuonVai' },
     { a: 'Gióng vươn vai thành tráng sĩ cao hơn trượng!', b: 'Ngựa sắt phun lửa, giặc Ân khiếp vía.', sau: 'vuonVai' },
@@ -280,15 +282,15 @@ export const LOI_LUC: Record<HoanCanh, readonly LoiMuc[]> = {
     { a: 'Vua kén rể cho Mị Nương đấy.', b: 'Sơn Tinh với Thủy Tinh cùng tới cầu hôn.', sau: 'kenRe', truoc: 'ruocDau' },
     { a: 'Voi chín ngà, gà chín cựa, ngựa chín hồng mao, tìm đâu ra?', sau: 'kenRe', truoc: 'ruocDau' },
     { a: 'Sơn Tinh rước được Mị Nương rồi.', b: 'Thủy Tinh tức lắm, thể nào cũng dâng nước.', sau: 'ruocDau' },
-    { a: 'Năm nào Thủy Tinh cũng dâng nước, phải đắp đê thôi.', sau: 'kenRe' },
+    { a: 'Năm nào Thủy Tinh cũng dâng nước, phải đắp đê thôi.', sau: 'ruocDau' },
     { a: 'Nước lên bao nhiêu, Sơn Tinh nâng núi bấy nhiêu.', sau: 'doiNon' },
     { a: 'Thủy Tinh rút về biển rồi.', b: 'Rút thì rút, năm sau lại dâng nước cho xem.', sau: 'ketChuong2' },
   ],
   c3: [
     { a: 'Thục Phán lên ngôi, lấy hiệu An Dương Vương.', b: 'Nước ta giờ gọi là Âu Lạc đấy.', sau: 'cotDa' },
-    { a: 'Thành đắp ngày nào, đêm lại sụp ngày ấy, lạ thật.', truoc: 'dietYeu' },
+    { a: 'Thành đắp ngày nào, đêm lại sụp ngày ấy, lạ thật.', sau: 'cotDa', truoc: 'dietYeu' },
     { a: 'Rùa Vàng hiện lên giúp vua đắp thành!', b: 'Thành đắp tới đâu vững tới đó.', sau: 'dietYeu' },
-    { a: 'Thành Cổ Loa xoắn như ốc, giặc vào là lạc đường.' },
+    { a: 'Thành Cổ Loa xoắn như ốc, giặc vào là lạc đường.', sau: 'cotDa' },
     { a: 'Nỏ thần một phát, giặc ngã hàng trăm.', sau: 'noThan' },
     { a: 'Triệu Đà thua chạy về phương Bắc rồi.', b: 'Có nỏ thần, giặc nào dám sang nữa.', sau: 'ketChuong3' },
   ],
@@ -301,9 +303,9 @@ export const LOI_LUC: Record<HoanCanh, readonly LoiMuc[]> = {
     { a: 'Ngọc trai, giếng nước, thương Mỵ Châu quá.', sau: 'ngocTrai' },
   ],
   c5: [
-    { a: 'Thái thú Tô Định tham tàn, dân khổ quá.', truoc: 'trungVuong' },
+    { a: 'Thái thú Tô Định tham tàn, dân khổ quá.', sau: 'meLinh', truoc: 'trungVuong' },
     { a: 'Hai Bà tế cờ ở cửa sông Hát rồi!', b: 'Dân khắp nơi kéo về theo, đông lắm!', sau: 'hatMon' },
-    { a: 'Giặc đến nhà, đàn bà cũng đánh!', nghe: ['phuNu'] },
+    { a: 'Giặc đến nhà, đàn bà cũng đánh!', nghe: ['phuNu'], sau: 'meLinh' },
     { a: 'Tô Định cắt tóc, cạo râu, bỏ chạy về nước.', b: 'Đáng đời kẻ tham tàn!', sau: 'trungVuong' },
     { a: 'Trưng Trắc lên ngôi vua, đóng đô ở Mê Linh.', sau: 'trungVuong' },
     { a: 'Mã Viện đem thuyền lớn men bờ biển sang đấy.', sau: 'phucBa' },

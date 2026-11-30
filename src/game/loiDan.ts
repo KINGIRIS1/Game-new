@@ -53,6 +53,36 @@ export function hoanCanh(s: GameState, o: HoanOpts): HoanCanh[] {
   return out;
 }
 
+/** Mốc để biết vừa đánh xong: nhớ chính đối tượng state, số đợt, số đợt giữ được, đã thấy trận đang đánh chưa. */
+export interface MocTran {
+  s: GameState;
+  wave: number;
+  giu: number;
+  danh: boolean;
+}
+
+/** Số đợt giặc, lũ, yêu tinh đã giữ được. */
+const giuDuoc = (s: GameState): number => {
+  const r = s.raid;
+  return r.won + r.floodsHeld + r.nightsHeld + r.trieuHeld + r.thuyBinhHeld + r.hanHeld + r.thuyHanHeld;
+};
+
+/**
+ * Xét mỗi khung xem vừa đánh xong một đợt chưa: cùng một state (tải bản lưu, chơi lại là state mới), đã thấy trận
+ * đang đánh, rồi số đợt tăng. Thắng nếu số đợt giữ được tăng theo. Số đợt tăng mà không thấy trận (vừa tải bản lưu,
+ * trận lúc vắng) thì chỉ ghi mốc mới.
+ */
+export function xemTran(truoc: MocTran | null, s: GameState): { moc: MocTran; kq: 'thang' | 'thua' | null } {
+  const r = s.raid;
+  const danh = r.phase === 'battle';
+  if (truoc && truoc.s === s && r.wave === truoc.wave) {
+    return { moc: danh && !truoc.danh ? { ...truoc, danh } : truoc, kq: null };
+  }
+  const giu = giuDuoc(s);
+  const xong = truoc !== null && truoc.s === s && truoc.danh && r.wave > truoc.wave;
+  return { moc: { s, wave: r.wave, giu, danh }, kq: xong ? (giu > truoc.giu ? 'thang' : 'thua') : null };
+}
+
 export interface LoiChon {
   /** Mã câu: nhóm hay hoàn cảnh, rồi số thứ tự (`nong:3`, `tet:0`). */
   id: string;
@@ -79,6 +109,7 @@ function hop(m: LoiMuc, nhom: NhomDan, cho: ChoDan, s: GameState, ban: NhomDan |
   if (m.nghe && !m.nghe.includes(nhom)) return false;
   if (m.sau && !s.story.seen.includes(m.sau)) return false;
   if (m.truoc && s.story.seen.includes(m.truoc)) return false;
+  if (m.foe && !(s.raid.phase === 'warning' && m.foe.includes(s.raid.foe))) return false;
   if (m.b !== undefined) {
     if (!ban) return false;
     const duoc = m.ban ?? (theoNghe ? [nhom] : null);
@@ -110,7 +141,9 @@ function chonTrong(ung: Ung[], ban: NhomDan | undefined, gan: readonly string[],
 
 /**
  * Câu cho người nhóm `nhom` đứng ở chỗ `cho` nói, trong các hoàn cảnh `ctx` (`hoanCanh`). Hoàn cảnh gấp đang có thì
- * phần lớn là lời về nó, rồi tới hoàn cảnh thường, chương truyện; còn lại là lời theo nghề. Không câu nào hợp thì null.
+ * `LOI_DAN.gap` phần là lời về nó, còn lại lời theo nghề (không xen lời hoàn cảnh thường, chương truyện). Không có
+ * hoàn cảnh gấp thì `LOI_DAN.thuong` phần là lời hoàn cảnh thường; phần còn lại thì `LOI_DAN.chuong` là lời chương
+ * truyện, còn lại lời theo nghề. Nhóm được chọn hết câu hợp thì lấy nhóm khác. Không câu nào hợp thì null.
  */
 export function chonLoi(nhom: NhomDan, cho: ChoDan, ctx: readonly HoanCanh[], s: GameState, o: ChonOpts = {}): LoiChon | null {
   const rand = o.rand ?? Math.random;
@@ -122,8 +155,9 @@ export function chonLoi(nhom: NhomDan, cho: ChoDan, ctx: readonly HoanCanh[], s:
   const gap = luc(HOAN_GAP);
   const thuong = luc(HOAN_THUONG);
   const chuong = luc(HOAN_CHUONG);
-  if (gap.length && rand() < LOI_DAN.gap) thu.push(gap);
-  else if (thuong.length && rand() < LOI_DAN.thuong) thu.push(thuong);
+  if (gap.length) {
+    if (rand() < LOI_DAN.gap) thu.push(gap);
+  } else if (thuong.length && rand() < LOI_DAN.thuong) thu.push(thuong);
   else if (chuong.length && rand() < LOI_DAN.chuong) thu.push(chuong);
   thu.push(nghe, gap, thuong, chuong);
   for (const ung of thu) {
