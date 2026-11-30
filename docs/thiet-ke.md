@@ -4525,7 +4525,7 @@ Mỗi tướng tính tối đa 2 liên kết (cấp cao trước); cộng xong v
 - Lạc tướng không đánh trên bãi (không có trong `HERO_KINDS`), còn Lạc Long Quân không ra phó bản. Vì vậy `phaAn` bật ở Lôi đài và ở phó bản (Gióng ra trận, Lạc tướng đã về); `conLac` chỉ bật ở Lôi đài.
 - Chủ dự án đổi (khi làm PR 4): Cô Tấm, Mẫu Liễu Hạnh thay Tiên Dung, Lý Ông Trọng, nên Tứ bất tử ghi đủ bốn vị như trong dân gian; bỏ `nhatDa` (Chử Đồng Tử, Tiên Dung) và `khongLo` (Lý Ông Trọng, Gióng), thêm `oHien` và `meNghi`, vẫn mười ba liên kết.
 
-**Chuẩn cân bằng**: như huân công và nữ tướng, chuẩn mọi màn, thử thách và Lôi đài tính không có liên kết. Trận giữ kinh đô trong test (lũ, yêu tinh, quân Triệu) và người chơi mô phỏng chạy qua `updateRaid` nên có liên kết như người chơi thật (vd. Phá Ân khi Gióng đã về). Chặn trên: đội đồ vừa có liên kết cấp 3 vẫn thua bốn tầng mốc 20–50 (`lienKet.test.ts`); tầng 10 chờ chủ dự án chọn (xem Đã làm PR 2). Đội ở đây là đội chuẩn `DOI_THUONG` (`loiChuan.ts`); chương 1 là Lạc tướng, Gióng, Sơn Tinh, vì Lôi đài chỉ mở khi đủ ba tướng. Liên kết là mọi liên kết đội ấy bật được, đều cấp 3.
+**Chuẩn cân bằng**: như huân công và nữ tướng, chuẩn mọi màn, thử thách và Lôi đài tính không có liên kết. Trận giữ kinh đô trong test (lũ, yêu tinh, quân Triệu) và người chơi mô phỏng chạy qua `updateRaid` nên có liên kết như người chơi thật (vd. Phá Ân khi Gióng đã về). Chặn trên: đội đồ vừa có liên kết cấp 3 vẫn thua bốn tầng mốc 20–50 (`lienKet.test.ts`); tầng 10 không chặn: chủ dự án chọn giữ hệ số 1,54, đội có liên kết cấp 3 qua được (xem Đã làm PR 2). Đội ở đây là đội chuẩn `DOI_THUONG` (`loiChuan.ts`); chương 1 là Lạc tướng, Gióng, Sơn Tinh, vì Lôi đài chỉ mở khi đủ ba tướng. Liên kết là mọi liên kết đội ấy bật được, đều cấp 3.
 
 **Số đo khi làm (PR 1).** Tầng mốc hiện chênh rất mỏng giữa hai chuẩn (ngưỡng thua của đồ vừa, hệ số tầng, ngưỡng thua của đồ tốt):
 
@@ -4606,7 +4606,7 @@ Tầng thứ i trong 10 tầng của mỗi chương:
   | 50 | Trùm | 1,46 | 1,21 | 1,65 | 1,26 | 1,44 |
 
 - Tầng mốc 20–50 lấy trung bình nhân của ngưỡng đồ tốt với ngưỡng cao hơn trong hai ngưỡng đồ vừa, đồ vừa có liên kết cấp 3: đồ vừa thua, đồ vừa có liên kết cấp 3 cũng thua, đồ tốt thắng.
-- **Tầng 10 chờ chủ dự án chọn.** Đồ vừa có liên kết cấp 3 mạnh hơn đồ tốt (ngưỡng 1,80 so với 1,65), nên không có hệ số nào vừa để đồ tốt thắng vừa để đồ vừa có liên kết cấp 3 thua. Tạm giữ chuẩn cũ (trung bình nhân đồ vừa, đồ tốt: 1,54); với hệ số ấy, đội có liên kết cấp 3 qua được tầng 10. Hai cách nếu muốn chặn: bớt mức cộng liên kết, hay để tầng 10 khó hơn đồ tốt chương 1.
+- **Tầng 10: giữ như cũ (chủ dự án chốt).** Đồ vừa có liên kết cấp 3 mạnh hơn đồ tốt (ngưỡng 1,80 so với 1,65), nên không có hệ số nào vừa để đồ tốt thắng vừa để đồ vừa có liên kết cấp 3 thua. Chủ dự án chọn giữ chuẩn cũ (trung bình nhân đồ vừa, đồ tốt: 1,54): đồ tốt thắng, đội đã lên liên kết cấp 3 (40 trận thắng) cũng qua được tầng 10, coi như phần thưởng cho việc luyện liên kết. Không bớt mức cộng liên kết, không làm tầng 10 khó hơn.
 - Giao diện:
   - ô tầng có biểu tượng kiểu ở góc (🔁 xa luân, ⏱️ tốc chiến; tầng mốc vẫn vương miện);
   - bảng tầng có khung kiểu và một câu luật (`kieuLuat`), đội giữ đài chia hàng theo đợt, trùm có viền vàng;
