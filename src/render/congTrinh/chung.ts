@@ -10,7 +10,7 @@ import { boatRoof, type Roof, roofFor } from '../buildings';
 import type { BridgeBanks } from '../benKia';
 import type { Job } from '../people';
 import { C } from '../palette';
-import type { ShapeBuilder } from '../shapes';
+import { seeded, type ShapeBuilder } from '../shapes';
 import type { ToonModel } from '../toon';
 
 /** Người, lính gác đứng trên công trình móng mới cao chừng này lần dáng gốc (như ở công trình cấp 5 dáng cũ). */
@@ -32,14 +32,75 @@ export interface LotSpot {
 /** Màu sân đất nện: sáng hơn đất trồng để móng không nặng màu giữa cỏ. */
 export const YARD = 0xcfb07a;
 
-/** Sân phủ cả móng `tiles` ô, mép thấp cho thấy ranh móng. */
+/**
+ * Đường viền sân (nửa cạnh `h`): hình vuông bo góc bán kính `r`, mép lõm vào so le tới `lech` theo nhiễu mượt, như sân
+ * đất nện người đi mòn chứ không cắt vuông. Trả các điểm (x, z) đi một vòng.
+ */
+function vienSan(h: number, r: number, lech: number, rand: () => number): [number, number][] {
+  const pts: [number, number][] = [];
+  const cs: [number, number][] = [
+    [h - r, h - r],
+    [-(h - r), h - r],
+    [-(h - r), -(h - r)],
+    [h - r, -(h - r)],
+  ];
+  const buoc = 0.14;
+  cs.forEach(([cx, cz], k) => {
+    const a0 = (k * Math.PI) / 2;
+    // Cung góc.
+    for (let i = 0; i < 4; i++) {
+      const a = a0 + (i / 4) * (Math.PI / 2);
+      pts.push([cx + Math.cos(a) * r, cz + Math.sin(a) * r]);
+    }
+    // Cạnh thẳng tới góc kế.
+    const [nx, nz] = cs[(k + 1) % 4];
+    const a1 = a0 + Math.PI / 2;
+    const sx = cx + Math.cos(a1) * r;
+    const sz = cz + Math.sin(a1) * r;
+    const ex = nx + Math.cos(a1) * r;
+    const ez = nz + Math.sin(a1) * r;
+    const n = Math.max(1, Math.round(Math.hypot(ex - sx, ez - sz) / buoc));
+    for (let i = 0; i < n; i++) pts.push([sx + ((ex - sx) * i) / n, sz + ((ez - sz) * i) / n]);
+  });
+  // Lõm vào so le: nhiễu một chiều theo vòng, làm mượt hai lượt cho mép lượn chứ không răng cưa.
+  let d = pts.map(() => rand());
+  for (let pass = 0; pass < 2; pass++) d = d.map((_, i) => (d[(i + d.length - 1) % d.length] + d[i] + d[(i + 1) % d.length]) / 3);
+  return pts.map(([x, z], i) => {
+    const len = Math.hypot(x, z) || 1;
+    const k = (lech * d[i]) / len;
+    return [x - x * k, z - z * k];
+  });
+}
+
+/**
+ * Sân phủ cả móng `tiles` ô: đất nện bo góc, mép lượn so le (không cắt vuông như khối hộp), vài viên đá kê và khóm cỏ
+ * lấn ở mép sân. Viền cỏ quanh móng (`VIEN_MONG`) đủ để hai nhà đứng gần nhau vẫn rõ ranh.
+ */
 export function yard(m: ToonModel, tiles: number, color: number = YARD): void {
-  const s = tiles - 0.06;
-  m.plain.box(s, 0.05, s, color, 0, 0.025, 0);
-  // Bờ đá kê thấp quanh mép sân: hai nhà đứng gần nhau vẫn thấy rõ ranh từng móng.
-  const t = 0.07;
-  for (const sz of [-1, 1]) m.plain.box(s, 0.07, t, C.rockDark, 0, 0.035, sz * (s / 2 - t / 2));
-  for (const sx of [-1, 1]) m.plain.box(t, 0.07, s - 2 * t, C.rockDark, sx * (s / 2 - t / 2), 0.035, 0);
+  const h = (tiles - 0.06) / 2;
+  // Mỗi loại sân một dáng cố định theo hạt giống: lần nào dựng cũng y nhau (ảnh công trình vẽ sẵn khớp dấu).
+  const rand = seeded(tiles * 7919 + color);
+  const vien = vienSan(h, Math.min(0.6, tiles * 0.16), Math.min(0.2, tiles * 0.05), rand);
+  const shape = new THREE.Shape(vien.map(([x, z]) => new THREE.Vector2(x, -z)));
+  const geo = new THREE.ExtrudeGeometry(shape, { depth: 0.05, bevelEnabled: false, curveSegments: 1 });
+  geo.rotateX(-Math.PI / 2);
+  m.plain.add(geo, color, 0, 0, 0);
+  // Đá kê, khóm cỏ rải ở mép sân (không đều, chỗ có chỗ không).
+  for (let i = 0; i < vien.length; i++) {
+    const [x, z] = vien[i];
+    const r = rand();
+    if (r < 0.05) {
+      const s = 0.06 + rand() * 0.05;
+      m.plain.add(new THREE.DodecahedronGeometry(s, 0), rand() < 0.5 ? C.rock : C.rockDark, x * 0.98, s * 0.3, z * 0.98, [rand() * 3, rand() * 3, rand() * 3], [1.3, 0.6, 1]);
+    } else if (r < 0.16) {
+      // Khóm cỏ: ba lá chếch ra, chân lẫn mép sân.
+      for (let k = 0; k < 3; k++) {
+        const a = rand() * Math.PI * 2;
+        const hl = 0.1 + rand() * 0.07;
+        m.plain.cone(0.022, hl, C.leaf[k % 4], x + Math.cos(a) * 0.04, hl / 2, z + Math.sin(a) * 0.04, [Math.sin(a) * 0.35, 0, -Math.cos(a) * 0.35], 4);
+      }
+    }
+  }
 }
 
 /** Hàng rào cột chạm quanh mép móng, đầu cột bọc đồng, chừa cổng rộng `gate` giữa mặt trước. */

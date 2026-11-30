@@ -272,6 +272,8 @@ export function disposeInstances(obj: THREE.Object3D): void {
   obj.traverse((o) => {
     // BatchedMesh giữ bản sao chép riêng của các mẫu: trả luôn, mẫu gốc vẫn còn.
     if (o instanceof THREE.InstancedMesh || o instanceof THREE.BatchedMesh) o.dispose();
+    // Lô có hình riêng (rừng 2D: tấm ảnh kèm tọa độ ảnh từng cây, `rung2d.ts`) thì trả cả hình.
+    if (o instanceof THREE.InstancedMesh && o.geometry.userData.rieng) o.geometry.dispose();
   });
 }
 

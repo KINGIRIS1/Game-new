@@ -398,3 +398,38 @@ describe('nền đất bờ vát', () => {
     }
   });
 });
+
+describe('màu nền pha qua mép ô (bản thử kinh đô bớt ô vuông)', () => {
+  it('ô cạnh nhau khác màu: màu đỉnh đổi dần, không có ranh cứng thẳng theo mép ô', () => {
+    // Nửa trái màu sẫm, nửa phải màu sáng (như rừng và đất đã mở); đất phẳng để chỉ soi màu.
+    const inp: NenInput = {
+      ...input(new Set(), () => 1),
+      colors: (x, _z, out) => {
+        const c = x < 4 ? 0x406020 : 0xc0e080;
+        out.lo.setHex(c);
+        out.hi.setHex(c);
+        out.earthTop.setHex(0xa77e4e);
+        out.earthFoot.setHex(0x8a6440);
+      },
+    };
+    const { geometry } = buildNen(inp);
+    const p = geometry.getAttribute('position');
+    const c = geometry.getAttribute('color');
+    // Gom màu theo từng điểm (đỉnh trùng của nhiều tam giác phải cùng màu: mặt liền màu).
+    const at = new Map<string, number>();
+    let ranh = 0;
+    for (let i = 0; i < p.count; i++) {
+      const key = `${p.getX(i).toFixed(3)},${p.getZ(i).toFixed(3)}`;
+      const g = c.getY(i);
+      const old = at.get(key);
+      if (old !== undefined) expect(Math.abs(old - g)).toBeLessThan(1e-5);
+      at.set(key, g);
+      // Điểm có màu lưng chừng (không trọn màu sẫm, không trọn màu sáng): ranh đã loang.
+      if (g > 0.4 && g < 0.82) ranh++;
+    }
+    expect(ranh).toBeGreaterThan(0);
+    // Ranh không thẳng theo mép ô: trên đường x = 4 (mép ô), màu khác nhau theo z.
+    const doc = [...at.entries()].filter(([k]) => Number(k.split(',')[0]) === 4).map(([, g]) => g);
+    expect(Math.max(...doc) - Math.min(...doc)).toBeGreaterThan(0.05);
+  });
+});

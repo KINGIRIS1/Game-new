@@ -2428,8 +2428,8 @@ export const vi = {
       ],
       loiDai: [
         'Tâu bệ hạ, đã đủ ba tướng về: Vua Hùng mở hội tỉ võ trước sân chầu. Chạm nút Lôi đài bên phải màn hình.',
-        'Chọn ba tướng lên đài ở đây. Trên đài mỗi tướng có đòn thường và hai chiêu riêng, đánh theo lượt.',
-        'Chạm Lên đài. Tới lượt tướng nào thì chọn chiêu rồi chạm người cần đánh; bật Tự đánh nếu muốn xem.',
+        'Đây là năm mươi tầng lôi đài, leo từ tầng 1. Chạm một tầng để xem đội giữ đài và thưởng; tầng có vương miện là tầng mốc, tướng giặc giữ đài.',
+        'Chạm Lên đài để sang sân chầu: chọn ba tướng (thêm thần thú nếu muốn) rồi chạm Bắt đầu. Mỗi tướng có đòn thường và hai chiêu riêng; tới lượt thì chọn chiêu rồi chạm người cần đánh, hay bật Tự đánh.',
       ],
       dauThanh: [
         'Tâu bệ hạ, có thể đem quân đánh kinh đô khác. Chạm nút Đấu thành bên phải màn hình.',
@@ -2825,6 +2825,10 @@ export const vi = {
     bongDoOn: 'Bật',
     bongDoOff: 'Tắt',
     bongDoHint: 'Tắt bóng đổ thì nhà cửa, cây cối, quân lính không còn bóng dưới chân, nhưng máy phải vẽ ít hơn hẳn nên chạy mượt hơn, đỡ nóng. Hợp với máy yếu. Lựa chọn này chỉ lưu trên máy này.',
+    khungDong: 'Khung đồng thau',
+    khungDongOn: 'Bật',
+    khungDongOff: 'Tắt',
+    khungDongHint: 'Viền đồng hoa văn trống đồng quanh màn hình và các bảng: mặt trời, đôi hươu, chim Lạc, rồng chầu ở mép trên và đầu bảng. Chỉ để nhìn. Tắt thì mép màn hình gọn hơn, các bảng rộng như cũ. Lựa chọn này chỉ lưu trên máy này.',
     on: 'Bật',
     off: 'Tắt',
     backupTitle: 'Sao lưu, chuyển máy',
