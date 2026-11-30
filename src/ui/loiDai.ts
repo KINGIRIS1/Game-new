@@ -321,7 +321,9 @@ export class LoiTranUi {
     const thu = THAN_THU_IDS.filter((k) => o.thuCo.includes(k))
       .map((k) => `<button class="loi-xep-o thu ${k === o.thu ? 'on' : ''}" data-act="loiThu" data-thu="${k}" title="${vi.thanThu.ten[k]}: ${L.thuKy[k]}" aria-label="${vi.thanThu.ten[k]}"><span class="av">${thuAnh(k)}</span></button>`)
       .join('');
-    const chieu = `<div class="loi-xep"><small class="loi-xep-note">${L.xepNote}</small><div class="loi-xep-chon"><div class="loi-xep-cac"><div class="loi-xep-hang">${tuong}</div>${thu ? `<div class="loi-xep-hang">${thu}</div>` : ''}</div>${lkHuyHieu(o.lk ?? [])}</div>
+    // Chưa có thú nào (thần thú mở từ chương 2, cùng dã ngoại): ghi lời ở chỗ dải thú, không để trống.
+    const thuHang = thu || `<small class="loi-thu-khoa">${L.thuChuaMo}</small>`;
+    const chieu = `<div class="loi-xep"><small class="loi-xep-note">${L.xepNote}</small><div class="loi-xep-chon"><div class="loi-xep-cac"><div class="loi-xep-hang">${tuong}</div><div class="loi-xep-hang">${thuHang}</div></div>${lkHuyHieu(o.lk ?? [])}</div>
       <button class="btn bronze loi-bat-dau" data-act="loiBatDau" ${du ? '' : 'disabled'}>${du ? `⚔️ ${L.batDau}` : L.canBa}</button></div>`;
     if (chieu !== this.chieuHtml) {
       this.chieuHtml = chieu;

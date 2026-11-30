@@ -277,7 +277,7 @@ export const vi = {
     denCuong: {
       name: 'Đền Cuông',
       icon: '🌅',
-      desc: 'Đền thờ An Dương Vương dưới chân núi Mộ Dạ, nơi vua theo Rùa Vàng xuống biển. Đền còn nguyên thì mỗi đợt thủy binh Triệu tới ít hơn 20% số thuyền. Chỉ dựng được sau khi hộ giá vua ra biển.',
+      desc: 'Đền thờ An Dương Vương dưới chân núi Mộ Dạ, nơi vua theo Rùa Vàng xuống biển. Đền còn nguyên thì mỗi đợt thủy binh tới ít hơn 20% số thuyền (thủy quân Hán ở chương 5 cũng vậy). Chỉ dựng được sau khi hộ giá vua ra biển.',
     },
     denHatMon: {
       name: 'Đền Hát Môn',
@@ -504,8 +504,8 @@ export const vi = {
     quaMan28: 'Thủy binh đội lốt cướp sông đóng ở cửa sông, có tướng cầm đầu. Xin cho Cao Lỗ đánh qua màn 28.',
     quaMan30: 'Quân Triệu Đà men rừng biên vây thành. Xin cho Cao Lỗ đánh qua màn 30, giữ bìa rừng phía bắc.',
     hoGia: 'Giặc đuổi theo lông ngỗng. Xin Cao Lỗ chặn hậu, hộ giá vua ra tới biển Mộ Dạ (màn 32).',
-    denCuong: 'Dân lập đền thờ vua dưới chân núi Mộ Dạ. Xin dựng Đền Cuông: đền còn nguyên thì thủy binh Triệu tới ít thuyền hơn.',
-    dien9: 'Truyện xưa đã kể xong, kinh đô vẫn còn đó. Xin nâng Điện lên cấp 9: được phát thêm rừng, kho rộng hơn, ruộng, nhà sàn, chòi canh dựng thêm được.',
+    denCuong: 'Dân lập đền thờ vua dưới chân núi Mộ Dạ. Xin dựng Đền Cuông: đền còn nguyên thì thủy binh tới ít thuyền hơn, kể cả thủy quân Hán về sau.',
+    dien9: 'Nước Âu Lạc đã mất, nhưng Lạc tướng vẫn giữ kinh đô cũ. Có Điện cấp 9 và một công trình cấp 9 thì sang chương 5. Xin nâng Điện lên cấp 9: được phát thêm rừng, kho rộng hơn, ruộng, nhà sàn, chòi canh dựng thêm được.',
     cap9: 'Xin nâng một công trình lên cấp 9: ruộng, bến, bãi đá, lò rèn, xưởng mộc làm ra nhiều hơn, kho chứa nhiều hơn.',
     dien10:
       'Chương 5: Hai Bà Trưng. Hơn hai trăm năm đã qua, nhà Hán sang đô hộ, quân Hán sắp kéo tới kinh đô. Xin nâng Điện lên cấp 10, cấp cao nhất, để giữ đất Mê Linh.',
@@ -724,7 +724,7 @@ export const vi = {
     { name: 'Bãi ven sông', intro: 'Tên cướp bị bắt khai là người phương Bắc. Cao Lỗ dẫn quân xuôi bãi ven sông, đuổi bọn còn lại.' },
     { name: 'Làng chài', intro: 'Cướp sông kéo vào làng chài, đốt thuyền, bắt dân kéo lưới. Mau cứu lấy dân!' },
     { name: 'Cửa sông', intro: 'Thủy binh Triệu đóng ở cửa sông, thuyền đen neo kín bãi lau. Tướng thủy binh đích thân cầm đao. Trận quyết chiến!' },
-    { name: 'Đồng trước Cổ Loa', intro: 'Triệu Đà kéo đại quân sang, quân bộ lẫn thủy binh tràn qua cánh đồng trước thành.' },
+    { name: 'Đồng trước Cổ Loa', intro: 'Quân Triệu đã tới, quân bộ lẫn thủy binh tràn qua cánh đồng trước thành. Vua vẫn tin nỏ thần, sai Cao Lỗ ra chặn.' },
     { name: 'Rừng biên Cổ Loa', intro: 'Giặc men rừng vây phía bắc thành. Cao Lỗ truyền lính nỏ giữ bìa rừng.' },
     { name: 'Cổng Cổ Loa', intro: 'Nỏ thần không còn thiêng, giặc đã tới chân thành. Cao Lỗ giữ cổng cho vua cùng Mị Châu lên ngựa chạy về phương Nam.' },
     { name: 'Đường ra biển Mộ Dạ', intro: 'Vua cùng Mị Châu phi ngựa về phương Nam, giặc lần theo lông ngỗng đuổi sát sau lưng. Cầm chân giặc cho tới khi vua tới biển!' },
@@ -835,6 +835,16 @@ export const vi = {
    * chương 3 theo truyền thuyết An Dương Vương, thành Cổ Loa và nỏ thần (dừng ở chiến thắng Triệu Đà).
    */
   stories: {
+    rongTien: {
+      title: 'Con Rồng cháu Tiên',
+      lines: [
+        { who: 'ke', text: 'Thuở xưa, ở miền đất Lạc Việt có Lạc Long Quân, nòi rồng dưới biển, sức khỏe vô địch. Ngài diệt Ngư Tinh, Hồ Tinh, Mộc Tinh, dạy dân trồng lúa, làm nhà.' },
+        { who: 'ke', text: 'Âu Cơ dòng tiên ở núi cao. Hai người gặp nhau, kết duyên. Âu Cơ sinh ra một bọc trăm trứng, nở ra trăm người con.' },
+        { who: 'lacLongQuan', text: 'Ta đem năm mươi con xuống biển, nàng đưa năm mươi con lên núi, chia nhau cai quản các phương. Có việc gì khó thì báo tin cho nhau, giúp đỡ lẫn nhau, đừng quên lời hẹn.' },
+        { who: 'auCo', text: 'Con trưởng theo mẹ lên núi, hãy giữ lấy đất này cho trăm họ.' },
+        { who: 'ke', text: 'Người con trưởng được tôn làm vua, xưng là Hùng Vương, đóng đô ở Phong Châu bên ngã ba sông, đặt tên nước là Văn Lang. Từ đó người Việt tự xưng là con Rồng cháu Tiên.' },
+      ],
+    },
     mo: {
       title: 'Giặc Ân xâm lược',
       lines: [
@@ -892,14 +902,14 @@ export const vi = {
     langLieu: {
       title: 'Bánh chưng bánh giầy',
       lines: [
-        { who: 'lacHau', text: 'Tâu bệ hạ, giặc đã yên, Tết sắp đến. Thần xin kể lại chuyện xưa về bánh chưng bánh giầy.' },
-        { who: 'ke', text: 'Thuở trước, có đời vua Hùng dẹp yên giặc Ân xong, tuổi đã cao, muốn truyền ngôi cho một trong các con.' },
+        { who: 'lacHau', text: 'Tâu bệ hạ, giặc Ân đã yên, Tết sắp đến. Bệ hạ tuổi đã cao, các lang đều mong được nối ngôi.' },
+        { who: 'ke', text: 'Dẹp yên giặc Ân xong, vua Hùng muốn truyền ngôi cho một trong các con.' },
         { who: 'vua', text: 'Nhân lễ Tiên vương đầu năm, con nào tìm được lễ vật hợp ý ta thì ta truyền ngôi cho.' },
         { who: 'ke', text: 'Các lang đua nhau tìm của ngon vật lạ trên rừng dưới biển. Riêng Lang Liêu, người con thứ mười tám, mẹ mất sớm, chỉ chăm việc đồng áng, chẳng biết lấy gì dâng vua cha.' },
         { who: 'ke', text: 'Một đêm Lang Liêu nằm mộng thấy thần đến bảo: "Trong trời đất, không gì quý bằng hạt gạo. Hãy lấy gạo làm bánh mà lễ Tiên vương."' },
         { who: 'langLieu', text: 'Con lấy gạo nếp gói bánh vuông, nhân đậu xanh thịt lợn, lá dong bọc ngoài, tượng hình đất. Lại đồ xôi giã nhuyễn làm bánh tròn, tượng hình trời.' },
         { who: 'vua', text: 'Bánh vuông tượng đất, bánh tròn tượng trời, lá bọc ngoài, nhân ở trong như cha mẹ đùm bọc con cái. Lễ vật này hợp ý ta. Ta truyền ngôi cho Lang Liêu.' },
-        { who: 'ke', text: 'Từ đó, cứ đến Tết, nhà nhà lại gói bánh chưng, giã bánh giầy dâng tổ tiên.' },
+        { who: 'ke', text: 'Lang Liêu nối ngôi vua cha. Từ đó các đời Hùng Vương cứ thế nối nhau giữ đất Phong Châu, và cứ đến Tết, nhà nhà lại gói bánh chưng, giã bánh giầy dâng tổ tiên.' },
         { who: 'lacHau', text: 'Kinh đô ta cũng mở hội Tết. Xin cho cấy ruộng nếp, trồng vườn đậu xanh lá dong, dựng chuồng lợn và bếp gói bánh.' },
         { who: 'lacHau', text: 'Tết tới, dâng đủ bánh chưng thì đất cho mùa màng thêm tốt, dâng đủ bánh giầy thì trời phù hộ quân ta. Tết đầu tiên chỉ còn ít lâu nữa.' },
       ],
@@ -1037,11 +1047,12 @@ export const vi = {
     longNgong: {
       title: 'Lông ngỗng',
       lines: [
-        { who: 'ke', text: 'Triệu Đà kéo đại quân sang. An Dương Vương cậy có nỏ thần, vẫn ung dung ngồi đánh cờ.' },
+        { who: 'ke', text: 'Triệu Đà kéo đại quân tới sát thành Cổ Loa. An Dương Vương cậy có nỏ thần, vẫn ung dung ngồi đánh cờ.' },
         { who: 'anDuong', text: 'Ta có nỏ thần. Giặc tới chân thành rồi bắn cũng chưa muộn.' },
         { who: 'ke', text: 'Giặc tới sát chân thành, vua mới cầm nỏ. Nhưng nỏ không còn thiêng, giặc tràn vào thành.' },
         { who: 'caoLo', text: 'Bệ hạ mau lên ngựa! Thần giữ cổng, chặn hậu cho bệ hạ.' },
         { who: 'ke', text: 'Vua đặt Mị Châu ngồi sau lưng, phi ngựa chạy về phương Nam. Mị Châu rắc lông ngỗng trắng dọc đường đi.' },
+        { who: 'lacHau', text: 'Tâu bệ hạ, màn 31 đã mở: cùng Cao Lỗ giữ cổng Cổ Loa cho vua lên ngựa.' },
       ],
     },
     ngocTrai: {
@@ -1053,11 +1064,11 @@ export const vi = {
         { who: 'myChau', text: 'Thiếp một lòng trung hiếu mà bị người lừa dối. Xin chết đi hóa thành ngọc châu để rửa mối nhục này.' },
         { who: 'ke', text: 'An Dương Vương cầm sừng tê bảy tấc, theo Rùa Vàng rẽ nước xuống biển. Máu Mị Châu chảy xuống biển, trai ăn phải đều hóa ngọc.' },
         { who: 'ke', text: 'Trọng Thủy lần theo lông ngỗng tới nơi, đem xác vợ về táng ở Loa Thành. Thương nhớ khôn nguôi, chàng nhảy xuống giếng trong thành mà chết.' },
-        { who: 'lacHau', text: 'Vua đã về với biển cả, nhưng kinh đô vẫn còn đây. Dân lập Đền Cuông dưới chân núi Mộ Dạ thờ vua. Cao Lỗ sẽ cầm quân giữ kinh đô.' },
+        { who: 'lacHau', text: 'Vua đã về với biển cả, nhưng kinh đô vẫn còn đây. Dân lập Đền Cuông dưới chân núi Mộ Dạ thờ vua. Triệu Đà đã lấy được Âu Lạc nên thôi đánh kinh đô cũ, chỉ còn Thủy Tinh năm nào cũng dâng nước. Lạc tướng và Cao Lỗ giữ lấy đất này.' },
       ],
     },
     hetTruyen: {
-      title: 'Hết truyện',
+      title: 'Hết thời Văn Lang, Âu Lạc',
       lines: [
         { who: 'ke', text: 'Thánh Gióng vươn vai thành tráng sĩ, đuổi giặc Ân khỏi bờ cõi rồi bay về trời.' },
         { who: 'ke', text: 'Sơn Tinh dời non chặn nước, thắng Thủy Tinh, rước Mị Nương về núi Tản Viên.' },
@@ -1070,12 +1081,12 @@ export const vi = {
       title: 'Đất Mê Linh',
       lines: [
         { who: 'ke', text: 'Hơn hai trăm năm sau, nước ta bị nhà Hán đô hộ. Thái thú Tô Định tham lam, tàn bạo, bắt dân lên rừng săn voi lấy ngà, xuống biển mò ngọc trai.' },
-        { who: 'ke', text: 'Lạc tướng Mê Linh có hai con gái là Trưng Trắc, Trưng Nhị. Hai Bà được mẹ là bà Man Thiện dạy võ nghệ, giỏi cưỡi voi.' },
+        { who: 'ke', text: 'Nhà Hán vẫn để các Lạc tướng coi đất cũ. Kinh đô bên ngã ba sông nay là đất của Lạc tướng Mê Linh, ông có hai con gái là Trưng Trắc, Trưng Nhị. Hai Bà được mẹ là bà Man Thiện dạy võ nghệ, giỏi cưỡi voi.' },
         { who: 'ke', text: 'Trưng Trắc lấy Thi Sách, con Lạc tướng Chu Diên. Hai nhà ngầm lo việc lớn.' },
         { who: 'trungTrac', text: 'Dân ta khổ đã lâu. Em ơi, ta luyện voi, rèn giáo, chờ ngày đuổi giặc.' },
         { who: 'trungNhi', text: 'Chị cưỡi voi đi trước, em giương cung theo sau. Voi Mê Linh không chịu thua ngựa Hán.' },
         { who: 'lacHau', text: 'Tâu hai Bà, từ nay hai Bà cùng ra trận, mỗi bà một voi, ở doanh trại cùng các tướng. Trưng Trắc có Voi xung trận.' },
-        { who: 'lacHau', text: 'Quân Hán sẽ tới đánh kinh đô, xen với mùa lũ. Điện lên được cấp 10, bản đồ phó bản có thêm chương 5.' },
+        { who: 'lacHau', text: 'Quân Hán sẽ tới đánh kinh đô, xen với mùa lũ. Điện lên được cấp 10, bản đồ phó bản có thêm chương 5. Cao Lỗ đã hiển linh, vẫn giữ kinh đô khi hai Bà nghỉ sức.' },
       ],
     },
     hatMon: {
@@ -1139,6 +1150,14 @@ export const vi = {
         { who: 'ke', text: 'Lẫy nỏ bị tráo, nỏ thần mất thiêng, nước Âu Lạc rơi vào tay Triệu Đà.' },
         { who: 'ke', text: 'Hai Bà Trưng thề ở Hát Môn, đuổi Tô Định, giữ nước tới hơi thở cuối cùng.' },
         { who: 'ke', text: 'Hơn hai trăm năm sau, ở núi Nưa đất Cửu Chân, có một người con gái cưỡi voi trắng một ngà…' },
+      ],
+    },
+    anhLinh: {
+      title: 'Anh linh các đời',
+      lines: [
+        { who: 'ke', text: 'Hai Bà đã hiển linh. Kinh đô bên ngã ba sông thành đất thiêng của con Rồng cháu Tiên, nơi anh linh các đời quy về.' },
+        { who: 'ke', text: 'Mỗi khi non sông nguy biến, lại có người đứng lên: Bà Triệu ở núi Nưa, Triệu Quang Phục ở đầm Dạ Trạch, Mai Thúc Loan ở núi Vệ, Ngô Quyền trên sông Bạch Đằng, Lý Thường Kiệt bên sông Như Nguyệt.' },
+        { who: 'lacHau', text: 'Tâu bệ hạ, người giữ đất tổ đời nay. Xin dẫn tướng ra dã ngoại, qua cổng cuối Rừng Mê Linh mà đón anh linh các vị về chầu kinh đô.' },
       ],
     },
     baTrieu: {
@@ -1238,9 +1257,8 @@ export const vi = {
     lacLongQuan: {
       title: 'Lạc Long Quân và Âu Cơ',
       lines: [
-        { who: 'ke', text: 'Thuở xưa, Lạc Long Quân nòi rồng ở dưới biển, sức khỏe vô địch. Ngài diệt Ngư Tinh ở biển Đông, Hồ Tinh, Mộc Tinh trên đất liền, dạy dân trồng lúa, làm nhà.' },
-        { who: 'ke', text: 'Âu Cơ dòng tiên ở núi cao. Hai người gặp nhau, kết duyên. Âu Cơ sinh ra một bọc trăm trứng, nở ra trăm người con.' },
-        { who: 'ke', text: 'Năm mươi con theo cha xuống biển, năm mươi con theo mẹ lên non. Người con trưởng làm vua, xưng là Hùng Vương.' },
+        { who: 'ke', text: 'Trên Lôi đài, mây vàng sà xuống. Lạc Long Quân từ biển Đông, Âu Cơ từ non cao, tổ tiên các vua Hùng, hiện về thử tài con cháu.' },
+        { who: 'ke', text: 'Thử tài xong, hai vị nhìn kinh đô bên ngã ba sông, nơi người con trưởng xưa đóng đô, nay vẫn còn người giữ.' },
         { who: 'lacLongQuan', text: 'Các con cháu giữ nước giỏi lắm. Ta với nàng về đứng ở đền, trông cho trăm họ.' },
         { who: 'auCo', text: 'Có việc gì khó, cứ gọi nhau, giúp nhau, đừng quên nhau.' },
         { who: 'lacHau', text: 'Tâu bệ hạ, Lạc Long Quân và Âu Cơ về với kinh đô. Lạc Long Quân có Diệt Ngư Tinh: sóng thần dâng quanh ngài, giặc mất máu và đi chậm. Âu Cơ có Bọc trăm trứng: quân ta quanh bà hồi máu, nghĩa binh chạy ra. Hai vị đánh ở dã ngoại và Lôi đài.' },
@@ -1932,6 +1950,8 @@ export const vi = {
     } as Record<string, string>,
     xepDoi: (n: number, max: number) => `Xếp đội ${n}/${max}`,
     xepNote: 'Chạm tướng để thêm hay bớt; số là thứ tự đứng từ trên xuống. Chạm thần thú để đổi con mang theo.',
+    /** Chỗ dải thần thú lúc chưa có thú nào (thần thú mở cùng dã ngoại, từ chương 2). */
+    thuChuaMo: '🐾 Thần thú mở từ chương 2',
     batDau: 'Bắt đầu',
     thuong: 'Thưởng tuần này',
     thuongMon: (pham: string) => `một món ${pham} trở lên`,
@@ -2120,7 +2140,7 @@ export const vi = {
       9: 'Bạch Đằng',
       10: 'Sông Như Nguyệt',
     } satisfies Record<DaMapId, string>,
-    /** Lạc hầu báo một lần khi cấp chung đủ sang map mới. */
+    /** Lạc hầu báo một lần khi sang được map mới: truyện đã tới map ấy (`mapMo`) và cấp chung đủ mở cổng. */
     hintMap: {
       6: '📜 Lạc hầu: Tâu bệ hạ, các tướng đã đủ sức qua cổng cuối Rừng Mê Linh, vào Núi Nưa đất Cửu Chân, nơi quân Ngô đóng đồn. Dân trong núi còn truyền lời một người con gái: "Tôi muốn cưỡi cơn gió mạnh, đạp luồng sóng dữ, chém cá kình ở biển Đông…"',
       7: '📜 Lạc hầu: Tâu bệ hạ, qua khỏi Núi Nưa là Đầm Dạ Trạch mênh mông lau sậy. Xưa Triệu Quang Phục đem quân vào đầm, ngày ẩn đêm ra đánh, giặc Lương không sao tìm được. Nay tướng Lương Trần Bá Tiên lại đóng quân bên đầm.',
@@ -2137,7 +2157,7 @@ export const vi = {
     mapCap: (lo: number, hi: number) => `Quái cấp ${lo}–${hi}`,
     mapCong: (n: number) => `🔒 Cổng mở ở cấp ${n}`,
     /** Map chưa tới lúc theo truyện (`mapKhoa` ở `daNgoai.ts`). */
-    mapKhoa: { chuong: (n: number) => `🔒 Mở ở chương ${n}`, ruaVang: '🔒 Mở khi Rùa Vàng hiện lên (thắng màn 19)', maVien: '🔒 Mở khi Mã Viện sang (thắng màn 37)', hetTruyen: '🔒 Mở khi hết truyện chương 5' },
+    mapKhoa: { chuong: (n: number) => `Mở ở chương ${n}`, ruaVang: 'Mở khi Rùa Vàng hiện lên (thắng màn 19)', maVien: 'Mở khi Mã Viện sang (thắng màn 37)', hetTruyen: 'Mở khi hết truyện chương 5' },
     mapHere: 'Đội đang ở đây',
     bossCo: (name: string) => `👑 ${name}: đang có`,
     bossCho: (name: string, t: string) => `👑 ${name}: mọc lại sau ${t}`,
@@ -2168,7 +2188,8 @@ export const vi = {
     toCong: (map: string) => `Sang ${map}`,
     toKinhDo: 'Về kinh đô',
     chuaDuCap: (n: number) => `Cổng chưa mở: cần cấp ${n}.`,
-    chuaToi: (khoa: string) => `Cổng chưa mở. ${khoa.replace('🔒 ', '')}.`,
+    /** Chạm cổng map chưa tới lúc theo truyện; `khoa` là lời ở `mapKhoa` (không kèm biểu tượng). */
+    chuaToi: (khoa: string) => `Cổng chưa mở. ${khoa}.`,
     caDoiNga: 'Cả đội ngã: về trại hồi sức.',
     bossHa: (name: string) => `Đã hạ ${name}! Mọc lại sau 30 phút.`,
     // Báo lúc trở lại

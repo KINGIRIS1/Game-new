@@ -421,7 +421,15 @@ describe('truyện và nhiệm vụ chương 5 phần 3', () => {
     markStory(s, 'songHat');
     expect(pendingStory(s)).toBe('hetTruyen5');
     markStory(s, 'hetTruyen5');
+    // Ngay sau Hết truyện chương 5: thẻ Anh linh các đời dẫn sang dã ngoại map 6–10.
+    expect(pendingStory(s)).toBe('anhLinh');
+    markStory(s, 'anhLinh');
     expect(pendingStory(s)).toBeNull();
+    // Bản lưu cũ đã đón tướng dã ngoại (hạ boss map 6) thì không kể Anh linh các đời (thẻ cuối mời đi đón các vị).
+    const cu = ch5(CH5_LAST);
+    for (const id of ['phucBa', 'langBac', 'songHat', 'hetTruyen5', 'baTrieu'] as const) markStory(cu, id);
+    cu.daNgoai.boss[5] = 1;
+    expect(pendingStory(cu)).toBeNull();
   });
 
   it('màn hình vào game: sang chương 5 thì truyện còn tiếp; xem Hết truyện mới thì đã hết truyện', () => {

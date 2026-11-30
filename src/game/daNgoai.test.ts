@@ -55,6 +55,7 @@ import { SAVE_VERSION, deserialize, serialize } from './save';
 import { heroesFor } from './son';
 import { SAMPLE_ARMY } from './testkit';
 import { kiemMon, rutMon } from './trangBi';
+import { initialThanThu } from './thanThu';
 
 const DT = 0.05;
 
@@ -245,6 +246,21 @@ describe('mở theo truyện', () => {
     c.daNgoai.giet = 3;
     expect(daMo(c)).toBe(true);
     expect(daMo(base())).toBe(true);
+  });
+
+  it('mọi dấu đã mở dã ngoại ở bản lưu cũ (nhập mã, bản trên mây) đều giữ dã ngoại mở ở chương 1', () => {
+    const chuong1 = (sua: (s: GameState) => void) => {
+      const s = base();
+      s.questIndex = 0;
+      sua(s);
+      return daMo(s);
+    };
+    expect(chuong1(() => {})).toBe(false);
+    expect(chuong1((s) => s.hinted.push('hd:daNgoai'))).toBe(true);
+    expect(chuong1((s) => (s.thanThu = initialThanThu()))).toBe(true);
+    expect(chuong1((s) => (s.daNgoai.cap = 2))).toBe(true);
+    expect(chuong1((s) => (s.daNgoai.exp = 5))).toBe(true);
+    expect(chuong1((s) => (s.daNgoai.dangO = true))).toBe(true);
   });
 
   it('cổng sang map cần đã tới chương của map và mốc truyện riêng, rồi mới xét cấp', () => {

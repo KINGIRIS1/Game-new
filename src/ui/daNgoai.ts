@@ -91,7 +91,7 @@ export function daNgoaiHtml(s: GameState): string {
     const here = id === d.map;
     const boss = cho ? T.bossCho(bossTen(id), formatDuration(cho * 1000)) : T.bossCo(bossTen(id));
     const khoa = mapKhoa(s, id);
-    const sub = khoa ? khoaTen(khoa) : d.cap < m.cong ? T.mapCong(m.cong) : `${T.mapCap(m.cap[0], m.cap[1])} · ${boss}`;
+    const sub = khoa ? `🔒 ${khoaTen(khoa)}` : d.cap < m.cong ? T.mapCong(m.cong) : `${T.mapCap(m.cap[0], m.cap[1])} · ${boss}`;
     return `<button class="da-mapi ${here ? 'on' : ''}" data-act="daMap" data-id="${id}" ${toi ? '' : 'disabled'}>
       <b>${id}. ${T.maps[id]}${here ? ` <small>· ${T.mapHere}</small>` : ''}</b><small>${sub}</small></button>`;
   }).join('');

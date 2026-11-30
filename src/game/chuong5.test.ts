@@ -169,7 +169,8 @@ describe('lịch đợt chương 5', () => {
     kho.value.level = 9;
     s.raid.nextAt = s.clock + 10 * 60_000;
     s.raid.foe = 'thuyBinh';
-    expect(nextFoe(s)).toBe('trieu');
+    // Khoảng trống sau chương 4 (vua đã xuống biển, nước Âu Lạc mất): quân Triệu thôi tới, chỉ còn lũ.
+    expect(nextFoe(s)).toBe('thuy');
     expect(claimQuest(s).ok).toBe(true);
     expect(s.raid.nextAt! - s.clock).toBe(FIRST_HAN_MS);
     expect(nextFoe(s)).toBe('han');

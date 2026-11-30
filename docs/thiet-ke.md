@@ -92,7 +92,7 @@ Tài liệu này ghi lại các quyết định đã chốt với chủ dự án
   - Công trình ra ngoài màn hình (kéo cảnh đi, camera ra đảo) thì vòng ẩn, không kẹp ở mép.
 - **Màn hình vào game**: hiện mỗi lần mở game (tải trang), trước khi vào kinh đô.
   - Trên cùng là mặt trống đồng Đông Sơn làm biểu tượng: ngôi sao 14 cánh ở giữa, các vòng vạch, vòng tròn chấm giữa, răng cưa, và sáu chim Lạc bay ngược chiều kim đồng hồ (vòng chim xoay chậm). Dưới là tên game ("Thời đại" chữ nhỏ giãn, "Văn Lang" chữ to) và một dòng giới thiệu. Không có dòng tên các nhân vật.
-  - Dưới cùng là thẻ tóm tắt bản lưu (chương đang chơi và tên truyện của chương, hay "Đã hết truyện"; cấp Điện; số dân; đã vắng bao lâu) và nút **Chơi tiếp**. Chưa xem đoạn truyện mở đầu thì coi là game mới: thẻ ghi "Kinh đô mới, chờ người dựng nước", nút là **Bắt đầu**. Góc trên có nút bật, tắt tiếng.
+  - Dưới cùng là thẻ tóm tắt bản lưu (chương đang chơi và tên truyện của chương, hay "Đã hết truyện"; cấp Điện; số dân; đã vắng bao lâu) và nút **Chơi tiếp**. Chưa xem đoạn truyện nào (kể cả lời mở Con Rồng cháu Tiên) thì coi là game mới: thẻ ghi "Kinh đô mới, chờ người dựng nước", nút là **Bắt đầu**. Góc trên có nút bật, tắt tiếng.
   - Màn hình hiện ngay khi trang tải, trong lúc dựng cảnh 3D; lúc ấy nút ghi "Đang dựng kinh đô…" và chưa bấm được. Dựng xong thì lớp phủ mờ đi, kinh đô của bản lưu hiện ra ở giữa màn hình (trên và dưới phủ màu giấy cho dễ đọc chữ), camera trôi chậm quanh chỗ nhìn ban đầu.
   - Luật chơi đứng yên ở màn hình này: thời gian nằm ở đây tính như lúc vắng mặt. Bấm nút thì nghe ba tiếng trống đồng, màn hình mờ đi, camera lướt về chỗ nhìn ban đầu, giao diện chính hiện ra, rồi mới tới bảng báo thu hoạch lúc vắng, kết quả trận và đoạn truyện đang chờ như trước.
   - Màn rộng mà thấp (điện thoại): bình phong thu gọn hai cột (~56% bề ngang: biểu tượng và tên bên trái, thẻ và nút bên phải), tâm camera trôi dịch nhẹ sang trái để Điện Vua Hùng hiện trọn ở phần cảnh mở bên phải.
@@ -421,6 +421,7 @@ Chủ dự án muốn có nhiều quân dự trữ: dựng thêm doanh trại, m
 ### Thánh Gióng (đã làm ở lát cắt 3b)
 
 - **Truyện**: mỗi đoạn là một chuỗi thẻ hội thoại, có người nói (Lời kể, Lạc hầu, Vua Hùng, Gióng), bấm "Tiếp" để sang thẻ sau. Mỗi đoạn kể đúng một lần, khi không đang đánh và không có hộp thoại nào khác:
+  - "Con Rồng cháu Tiên" (lời mở đầu, đợt 3 của bản rà soát, chủ dự án chọn): vào game mới, kể trước "Giặc Ân xâm lược". Lạc Long Quân và Âu Cơ, bọc trăm trứng, chia con lên núi xuống biển, con trưởng làm Hùng Vương đóng đô ở Phong Châu, đặt tên nước Văn Lang. Chỉ kể cho game mới (chưa xem đoạn nào, chưa nhận nhiệm vụ nào: `rongTien` ở `story.ts`); bản lưu cũ không kể lại;
   - "Giặc Ân xâm lược": vào game mới;
   - "Sứ giả tìm người tài": Điện lên cấp 2;
   - "Vươn vai thành tráng sĩ": Gióng thành tráng sĩ;
@@ -862,6 +863,7 @@ Con số và dáng dưới đây chủ dự án đã duyệt trước khi viết
 
 - Kết chương 1 (Gióng về trời) thì Lạc hầu kể **chuyện Lang Liêu**, ngay sau đoạn "Gióng về trời", trước "Vua Hùng kén rể". Người đang ở chương 2, 3 thấy đoạn này ngay khi mở game.
 - Truyện: Hùng Vương thứ 6 muốn truyền ngôi, bảo các lang tìm lễ vật cúng Tiên vương. Lang Liêu nghèo, chỉ có lúa gạo, được thần mách rằng trong trời đất không gì quý bằng hạt gạo. Chàng làm bánh vuông tượng đất, bánh tròn tượng trời, lá bọc ngoài, nhân ở trong. Vua chọn bánh của Lang Liêu, truyền ngôi cho chàng, từ đó Tết có bánh chưng bánh giầy. Lạc hầu kết: kinh đô ta cũng mở hội Tết, dâng bánh chưng thì đất cho mùa màng tốt hơn, dâng bánh giầy thì trời phù hộ quân ta.
+- Đợt 3 của bản rà soát (chủ dự án chọn): người chơi chính là vua vừa dẹp giặc Ân, nên đoạn này kể như việc **đang xảy ra** chứ không còn "thuở trước": Lạc hầu tâu giặc Ân đã yên, Tết sắp đến, các lang mong nối ngôi; câu kết "Lang Liêu nối ngôi vua cha. Từ đó các đời Hùng Vương cứ thế nối nhau giữ đất Phong Châu", làm cầu sang "mười hai đời sau" của chương 2.
 - Chỉ là truyện, không có trò thi tính điểm. Không thêm nhiệm vụ Lạc hầu.
 
 **Bốn công trình mới**
@@ -1285,11 +1287,11 @@ Chủ dự án đã duyệt mọi con số dưới đây trước khi viết cod
 1. **Cầu hôn** (vào chương 4, tức khi nhận thưởng nhiệm vụ Đền Cổ Loa): Triệu Đà thua trận, sai sứ xin cưới Mị Châu cho con trai là Trọng Thủy. Vua gả, Trọng Thủy theo tục ở rể tại Cổ Loa. Trên sông bắt đầu có thuyền lạ cướp bóc. Cao Lỗ tâu vua cho dân luyện nỏ và dựng ụ nỏ trên thành. Lạc hầu nhắc Điện có thể lên cấp 8.
 2. **Cao Lỗ cầm quân** (thắng màn 25 lần đầu): bắt được tên cướp sông, nó khai là người phương Bắc. Cao Lỗ xin cầm quân đi dẹp, vua cho.
 3. **Lẫy nỏ bị tráo** (thắng màn 28 lần đầu): Trọng Thủy dỗ Mị Châu cho xem nỏ thần, lén đánh tráo lẫy vuốt rùa rồi xin về phương Bắc thăm cha. Lúc chia tay, chàng hỏi nếu có binh đao thì lấy gì tìm nhau; Mị Châu hứa sẽ rắc lông ngỗng trên đường đi. **Nỏ thần mất thiêng.**
-4. **Lông ngỗng** (thắng màn 31 lần đầu): Triệu Đà kéo quân sang. Vua cậy có nỏ thần, vẫn ung dung, tới khi giặc sát chân thành mới cầm nỏ, nhưng nỏ không còn thiêng. Cao Lỗ giữ cổng cho vua cùng Mị Châu lên ngựa chạy về phương Nam. Mị Châu rắc lông ngỗng dọc đường.
+4. **Lông ngỗng** (thắng màn 30 lần đầu, kể trước màn 31 giữ cổng cho vua rút; trước đợt 3 của bản rà soát là thắng màn 31, `LONG_NGONG_AT`): Triệu Đà kéo quân sang. Vua cậy có nỏ thần, vẫn ung dung, tới khi giặc sát chân thành mới cầm nỏ, nhưng nỏ không còn thiêng. Cao Lỗ giữ cổng cho vua cùng Mị Châu lên ngựa chạy về phương Nam. Mị Châu rắc lông ngỗng dọc đường.
 5. **Ngọc trai, giếng nước** (thắng màn 32 lần đầu): tới bờ biển Mộ Dạ, vua kêu Rùa Vàng. Rùa Vàng hiện lên: "Kẻ ngồi sau ngựa chính là giặc đó!" Mị Châu ngã xuống bên bờ biển. Trước khi chết nàng khấn: nếu một lòng trung hiếu mà bị lừa dối thì xin hóa thành ngọc châu. Vua cầm sừng tê bảy tấc, theo Rùa Vàng xuống biển. Máu Mị Châu hóa ngọc trai. Trọng Thủy lần theo lông ngỗng, đem xác vợ về táng ở Loa Thành, rồi nhảy xuống giếng mà chết. Lạc hầu kết: dân lập Đền Cuông thờ vua. Sau đoạn này hiện màn hình **Hết truyện**.
 
 - Mỗi đoạn kể đúng một lần, theo thứ tự, sau các đoạn của chương 3. Người nói mới: Mị Châu, Trọng Thủy.
-- **Màn hình Hết truyện**: bốn dòng tóm tắt bốn chương (Gióng đuổi giặc Ân, Sơn Tinh thắng Thủy Tinh, An Dương Vương xây thành Cổ Loa, nỏ thần mất và nước Âu Lạc mất), rồi một câu: "Hơn hai trăm năm sau, ở đất Mê Linh có hai chị em họ Trưng…". Nút **Chơi tiếp** đưa về kinh đô. Mở lại được từ bảng Lạc hầu.
+- **Màn hình Hết truyện**: bốn dòng tóm tắt bốn chương (Gióng đuổi giặc Ân, Sơn Tinh thắng Thủy Tinh, An Dương Vương xây thành Cổ Loa, nỏ thần mất và nước Âu Lạc mất), rồi một câu: "Hơn hai trăm năm sau, ở đất Mê Linh có hai chị em họ Trưng…". Nút **Chơi tiếp** đưa về kinh đô. Mở lại được từ bảng Lạc hầu. Từ đợt 3 của bản rà soát, màn hình này mang tên **"Hết thời Văn Lang, Âu Lạc"** (truyện còn chương 5 nên không gọi "Hết truyện"; bản đề xuất ghi "Hết phần hai", đổi vì game không có "phần một"). Màn thấp (điện thoại cầm ngang) thì danh sách tóm tắt chia hai cột, hộp cuộn được, cho vừa màn.
 
 ### PR 1: Điện cấp 8, công trình cấp 8, lầu nỏ (chủ dự án đã duyệt, đã làm)
 
@@ -1404,7 +1406,8 @@ Giá cấp 8 khoảng gấp 2 cấp 7, sản lượng tăng khoảng 30% (cấp 
 
 - **Lịch đợt**:
   - từ khi vào chương 4 tới đoạn 3: **thủy binh và lũ thay phiên**. Đợt thủy binh đầu tới 3 phút sau đoạn "Cầu hôn" (tính từ lúc nhận thưởng nhiệm vụ Đền Cổ Loa, cũng là lúc kể đoạn ấy);
-  - từ đoạn 3 trở đi, kể cả sau Hết truyện: **ba đợt thay phiên**, thủy binh → quân Triệu trên bộ → lũ;
+  - từ đoạn 3 tới khi vua xuống biển: **ba đợt thay phiên**, thủy binh → quân Triệu trên bộ → lũ;
+  - từ Hết truyện chương 4 (vua đã xuống biển, `adv.bien`) tới khi vào chương 5: **chỉ còn lũ** (đợt 3 của bản rà soát): Triệu Đà đã lấy Âu Lạc nên thôi đánh kinh đô cũ. Lời kết đoạn "Ngọc trai, giếng nước" và nhiệm vụ Điện 9 nói rõ điều này. Màn 25–32 không khóa theo nhiệm vụ, nên người thắng nhanh tới màn 32 mà chưa giữ được đợt thủy binh nào thì nhiệm vụ "Chống thủy binh" coi như xong khi vua xuống biển (kẻo kẹt, không sang được chương 5);
   - vẫn 15 phút một đợt, trinh sát báo trước 60 giây. Nút "Nghênh chiến ngay" gọi đợt kế tiếp.
 - **Thủy binh** đợt thứ n: `9 + n` lính thủy (tối đa 18), `5 + n` cung thuyền (tối đa 12), `2 + ⌊(n + 1)/2⌋` lính rìu (tối đa 7), máu ×(2,0 + 0,12 × (n − 1)).
 - **Thuyền**: mỗi thuyền chở 6 lính. Thuyền hiện ở mép sông phía nam hoặc phía đông, chèo vào bờ gần nhất, thả lính lên đất. Trinh sát báo hướng kèm dải đỏ trên mặt sông. Từ khi có biển Đông, trong lúc báo đoàn thuyền từ khơi vào cửa biển, ngược sông tới đúng chỗ ấy (xem Kế hoạch: biển Đông, bến thuyền khơi); trận không đổi.
@@ -1470,11 +1473,13 @@ Bản đồ phó bản có thêm thẻ Chương 4, mở khi đã vào chương 4
   - Đã vẽ: cửa sông có bãi bồi giữa dòng, năm thuyền đen neo mũi vào bờ, ba chiếc thả neo giữa dòng, lau sậy hai bờ; Mộ Dạ có núi bên trái (một ngọn chìa ra biển), biển và bọt sóng bên phải, lông ngỗng rải trên cát dọc mép bãi, dải cát trống cho ngựa chạy. `battlefield.test.ts` canh dải cát trống và góc biển. `node scripts/chup-bai-chien.mjs <nền>` chụp bãi chiến theo nền.
 - Thắng màn 32: ngựa vua dừng ở cuối đường, camera lướt ra biển và lùi xa, Rùa Vàng khổng lồ nổi lên ở góc biển (bảng kết quả chờ 3,5 giây như các màn kết chương), rồi tới đoạn truyện 5 và màn hình Hết truyện.
 - Sau Hết truyện: An Dương Vương không giữ kinh đô nữa; trong sân Điện ngài hiển linh đứng chầu, có hào quang. Phó bản màn 17–25 ngài vẫn ra trận, hiện lên "hiển linh" như Gióng, Sơn Tinh.
+- Cao Lỗ vẫn giữ kinh đô trong khoảng từ Hết truyện chương 4 tới khi vào chương 5 (lúc ấy mới chỉ có lũ). Vào chương 5 (hơn hai trăm năm sau) thì Cao Lỗ **hiển linh** (`caoLoHienLinh` ở `caoLo.ts`, đợt 3 của bản rà soát): có hào quang cả khi ra trận lẫn khi đứng chầu trong sân Điện, không còn đứng trước Điện như người đang sống; vẫn giữ kinh đô khi Hai Bà nghỉ sức như cũ.
 
 **Đền Cuông**
 
 - Mở khi thắng màn 32. Dựng một lần, 4×4, giá 4000 gạo, 4000 vỏ ốc, 4000 đất đá, 1100 sắt. Ngoài đời, Đền Cuông ở Diễn Châu, Nghệ An, thờ An Dương Vương, nơi truyền thuyết kể vua xuống biển.
 - Đền còn nguyên thì **mỗi đợt thủy binh bớt 20% số thuyền**: còn lại `max(1, ⌊số thuyền × 0,8⌋)` thuyền, tức bớt chừng ấy lính (đợt 1: 4 thuyền 19 lính còn 3 thuyền 18 lính).
+- Đền vẫn có ích ở chương 5: thủy quân Hán cũng bớt thuyền như thủy binh Triệu (`hasCuong`). Lời tả đền và lời nhiệm vụ nói rõ điều này (đợt 3 của bản rà soát).
 - Sức chịu nước lũ như các đền khác.
 - Dáng (`makeDenCuong` trong `buildings.ts`, vẽ theo móng cũ phóng theo móng như các đền khác): đền nền đá mái tranh cong có chim đồng, sau lưng là mỏm núi đá có rêu và cây thông nhỏ, sân có tượng Rùa Vàng trên bệ đá quay mặt ra phía sông, bên cạnh là giếng nhỏ thành đá có giá gàu, chum nước; lư hương đồng, cờ đỏ.
 
@@ -2607,8 +2612,9 @@ Sáu đoạn, mỗi đoạn kể đúng một lần, theo thứ tự, sau các �
 5. **Lãng Bạc** (thắng màn 39 lần đầu): Hai Bà đánh lớn với Mã Viện ở Lãng Bạc. Nữ tướng Phùng Thị Chính sinh con ngay giữa trận, địu con sau lưng vẫn cầm gươm đánh giặc. Quân Hán quá đông, Hai Bà lui về giữ Cấm Khê.
 6. **Sông Hát** (thắng màn 40 lần đầu): nghĩa quân giữ cửa rừng Cấm Khê cho dân rút về núi. Hai Bà chống giữ tới cùng, rồi gieo mình xuống dòng sông Hát. Dân lập đền thờ Hai Bà ở Hát Môn và nhiều nơi khác. Lạc hầu kết: kinh đô vẫn còn, Hai Bà hiển linh giữ đất. Sau đoạn này hiện màn hình **Hết truyện** mới.
 
-- Màn hình Hết truyện cũ (sau chương 4) giữ nguyên, nay thành đoạn chuyển sang chương 5, vì câu cuối đã dẫn sang Mê Linh. Điện 9 vẫn mở khi xem màn hình ấy.
+- Màn hình Hết truyện cũ (sau chương 4) giữ nguyên, nay thành đoạn chuyển sang chương 5, vì câu cuối đã dẫn sang Mê Linh. Điện 9 vẫn mở khi xem màn hình ấy. (Đợt 3 của bản rà soát đổi tên màn hình ấy thành "Hết thời Văn Lang, Âu Lạc".)
 - Màn hình Hết truyện mới: năm dòng tóm tắt năm chương (thêm một dòng: "Hai Bà Trưng thề ở Hát Môn, đuổi Tô Định, giữ nước tới hơi thở cuối cùng"), rồi câu cuối (điều 8). Nút Chơi tiếp. Mở lại được từ bảng Lạc hầu. Màn hình vào game ghi "Chương 5" và "đã hết truyện" theo màn hình mới.
+- **Anh linh các đời** (đợt 3 của bản rà soát, `anhLinh`): ngay sau màn hình Hết truyện mới, một đoạn ba thẻ nói rõ phần chơi sau truyện: kinh đô thành đất thiêng, anh linh các đời quy về; kể tên năm người anh hùng của dã ngoại map 6–10; Lạc hầu gọi người chơi là "người giữ đất tổ đời nay" và chỉ lối qua cổng cuối Rừng Mê Linh. Bản lưu cũ đã đón tướng dã ngoại nào rồi thì không kể đoạn này.
 
 ### Hai Bà Trưng (hai tướng, mỗi bà một voi)
 
@@ -3815,7 +3821,7 @@ Chủ dự án yêu cầu: thêm dã ngoại để đánh quái kiếm thêm tà
 
 Trước đây dã ngoại mở khi có tướng đầu tiên về (chương 1) và cổng chỉ xét cấp chung, nên người chơi chăm treo máy có thể hạ Thủy Tinh, Triệu Đà, Mã Viện, đón Rùa Vàng, Bà Triệu trước khi truyện kể tới. Nay:
 
-- **Dã ngoại (và thần thú) mở từ chương 2** (`daMo` ở `daNgoai.ts`: có tướng về và đã vào chương 2), cho đầu game khỏi dồn cục. Trang bị vẫn mở ở chương 1. Bản lưu đã mở dã ngoại từ trước (Lạc hầu đã báo, khóa `daNgoai` trong `hinted`, hay đội đã chọn tướng, đã hạ quái, đã sang map 2) thì giữ.
+- **Dã ngoại (và thần thú) mở từ chương 2** (`daMo` ở `daNgoai.ts`: có tướng về và đã vào chương 2), cho đầu game khỏi dồn cục. Trang bị vẫn mở ở chương 1. Bản lưu đã mở dã ngoại từ trước thì giữ, kể cả bản nhập mã, bản trên mây: Lạc hầu đã báo hay đã chỉ tay (khóa `daNgoai`, `hd:daNgoai` trong `hinted`), thần thú đã có phần lưu, hay đội đã chọn tướng, đã hạ quái, đã lên cấp, có kinh nghiệm, đã sang map 2, đang đứng trên map (`daDaMo`). Lôi đài mở từ chương 1: chưa có thú thì chỗ dải thú ở bước xếp đội ghi "Thần thú mở từ chương 2".
 - **Cổng vào map cần truyện đã tới map ấy**, rồi mới xét cấp chung (`mapKhoa`, `mapMo`; mốc riêng ở `DaMapDef.moSau`):
 
   | Map | Mở khi |
@@ -3828,6 +3834,7 @@ Trước đây dã ngoại mở khi có tướng đầu tiên về (chương 1) 
   | 6–10 | hết truyện chương 5 (thắng màn 40; tướng dã ngoại sống sau Hai Bà) |
 
 - Map đã tới (`xa`) thì giữ, kể cả bản lưu cũ đã đi xa hơn truyện. Thần thú về theo boss map 1–4 nên cũng theo mốc này.
+- Lời khóa hiện ở danh sách map của bảng Dã ngoại, khi chạm cổng (dòng tin), và ngay dưới bản đồ nhỏ góc màn hình khi đội đang trên map (cổng sang map sau còn khóa vì truyện hay vì cấp).
 - Bảng Dã ngoại ghi map chưa tới lúc là "🔒 Mở ở chương 3", "🔒 Mở khi Rùa Vàng hiện lên (thắng màn 19)"…; chạm cổng thì báo mốc còn thiếu (`capNhatDa` trả `chuaToi`). Lạc hầu báo map mới khi đủ cả cấp lẫn truyện.
 
 ### Mười map

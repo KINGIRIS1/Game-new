@@ -2351,6 +2351,30 @@ textarea {
   color: var(--bronze-dark);
 }
 
+/* Màn thấp (điện thoại cầm ngang): hộp Hết truyện rộng ra, tóm tắt xếp hai cột cho vừa chiều cao, không tràn mép. */
+@media (max-height: 520px) {
+  .modal.story.ending {
+    width: min(760px, 100%);
+    max-height: calc(100vh - 12px);
+    overflow-y: auto;
+  }
+  .ending-list {
+    columns: 2;
+    column-gap: 28px;
+    font-size: 14px;
+    line-height: 1.35;
+    margin: 0 0 6px;
+  }
+  .ending-list li {
+    margin: 0 0 6px;
+    break-inside: avoid;
+  }
+  .story.ending .ending-next {
+    font-size: 14px;
+    margin: 4px 0 8px;
+  }
+}
+
 .story .line {
   /* Lời thề Hát Môn xuống dòng theo câu thơ. */
   white-space: pre-line;
@@ -3688,6 +3712,14 @@ body.man-vao-on #hud > * {
   font-weight: 700;
   color: var(--ink);
 }
+/* Lời khóa cổng sang map sau, dưới giờ boss: chữ nhỏ, xuống dòng trong khung. */
+#hud.in-da .da-mini small.da-cong-khoa {
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  color: var(--ink-soft);
+}
 .da-mini[hidden] {
   display: none !important;
 }
@@ -3935,6 +3967,9 @@ body.man-vao-on #hud > * {
   }
   #hud.in-da .da-mini small {
     font-size: 10px;
+  }
+  #hud.in-da .da-mini small.da-cong-khoa {
+    font-size: 9px;
   }
   #hud.in-da .fieldbar {
     flex-wrap: nowrap;
@@ -6068,10 +6103,15 @@ body.man-vao-on #hud > * {
   line-height: 15px;
   text-align: center;
 }
-.loi-xep-note {
+.loi-xep-note,
+.loi-thu-khoa {
   color: #f4e3b4;
   text-shadow: 0 1px 2px #000;
   font-size: 12px;
+}
+.loi-thu-khoa {
+  align-self: center;
+  white-space: nowrap;
 }
 .loi-bat-dau {
   align-self: stretch;

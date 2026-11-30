@@ -278,7 +278,11 @@ describe('độ khó thử thách', () => {
     // Hết truyện chương 5: Hai Bà hiển linh cùng ra trận, Trưng Nhị có Hiệu triệu.
     s.questIndex = CH5_QUEST_START;
     s.campaign.cleared = CH5_LAST;
-    for (let n = 1; n <= 32; n++) expect(heroFor(s, STAGES[n - 1].chapter, n)).toEqual(lateHero(n));
+    // Từ chương 5 Cao Lỗ cũng hiển linh (chỉ thêm hào quang, chỉ số y nguyên).
+    for (let n = 1; n <= 32; n++) {
+      const h = lateHero(n);
+      expect(heroFor(s, STAGES[n - 1].chapter, n)).toEqual(h.kind === 'caoLo' ? { ...h, glow: true } : h);
+    }
     for (let n = 33; n <= CHALLENGES.length; n++) expect(heroesFor(s, 5, n)).toEqual(lateHeroes(n));
   });
 

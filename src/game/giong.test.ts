@@ -252,6 +252,9 @@ describe('roi gãy, kết chương, Đền Phù Đổng', () => {
 describe('truyện', () => {
   it('kể từng đoạn đúng thứ tự, mỗi đoạn một lần', () => {
     const s = capital();
+    // Game mới: lời mở đầu Con Rồng cháu Tiên rồi mới tới giặc Ân.
+    expect(pendingStory(s)).toBe('rongTien');
+    markStory(s, 'rongTien');
     expect(pendingStory(s)).toBe('mo');
     markStory(s, 'mo');
     expect(pendingStory(s)).toBe('suGia');
@@ -261,7 +264,16 @@ describe('truyện', () => {
     expect(pendingStory(s)).toBe('vuonVai');
     markStory(s, 'vuonVai');
     markStory(s, 'vuonVai');
-    expect(s.story.seen).toEqual(['mo', 'suGia', 'vuonVai']);
+    expect(s.story.seen).toEqual(['rongTien', 'mo', 'suGia', 'vuonVai']);
+  });
+
+  it('bản lưu cũ (đã xem đoạn nào, hay đã nhận nhiệm vụ) thì không kể lời mở Con Rồng cháu Tiên', () => {
+    const s = capital();
+    markStory(s, 'mo');
+    expect(pendingStory(s)).toBe('suGia');
+    const c = capital();
+    c.questIndex = 3;
+    expect(pendingStory(c)).toBe('mo');
   });
 
   it('lưu và nạp lại giữ nguyên Gióng và truyện', () => {
