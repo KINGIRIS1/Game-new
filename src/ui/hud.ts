@@ -150,6 +150,7 @@ import { goLabel, pageCount, pageOf, pickOf, thumbUrl, xayDungHtml, type BuildIt
 import type { MauId } from '../game/mau';
 import { huongDanDaMo, type HuongDanId } from '../game/huongDan';
 import { huongDanBat } from './huongDan';
+import { LoiDan, loiDanBat, type DanNguon } from './loiDan';
 import { khungDo, xetRongDau } from './khungDong';
 
 /** Sổ hướng dẫn trong ô Lạc hầu: các mục chỉ tay đã mở, chạm để xem lại. */
@@ -286,6 +287,7 @@ export type HudAction =
   | { kind: 'setHuongDan'; on: boolean }
   | { kind: 'xemHuongDan'; id: HuongDanId }
   | { kind: 'setBongDo'; on: boolean }
+  | { kind: 'setLoiDan'; on: boolean }
   | { kind: 'setKhungDong'; on: boolean }
   | { kind: 'setKhung'; khung: KhungChon }
   | { kind: 'copyCode' }
@@ -497,6 +499,8 @@ export class Hud {
   private readonly thoChip: HTMLElement;
   /** Nhãn đếm giờ nổi trên chỗ đang xây (`main.ts` gọi mỗi khung). */
   readonly xayLabels: XayLabels;
+  /** Bong bóng lời dân trò chuyện trên đầu người dân (`ui/loiDan.ts`). */
+  readonly loiDan: LoiDan;
   private readonly vong: VongNut;
   /** Bảng kho và thu chi mỗi phút, thả xuống dưới dải tài nguyên. */
   private readonly resDrop: HTMLElement;
@@ -582,6 +586,7 @@ export class Hud {
         <button class="btn small bronze" data-act="dauSpeed" title="${vi.dauThanh.replaySpeedTitle}" hidden></button>
       </footer>
       <div class="xay-labels"></div>
+      <div class="loi-dan"></div>
       <div class="vong-nut"></div>
       <div class="da-floats"></div>
       <aside class="sheet" aria-live="polite"></aside>
@@ -595,6 +600,7 @@ export class Hud {
     this.topbar = root.querySelector('.topbar')!;
     this.thoChip = root.querySelector('.tho-chip')!;
     this.xayLabels = new XayLabels(root.querySelector('.xay-labels')!);
+    this.loiDan = new LoiDan(root.querySelector('.loi-dan')!);
     this.vong = new VongNut(root.querySelector('.vong-nut')!);
     this.resDrop = root.querySelector('.res-drop')!;
     this.raidSkills = root.querySelector('.raid-skills')!;
@@ -957,6 +963,8 @@ export class Hud {
         return this.onAction({ kind: 'xemHuongDan', id: el.dataset.id as HuongDanId });
       case 'setBongDo':
         return this.onAction({ kind: 'setBongDo', on: el.dataset.on === '1' });
+      case 'setLoiDan':
+        return this.onAction({ kind: 'setLoiDan', on: el.dataset.on === '1' });
       case 'setKhungDong':
         return this.onAction({ kind: 'setKhungDong', on: el.dataset.on === '1' });
       case 'setKhung':
@@ -1671,6 +1679,15 @@ export class Hud {
   updateVong(state: GameState, project: Project): void {
     const an = !!this.sheet || this.mode !== 'view' || (this.pop !== null && this.pop !== 'res');
     this.vong.update(state, project, an ? null : this.vungTrong());
+  }
+
+  /**
+   * Bong bóng lời dân mỗi khung: như vòng nút, mở bảng, ô bật lên hay đang đặt công trình thì dân im; `im` là lúc cảnh
+   * kinh đô không phải để xem (bãi chiến, Đấu thành, có trận, giao diện che kín).
+   */
+  updateLoiDan(state: GameState, nguon: DanNguon, dt: number, im: boolean): void {
+    const an = !!this.sheet || this.mode !== 'view' || (this.pop !== null && this.pop !== 'res');
+    this.loiDan.update(state, nguon, an ? null : this.vungTrong(), dt, im);
   }
 
   /** Phần màn hình không bị dải tài nguyên, cột Dock bên trái, dòng tin che (chưa tính bảng trượt). */
@@ -2390,6 +2407,10 @@ export class Hud {
     const bongBtns = ([true, false] as const)
       .map((on) => `<button class="btn small ${on === bongDo ? 'bronze' : 'ghost'}" data-act="setBongDo" data-on="${on ? 1 : 0}">${on ? vi.ui.bongDoOn : vi.ui.bongDoOff}</button>`)
       .join('');
+    const loiDan = loiDanBat();
+    const loiDanBtns = ([true, false] as const)
+      .map((on) => `<button class="btn small ${on === loiDan ? 'bronze' : 'ghost'}" data-act="setLoiDan" data-on="${on ? 1 : 0}">${on ? vi.ui.on : vi.ui.off}</button>`)
+      .join('');
     const khungDongBtns = ([true, false] as const)
       .map((on) => `<button class="btn small ${on === khungDong ? 'bronze' : 'ghost'}" data-act="setKhungDong" data-on="${on ? 1 : 0}">${on ? vi.ui.khungDongOn : vi.ui.khungDongOff}</button>`)
       .join('');
@@ -2404,6 +2425,8 @@ export class Hud {
       <p class="muted">${vi.ui.ngayDemHint}</p>
       <div class="setting-row"><span>${vi.ui.bongDo}</span><div class="choices">${bongBtns}</div></div>
       <p class="muted">${vi.ui.bongDoHint}</p>
+      <div class="setting-row"><span>${vi.ui.loiDan}</span><div class="choices">${loiDanBtns}</div></div>
+      <p class="muted">${vi.ui.loiDanHint}</p>
       <div class="setting-row"><span>${vi.ui.khungDong}</span><div class="choices">${khungDongBtns}</div></div>
       <p class="muted">${vi.ui.khungDongHint}</p>
       <div class="setting-row"><span>${vi.huongDan.caiDat}</span><div class="choices">${hdBtns}</div></div>

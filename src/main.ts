@@ -188,6 +188,8 @@ const GAP_AS_OFFLINE_MS = 5_000;
 /** Khung không vẽ cảnh (giao diện che kín): đo lag ghi 0 lệnh vẽ. */
 const KHONG_VE = { calls: 0, triangles: 0 } as const;
 const AUTOSAVE_MS = 10_000;
+/** Thu nhỏ dưới mức này thì dân quá nhỏ trên màn hình, thôi trò chuyện (mặc định 0,72, nhỏ nhất 0,28). */
+const LOI_DAN_ZOOM = 0.4;
 /** Độ nét lưu riêng trên từng máy, không đi theo mã lưu: máy mạnh máy yếu tự chọn. */
 const RESOLUTION_KEY = 'thoi-dai-van-lang/resolution';
 /** Ngày đêm bật hay tắt (luôn ban ngày), lưu riêng trên từng máy như độ nét. */
@@ -1407,6 +1409,8 @@ async function start(): Promise<void> {
     }
     // Trên bãi chiến chỉ xem, không chọn gì; đang hành quân, đang Đấu thành cũng vậy.
     if (world.inField || marching || pvp) return;
+    // Chạm vào người dân thì người ấy nói một câu (vẫn chọn công trình như thường).
+    if (mode.kind === 'view') hud.loiDan.cham(cx, cy, state, world);
     // Chạm thần thú đang đi lại, bay trong kinh đô: bảng Thần thú.
     if (mode.kind === 'view' && world.pickThanThu(cx, cy)) {
       play('tap');
@@ -2307,6 +2311,11 @@ async function start(): Promise<void> {
       case 'setBongDo':
         world.setBongDo(a.on);
         saveBongDo(a.on);
+        hud.showSettings(state, caiDat());
+        return;
+
+      case 'setLoiDan':
+        hud.loiDan.setBat(a.on);
         hud.showSettings(state, caiDat());
         return;
 
@@ -3484,6 +3493,8 @@ async function start(): Promise<void> {
     lag.cat('canh');
     hud.xayLabels.update(state, (x, z, lift) => (world.inField ? null : world.screenAt(x, z, lift)));
     hud.updateVong(state, (x, z, lift) => (world.inField || pvp ? null : world.screenAt(x, z, lift)));
+    // Dân trò chuyện: im khi không xem kinh đô (bãi chiến, Đấu thành, đang đánh, thu nhỏ quá, giao diện che kín).
+    hud.updateLoiDan(state, world, dt, che || world.inField || !!pvp || state.raid.phase === 'battle' || world.view.zoom < LOI_DAN_ZOOM);
     watchRaid();
     watchPvp(now);
     watchGiac(now);
@@ -3552,6 +3563,12 @@ async function start(): Promise<void> {
     tileToScreen: (x: number, z: number) => world.tileToScreen(x, z),
     /** Các công trình dưới chỗ chạm (cái nhìn thấy trước đứng đầu) và công trình đang chọn: thử chạm lại chọn nhà bị che. */
     pickIds: (x: number, y: number) => world.pickBuildingIds(x, y),
+    /** Người ở công trình `bId` nói ngay câu `id` (`nong:1`, `dem:0`; không ghi thì chọn như thường), hai câu cùng hiện, đứng lâu: chụp thử lời dân. */
+    loiDan: (bId?: number, id?: string) => hud.loiDan.ep(state, world, bId, id),
+    /** Cuộc trò chuyện sau của dân bắt đầu ngay khung tới, theo đúng nhịp, cách chọn người như lúc chơi. */
+    loiDanNgay: () => hud.loiDan.choNgay(),
+    /** Dân đang thấy trong khung nhìn (lời dân), kèm điểm trên đầu và có bị công trình che không. */
+    danThay: () => world.danThay().map((d) => ({ ...d, p: world.danDiem(d.ref), khuat: world.danKhuat(d.ref) })),
     selected: () => (mode.kind === 'view' ? mode.selected : null),
     renderInfo: () => ({ ...world.renderer.info.render }),
     /** Dân gánh hàng: công trình nào có tuyến, ai đang đi, ở ô nào (ganhHang.ts). */

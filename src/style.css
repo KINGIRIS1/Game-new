@@ -51,6 +51,7 @@ body {
 #hud > .raid-skills,
 #hud > .dock-pop,
 #hud > .xay-labels,
+#hud > .loi-dan,
 #hud > .da-floats {
   pointer-events: none;
 }
@@ -2606,6 +2607,71 @@ body.man-vao-on #hud > * {
 
 #hud.in-field .xay-labels {
   display: none;
+}
+
+/* Bong bóng lời dân trò chuyện trên đầu người dân (`ui/loiDan.ts`): giấy kem viền đồng, đuôi nhọn chỉ xuống người nói
+   (lệch theo `--duoi` khi bong bóng bị kẹp vào trong màn hình). Chỉ để đọc, không chặn chạm. */
+.loi-dan {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.loi-bong {
+  --duoi: 0px;
+  position: absolute;
+  left: 0;
+  top: 0;
+  margin-top: -7px;
+  max-width: 172px;
+  width: max-content;
+  padding: 3px 8px 4px;
+  border: 1.5px solid var(--bronze);
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  box-shadow: 0 2px 5px rgba(58, 42, 26, 0.28);
+  will-change: transform, opacity;
+}
+
+.loi-bong::before,
+.loi-bong::after {
+  content: '';
+  position: absolute;
+  left: calc(50% + var(--duoi));
+  border-style: solid;
+  border-color: transparent;
+  transform: translateX(-50%);
+}
+
+/* Đuôi: tam giác viền đồng, đè lên một tam giác giấy nhỏ hơn cho liền với thân bong bóng. */
+.loi-bong::before {
+  top: 100%;
+  border-width: 7px 6px 0;
+  border-top-color: var(--bronze);
+}
+
+.loi-bong::after {
+  top: calc(100% - 1.5px);
+  border-width: 5.5px 4.5px 0;
+  border-top-color: var(--paper);
+}
+
+#hud.in-field .loi-dan {
+  display: none;
+}
+
+@media (max-height: 520px) {
+  .loi-bong {
+    max-width: 156px;
+    padding: 2px 7px 3px;
+    font-size: 11px;
+  }
 }
 
 /* Vòng nút quanh công trình đang chọn (`ui/vongNut.ts`): lớp phủ không chặn chạm, chỉ nút và thẻ nhận chạm. */
