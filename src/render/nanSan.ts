@@ -23,7 +23,7 @@ const CANH = {
     makeDrummer();
     makeRower();
   },
-  /** Mộ Dạ (màn 32): ngựa vua chở An Dương Vương và Mỵ Châu, Rùa Vàng nổi lên khi vua tới biển. */
+  /** Mộ Dạ (màn 32): ngựa vua chở An Dương Vương và Mị Châu, Rùa Vàng nổi lên khi vua tới biển. */
   moDa: () => {
     makeRoyalHorse();
     makeRuaVang();

@@ -7,6 +7,8 @@
 import { HERO_KINDS, type HeroKind } from '../game/battle';
 import { BO_CHUONG, BO_CUA, BO_DO, BO_HAI, KHO_DO_MAX, O_DO, PHAM_TRAN, ROI_DO, SKILLS, type BoDo, type Chapter, type ChiSo, type ODo, type SkillId } from '../game/defs';
 import { tuongJoined } from '../game/doanhTrai';
+import { laTuongDa } from '../game/tuongDa';
+import { laTuongTt } from '../game/tuongTt';
 import type { GameState } from '../game/game';
 import {
   boDem,
@@ -315,9 +317,11 @@ function sideHtml(s: GameState, ui: TuongUi): string {
   const rows = (Object.keys(val) as ChiSo[]).map((k) => `<div title="${t.chiSo[k].name}"><span>${t.chiSo[k].icon}</span><b>${val[k]}</b></div>`).join('');
   const sk = HERO_SKILLS[ui.hero].map((k) => `<span class="tg-sk">${skillIconImg(k)}<small>${vi.skills[k].name}</small></span>`).join('');
   const cs = ui.tab === 'chiSo';
+  // Tướng dã ngoại, tướng truyền thuyết không ra phó bản, giữ kinh đô, Đấu thành: ghi rõ chỗ đánh (chủ dự án chọn).
+  const noi = laTuongDa(ui.hero) || laTuongTt(ui.hero) ? `<p class="tg-noi">${t.chiDaLoi}</p>` : '';
   return `<div class="tg-side">
     <div class="tg-stats">${rows}</div>
-    <div class="tg-sks">${sk}</div>
+    <div class="tg-sks">${sk}</div>${noi}
     <button class="btn small ghost" data-act="tuongTab" data-tab="${cs ? 'do' : 'chiSo'}">${cs ? t.veTui : t.chiTiet}</button>
   </div>`;
 }

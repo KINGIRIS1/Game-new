@@ -1,4 +1,4 @@
-// Chương 4: Mỵ Châu, Trọng Thủy.
+// Chương 4: Mị Châu, Trọng Thủy.
 // Vào chương 4 khi nhận thưởng nhiệm vụ Đền Cổ Loa. Điện lên được cấp 8 (không thêm đất), và hai chòi canh
 // cấp 8 ghép được thành một lầu nỏ bắn ba giặc một lúc.
 

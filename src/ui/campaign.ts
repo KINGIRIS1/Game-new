@@ -105,7 +105,7 @@ const START: [number, number] = [12, 154];
 /** Tên đất ở chỗ xuất quân: kinh đô Phong Châu, chương 5 là đất Mê Linh. */
 const startName = (chapter: MapChapter) => (chapter === 5 ? 'Mê Linh' : 'Phong Châu');
 
-/** Chương 4: lông ngỗng trắng Mỵ Châu rắc dọc đường chạy về phương Nam, từ thành Cổ Loa ra biển. */
+/** Chương 4: lông ngỗng trắng Mị Châu rắc dọc đường chạy về phương Nam, từ thành Cổ Loa ra biển. */
 const FEATHERS = [
   [33, 70, -40],
   [39, 63, 20],
@@ -235,7 +235,7 @@ export function enemyList(n: number, list?: Partial<Record<EnemyType, number>>):
 export function stageBlocker(state: GameState, n: number, challenge = false): string {
   const check = canStartStage(state, n, challenge);
   if (check.ok) return '';
-  if (check.reason === 'chuaDuCapDien') return `Cần Điện cấp ${stageDef(n)!.minDien}`;
+  if (check.reason === 'chuaDuCapDien') return vi.ui.canDienCap(stageDef(n)!.minDien);
   return vi.reasons[check.reason];
 }
 

@@ -6,7 +6,7 @@ Tài liệu này ghi lại các quyết định đã chốt với chủ dự án
 
 - Game xây dựng chiến thuật, chơi một người là chính, chạy trên trình duyệt và ưu tiên điện thoại. Đang làm phần Đấu thành trực tuyến tự chọn (xem Kế hoạch: Đấu thành). Đăng miễn phí lên GitHub Pages. Làm cho vui, không kiếm tiền.
 - Chỉ có tiếng Việt. Mọi chữ hiển thị nằm trong `src/text/vi.ts`, tách khỏi code để sau này dịch.
-- Người chơi là **Vua Hùng**, xây dựng **kinh đô Phong Châu**. Lạc hầu hướng dẫn, Lạc tướng cầm quân, Bồ chính coi làng. Từ chương 3, Vua Hùng truyền ngôi cho Thục Phán; người chơi trị vì tiếp trên cùng kinh đô với tư cách **An Dương Vương**. Chương 4 kể chuyện Mỵ Châu, Trọng Thủy; hết truyện thì người chơi vẫn trông coi kinh đô, chơi tiếp (xem Kế hoạch chương 4).
+- Người chơi là **Vua Hùng**, xây dựng **kinh đô Phong Châu**. Lạc hầu hướng dẫn, Lạc tướng cầm quân, Bồ chính coi làng. Từ chương 3, Vua Hùng truyền ngôi cho Thục Phán; người chơi trị vì tiếp trên cùng kinh đô với tư cách **An Dương Vương**. Chương 4 kể chuyện Mị Châu, Trọng Thủy; hết truyện thì người chơi vẫn trông coi kinh đô, chơi tiếp (xem Kế hoạch chương 4).
 - Học các cơ chế quen thuộc của thể loại xây dựng chiến thuật (như Clash of Clans, Rise of Kingdoms), nhưng luật chơi, nội dung và hình ảnh là của riêng game này, không sao chép game nào.
 - Chương 1 dài chừng 1,5 giờ chơi nếu không đố sử lần nào (đố đúng hết thì chừng 1 giờ, xem mục Thời gian xây, tốp thợ, đố sử). Chương 2, 3 và 4 nối tiếp ngay trên cùng kinh đô.
 
@@ -83,7 +83,7 @@ Tài liệu này ghi lại các quyết định đã chốt với chủ dự án
   - **Nâng cấp** không nâng ngay mà mở thẻ nhỏ xác nhận dưới vòng: cấp mới, giá (thiếu tô đỏ), thời gian xây, lý do chưa nâng được, nút Thôi và ✓ Đồng ý; lũy, đê liền đoạn có thêm nút nâng cả đoạn. Chưa nâng được thì nút trên vòng mờ đi nhưng vẫn bấm được để đọc lý do. **Dỡ** cũng hỏi lại trước khi dỡ (dỡ không hoàn của).
   - Công trình đang dựng mới chỉ có ℹ️ (khối việc, nút hủy) và Đố sử. Đang có bảng, ô bật lên, đang đặt, dời công trình hay ở bãi chiến thì vòng ẩn; chạm chỗ trống thì vòng tắt.
   - Nút riêng từng loại (PR 2), mỗi nút một hình đồng, nằm giữa Đố sử và Dời; chỉ lấp chỗ còn trống trong 7 nút (Dời, Xoay, Dỡ luôn còn; nút riêng thừa vẫn có trong bảng ℹ️), hiện theo đúng điều kiện như nút ấy trong bảng:
-    - Doanh trại: **Luyện quân**, **Giữ thành**, mở bảng doanh trại đúng thẻ (không còn nút Tướng: xem tướng ở thẻ Tướng trên Dock).
+    - Doanh trại: **Luyện quân**, **Giữ kinh đô**, mở bảng doanh trại đúng thẻ (không còn nút Tướng: xem tướng ở thẻ Tướng trên Dock).
     - Trại giáo, trại cung, chuồng voi, trại nỏ: **Luyện**, mở bảng và cuộn tới hàng luyện. Lò rèn (từ chương 2): **Rèn**, mở bảng và cuộn tới mục rèn binh khí.
     - Điện: **Hội Tết** (khi Tết đã mở), rồi các tướng theo thứ tự truyện: Gióng, Sơn Tinh, An Dương, Cao Lỗ (mở bảng tướng như nút trong bảng Điện). Lò rèn cũng có nút Gióng. Bốn công trình Tết: **Hội Tết**.
     - Thành (chương 4, chưa có ụ): **Ụ nỏ** mở thẻ xác nhận giá, lý do chưa đặt được, ✓ Đồng ý; ụ hư thì **Sửa ụ**. Chòi canh cấp 8 ghép được: **Ghép**.
@@ -627,7 +627,7 @@ Vòng khắc chế của quân ta giữ nguyên: giáo binh thắng quân nặng
 Chủ dự án đã chốt:
 - **chương 3 kể truyền thuyết An Dương Vương**, nối ngay sau Hùng Vương thứ 18 cho đúng thứ tự truyền thuyết. Chủ dự án có hỏi truyện Bánh chưng bánh giầy; đã xem và thấy truyện không có đánh nhau (không giặc, không trùm, Lang Liêu không phải tướng), xảy ra đời Hùng Vương thứ 6 (trước chương 2), và chương 2 đã có lễ vật bánh chưng. Bánh chưng bánh giầy để dành làm hội Tết gói bánh, thiên về kinh tế, ở bản sau;
 - ba điểm còn lại chủ dự án để tùy, nên theo phương án khuyên dùng:
-  - **kết chương ở chiến thắng**: nỏ thần đánh tan Triệu Đà. Chuyện Mỵ Châu, Trọng Thủy để dành cho chương sau;
+  - **kết chương ở chiến thắng**: nỏ thần đánh tan Triệu Đà. Chuyện Mị Châu, Trọng Thủy để dành cho chương sau;
   - **An Dương Vương cầm nỏ ra trận**, là tướng bắn xa đầu tiên;
   - **cơ chế mới ở kinh đô là đắp thành Cổ Loa** nhiều vòng quanh Điện, yêu tinh núi Thất Diệu kéo về phá thành.
 
@@ -637,7 +637,7 @@ Chủ dự án đã chốt:
 2. **Rùa Vàng hiện lên.** Diệt được con gà trắng nghìn năm, đầu sỏ lũ yêu tinh, thì Rùa Vàng (sứ Thanh Giang) nổi lên. Từ đó thành không đổ nữa. Rùa Vàng hứa: thành đủ ba vòng sẽ để lại một vật giữ nước.
 3. **Nỏ thần.** Thành xong, Rùa Vàng tặng vuốt làm lẫy nỏ; Cao Lỗ chế nỏ thần. Triệu Đà ở nước Nam Việt vẫn cất quân sang đánh.
 4. **Rùa Vàng hộ quân.** Giữa chương, Rùa Vàng hứa che chở quân ta khi núng thế.
-5. **Triệu Đà thua chạy.** Dưới chân thành Cổ Loa, nỏ thần bắn một phát giặc chết hàng trăm. Triệu Đà thua chạy, xin giảng hòa. Vua lập Đền Cổ Loa. Câu cuối nhắc chuyện Mỵ Châu, Trọng Thủy "là chuyện về sau".
+5. **Triệu Đà thua chạy.** Dưới chân thành Cổ Loa, nỏ thần bắn một phát giặc chết hàng trăm. Triệu Đà thua chạy, xin giảng hòa. Vua lập Đền Cổ Loa. Câu cuối nhắc chuyện Mị Châu, Trọng Thủy "là chuyện về sau".
 
 - Mỗi đoạn kể đúng một lần, theo thứ tự, sau các đoạn của chương 2:
   - "Cột đá thề": nhận thưởng nhiệm vụ cuối chương 2 (Đền Tản Viên);
@@ -1253,7 +1253,7 @@ Trước đây mọi công trình dựng và nâng cấp xong ngay khi đủ c�
 - Hình: `makeScaffold`, `buildWallSites` (`models.ts`), `syncSites`, `growView` (`world.ts`), nhà thợ hồ `congTrinh/thoHo.ts`.
 - Chụp thử: `node scripts/chup.mjs xay` (ba tốp thợ đang làm). `window.__debug.xongHet()` cho mọi tốp xong việc.
 
-## Kế hoạch chương 4: Mỵ Châu, Trọng Thủy (chủ dự án đã duyệt, đã làm)
+## Kế hoạch chương 4: Mị Châu, Trọng Thủy (chủ dự án đã duyệt, đã làm)
 
 Chủ dự án đã chốt hướng qua một buổi hỏi đáp 26 câu. Ở nhiều câu, chủ dự án nhờ tìm hiểu các game cùng thể loại rồi đề xuất theo đó. Chỉ học cơ chế, còn luật chơi, nội dung và hình ảnh vẫn là của riêng game này:
 - **Clash of Clans**: làng không rộng thêm, mỗi lần mở cấp Tòa thị chính mới thì thêm cấp cho công trình cũ. Hai công trình phòng thủ đã tối đa ghép được thành một công trình mạnh hơn, ghép rồi không tách lại được. Từ đây có cấp 8 và **lầu nỏ**.
@@ -1266,7 +1266,7 @@ Chủ dự án đã duyệt mọi con số dưới đây trước khi viết cod
 
 ### Những điều đã chốt
 
-- **Truyện**: An Dương Vương và Mỵ Châu, Trọng Thủy, nối liền chương 3. Năm đoạn truyện. Truyền thuyết không có trận nào giữa đám cưới và lúc Triệu Đà đánh lần cuối, nên thêm một chi tiết không có trong truyện: trong lúc giả hòa, Triệu Đà sai **thủy binh đội lốt cướp sông** sang dò thế Âu Lạc.
+- **Truyện**: An Dương Vương và Mị Châu, Trọng Thủy, nối liền chương 3. Năm đoạn truyện. Truyền thuyết không có trận nào giữa đám cưới và lúc Triệu Đà đánh lần cuối, nên thêm một chi tiết không có trong truyện: trong lúc giả hòa, Triệu Đà sai **thủy binh đội lốt cướp sông** sang dò thế Âu Lạc.
 - **Kết**: kể trọn truyền thuyết. Thắng màn 32 thì hiện màn hình **Hết truyện**, rồi chơi tiếp trên kinh đô như bây giờ. Câu cuối nhắc trước Hai Bà Trưng, để ngỏ một chương 5. Cảnh chém chỉ kể một câu nhẹ, không vẽ.
 - **Kinh đô lớn tiếp nhưng không thêm đất**: Điện cấp 8 và 7 loại công trình lên cấp 8. Số công trình tối đa giữ như Điện 7. Ở Điện 7, đất 26×26 đã ra sát mép, chỉ chừa một hàng rừng cho giặc trên bộ hiện ra. (Kinh đô lớn đổi lại: Điện 8 được phát rừng tới 80 khoảnh, chừng 45×45; sau đó bỏ lượt, phát rừng tùy ý, giá tăng từng nấc.)
 - **Lầu nỏ**: hai chòi canh cấp 8 ghép thành một, không tách lại được.
@@ -1282,13 +1282,13 @@ Chủ dự án đã duyệt mọi con số dưới đây trước khi viết cod
 
 ### Truyện chương 4
 
-1. **Cầu hôn** (vào chương 4, tức khi nhận thưởng nhiệm vụ Đền Cổ Loa): Triệu Đà thua trận, sai sứ xin cưới Mỵ Châu cho con trai là Trọng Thủy. Vua gả, Trọng Thủy theo tục ở rể tại Cổ Loa. Trên sông bắt đầu có thuyền lạ cướp bóc. Cao Lỗ tâu vua cho dân luyện nỏ và dựng ụ nỏ trên thành. Lạc hầu nhắc Điện có thể lên cấp 8.
+1. **Cầu hôn** (vào chương 4, tức khi nhận thưởng nhiệm vụ Đền Cổ Loa): Triệu Đà thua trận, sai sứ xin cưới Mị Châu cho con trai là Trọng Thủy. Vua gả, Trọng Thủy theo tục ở rể tại Cổ Loa. Trên sông bắt đầu có thuyền lạ cướp bóc. Cao Lỗ tâu vua cho dân luyện nỏ và dựng ụ nỏ trên thành. Lạc hầu nhắc Điện có thể lên cấp 8.
 2. **Cao Lỗ cầm quân** (thắng màn 25 lần đầu): bắt được tên cướp sông, nó khai là người phương Bắc. Cao Lỗ xin cầm quân đi dẹp, vua cho.
-3. **Lẫy nỏ bị tráo** (thắng màn 28 lần đầu): Trọng Thủy dỗ Mỵ Châu cho xem nỏ thần, lén đánh tráo lẫy vuốt rùa rồi xin về phương Bắc thăm cha. Lúc chia tay, chàng hỏi nếu có binh đao thì lấy gì tìm nhau; Mỵ Châu hứa sẽ rắc lông ngỗng trên đường đi. **Nỏ thần mất thiêng.**
-4. **Lông ngỗng** (thắng màn 31 lần đầu): Triệu Đà kéo quân sang. Vua cậy có nỏ thần, vẫn ung dung, tới khi giặc sát chân thành mới cầm nỏ, nhưng nỏ không còn thiêng. Cao Lỗ giữ cổng cho vua cùng Mỵ Châu lên ngựa chạy về phương Nam. Mỵ Châu rắc lông ngỗng dọc đường.
-5. **Ngọc trai, giếng nước** (thắng màn 32 lần đầu): tới bờ biển Mộ Dạ, vua kêu Rùa Vàng. Rùa Vàng hiện lên: "Kẻ ngồi sau ngựa chính là giặc đó!" Mỵ Châu ngã xuống bên bờ biển. Trước khi chết nàng khấn: nếu một lòng trung hiếu mà bị lừa dối thì xin hóa thành ngọc châu. Vua cầm sừng tê bảy tấc, theo Rùa Vàng xuống biển. Máu Mỵ Châu hóa ngọc trai. Trọng Thủy lần theo lông ngỗng, đem xác vợ về táng ở Loa Thành, rồi nhảy xuống giếng mà chết. Lạc hầu kết: dân lập Đền Cuông thờ vua. Sau đoạn này hiện màn hình **Hết truyện**.
+3. **Lẫy nỏ bị tráo** (thắng màn 28 lần đầu): Trọng Thủy dỗ Mị Châu cho xem nỏ thần, lén đánh tráo lẫy vuốt rùa rồi xin về phương Bắc thăm cha. Lúc chia tay, chàng hỏi nếu có binh đao thì lấy gì tìm nhau; Mị Châu hứa sẽ rắc lông ngỗng trên đường đi. **Nỏ thần mất thiêng.**
+4. **Lông ngỗng** (thắng màn 31 lần đầu): Triệu Đà kéo quân sang. Vua cậy có nỏ thần, vẫn ung dung, tới khi giặc sát chân thành mới cầm nỏ, nhưng nỏ không còn thiêng. Cao Lỗ giữ cổng cho vua cùng Mị Châu lên ngựa chạy về phương Nam. Mị Châu rắc lông ngỗng dọc đường.
+5. **Ngọc trai, giếng nước** (thắng màn 32 lần đầu): tới bờ biển Mộ Dạ, vua kêu Rùa Vàng. Rùa Vàng hiện lên: "Kẻ ngồi sau ngựa chính là giặc đó!" Mị Châu ngã xuống bên bờ biển. Trước khi chết nàng khấn: nếu một lòng trung hiếu mà bị lừa dối thì xin hóa thành ngọc châu. Vua cầm sừng tê bảy tấc, theo Rùa Vàng xuống biển. Máu Mị Châu hóa ngọc trai. Trọng Thủy lần theo lông ngỗng, đem xác vợ về táng ở Loa Thành, rồi nhảy xuống giếng mà chết. Lạc hầu kết: dân lập Đền Cuông thờ vua. Sau đoạn này hiện màn hình **Hết truyện**.
 
-- Mỗi đoạn kể đúng một lần, theo thứ tự, sau các đoạn của chương 3. Người nói mới: Mỵ Châu, Trọng Thủy.
+- Mỗi đoạn kể đúng một lần, theo thứ tự, sau các đoạn của chương 3. Người nói mới: Mị Châu, Trọng Thủy.
 - **Màn hình Hết truyện**: bốn dòng tóm tắt bốn chương (Gióng đuổi giặc Ân, Sơn Tinh thắng Thủy Tinh, An Dương Vương xây thành Cổ Loa, nỏ thần mất và nước Âu Lạc mất), rồi một câu: "Hơn hai trăm năm sau, ở đất Mê Linh có hai chị em họ Trưng…". Nút **Chơi tiếp** đưa về kinh đô. Mở lại được từ bảng Lạc hầu.
 
 ### PR 1: Điện cấp 8, công trình cấp 8, lầu nỏ (chủ dự án đã duyệt, đã làm)
@@ -1462,7 +1462,7 @@ Bản đồ phó bản có thêm thẻ Chương 4, mở khi đã vào chương 4
   - thanh **"Vua tới biển"** chạy đầy trong 90 giây. Đầy thanh mà quân ta (kể cả Cao Lỗ) chưa chết hết thì **thắng**, không cần giết hết giặc hay hạ Triệu Đà;
   - quân ta chết hết trước khi đầy thanh thì thua; diệt hết cả ba đợt trước khi đầy thanh thì cũng thắng;
   - thanh trên bãi chiến ghi còn bao nhiêu giây vua tới biển và đợt giặc thứ mấy; ngựa nhỏ chạy theo thanh;
-  - ngựa của vua, chở An Dương Vương và Mỵ Châu ngồi sau, chạy dọc mép bãi về phía biển, xa dần theo thanh. Ngựa chỉ là cảnh, giặc không nhắm vào ngựa. Ngựa vua (`makeRoyalHorse` trong `beasts.ts`): ngựa hồng to hơn ngựa kỵ binh, đệm đỏ có mặt trống đồng, vua áo đỏ đội miện vàng cầm cương, Mỵ Châu áo đỏ hồng, tóc dài, khoác áo lông ngỗng trắng bay ra sau. Đường ngựa chạy ở mép phải bãi (`MO_DA` ở `battlefield.ts`), nên ở màn này camera nhìn rộng sang phải hơn để thấy cả đường và biển;
+  - ngựa của vua, chở An Dương Vương và Mị Châu ngồi sau, chạy dọc mép bãi về phía biển, xa dần theo thanh. Ngựa chỉ là cảnh, giặc không nhắm vào ngựa. Ngựa vua (`makeRoyalHorse` trong `beasts.ts`): ngựa hồng to hơn ngựa kỵ binh, đệm đỏ có mặt trống đồng, vua áo đỏ đội miện vàng cầm cương, Mị Châu áo đỏ hồng, tóc dài, khoác áo lông ngỗng trắng bay ra sau. Đường ngựa chạy ở mép phải bãi (`MO_DA` ở `battlefield.ts`), nên ở màn này camera nhìn rộng sang phải hơn để thấy cả đường và biển;
 - **Bãi chiến mới**:
   - **Cửa sông** (màn 28): sông rộng chảy ngang sau lưng giặc, thuyền đen buồm đỏ neo ven bờ, bãi lau sậy;
   - **Mộ Dạ** (màn 32): bãi cát, một bên là núi Mộ Dạ, phía xa là biển xanh, lông ngỗng trắng rải trên cát.
@@ -4381,6 +4381,8 @@ Vua Hùng mở hội tỉ võ trước sân chầu. Các tướng so tài trư�
 3. Cảnh sân chầu và giao diện đánh: dải thứ tự lượt, ba nút chiêu, chọn mục tiêu, Tự đánh, tua ×2.
 4. Bảng Lôi đài (chọn đội và thú, bản đồ tầng, thưởng; về sau thu gọn: đội và thú chọn trên sân), nút ở cột bên phải, lời Lạc hầu, hướng dẫn chỉ tay.
 
+- Lôi đài vừa mở (đủ ba tướng về) thì Lạc hầu báo một lần (khóa `loiDai` trong `hinted`; bật chỉ tay thì hướng dẫn Lôi đài thay, bản lưu đã qua hướng dẫn thì đánh dấu lặng lẽ). Trước đợt 2 của bản rà soát, lời này có sẵn ở `vi.loiDai.hint` mà không chỗ nào gọi.
+
 ## Kế hoạch: bản đồ Việt Nam, 34 tỉnh, chức Bồ chính (chủ dự án đã duyệt, đã làm PR 1–4)
 
 Chủ dự án nêu ý: map tổng thể Việt Nam, 34 map theo 34 tỉnh, hình giống tỉnh, ghép lại thành nước Việt Nam; mỗi người chơi chọn một tỉnh, nhận một vị trí làm việc theo ngành nghề trong game, mỗi vị trí một nhiệm vụ riêng. Qua bốn vòng hỏi đáp, chủ dự án chốt các điều dưới đây. Mọi con số là đề xuất ban đầu; duyệt xong thì như các kế hoạch trước, cho chỉnh ±20% theo test; làm xong phần nào thì ghi số cuối cùng của phần ấy.
@@ -4813,7 +4815,7 @@ Chủ dự án muốn dân trong kinh đô (nông dân, thợ rèn…) có lời
 7. **Cấp 6–7 và rèn binh khí** (đã làm, xem mục Kế hoạch): Điện và 7 loại công trình lên cấp 6, 7, đất 25×25 rồi 26×26 (kinh đô lớn: 40×40), rèn binh khí hai bậc ở lò rèn, bản lưu phiên bản 8.
 8. **Hội Tết bánh chưng bánh giầy** (đã làm, xem mục PR 3): truyện Lang Liêu, ruộng nếp, vườn đậu lá dong, chuồng lợn, bếp gói bánh (3 cấp mỗi loại), Tết 20 phút một lần, phúc lành Đất và Trời, cảnh Tết trước Điện, bản lưu phiên bản 9.
 9. **Sửa sau chơi thử Hội Tết**: Thủy Tinh có hai phép, Dời non vẽ rõ hơn, xoay cảnh 4 hướng, dời công trình, mẫu kinh đô mỗi chương.
-10. **Chương 4: Mỵ Châu, Trọng Thủy** (đã làm cả 4 PR; xem Kế hoạch chương 4): Điện và 7 loại công trình lên cấp 8, lầu nỏ, ụ nỏ trên thành, lính nỏ, thủy binh Triệu đi thuyền, Cao Lỗ, phó bản màn 25–32, Đền Cuông, màn hình Hết truyện, thử thách phó bản và huân công.
+10. **Chương 4: Mị Châu, Trọng Thủy** (đã làm cả 4 PR; xem Kế hoạch chương 4): Điện và 7 loại công trình lên cấp 8, lầu nỏ, ụ nỏ trên thành, lính nỏ, thủy binh Triệu đi thuyền, Cao Lỗ, phó bản màn 25–32, Đền Cuông, màn hình Hết truyện, thử thách phó bản và huân công.
 11. **Doanh trại và nơi ở riêng** (đã làm, xem mục cùng tên): doanh trại là nơi tướng ở và điều binh; trại giáo, trại cung, chuồng voi để luyện từng binh chủng; tướng ra trận từ doanh trại.
     **Nhiều doanh trại** (đã làm, xem mục Nhiều doanh trại, tướng chỉ huy, bố trí giữ kinh đô): mỗi tướng chỉ huy một doanh trại, tới 152 chỗ quân; phó bản mang tối đa 38 chỗ; người chơi tự bố trí lính giữ kinh đô ở từng trại. Bản lưu 26 thay bằng một doanh trại lớn (mục 19).
 12. **Kinh đô lớn, công trình to, mở đất bằng khoảnh** (đã duyệt, đã làm cả 4 PR; xem mục Kế hoạch cùng tên): công trình to hơn một ô mỗi chiều, lưới 55×55 (PR 1), khoảnh 5×5 tự chọn (PR 2; sau bỏ lượt, phát thoải mái, giá tăng từng nấc), viền cỏ, trang trí ô trống (PR 3), cây đá mọc (PR 4, bản lưu v17).

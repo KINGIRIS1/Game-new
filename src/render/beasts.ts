@@ -1,6 +1,6 @@
 // Thú có khung xương (rig.ts) và người cưỡi (soldier.ts): voi chiến có Lạc tướng cưỡi, chiến xa và đại tướng Ân,
 // kỵ binh Triệu, Triệu Đà, Mã Viện cưỡi ngựa trắng, hổ tinh, gà trắng nghìn năm, Rùa Vàng, ngựa vua chở An Dương
-// Vương và Mỵ Châu, voi trận của Hai Bà Trưng (người cưỡi dựng ở heroes.ts).
+// Vương và Mị Châu, voi trận của Hai Bà Trưng (người cưỡi dựng ở heroes.ts).
 // Gốc là mặt đất dưới thú, đầu hướng +z.
 // Thú bốn chân đi theo nhịp chéo (chân trước trái cùng chân sau phải); ngã thì lăn nghiêng (`userData.fall`).
 
@@ -1218,12 +1218,12 @@ export function bakeRuaVang(): THREE.Group {
 /** Ngựa vua to hơn ngựa kỵ binh: lông hồng (nâu đỏ), bờm đen. */
 const K_ROYAL = 1.15;
 const ROYAL_COAT = 0x9a5a2a;
-/** Gốc thân người (giữa hai bàn chân khi đứng) của vua ngồi trước và Mỵ Châu ngồi sau, và cỡ thân mỗi người. */
+/** Gốc thân người (giữa hai bàn chân khi đứng) của vua ngồi trước và Mị Châu ngồi sau, và cỡ thân mỗi người. */
 const KING_AT: V3 = [0, 0.98, 0.24];
 const K_KING = 1.1;
 const PRINCESS_AT: V3 = [0.05, 0.97, -0.34];
 const K_PRINCESS = 0.9;
-/** Tiền tố xương của Mỵ Châu (khung xương người thứ hai trên cùng lưng ngựa). */
+/** Tiền tố xương của Mị Châu (khung xương người thứ hai trên cùng lưng ngựa). */
 const MC = 'mc';
 /** Áo đỏ hồng của công chúa, áo lông ngỗng trắng. */
 const ROSE = 0xd0546a;
@@ -1312,7 +1312,7 @@ function drawKingRider(h: HumanRig): void {
 }
 
 /**
- * Mỵ Châu ngồi sau: tóc đen dài xõa lưng cài trâm vàng, áo đỏ hồng, kiềng vàng, áo lông ngỗng trắng khoác vai
+ * Mị Châu ngồi sau: tóc đen dài xõa lưng cài trâm vàng, áo đỏ hồng, kiềng vàng, áo lông ngỗng trắng khoác vai
  * (cổ áo lông xù và hai vạt lông xếp lớp, gắn hai xương để bay phần phật khi ngựa phi). Vẽ như đứng ở gốc.
  */
 function drawMyChau(r: Rig): void {
@@ -1392,7 +1392,7 @@ function gallop(b: B, phase: number, stride: number): number {
   return s;
 }
 
-/** Ngựa vua phi (đi) hay đứng chờ; vua cầm cương, Mỵ Châu ôm lưng vua, áo lông ngỗng bay theo gió. */
+/** Ngựa vua phi (đi) hay đứng chờ; vua cầm cương, Mị Châu ôm lưng vua, áo lông ngỗng bay theo gió. */
 function poseRoyalHorse(b: B, a: Act): void {
   resetBones(b);
   const king = humanView(b, '');
@@ -1408,7 +1408,7 @@ function poseRoyalHorse(b: B, a: Act): void {
   king.chest.rotation.x = run ? 0.14 + 0.04 * sw : 0.03;
   king.armL.rotation.set(-1.0 + 0.06 * sw, 0, 0.12);
   king.armR.rotation.set(-1.0 + 0.06 * sw, 0, -0.12);
-  // Mỵ Châu: hai tay ôm lưng vua, nghiêng người ló ra sau vai vua, ngoái đầu nhìn sang bên.
+  // Mị Châu: hai tay ôm lưng vua, nghiêng người ló ra sau vai vua, ngoái đầu nhìn sang bên.
   princess.chest.rotation.set(run ? 0.3 + 0.04 * sw : 0.2, 0, -0.14);
   princess.armL.rotation.set(-1.3, 0, 0.22);
   princess.armR.rotation.set(-1.3, 0, -0.22);
@@ -1428,7 +1428,7 @@ function poseRoyalHorse(b: B, a: Act): void {
 }
 
 /**
- * Ngựa vua chở An Dương Vương ngồi trước, Mỵ Châu ngồi sau (cảnh màn 32, vua chạy ra biển): chỉ là cảnh, không đánh.
+ * Ngựa vua chở An Dương Vương ngồi trước, Mị Châu ngồi sau (cảnh màn 32, vua chạy ra biển): chỉ là cảnh, không đánh.
  * `userData.pose({ act: 'walk', phase, stride })` là phi nước đại; `stand` là đứng chờ.
  */
 export function makeRoyalHorse(): THREE.Group {

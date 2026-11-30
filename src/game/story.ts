@@ -1,5 +1,5 @@
 // Các đoạn truyện của chương 1 (Thánh Gióng), chương 2 (Sơn Tinh, Thủy Tinh), chương 3 (An Dương Vương),
-// chương 4 (Mỵ Châu, Trọng Thủy) và chương 5 (Hai Bà Trưng):
+// chương 4 (Mị Châu, Trọng Thủy) và chương 5 (Hai Bà Trưng):
 // kể mỗi đoạn một lần, đúng thứ tự.
 
 import { benKiaOpen } from './benKia';
@@ -73,13 +73,13 @@ const STORY_WHEN: Record<StoryId, (s: GameState) => boolean> = {
   noThan: advJoined,
   kimQuy: (s) => s.adv.kimQuy,
   ketChuong3: (s) => s.adv.won,
-  // Vào chương 4: Triệu Đà sai sứ cầu hôn Mỵ Châu cho Trọng Thủy.
+  // Vào chương 4: Triệu Đà sai sứ cầu hôn Mị Châu cho Trọng Thủy.
   cauHon: inChapter4,
   // Thắng màn 25: bắt được cướp sông, Cao Lỗ xin cầm quân.
   caoLoCamQuan: (s) => inChapter4(s) && s.campaign.cleared >= CAO_LO_AT,
   // Thắng màn 28: Trọng Thủy tráo lẫy nỏ thần.
   layNo: (s) => s.adv.layTrao,
-  // Thắng màn 31: giặc tới thành, vua cùng Mỵ Châu chạy về phương Nam.
+  // Thắng màn 31: giặc tới thành, vua cùng Mị Châu chạy về phương Nam.
   longNgong: (s) => inChapter4(s) && s.campaign.cleared >= LONG_NGONG_AT,
   // Thắng màn 32: tới biển Mộ Dạ, vua theo Rùa Vàng xuống biển. Sau đó là màn hình Hết truyện.
   ngocTrai: advAtSea,

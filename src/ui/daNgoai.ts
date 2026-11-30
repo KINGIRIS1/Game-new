@@ -74,7 +74,7 @@ export function daMapHtml(s: GameState): string {
 /** Bảng dã ngoại: cấp chung, đội, năm map, treo máy, nút ra map. */
 export function daNgoaiHtml(s: GameState): string {
   const T = t();
-  if (!daMo(s)) return `<h3>🌿 ${T.title}</h3><p>${T.locked}</p>`;
+  if (!daMo(s)) return `<p>${T.locked}</p>`;
   const d = s.daNgoai;
   const doi = doiNay(s);
   const chips = tuongCo(s)
@@ -100,8 +100,7 @@ export function daNgoaiHtml(s: GameState): string {
   const btns = d.dangO
     ? `<button class="btn bronze" data-act="daVao">${T.xem}</button><button class="btn ghost" data-act="daVe">${T.ve}</button>`
     : `<button class="btn bronze" data-act="daVao">${T.vao}</button>`;
-  return `<h3>🌿 ${T.title}</h3>
-    <p class="muted">${T.intro}</p>
+  return `<p class="muted">${T.intro}</p>
     ${capBarHtml(s)}
     <h4>${T.doiTitle}</h4><div class="da-heroes">${chips}</div>${lkHuyHieu(lienKetBat(s, doi, 'doi'))}<p class="muted small">${T.doiNote}</p>
     <div class="da-btns">${btns}<button class="btn small ${d.tuDanh ? 'bronze' : 'ghost'}" data-act="daTuDanh" title="${T.tuDanhTitle}">${T.tuDanh}${d.tuDanh ? ' ✓' : ''}</button></div>

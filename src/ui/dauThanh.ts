@@ -370,7 +370,7 @@ export function dauHtml(state: GameState, view: DauView): string {
   const that = view.mode === 'that' && coMayChu();
   if (that && view.step === 'rank') return rankHtml(view);
   if (view.step !== 'army') {
-    if (that) return `<div class="stage-card dau"><h3>${vi.dauThanh.chip}</h3>${modeTabs(view)}${thatHtml(state, view)}</div>`;
+    if (that) return `<div class="stage-card dau">${modeTabs(view)}${thatHtml(state, view)}</div>`;
     const why = canPractice(state);
     const opts = dauTargets(state)
       .map((t) => {
@@ -382,7 +382,7 @@ export function dauHtml(state: GameState, view: DauView): string {
         </button>`;
       })
       .join('');
-    return `<div class="stage-card dau"><h3>${vi.dauThanh.chip}</h3>${modeTabs(view)}
+    return `<div class="stage-card dau">${modeTabs(view)}
       <p class="muted">${coMayChu() ? vi.dauThanh.intro : `${vi.dauThanh.intro} ${vi.dauThanh.noServer}`}</p>
       <div class="hero-pick"><h4>${vi.dauThanh.targetTitle}</h4><div class="hero-opts">${opts}</div></div>
       <div class="stat"><span>${vi.dauThanh.lootCap}</span><b>${lootHtml(view.snap)}</b></div>

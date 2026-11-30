@@ -113,9 +113,9 @@ export const CAU_DO: CauDo[] = [
     id: 9,
     ky: 'vanLang',
     hoi: 'Theo truyền thuyết, Sơn Tinh và Thủy Tinh tranh nhau cầu hôn ai?',
-    dung: 'Mỵ Nương, con gái Vua Hùng',
-    sai: ['Mỵ Châu', 'Âu Cơ', 'Tiên Dung'],
-    giang: 'Sơn Tinh mang sính lễ tới trước, cưới được Mỵ Nương. Thủy Tinh tức giận dâng nước đánh, năm nào cũng thua.',
+    dung: 'Mị Nương, con gái Vua Hùng',
+    sai: ['Mị Châu', 'Âu Cơ', 'Tiên Dung'],
+    giang: 'Sơn Tinh mang sính lễ tới trước, cưới được Mị Nương. Thủy Tinh tức giận dâng nước đánh, năm nào cũng thua.',
   },
   {
     id: 10,
@@ -161,9 +161,9 @@ export const CAU_DO: CauDo[] = [
     id: 15,
     ky: 'vanLang',
     hoi: 'Theo truyền thuyết, con gái An Dương Vương lấy Trọng Thủy là ai?',
-    dung: 'Mỵ Châu',
-    sai: ['Mỵ Nương', 'Tiên Dung', 'Âu Cơ'],
-    giang: 'Trọng Thủy, con Triệu Đà, lấy Mỵ Châu rồi lừa tráo lẫy nỏ thần, khiến Âu Lạc mất nước.',
+    dung: 'Mị Châu',
+    sai: ['Mị Nương', 'Tiên Dung', 'Âu Cơ'],
+    giang: 'Trọng Thủy, con Triệu Đà, lấy Mị Châu rồi lừa tráo lẫy nỏ thần, khiến Âu Lạc mất nước.',
   },
 
   // ---------- Bắc thuộc và các cuộc khởi nghĩa ----------
