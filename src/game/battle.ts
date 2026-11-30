@@ -3056,15 +3056,20 @@ export function skillOwner(battle: Battle, skill: SkillId): Fighter | undefined 
   return battle.fighters.find((f) => f.side === 'ta' && isHero(f.kind) && isAlive(f) && allSkillsOf(f.kind).includes(skill));
 }
 
-/** Hô ứng (liên kết cấp 3 ở dã ngoại, `lienKet.ts`): `kind` vừa dùng kỹ năng thì bạn cùng liên kết bớt giây hồi kỹ năng. */
+/**
+ * Hô ứng (liên kết cấp 3 ở dã ngoại, `lienKet.ts`): `kind` vừa dùng kỹ năng thì bạn cùng liên kết còn đứng trên sân
+ * (chưa ngã) bớt giây hồi kỹ năng.
+ */
 function hoUng(battle: Battle, kind: HeroKind): void {
   const ban = new Set<HeroKind>();
   for (const g of battle.lien ?? []) if (g.includes(kind)) for (const k of g) if (k !== kind) ban.add(k);
-  for (const k of ban)
+  for (const k of ban) {
+    if (!battle.fighters.some((f) => f.side === 'ta' && f.kind === k && isAlive(f))) continue;
     for (const sk of allSkillsOf(k)) {
       const cd = battle.skillCd[sk];
       if (cd !== undefined && cd > 0) battle.skillCd[sk] = Math.max(0, cd - LIEN_KET_SO.hoUng);
     }
+  }
 }
 
 export function skillReady(battle: Battle, skill: SkillId): boolean {

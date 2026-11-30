@@ -4500,7 +4500,8 @@ Mỗi tướng tính tối đa 2 liên kết (cấp cao trước); cộng xong v
 
 **Chiêu phối hợp từ cấp 3** (chỉ khi các bạn cùng đứng trên sân):
 - Lôi đài, **Hợp kích**: một người ra chiêu riêng thì mỗi người còn đứng của liên kết đánh theo một đòn thường ×0,5 vào cùng địch (chiêu đánh cả đội thì vào địch ít máu nhất); mỗi liên kết tối đa một lần mỗi vòng.
-- Dã ngoại, **Hô ứng**: một người dùng kỹ năng thì người cùng liên kết bớt 2 giây hồi kỹ năng.
+- Dã ngoại, **Hô ứng**: một người dùng kỹ năng thì người cùng liên kết còn đứng (chưa ngã) bớt 2 giây hồi kỹ năng.
+- Lôi đài: bạn đang choáng thì không đánh theo.
 
 **Mười ba liên kết**
 
@@ -4521,10 +4522,10 @@ Mỗi tướng tính tối đa 2 liên kết (cấp cao trước); cộng xong v
 | 1 | `oHien` | Ở hiền gặp lành | Thạch Sanh, Cô Tấm | 2 | Máu, Tốc đánh |
 
 - Đợt 0 dùng được ngay với 12 tướng hiện có; `batTu` bật với Sơn Tinh và Gióng, Chử Đồng Tử và Liễu Hạnh về thì đủ bốn. Đợt 1 bật khi tướng truyền thuyết về.
-- Lạc tướng không đánh trên bãi (không có trong `HERO_KINDS`), nên `phaAn`, `conLac` chỉ bật ở Lôi đài và ở phó bản (Gióng hay Lạc Long Quân ra trận, bạn đã về).
+- Lạc tướng không đánh trên bãi (không có trong `HERO_KINDS`), còn Lạc Long Quân không ra phó bản. Vì vậy `phaAn` bật ở Lôi đài và ở phó bản (Gióng ra trận, Lạc tướng đã về); `conLac` chỉ bật ở Lôi đài.
 - Chủ dự án đổi (khi làm PR 4): Cô Tấm, Mẫu Liễu Hạnh thay Tiên Dung, Lý Ông Trọng, nên Tứ bất tử ghi đủ bốn vị như trong dân gian; bỏ `nhatDa` (Chử Đồng Tử, Tiên Dung) và `khongLo` (Lý Ông Trọng, Gióng), thêm `oHien` và `meNghi`, vẫn mười ba liên kết.
 
-**Chuẩn cân bằng**: như huân công và nữ tướng, chuẩn mọi màn, thử thách và Lôi đài tính không có liên kết. Chặn trên: đội đồ vừa có liên kết cấp 3 vẫn thua tầng mốc. Đội ở đây là đội chuẩn của `loiDai.test.ts`, chỉ lấy người đã có ở chương ấy (chương 1 là Lạc tướng, Gióng: chưa có Sơn Tinh); liên kết là mọi liên kết đội ấy bật được, đều cấp 3.
+**Chuẩn cân bằng**: như huân công và nữ tướng, chuẩn mọi màn, thử thách và Lôi đài tính không có liên kết. Chặn trên: đội đồ vừa có liên kết cấp 3 vẫn thua bốn tầng mốc 20–50 (`lienKet.test.ts`); tầng 10 chờ chủ dự án chọn (xem Đã làm PR 2). Đội ở đây là đội chuẩn `DOI_THUONG` (`loiChuan.ts`); chương 1 là Lạc tướng, Gióng, Sơn Tinh, vì Lôi đài chỉ mở khi đủ ba tướng. Liên kết là mọi liên kết đội ấy bật được, đều cấp 3.
 
 **Số đo khi làm (PR 1).** Tầng mốc hiện chênh rất mỏng giữa hai chuẩn (ngưỡng thua của đồ vừa, hệ số tầng, ngưỡng thua của đồ tốt):
 
@@ -4537,7 +4538,7 @@ Mỗi tướng tính tối đa 2 liên kết (cấp cao trước); cộng xong v
 | 50 | 1,26 | 1,46 | 1,69 | 1,26 |
 
 - Ở chương 1, đồ tốt chỉ hơn đồ vừa 4% máu, 4% sức đánh, nên liên kết cấp 3 (tới +8%) mạnh hơn khoảng ấy. Đội chuẩn ba người (có Sơn Tinh) thì liên kết cấp 1 cũng đã qua tầng 10 (1,61 > 1,60).
-- Người chơi ở chương 1 chưa có Sơn Tinh. Đội Lạc tướng, Gióng có Phá giặc Ân cấp 3 thua xa (ngưỡng 0,95), nên chặn trên vẫn giữ được ở cả năm tầng mốc.
+- Lúc làm PR 1 đội chuẩn chương 1 chỉ có Lạc tướng, Gióng (Phá giặc Ân cấp 3 thua xa, ngưỡng 0,95). PR 2 đổi đội chuẩn có Sơn Tinh như người chơi thật, nên tầng 10 không còn chặn được (xem Đã làm PR 2).
 - Tầng 20 sát ngưỡng (1,57 bằng hệ số tầng). Đợt 2 tìm lại hệ số tầng mốc cho trùm hai giai đoạn; khi ấy hệ số tầng mốc phải trên ngưỡng của đồ vừa có liên kết cấp 3.
 
 **Code (PR 1, đã làm)**
@@ -4576,8 +4577,8 @@ Tầng thứ i trong 10 tầng của mỗi chương:
 | 9 | **Thử tài** | Tướng truyền thuyết thử sức, số người mỗi bên bằng số tướng truyền thuyết (1 đấu 1 hay 2 đấu 2); thắng lần đầu thì tướng ấy về (phần C). Trước PR 4, tầng 9 vẫn là tầng thường |
 | 10 | **Đánh trùm** (tầng mốc) | Giữ ba tướng giặc như nay; trùm có hai giai đoạn: dưới 50% máu thì nổi giận, xóa hiệu ứng xấu, +25% sức đánh, thêm chiêu Nộ đánh cả ba |
 
-- **Chuẩn độ khó**: mọi kiểu trừ tầng mốc thì đồ vừa thắng, hệ số tầng = (62 + 3,7 × i)% ngưỡng thua của đồ vừa tính theo luật của chính kiểu ấy; tầng mốc giữ trung bình nhân hai ngưỡng (đồ vừa thua, đồ tốt thắng). Thêm `scripts/tim-loi-he.mjs` để tìm lại `LOI_HE` được.
-- **Code**: `KieuTang`, `kieuTang(tang)`, `soNguoi(tang)`; `LoiTran` thêm trường tùy chọn `vong` (giới hạn vòng), `san` (thiên thời), `pha` (trùm sang giai đoạn hai); `LoiUnit` thêm `dot`, `npc`, `ngoai`. Đợt 2 dựng sẵn từ `taoTran`, đứng ngoài sân tới khi vào, để `id` vẫn bằng chỗ trong mảng. `toiLuot` biết lúc qua vòng mới để áp thiên thời; `ketThuc` xét đợt kế, Lạc hầu ngã, hết vòng; `matMau` xét ngưỡng giai đoạn hai; `LoiSk` thêm `vong`, `den`, `pha`; `tuChon` cho Lạc hầu không ra lượt, máy địch nhắm Lạc hầu trước. `LOI_DAI.doi` giữ là cỡ đội lưu, `isLoiDaiState` không đổi.
+- **Chuẩn độ khó**: mọi kiểu trừ tầng mốc thì đồ vừa thắng, hệ số tầng = (62 + 3,7 × i)% ngưỡng thua của đồ vừa tính theo luật của chính kiểu ấy; tầng mốc lấy trung bình nhân của ngưỡng đồ tốt với ngưỡng cao hơn trong hai ngưỡng đồ vừa, đồ vừa có liên kết cấp 3 (đồ vừa thua, đồ tốt thắng; tầng 10 xem Đã làm PR 2). Thêm `scripts/tim-loi-he.mjs` để tìm lại `LOI_HE` được.
+- **Code**: `KieuTang`, `kieuTang(tang)`, `soNguoi(tang)`; `LoiTran` thêm trường tùy chọn `vong` (giới hạn vòng), `san` (thiên thời); `LoiUnit` thêm `dot`, `npc`, `ngoai`, `trum`, `gian` (trùm đã sang giai đoạn hai). Đợt 2 dựng sẵn từ `taoTran`, đứng ngoài sân tới khi vào, để `id` vẫn bằng chỗ trong mảng. `toiLuot` biết lúc qua vòng mới để áp thiên thời; `ketThuc` xét đợt kế, Lạc hầu ngã, hết vòng; `matMau` xét ngưỡng giai đoạn hai; `LoiSk` thêm `vong`, `den`, `gian`; `tuChon` cho Lạc hầu không ra lượt, máy địch nhắm Lạc hầu trước. `LOI_DAI.doi` giữ là cỡ đội lưu; `isLoiDaiState` thêm kiểm đội Thử tài `doiThu` (PR 4).
 - **Giao diện, cảnh**: ô tầng có biểu tượng kiểu ở góc (tầng mốc vẫn vương miện); bảng tầng ghi tên kiểu và một câu luật; dải trên ghi "Đợt 1/2", "Vòng 3/8" hay tên thiên thời; Lạc hầu có thẻ máu, đứng sau hàng ta ở giữa; đợt 2 bước vào từ mép sân; trùm sang giai đoạn hai thì lóe đỏ, to thêm 10%; hiệu ứng thiên thời nhẹ ghép từ `hieuUng.ts`; Tự qua màn dừng ở tầng cần số người khác. Cảnh chụp `loi-dai-xa-luan`, `loi-dai-ho-gia`, `loi-dai-thien-thoi`, `loi-dai-toc`, `loi-dai-trum2`.
 - **Test**: mỗi kiểu đúng luật, tất định (`moTran` bằng `tranXem`), chuẩn độ khó cả 50 tầng theo bảng trên.
 
@@ -4650,7 +4651,7 @@ Tầng thứ i trong 10 tầng của mỗi chương:
 | Tầng | Tướng | Thử tài | Vai | Kỹ năng ở dã ngoại | Hai chiêu ở Lôi đài |
 |---|---|---|---|---|---|
 | 9 | Thạch Sanh (`thachSanh`) | 1 đấu 1 | Đánh gần, cầm búa | **Đàn thần**: giặc trong 4 ô ngừng đánh 2 giây | Đàn thần (chậm cả ba); Búa diệt chằn tinh (đòn mạnh, gấp đôi vào địch đang choáng hay chậm) |
-| 19 | Cô Tấm (`coTam`) | 1 đấu 1 | Đánh xa (chim vàng anh mổ), khống chế | **Chim vàng anh**: đàn chim mổ giặc trong 5 ô quanh nàng, giặc mất máu và đi chậm 3 giây | Chim vàng anh (một địch, mất máu dần); Quả thị (hồi máu, xóa hiệu ứng xấu một đồng đội) |
+| 19 | Cô Tấm (`coTam`) | 1 đấu 1 | Đánh xa (chim vàng anh mổ), khống chế | **Chim vàng anh**: đàn chim mổ giặc trong 5 ô quanh nàng, giặc mất máu và đi chậm 3 giây | Chim vàng anh (một địch, mất máu dần); Quả thị (hồi máu, xóa hiệu ứng xấu người ít máu nhất đội ta, kể cả mình) |
 | 29 | Chử Đồng Tử (`chuDongTu`) | 1 đấu 1 | Hỗ trợ | **Gậy thần**: hồi nhiều máu cho người ít máu nhất, dựng dậy tướng đã ngã | Gậy thần (dựng dậy người đã ngã với 30% máu, không ai ngã thì hồi người ít máu nhất); Nón thần (khiên cả đội) |
 | 39 | Mẫu Liễu Hạnh (`lieuHanh`) | 1 đấu 1 | Đánh xa, phép tiên | **Quạt tiên**: luồng gió từ quạt quét một dải trước mặt, giặc mất máu và bị đẩy lùi | Quạt tiên (đánh cả ba, đẩy lùi thanh hành động); Giáng phúc (tăng sức đánh, hồi chút máu cả đội) |
 | 49 | Lạc Long Quân (`lacLongQuan`) và Âu Cơ (`auCo`) | 2 đấu 2 | Lạc Long Quân đánh vùng; Âu Cơ hồi máu | Lạc Long Quân **Diệt Ngư Tinh**: sóng thần dâng thành vòng quanh ông, giặc mất máu và đi chậm, thuyền mất gấp đôi. Âu Cơ **Bọc trăm trứng**: quân ta trong 6 ô hồi 25% máu, gọi 4 nghĩa binh (`nghiaBinh` sẵn có) | Lạc Long Quân: Sóng thần (đánh cả ba, chậm), Khí rồng (tăng sức đánh cả đội). Âu Cơ: Trăm trứng (hồi cả đội), Mẫu nghi (xóa hiệu ứng xấu, khiên một người) |
@@ -4659,8 +4660,8 @@ Tầng thứ i trong 10 tầng của mỗi chương:
 - Không thêm loại hiệu ứng trạng thái nào (vẫn tám loại); "dựng dậy" là tác dụng tức thời như "xóa hiệu ứng xấu".
 - **Đánh ở đâu**: như tướng dã ngoại, đánh ở dã ngoại và Lôi đài; ở phó bản chỉ góp vào liên kết (đã thu nạp là đủ); không ra Đấu thành.
 - **Bản lưu**: `GameState.truyenThuyet` tùy chọn riêng (`ve`: tướng đã về), có `isTruyenThuyetState`. Không để trong `loiDai` (sai dạng thì cả phần bị bỏ, mất tướng), không suy từ tầng đã qua (tầng làm mới mỗi tuần).
-- **Thử tài**: đội ta lấy n người đầu của đội lưu làm gợi ý, người chơi đổi ở bước xếp đội. Chuẩn: người mạnh nhất (tầng 49: hai người mạnh nhất) của đội chuẩn chương ấy mặc đồ vừa thắng ở mức (62 + 3,7 × 9)% ngưỡng thua. Đánh lại trong tuần chỉ có thưởng thường.
-- **Mỗi tướng làm đủ như tướng dã ngoại** (danh sách việc theo PR Lý Thường Kiệt): chỉ số, kỹ năng, `SKILLS`, bộ đồ bốn món rơi ở Lôi đài khi tướng đã về (`BO_TT`, `BO_HAI`, `BO_BON`); `HeroKind`, `HERO_KINDS`, `statsOf`, `heroSkills`, `allSkillsOf`, nhánh `useSkill`; `HERO_STATS` ở `trangBi.ts`; `tuongGoc`; `TAM_KY`; `CHIEU_TUONG`; đoạn truyện; dáng có xương ở `heroes.ts` (Lạc Long Quân, Âu Cơ dựng từ `drawLacLongQuan`, `drawAuCo` của tượng Đền Rồng Tiên; Liễu Hạnh, Cô Tấm đội búp lá như các nữ tướng), kỹ năng ở `battleView.ts`, nặn sẵn, hình tướng, ảnh món, ảnh kỹ năng; `kiemMon` nhận bộ mới nên đóng gói lại `luat.js`. Đầu: Mẫu Liễu Hạnh đội khăn chầu, Cô Tấm vấn khăn mỏ quạ (không đội búp lá như nữ tướng).
+- **Thử tài**: đội Thử tài nhớ riêng (`LoiDaiState.doiThu`, `datDoiThu`), lần đầu lấy người đầu đội thường cho đủ n người; người chơi đổi ở bước xếp đội. Chuẩn: người mạnh nhất (tầng 49: hai người mạnh nhất) của đội chuẩn chương ấy mặc đồ vừa thắng ở mức (62 + 3,7 × 9)% ngưỡng thua. Đánh lại trong tuần không có thưởng, như mọi tầng; tướng chỉ về một lần.
+- **Mỗi tướng làm đủ như tướng dã ngoại** (danh sách việc theo PR Lý Thường Kiệt): chỉ số, kỹ năng, `SKILLS`, bộ đồ bốn món rơi ở Lôi đài khi tướng đã về (`BO_TT`, `BO_HAI`, `BO_BON`); `HeroKind`, `HERO_KINDS`, `statsOf`, `heroSkills`, `allSkillsOf`, nhánh `useSkill`; `HERO_STATS` ở `trangBi.ts`; `tuongGoc`; `TAM_KY`; `CHIEU_TUONG`; đoạn truyện; dáng có xương ở `heroes.ts` (Lạc Long Quân, Âu Cơ dựng từ `drawLacLongQuan`, `drawAuCo` của tượng Đền Rồng Tiên), kỹ năng ở `battleView.ts`, nặn sẵn, hình tướng, ảnh món, ảnh kỹ năng; `kiemMon` nhận bộ mới nên đóng gói lại `luat.js`. Đầu: Mẫu Liễu Hạnh đội khăn chầu, Cô Tấm vấn khăn mỏ quạ (không đội búp lá như nữ tướng).
 - **Đứng ở Đền Rồng Tiên (chủ dự án chọn)**: cả sáu tướng truyền thuyết đứng ở Đền Rồng Tiên, không đứng ở sân Điện; sân Điện giữ nguyên 18 chỗ.
   - Hai hàng ba người hai bên lối giữa, trên sân lát đá từ bệ tượng tới bọc trăm trứng. Bên hồ (trái, phía tượng Lạc Long Quân): Lạc Long Quân đứng gần tượng mình nhất, rồi Chử Đồng Tử, Thạch Sanh. Bên núi (phải, phía tượng Âu Cơ): Âu Cơ đứng gần tượng mình nhất, rồi Mẫu Liễu Hạnh, Cô Tấm.
   - Hai tượng giữ nguyên (đền vẫn thờ); Lạc Long Quân, Âu Cơ về thì đứng trước bệ tượng của mình.
@@ -4679,18 +4680,18 @@ Tầng thứ i trong 10 tầng của mỗi chương:
     - Quạt tiên 14 giây: dải dài 6, rộng 3 ô, 100 máu, lùi 2 ô (dài 8, 130 máu).
     - Diệt Ngư Tinh 15 giây: vòng 4,5 ô, 110 máu, chậm 3 giây, thuyền mất gấp đôi (5,5 ô, 140 máu).
     - Bọc trăm trứng 24 giây: quân ta trong 6 ô hồi 25% máu, gọi đủ 4 nghĩa binh (32%, 6 nghĩa binh).
-  - Chiêu Lôi đài (`CHIEU`, hệ số sức đánh `he`, chờ lượt `cho`): Đàn thần (cả ba ×0,4, chậm 2 lượt), Búa thần (×2,1, gấp đôi vào địch đang choáng hay chậm); Chim vàng anh (×1,4, mất máu dần 2 lượt), Quả thị (hồi 30%, xóa hiệu ứng xấu người ít máu nhất); Gậy thần (dựng dậy với 30% máu, không ai ngã thì hồi), Nón thần (khiên cả đội 2 lượt); Quạt tiên (cả ba ×0,9, đẩy lùi thanh hành động 25%), Giáng phúc (tăng sức đánh cả đội 2 lượt, hồi chút máu); Sóng thần (cả ba ×1,1, chậm 1 lượt), Khí rồng (tăng sức đánh cả đội 2 lượt); Trăm trứng (hồi cả đội 20%), Mẫu nghi (xóa hiệu ứng xấu, khiên một người 50%, 2 lượt).
-  - Bộ đồ (`BO_TT`; rơi ở Lôi đài khi tướng đã về; máy chủ nhận từ chương của tầng thử, `BO_TT_CHUONG`): hai món +10% sức đánh (Thạch Sanh), +8% tốc đánh (Cô Tấm), +8% hồi kỹ năng (Chử Đồng Tử), +10% uy lực (Liễu Hạnh), +8% giáp (Lạc Long Quân), +10% máu (Âu Cơ); bốn món như dòng ngoặc ở trên. Tên món: Búa thần, Áo da chằn tinh, Cung tên vàng, Đàn thần; Cành xoan đào, Áo tứ thân, Giỏ bống, Quả thị; Gậy thần, Áo lụa Tự Nhiên, Nón thần, Ngọc Nhất Dạ; Quạt tiên, Áo đỏ Thượng Thiên, Khăn chầu, Chén ngọc; Kiếm Long Quân, Giáp vảy rồng, Áo choàng sóng biển, Ngọc Long Cung; Lông chim tiên, Yếm hoa tiên, Áo choàng lông chim, Bọc trăm trứng.
+  - Chiêu Lôi đài (`CHIEU`, hệ số sức đánh `he`, chờ lượt `cho`): Đàn thần (cả ba ×0,4, chậm 40% 2 lượt), Búa diệt chằn tinh (×2,1, gấp đôi vào địch đang choáng hay chậm); Chim vàng anh (×1,4, mất máu dần 2 lượt), Quả thị (hồi 30%, xóa hiệu ứng xấu người ít máu nhất); Gậy thần (dựng dậy với 30% máu, không ai ngã thì hồi), Nón thần (cả đội bớt 30% sát thương 2 lượt); Quạt tiên (cả ba ×0,9, đẩy lùi thanh hành động 25%), Giáng phúc (cả đội +25% sức đánh 2 lượt, hồi 8% máu); Sóng thần (cả ba ×1,1, chậm 1 lượt), Khí rồng (cả đội +30% sức đánh 2 lượt); Trăm trứng (hồi cả đội 20%), Mẫu nghi (xóa hiệu ứng xấu, một đồng đội bớt 50% sát thương 2 lượt; không nhắm Lạc hầu).
+  - Bộ đồ (`BO_TT`; rơi ở Lôi đài từ tầng Thử tài của tướng ấy trở lên, khi tướng đã về; máy chủ nhận từ chương của tầng thử, `BO_TT_CHUONG`): hai món +10% sức đánh (Thạch Sanh), +8% tốc đánh (Cô Tấm), +8% hồi kỹ năng (Chử Đồng Tử), +10% uy lực (Liễu Hạnh), +8% giáp (Lạc Long Quân), +10% máu (Âu Cơ); bốn món như dòng ngoặc ở trên. Tên món: Búa thần, Áo da chằn tinh, Cung tên vàng, Đàn thần; Cành xoan đào, Áo tứ thân, Giỏ bống, Quả thị; Gậy thần, Áo lụa Tự Nhiên, Nón thần, Ngọc Nhất Dạ; Quạt tiên, Áo đỏ Thượng Thiên, Khăn chầu, Chén ngọc; Kiếm Long Quân, Giáp vảy rồng, Áo choàng sóng biển, Ngọc Long Cung; Lông chim tiên, Yếm hoa tiên, Áo choàng lông chim, Bọc trăm trứng.
   - Hệ số tầng Thử tài (`LOI_HE`): tầng 9 0,98; 19 1,34; 29 2,14; 39 1,90; 49 1,53.
 - Hình (`render/heroes.ts`, `makeTuongTt`, `laTuongTtHinh`):
   - Thạch Sanh: áo da chằn tinh, khăn đỏ có vành, cung vàng sau lưng, búa vác vai khi đứng; đàn thần chỉ hiện lúc dùng kỹ năng.
-  - Cô Tấm: áo tứ thân, yếm đỏ, khăn mỏ quạ, giỏ bống sau lưng, chim vàng anh trên vai, cầm cành xoan đào; đánh thường là chim bay ra.
+  - Cô Tấm: áo tứ thân, yếm đỏ, khăn mỏ quạ, giỏ bống sau lưng, chim vàng anh trên vai, cầm cành xoan đào; đánh thường bắn hạt sáng vàng (Liễu Hạnh, Âu Cơ cũng bắn hạt sáng theo màu).
   - Chử Đồng Tử: áo lụa xanh, nón lá, chống gậy thần.
   - Mẫu Liễu Hạnh: áo đỏ Thượng Thiên, khăn chầu đỏ viền vàng, quạt tiên.
   - Lạc Long Quân, Âu Cơ: dựng từ `drawLacLongQuan`, `drawAuCo` của tượng (nhận `ThayDo`; tượng ở đền y như cũ, dấu ảnh công trình không đổi); Âu Cơ ra trận thêm yếm hoa tiên và cầm lông chim tiên.
   - Hiệu ứng kỹ năng ở `battleView.ts` ghép từ `hieuUng.ts`; 24 món ở `doTuong.ts`; ảnh 12 chiêu vẽ bằng Meshy ở `public/anh-ky-nang/`.
 - Đền Rồng Tiên: ô con `t` trong `DEN_RONG_TIEN_LOT`, `denSlot`, cỡ người ở sân đền `DEN_TUONG_CO` 0,6 (`denRongTien.ts`); World `denSpot` trong `syncCourt`.
-- Cảnh chụp: `den-rong-tien-tuong`, `loi-dai-thu-tai`, `loi-dai-thu-tai-tran`, `loi-dai-tt`; nhóm `node scripts/chup-nhan-vat.mjs tuongTt`. Test: `tuongTt.test.ts`.
+- Cảnh chụp: `den-rong-tien-tuong` (nhìn gần), `den-rong-tien-xoay` (đền xoay một nấc, nhìn như trong game), `loi-dai-thu-tai`, `loi-dai-thu-tai-tran`, `loi-dai-tt`; nhóm `node scripts/chup-nhan-vat.mjs tuongTt`. Test: `tuongTt.test.ts`.
 
 **Đợt 2: anh hùng đời sau** (chỉ phác, làm kế hoạch riêng khi xong đợt 1): đi cùng dã ngoại map 11–15 như map 6–10 (mỗi map quái, trùm, một tướng về khi hạ trùm lần đầu; `DA_MAP_CUOI` dời ra map 15). Ứng viên: Trần Hưng Đạo (Bạch Đằng 1288, trùm Ô Mã Nhi), Yết Kiêu, Lê Lợi (Chi Lăng, trùm Liễu Thăng), Nguyễn Trãi, Quang Trung (Ngọc Hồi, trùm Tôn Sĩ Nghị), Bùi Thị Xuân. Liên kết dự kiến: Bạch Đằng giang (Ngô Quyền, Trần Hưng Đạo), Bình Ngô (Lê Lợi, Nguyễn Trãi), Tây Sơn (Quang Trung, Bùi Thị Xuân).
 

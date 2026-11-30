@@ -238,6 +238,17 @@ describe('Liên kết ở dã ngoại', () => {
     expect(b.skillCd.namQuoc).toBeCloseTo(10 - LIEN_KET_SO.hoUng);
   });
 
+  it('Hô ứng không bớt hồi kỹ năng cho bạn đã ngã', () => {
+    const s = doiSongNui(40);
+    const b = moMap(s);
+    const ltk = b.fighters.find((f) => f.kind === 'lyThuongKiet')!;
+    ltk.hp = 0;
+    ltk.state = 'dead';
+    b.skillCd.namQuoc = 10;
+    expect(useSkill(b, 'cocBachDang')).toBe(true);
+    expect(b.skillCd.namQuoc).toBe(10);
+  });
+
   it('hạ quái, boss trên map thì liên kết thêm thân', () => {
     const s = doiSongNui();
     const b = moMap(s);

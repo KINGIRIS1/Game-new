@@ -587,6 +587,18 @@ d.xongHet();
 s.truyenThuyet = { ve: ['thachSanh', 'coTam', 'chuDongTu', 'lieuHanh', 'lacLongQuan', 'auCo'] };`,
     truocKhiChup: `const b = s.buildings.find((b) => b.type === 'denRongTien'); d.camera(b.x + 4, b.z + 4, 2.2);`,
   },
+  'den-rong-tien-xoay': {
+    mo: 'Như den-rong-tien-tuong, đền xoay một nấc (90°), nhìn như trong game',
+    truoc: `${CHUONG5(33)}
+s.buildings.find((b) => b.type === 'dien').level = 10;
+s.resources = { gao: 9e6, voOc: 9e6, datDa: 9e6, sat: 9e6, go: 9e6 };
+s.khoanh = [...new Set([...s.khoanh, ...K.squareKhoanh(K.AREA[K.AREA.length - 1])])];
+M.placeAnywhere(s, 'denRongTien');
+d.xongHet();
+s.buildings.find((b) => b.type === 'denRongTien').rot = 1;
+s.truyenThuyet = { ve: ['thachSanh', 'coTam', 'chuDongTu', 'lieuHanh', 'lacLongQuan', 'auCo'] };`,
+    truocKhiChup: `const b = s.buildings.find((b) => b.type === 'denRongTien'); d.camera(b.x + 4, b.z + 4, 1.2);`,
+  },
   'chieu-ta': { mo: 'Như kinh-do, lúc chiều tà', truoc: KINH_DO, gio: 'chieu' },
   dem: { mo: 'Như kinh-do, giữa đêm', truoc: KINH_DO, gio: 'dem' },
   'rang-dong': { mo: 'Như kinh-do, lúc rạng đông', truoc: KINH_DO, gio: 'rang' },
