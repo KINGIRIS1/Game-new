@@ -400,8 +400,11 @@ export interface DanThay {
 const DAU_CAO = 1.08;
 /** Ngực người dân (theo cỡ người): xét người có bị công trình che không. */
 const DAN_NGUC = 0.55;
-/** Khối cầu bao công trình cho tia xét người dân bị che nhớ chừng này mili giây rồi tính lại. */
-const CAU_BAO_MS = 2000;
+/**
+ * Khối cầu bao công trình cho tia xét người dân bị che nhớ chừng này mili giây (vừa một lượt dò người nói, người đáp)
+ * rồi tính lại: phần đang chuyển động, đang lớn (thuyền chèo quanh bến, Rùa Vàng, giàn giáo) đi không quá phần nới.
+ */
+const CAU_BAO_MS = 500;
 
 /** Việc gánh mới của một chỗ: tuyến, hàng, chiều; `bo`: số người đầu ở lại chỗ làm. */
 interface ViecGanh {
@@ -3776,7 +3779,7 @@ export class World {
 
   /**
    * Khối cầu bao một công trình (hay giàn giáo) trong cảnh, không tính người dân, nới thêm cho lúc nảy, lúc mọc. Tính
-   * từ khối cầu bao sẵn có của từng mảnh, nhớ `CAU_BAO_MS` rồi tính lại (công trình đang mọc lớn dần).
+   * từ khối cầu bao sẵn có của từng mảnh, nhớ `CAU_BAO_MS` rồi tính lại (công trình đang mọc lớn dần, phần chuyển động).
    */
   private cauBao(g: THREE.Object3D, luc: number): THREE.Sphere {
     const nho = this.danCau.get(g);
@@ -3787,14 +3790,23 @@ export class World {
       if (o.userData.job !== undefined) return;
       const m = o as THREE.Mesh & { boundingSphere?: THREE.Sphere | null };
       if (m.isMesh) {
-        const geo = m.geometry;
-        if (!m.boundingSphere && !geo.boundingSphere) geo.computeBoundingSphere();
-        const bs = m.boundingSphere ?? geo.boundingSphere;
+        let bs: THREE.Sphere | null | undefined;
+        const nhieu = o as THREE.InstancedMesh | THREE.BatchedMesh;
+        if ((o as THREE.InstancedMesh).isInstancedMesh || (o as THREE.BatchedMesh).isBatchedMesh) {
+          // Nhiều bản: khối cầu của chính vật ấy gồm mọi bản (của hình chỉ là một bản ở gốc).
+          if (!nhieu.boundingSphere) nhieu.computeBoundingSphere();
+          bs = nhieu.boundingSphere;
+        } else {
+          // SkinnedMesh có sẵn khối cầu theo tư thế gốc (`restSphere`); không có thì lấy của hình (tính theo xương đắt).
+          const geo = m.geometry;
+          if (!m.boundingSphere && !geo.boundingSphere) geo.computeBoundingSphere();
+          bs = m.boundingSphere ?? geo.boundingSphere;
+        }
         if (bs) hop.union(cau.copy(bs).applyMatrix4(m.matrixWorld).getBoundingBox(this.danHop));
       }
       for (const c of o.children) gom(c);
     };
-    g.updateWorldMatrix(true, true);
+    // Ma trận thế giới đã cập nhật lúc vẽ khung này (`World.update` vẽ trước lời dân).
     gom(g);
     if (hop.isEmpty()) cau.set(g.getWorldPosition(new THREE.Vector3()), 0);
     else hop.getBoundingSphere(cau);

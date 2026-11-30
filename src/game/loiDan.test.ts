@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { LOI_LUC, LOI_NGHE, NHOM_DAN, type HoanCanh, type LoiMuc } from '../text/loiDan';
 import { createInitialState, type GameState } from './game';
-import { HOAN_CHUONG, HOAN_GAP, HOAN_THUONG, chonLoi, hoanCanh, thoiGianNoi, xemTran } from './loiDan';
+import { HOAN_CHUONG, HOAN_GAP, HOAN_THUONG, LOI_DAN, chonLoi, hoanCanh, thoiGianNoi, xemTran } from './loiDan';
 import { gioBuoi } from './ngayDem';
 
 /** Số giả ngẫu nhiên lặp lại được (mulberry32). */
@@ -281,6 +281,25 @@ describe('Lời dân: vừa đánh xong', () => {
     const sau = xemTran(moc, tai);
     expect(sau.kq).toBeNull();
     expect(xemTran(sau.moc, tai).kq).toBeNull();
+  });
+
+  it('trận xong lúc đồng hồ chơi nhảy (quay lại sau khi ẩn thẻ trình duyệt) thì không báo', () => {
+    /** Thấy trận đang đánh, rồi khung sau đồng hồ trôi `nhay` mili giây và trận đã xong, giữ được. */
+    const xong = (nhay: number) => {
+      const s = moi();
+      let { moc } = xemTran(null, s);
+      s.raid.phase = 'battle';
+      ({ moc } = xemTran(moc, s));
+      s.clock += nhay;
+      s.raid.phase = 'idle';
+      s.raid.wave += 1;
+      s.raid.won += 1;
+      return xemTran(moc, s).kq;
+    };
+    expect(xong(16)).toBe('thang');
+    // Khung giật vẫn tính.
+    expect(xong(LOI_DAN.tranKe)).toBe('thang');
+    expect(xong(5000)).toBeNull();
   });
 
   it('số đợt tăng mà không thấy trận đang đánh (trận lúc vắng) thì không báo', () => {
