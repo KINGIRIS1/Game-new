@@ -75,6 +75,19 @@ export class IsoCamera {
     element.addEventListener('wheel', this.onWheel, { passive: false });
   }
 
+  /** Khung nhìn theo đơn vị thế giới và hướng ngang màn hình trên mặt đất (để màn vào game né cột bình phong trái). */
+  screenFrame(): { widthPx: number; heightPx: number; worldW: number; rx: number; rz: number } {
+    const h = this.baseHeight() / this.zoom;
+    const worldW = h * (this.width / this.height);
+    return {
+      widthPx: this.width,
+      heightPx: this.height,
+      worldW,
+      rx: Math.cos(this.azimuth),
+      rz: -Math.sin(this.azimuth),
+    };
+  }
+
   setSize(width: number, height: number): void {
     this.width = Math.max(width, 1);
     this.height = Math.max(height, 1);
@@ -389,10 +402,14 @@ export class TitleDrift {
   private place(): void {
     const h = this.home!;
     const v = this.view;
-    // Hai nhịp lệch nhau để đường trôi không lặp lại quá đều.
-    v.target.x = h.x + TITLE_SWAY.x * Math.sin(this.t * 0.11);
-    v.target.z = h.z + TITLE_SWAY.z * Math.sin(this.t * 0.07 + 1.3);
     v.zoom = h.zoom * (TITLE_ZOOM + 0.04 * Math.sin(this.t * 0.05));
+    // Đẩy tâm nhìn sang trái màn hình một nửa bề ngang cột bình phong để Điện Vua Hùng hiện trọn ở phần cảnh mở bên phải.
+    const f = v.screenFrame();
+    const sideFrac = f.widthPx <= 720 ? 0 : f.heightPx <= 520 ? Math.min(490, f.widthPx * 0.56) / f.widthPx : Math.min(430, f.widthPx) / f.widthPx;
+    const shift = (sideFrac * 0.45) * f.worldW;
+    // Hai nhịp lệch nhau để đường trôi không lặp lại quá đều.
+    v.target.x = h.x - shift * f.rx + TITLE_SWAY.x * Math.sin(this.t * 0.11);
+    v.target.z = h.z - shift * f.rz + TITLE_SWAY.z * Math.sin(this.t * 0.07 + 1.3);
     v.apply();
   }
 }

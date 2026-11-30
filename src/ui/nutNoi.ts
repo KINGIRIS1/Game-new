@@ -250,16 +250,14 @@ const HINH: Record<NutNoi, () => string> = {
     <rect x="48" y="6" width="4" height="40" rx="1.5"/><path d="M52 7 L80 12 L72 19 L80 26 L52 23Z"/></g>` +
     khac('M50 58 L50 82 M44 64 L50 58', 2.6) +
     khac('M16 72 L26 72 M74 80 L84 80', 2.4),
-  // Cài đặt: mặt trống đồng, sao mười bốn cánh giữa các vành.
+  // Cài đặt: bánh răng đồng đúc nổi ôm mặt trống đồng sao mười bốn cánh (khác mặt trời trơn ở bốn góc khung).
   caiDat: () =>
-    `<g fill="${F}"><circle cx="50" cy="50" r="42"/></g>` +
-    khac('M50 14 A36 36 0 1 1 49.9 14', 2.4) +
-    khac('M50 22 A28 28 0 1 1 49.9 22', 2) +
-    Array.from({ length: 28 }, (_, i) => {
-      const a = (i / 28) * Math.PI * 2;
-      return `<line x1="${(50 + 30 * Math.cos(a)).toFixed(1)}" y1="${(50 + 30 * Math.sin(a)).toFixed(1)}" x2="${(50 + 34 * Math.cos(a)).toFixed(1)}" y2="${(50 + 34 * Math.sin(a)).toFixed(1)}" stroke="${E}" stroke-width="1.6"/>`;
-    }).join('') +
-    `<polygon points="${sao(14, 24, 8)}" fill="${F}" stroke="${E}" stroke-width="1.8" stroke-linejoin="round"/><circle cx="50" cy="50" r="5" fill="${E}"/>`,
+    `<g fill="${F}">` +
+    Array.from({ length: 8 }, (_, i) => `<rect x="43" y="3" width="14" height="94" rx="3.5" transform="rotate(${i * 22.5} 50 50)"/>`).join('') +
+    `<circle cx="50" cy="50" r="39"/></g>` +
+    khac('M50 16 A34 34 0 1 1 49.9 16', 2.3) +
+    khac('M50 24 A26 26 0 1 1 49.9 24', 1.9) +
+    `<polygon points="${sao(14, 21, 7.5)}" fill="${F}" stroke="${E}" stroke-width="1.8" stroke-linejoin="round"/><circle cx="50" cy="50" r="6" fill="${E}"/>`,
 };
 
 /** Dải màu đồng và bộ lọc nổi khối: ánh sáng chiếu chếch trên trái, viền nâu đồng cũ, bóng đổ dưới chân. */
