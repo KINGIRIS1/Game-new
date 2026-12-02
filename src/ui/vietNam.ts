@@ -23,7 +23,7 @@ import { dauError } from './dauThanh';
 import { daQuy, phanKet, quyCua, type MuaDong } from '../game/muaTinh';
 import { MUA_TINH } from '../game/defs';
 import { esc, fmt } from './format';
-import { nutNoi, type NutNoi } from './nutNoi';
+import { icDong, nutNoi, type NutNoi } from './nutNoi';
 
 const T = vi.vietNam;
 const NS = 'http://www.w3.org/2000/svg';
@@ -528,7 +528,7 @@ function taHtml(state: GameState, now: number, may: VnMay): string {
   const ta = v?.tinh ?? null;
   const ten = (id: string) => T.tinh[id] ?? id;
   let html = `<p class="muted ${ta ? 'bdv-luat' : ''}">${T.intro}</p>`;
-  html += `<p class="bdv-ta">${ta ? `🏯 ${T.tinhCuaTa(`<b>${ten(ta)}</b>`)}${v?.chuc ? ` · ${T.chuc[v.chuc].icon} ${T.chuc[v.chuc].ten}` : ''}` : T.chuaChon}</p>`;
+  html += `<p class="bdv-ta">${ta ? `${icDong('an')}${T.tinhCuaTa(`<b>${ten(ta)}</b>`)}${v?.chuc ? ` · ${T.chuc[v.chuc].icon} ${T.chuc[v.chuc].ten}` : ''}` : T.chuaChon}</p>`;
   if (v?.danhHieu) html += `<p class="bdv-dh">${T.toiDau(T.danhHieu(v.danhHieu.loai, ten(v.danhHieu.tinh)))}</p>`;
   if (v?.phuc && v.phuc.pct > 0) html += `<p class="bdv-phuc">${T.phucNay(v.phuc.pct, ten(v.phuc.tinh))}</p>`;
   html += mayTrangThai(may) + gopHtml(state, may, now);
@@ -658,7 +658,7 @@ function theTinh(state: GameState, id: TinhId, now: number, may: VnMay): string 
     <div class="bdv-tags">${tags}</div>
     ${soTinh(id, may, quy)}
     ${dauThe(id, may)}
-    ${!laDatVanLang(id) && daQuy(id, quy) ? `<button class="btn small ghost bdv-doc-quy" data-act="vnQuyKe" data-tinh="${id}">${T.docQuy}</button>` : ''}
+    ${!laDatVanLang(id) && daQuy(id, quy) ? `<button class="btn small ghost bdv-doc-quy" data-act="vnQuyKe" data-tinh="${id}">${icDong('truyen')}${T.docQuy}</button>` : ''}
     ${giacThe(id, may)}
     ${qd ? `<p class="bdv-qd-the">🏝️ ${qd}</p>` : ''}
     <p class="bdv-lg-dong"><b>${T.langGieng}:</b> ${lg}</p>

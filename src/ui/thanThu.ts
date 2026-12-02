@@ -9,6 +9,7 @@ import { formatDuration, vi } from '../text/vi';
 import { THU_DONG } from '../render/anhThu';
 import { ANH_THU_DAU } from '../render/anhThuDau';
 import { costHtml } from './format';
+import { nutNoi } from './nutNoi';
 
 const t = () => vi.thanThu;
 
@@ -62,7 +63,7 @@ export function thanThuHtml(s: GameState): string {
 export function thanThuMapHtml(s: GameState): string {
   const T = t();
   const theo = thuDiTheo(s);
-  if (!theo) return `<div class="thu-big"><em>🐉</em></div>`;
+  if (!theo) return `<div class="thu-big">${nutNoi('thanThu')}</div>`;
   const cap = capThu(s, theo);
   return `<div class="thu-big d${dangThu(cap)}">${thuAnh(theo)}<b>${T.ten[theo]}</b><small>${T.cap(cap)} · ${T.dang[dangThu(cap)]}</small><p class="muted small">${T.ky[theo]}</p></div>`;
 }

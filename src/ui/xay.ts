@@ -22,6 +22,7 @@ import {
 import { CAU_DO, THOI_KY, cauDo } from '../text/cauDo';
 import { formatClock, vi } from '../text/vi';
 import { buildingName } from './format';
+import { icDong } from './nutNoi';
 
 /** Công trình của phần việc: chờ dựng, hay đã dựng (đang nâng, đang đổi loại). */
 function partBuilding(state: GameState, p: PhanViec): Building | undefined {
@@ -111,7 +112,7 @@ export function hetThoHtml(state: GameState): string {
 function quizButton(v: CongViec): string {
   const left = quizLeft(v);
   const label = v.cau !== undefined ? vi.ui.quizPending : vi.ui.quizBtn(left);
-  return `<button class="btn bronze small" data-act="askQuiz" data-id="${v.id}" ${left ? '' : 'disabled'}>${label}</button>`;
+  return `<button class="btn bronze small" data-act="askQuiz" data-id="${v.id}" ${left ? '' : 'disabled'}>${icDong('doSu')}${label}</button>`;
 }
 
 function cancelButton(v: CongViec, armed: number | null): string {
@@ -278,12 +279,12 @@ export function quizHtml(viec: number, cauId: number, hoi: number, result?: Quiz
   let foot = `<p class="muted">${vi.ui.quizIntro}</p>`;
   if (result) {
     const line = result.dung ? (result.left > 0 ? vi.ui.quizRight(formatClock(result.left)) : vi.ui.quizDone) : vi.ui.quizWrong;
-    const next = result.turns > 0 && result.left > 0 ? `<button class="btn bronze" data-act="askQuiz" data-id="${viec}">${vi.ui.quizNext(result.turns)}</button>` : '';
+    const next = result.turns > 0 && result.left > 0 ? `<button class="btn bronze" data-act="askQuiz" data-id="${viec}">${icDong('doSu')}${vi.ui.quizNext(result.turns)}</button>` : '';
     foot = `<p class="quiz-verdict ${result.dung ? 'right' : 'wrong'}">${line}</p>
       <p class="quiz-giang">📜 ${c.giang}</p>
       <div class="btn-pair">${next}<button class="btn ghost" data-act="closeQuiz">${vi.ui.quizClose}</button></div>`;
   }
-  return `<div class="modal quiz"><h2>${vi.ui.quizTitle}</h2>
+  return `<div class="modal quiz"><h2>${icDong('doSu')}${vi.ui.quizTitle}</h2>
       <p class="quiz-turn">${vi.ui.quizTurn(hoi + 1, THOI_KY[c.ky])}</p>
       <p class="quiz-q">${c.hoi}</p>
       <div class="quiz-opts">${opts}</div>

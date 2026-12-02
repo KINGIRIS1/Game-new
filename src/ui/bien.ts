@@ -10,6 +10,7 @@ import { maVienCame } from '../game/chuong5';
 import { canAfford, dienLevel, fishIn, type GameState } from '../game/game';
 import { formatClock, formatXay, vi } from '../text/vi';
 import { costHtml, fmt } from './format';
+import { icDong } from './nutNoi';
 import { jobHtml, realMs } from './xay';
 
 /** `armed`: việc vừa bấm Hủy lần đầu; `hetTho`: dòng báo hết tốp thợ (Hud dựng, đếm ngược thay tại chỗ). */
@@ -33,7 +34,7 @@ export function quanDaoHtml(state: GameState, id: QuanDaoId, armed: number | nul
 function donHtml(state: GameState, id: QuanDaoId, armed: number | null, hetTho: string): string {
   if (dienLevel(state) < BIEN_DIEN) return '';
   const d = state.dao[id];
-  const out = [`<h3>🏯 ${vi.bien.donName(id)}</h3>`, `<p class="muted">${vi.bien.donDesc}</p>`];
+  const out = [`<h3>${icDong('donDao')}${vi.bien.donName(id)}</h3>`, `<p class="muted">${vi.bien.donDesc}</p>`];
   if (dienLevel(state) < DON_DAO.minDien) return out.concat(`<p class="why">${vi.bien.donNeedDien}</p>`).join('');
   const ben = benOf(state, id);
   if (!ben || (ben.level < DON_DAO.benCap && !d.thuyen)) return out.concat(`<p class="why">${vi.bien.donNeedBen}</p>`).join('');
@@ -48,7 +49,7 @@ function donHtml(state: GameState, id: QuanDaoId, armed: number | null, hetTho: 
       const check = canDon(state, id);
       // Hud truyền chuỗi rỗng khi có tốp thợ rảnh.
       const free = check.ok && !hetTho;
-      const label = d.cap ? `⬆ ${vi.bien.donUp(d.cap + 1)}` : `🏯 ${vi.bien.donBuild}`;
+      const label = d.cap ? `⬆ ${vi.bien.donUp(d.cap + 1)}` : `${icDong('donDao')}${vi.bien.donBuild}`;
       const time = ` · ${vi.ui.xayTime(formatXay(realMs(state, donMs(state, id))))}`;
       out.push(`<div class="actions"><button class="btn" data-act="buildDon" data-dao="${id}" ${free ? '' : 'disabled'}>${label} · ${costHtml(state, cost)}${time}</button></div>`);
       if (!check.ok) out.push(`<div class="why">${vi.reasons[check.reason]}</div>`);
@@ -123,7 +124,7 @@ function giacHtml(state: GameState, id: QuanDaoId): string {
   const t = d.tran;
   if (t) {
     const mat = UNIT_TYPES.reduce((n, k) => n + t.mat[k], 0);
-    out.push(`<h3>📜 ${vi.bien.tranTitle(t.dot)}</h3>`);
+    out.push(`<h3>⚔️ ${vi.bien.tranTitle(t.dot)}</h3>`);
     out.push(`<div class="stat"><span>${t.thang ? `🏆 ${vi.bien.tranThang}` : `💥 ${vi.bien.tranThua}`}</span><span>${vi.bien.tranMat(mat)}</span></div>`);
     if (t.thang) out.push(`<div class="stat"><span>${vi.bien.tranCua}</span><span>${costHtml(state, t.cua)}</span></div>`);
     out.push(`<div class="actions"><button class="btn bronze" data-act="xemDao" data-dao="${id}">🎬 ${vi.bien.xemLai}</button></div>`);

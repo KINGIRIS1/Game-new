@@ -14,6 +14,8 @@ import { lienKetBat } from '../game/lienKet';
 import { lkHuyHieu } from './lienKet';
 import { capThu, thuDiTheo, thuVe } from '../game/thanThu';
 import { thuAnh } from './thanThu';
+import { icDong } from './nutNoi';
+import type { AnhTuong } from './trangBi';
 
 const t = () => vi.daNgoai;
 
@@ -73,8 +75,11 @@ export function daMapHtml(s: GameState): string {
   return `<div class="da-map"><h3>${vi.daNgoai.maps[d.map]}</h3>${miniSvg(s, d.map, d.dangO)}</div>`;
 }
 
-/** Bảng dã ngoại: cấp chung, đội, năm map, treo máy, nút ra map. */
-export function daNgoaiHtml(s: GameState): string {
+/**
+ * Bảng dã ngoại: cấp chung, đội, năm map, treo máy, nút ra map. `anh`: ảnh bán thân tướng (như bảng Tướng, Lôi đài);
+ * chưa vẽ xong thì biểu tượng tướng.
+ */
+export function daNgoaiHtml(s: GameState, anh: AnhTuong | null = null): string {
   const T = t();
   if (!daMo(s)) return `<p>${T.locked}</p>`;
   const d = s.daNgoai;
@@ -83,7 +88,9 @@ export function daNgoaiHtml(s: GameState): string {
     .map((k) => {
       const on = doi.includes(k);
       const full = !on && doi.length >= DA_TUONG.max;
-      return `<button class="da-hero ${on ? 'on' : ''}" data-act="daDoi" data-hero="${k}" ${full ? 'disabled' : ''}><em>${vi.ui.tuongIcons[k]}</em><span>${vi.ui.heroNames[k]}</span><small>${chiSoTuong(s, k).lucChien}</small></button>`;
+      const src = anh?.ban(k) ?? null;
+      const hinh = src ? `<img class="da-ban" src="${src}" alt="" draggable="false">` : `<em>${vi.ui.tuongIcons[k]}</em>`;
+      return `<button class="da-hero ${on ? 'on' : ''}" data-act="daDoi" data-hero="${k}" ${full ? 'disabled' : ''}>${hinh}<span>${vi.ui.heroNames[k]}</span><small>${chiSoTuong(s, k).lucChien}</small></button>`;
     })
     .join('');
   const maps = DA_MAP_IDS.map((id) => {
@@ -108,8 +115,8 @@ export function daNgoaiHtml(s: GameState): string {
   const khu = khuDangDung(s);
   const treo = !d.dangO ? T.treoNone : dangTreo(s) ? T.treoOn(khu + 1, Math.round(nhipTreo(s) * 10) / 10) : T.treoOff;
   const btns = d.dangO
-    ? `<button class="btn bronze" data-act="daVao">${T.xem}</button><button class="btn ghost" data-act="daVe">${T.ve}</button>`
-    : `<button class="btn bronze" data-act="daVao">${T.vao}</button>`;
+    ? `<button class="btn bronze" data-act="daVao">${icDong('daNgoai')}${T.xem}</button><button class="btn ghost" data-act="daVe">${T.ve}</button>`
+    : `<button class="btn bronze" data-act="daVao">${icDong('daNgoai')}${T.vao}</button>`;
   return `<p class="muted">${T.intro}</p>
     ${capBarHtml(s)}
     <h4>${T.doiTitle}</h4><div class="da-heroes">${chips}</div>${lkHuyHieu(lienKetBat(s, doi, 'doi'))}<p class="muted small">${T.doiNote}</p>

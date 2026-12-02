@@ -15,7 +15,7 @@ import { huanHtml } from './campaign';
 import { advHtml, caoLoHtml } from './coLoa';
 import { capBarHtml } from './daNgoai';
 import { giongHtml } from './giong';
-import { nutNoi, type NutNoi } from './nutNoi';
+import { icDong, nutNoi, type NutNoi } from './nutNoi';
 import { sonHtml } from './son';
 import { thanThuHtml, thanThuMapHtml } from './thanThu';
 import { tuongDo, tuongHtml, type AnhTuong, type TuongUi } from './trangBi';
@@ -83,7 +83,7 @@ function truyenHtml(state: GameState, chon: TruyenId): string {
     )
     .join('');
   const body = m.id === 'giong' ? giongHtml(state) : m.id === 'son' ? sonHtml(state) : m.id === 'adv' ? advHtml(state) : caoLoHtml(state);
-  const nut = m.hero && doMo(state) ? `<div class="actions"><button class="btn bronze" data-act="openTuong" data-hero="${m.hero}">${vi.trangBi.open}</button></div>` : '';
+  const nut = m.hero && doMo(state) ? `<div class="actions"><button class="btn bronze" data-act="openTuong" data-hero="${m.hero}">${icDong('tuong')}${vi.trangBi.open}</button></div>` : '';
   return `<div class="tr-chips">${chips}</div><div class="tr-than">${body}${nut}</div>`;
 }
 
