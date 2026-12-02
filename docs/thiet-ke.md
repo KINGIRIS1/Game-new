@@ -67,7 +67,9 @@ Tài liệu này ghi lại các quyết định đã chốt với chủ dự án
   - Khổ chụp kiểm tra mặc định là màn ngoài Fold5 cầm ngang (882×344, khổ thấp nhất phải vừa); thêm khổ điện thoại thường 844×390, máy tính bảng 1180×820, máy tính 1600×820 và 1913×910.
 - **Khung giao diện ở kinh đô.** Bản đầu (còn màn dọc) chọn dock dưới qua bản dùng thử so ba phương án (A: góc màn hình, cột nút tròn hai bên; B: dock dưới; C: cột bên như thẻ tre, bảng mở từ bên phải; cả bộ cất ở PR #47, commit `66ba2cd`, đóng không gộp). Bản 2 (khung đang dùng) dựng dock thành cột dọc bên trái, bảng thành ngăn kéo dưới đáy:
   - **Dải tài nguyên** góc trên bên phải: cấp Điện, các tài nguyên ghi số gọn (531, 6,1k, 48,6k, 1,2tr; số đỏ khi kho đầy), dân, nút cài đặt. Có người rảnh thì ô dân xanh, kèm số người rảnh; chạm ô dân để giao việc cho người rảnh như trước. Chạm phần tài nguyên thì thả bảng kho: số đúng, sức chứa, thu chi mỗi phút, dân, quân.
-  - **Dock** năm thẻ dựng cột dọc bên trái: **Quân** (mở bảng doanh trại, ghi số chỗ quân), **Phó bản**, **Xây dựng** nổi tròn ở giữa, **Tướng** (danh sách Gióng, Sơn Tinh, An Dương Vương, Cao Lỗ, mỗi tướng ghi tiến độ x/5, x/3 hay ⚔️ sẵn sàng, 💤 đang nghỉ; thẻ có dấu ⚔️ khi có tướng sẵn sàng), **Lạc hầu** (thẻ nhiệm vụ; thẻ dock ghi tiến độ, chấm đỏ "!" khi có thưởng chờ nhận). Quân, Phó bản mờ tới khi có doanh trại; Tướng mờ tới khi có tướng. Chạm lại thẻ đang sáng thì đóng bảng. Nút xoay cảnh ở cuối cột Dock. Cột nút bên phải (Dã ngoại, Thần thú, Lôi đài, Việt Nam, Đấu thành) mở thẳng bảng của việc ấy.
+  - **Hai cột theo việc** (đợt 6 của bản rà soát, `docs/de-xuat/ra-soat-du-an.md` B3.1). **Dock** bốn thẻ dựng cột dọc bên trái giữ việc ở kinh đô: **Quân** (mở bảng doanh trại, ghi số chỗ quân), **Xây dựng** nổi tròn, **Tướng** (mở bảng Tướng, xem dưới; thẻ có dấu ⚔️ khi có tướng sẵn sàng ra trận), **Lạc hầu** (thẻ nhiệm vụ; thẻ dock ghi tiến độ, chấm đỏ "!" khi có thưởng chờ nhận). Quân mờ tới khi có doanh trại; Tướng mờ tới khi bảng Tướng chưa có thẻ nào. Chạm lại thẻ đang sáng thì đóng bảng. Nút xoay cảnh ở cuối cột Dock. **Cột nút bên phải** là cột ra trận: **Phó bản** (mờ tới khi có doanh trại), **Dã ngoại**, **Lôi đài**, **Việt Nam**, **Đấu thành**; mỗi nút mở thẳng bảng của việc ấy, chạm lại nút đang sáng thì đóng. Không còn nút Thần thú ở cột phải: thần thú ở thẻ Thần thú của bảng Tướng, chọn thú đi theo ngay ở bảng Dã ngoại.
+  - **Bảng Tướng** là nhà của mọi thứ về tướng (B3.2; `ui/bangTuong.ts`, thẻ nào có ở `ui/tuongThe.ts`): phủ cả màn hình, cột thẻ biểu tượng đồng bên trái cùng kiểu với bảng Việt Nam (lớp chung `.the-cot`, `.the-nut`). Bốn thẻ: **Trang bị** (túi đồ, chỉ số; có khi đồ đã mở), **Sức mạnh** (từ khi thắng màn đầu hay đồ đã mở: đồ và Lực chiến từng tướng, Đền Phù Đổng, phúc lành Trời khi đang có, huân công kèm nút lên bậc, binh khí kèm nút rèn, cấp chung dã ngoại, liên kết đủ người về; mỗi nguồn ghi trận nào có tính: phó bản, giữ kinh đô, Đấu thành, trận đảo, dã ngoại, Lôi đài), **Truyện** (bốn bảng truyện Gióng, Sơn Tinh, An Dương Vương, Cao Lỗ chọn bằng chip, mỗi chip ghi tiến độ x/5, x/3 hay ⚔️ sẵn sàng, 💤 đang nghỉ; tướng đã về thì có nút sang thẻ Trang bị), **Thần thú** (khi dã ngoại mở). Thẻ Tướng ở dock mở thẻ xem lần trước; chạm tướng ở kinh đô, nút Gióng ở lò rèn mở thẻ Truyện đúng bảng; chạm Hai Bà, nút Trang bị mở thẻ Trang bị; chạm thú mở thẻ Thần thú. Không còn danh sách tướng bật lên trên dock.
+  - **Nút chính bám đáy bảng** (B3.3): bảng mở từ cột phải dài phải cuộn thì nút chính (Chuẩn bị, Xuất quân, Ra dã ngoại, Lên đài, Tìm đối thủ, Tiếp, Đánh) vẫn nằm ở đáy khung (`.nut-day`).
   - **Dòng tin** dưới đáy, cạnh cột Dock, gom mọi tin: giặc sắp tới, đang đánh, thiếu gạo, Tết, thuyền buôn, trinh sát đang đi. Tin gấp (giặc, đói) lên trước; nhiều tin thì nút "1/3 ›" lật từng tin; có tin mới thì về tin gấp nhất. Giặc đánh kinh đô thì nút kỹ năng hiện ngay trên dòng tin.
   - **Bảng trượt** là ngăn kéo trượt lên từ đáy, chừa cột Dock bên trái, cao tối đa 62% màn hình (không quá 460 điểm) để còn thấy kinh đô; bảng Xây dựng thấp hơn (tối đa 300 điểm), dàn ba cột. Bảng tướng phủ cả màn hình. Mở bảng thì camera đưa công trình đang chọn vào giữa phần kinh đô còn thấy, trên mép bảng.
   - Đang đặt, dời, trải, ghép công trình: dock và dòng tin ẩn, thanh dưới chỉ còn Hủy, Đặt và nút xoay cảnh; công trình xoay được thì thêm nút ↻ Xoay (xem mục Xoay công trình). Ngoài bãi chiến: dock và dòng tin ẩn, dải tài nguyên vẫn còn.
@@ -83,9 +85,9 @@ Tài liệu này ghi lại các quyết định đã chốt với chủ dự án
   - **Nâng cấp** không nâng ngay mà mở thẻ nhỏ xác nhận dưới vòng: cấp mới, giá (thiếu tô đỏ), thời gian xây, lý do chưa nâng được, nút Thôi và ✓ Đồng ý; lũy, đê liền đoạn có thêm nút nâng cả đoạn. Chưa nâng được thì nút trên vòng mờ đi nhưng vẫn bấm được để đọc lý do. **Dỡ** cũng hỏi lại trước khi dỡ (dỡ không hoàn của).
   - Công trình đang dựng mới chỉ có ℹ️ (khối việc, nút hủy) và Đố sử. Đang có bảng, ô bật lên, đang đặt, dời công trình hay ở bãi chiến thì vòng ẩn; chạm chỗ trống thì vòng tắt.
   - Nút riêng từng loại (PR 2), mỗi nút một hình đồng, nằm giữa Đố sử và Dời; chỉ lấp chỗ còn trống trong 7 nút (Dời, Xoay, Dỡ luôn còn; nút riêng thừa vẫn có trong bảng ℹ️), hiện theo đúng điều kiện như nút ấy trong bảng:
-    - Doanh trại: **Luyện quân**, **Giữ kinh đô**, mở bảng doanh trại đúng thẻ (không còn nút Tướng: xem tướng ở thẻ Tướng trên Dock).
+    - Doanh trại: **Luyện quân**, **Giữ kinh đô**, mở bảng doanh trại đúng thẻ (không còn nút Tướng: xem tướng ở bảng Tướng, thẻ Tướng trên Dock).
     - Trại giáo, trại cung, chuồng voi, trại nỏ: **Luyện**, mở bảng và cuộn tới hàng luyện. Lò rèn (từ chương 2): **Rèn**, mở bảng và cuộn tới mục rèn binh khí.
-    - Điện: **Hội Tết** (khi Tết đã mở), rồi các tướng theo thứ tự truyện: Gióng, Sơn Tinh, An Dương, Cao Lỗ (mở bảng tướng như nút trong bảng Điện). Lò rèn cũng có nút Gióng. Bốn công trình Tết: **Hội Tết**.
+    - Điện: **Hội Tết** (khi Tết đã mở), rồi một nút **Tướng** mở bảng Tướng (đợt 6 của bản rà soát; trước có bốn nút Gióng, Sơn Tinh, An Dương, Cao Lỗ). Lò rèn có nút **Gióng** (mở thẳng bảng truyện Gióng ở thẻ Truyện, vì lò rèn rèn đồ sắt cho Gióng). Bốn công trình Tết: **Hội Tết**.
     - Thành (chương 4, chưa có ụ): **Ụ nỏ** mở thẻ xác nhận giá, lý do chưa đặt được, ✓ Đồng ý; ụ hư thì **Sửa ụ**. Chòi canh cấp 8 ghép được: **Ghép**.
     - Bến thuyền khơi: **Ra đảo** (camera ra quần đảo của bến), từ Điện 10 thêm **Đồn đảo**. Đồn biên: **Lính đóng** (mở bảng).
     - Cống đê: **Đóng cống**/**Mở cống**.
@@ -350,7 +352,7 @@ Chủ dự án muốn có nhiều quân dự trữ: dựng thêm doanh trại, m
 
 ### Phó bản (đã làm ở lát cắt 3a)
 
-- Thẻ **🗺️ Phó bản** trên dock bấm được khi đã có doanh trại (trước đó mờ).
+- Nút **Phó bản** ở cột nút bên phải bấm được khi đã có doanh trại (trước đó mờ; trước đợt 6 của bản rà soát là thẻ trên dock).
 - **Bản đồ "Đường tới núi Trâu"**: 8 màn nối nhau từ Phong Châu tới chân núi Trâu. Thắng màn trước mới mở màn sau.
 
   | Màn | Tên | Cần Điện | Quân giặc | Thưởng lần đầu |
@@ -427,7 +429,7 @@ Chủ dự án muốn có nhiều quân dự trữ: dựng thêm doanh trại, m
   - "Vươn vai thành tráng sĩ": Gióng thành tráng sĩ;
   - "Roi sắt gãy": thắng màn 6 lần đầu;
   - "Phù Đổng Thiên Vương": thắng màn 8 lần đầu.
-- **Gióng ở kinh đô**: đứng chầu trong sân Điện, đổi dáng theo mốc gạo: cậu bé lên ba ngồi bệt trên chiếu, thiếu niên đứng ôm bát cơm đầy cạnh chồng bát đã ăn (từ mốc 2), tráng sĩ cưỡi ngựa sắt. Thành tráng sĩ thì về ở doanh trại (xem mục Doanh trại và nơi ở riêng); chưa có doanh trại thì xuống ngựa đứng chầu trong sân Điện; bay về trời rồi thì hiển linh đứng chầu trong sân, cầm tre, có hào quang. Chạm vào Gióng, vào Gióng trong thẻ Tướng trên dock (cuối bảng tướng khi trang bị đã mở), hoặc nút trong bảng Điện, bảng lò rèn, để mở bảng Gióng.
+- **Gióng ở kinh đô**: đứng chầu trong sân Điện, đổi dáng theo mốc gạo: cậu bé lên ba ngồi bệt trên chiếu, thiếu niên đứng ôm bát cơm đầy cạnh chồng bát đã ăn (từ mốc 2), tráng sĩ cưỡi ngựa sắt. Thành tráng sĩ thì về ở doanh trại (xem mục Doanh trại và nơi ở riêng); chưa có doanh trại thì xuống ngựa đứng chầu trong sân Điện; bay về trời rồi thì hiển linh đứng chầu trong sân, cầm tre, có hào quang. Chạm vào Gióng, chip Gióng ở thẻ Truyện của bảng Tướng, hoặc nút trong bảng Điện, bảng lò rèn, nút Gióng quanh lò rèn, để mở bảng Gióng.
 - **Dáng Gióng** (`makeGiong` trong `src/render/models.ts`): to hơn hẳn lính thường để nhận ra ngay.
   - Tráng sĩ (thiết kế lại, bỏ nét lính La Mã của bản cũ: mũ vòm, áo choàng đỏ, gai vai): trai làng tay trần, chân trần, mặt trẻ có má hồng; giáp sắt lá vảy viền vàng, hộ tâm mặt trống đồng; khố đỏ hoa văn, đai lưng đỏ buông hai dải sau lưng; mũ sắt vành đồng hoa văn có che gáy, trên vành dựng miện lá sắt khảm đỏ son, nan vàng (xem Miện lá ở mục Phong cách); giơ cao roi sắt bảy đốt (hay cây tre khi roi đã gãy). Người cỡ 1,5 (bản cũ 1,3).
   - Ngựa sắt to hơn ngựa thường (cỡ 1,22, ngực nở, chân to): thân sắt nung sẫm, khe lò lửa hai bên sườn; giáp sắt sáng viền vàng che vai và mông, ống chân bọc sắt, móng đồng; ngực đeo mặt trống đồng; mặt nạ đồng vàng có mặt trời trống đồng trên trán; tấm phủ yên đỏ hoa văn. Bờm, đuôi, lửa sau cổ chân là lưỡi lửa hình giọt; mắt, bờm, đuôi và lửa phun từ mõm tự sáng, không bị bóng đổ làm tối. Tượng ngựa sắt ở Đền Phù Đổng cùng dáng, giữ cỡ 1.
@@ -563,7 +565,7 @@ Vòng khắc chế của quân ta giữ nguyên: giáo binh thắng quân nặng
 
 ### Lễ vật và Sơn Tinh
 
-- Chạm vào Sơn Tinh (lúc cầu hôn đứng trên mỏm đá trong sân Điện, rước Mị Nương rồi thì ở doanh trại, về núi rồi thì hiển linh đứng chầu trong sân Điện), vào Sơn Tinh trong thẻ Tướng trên dock (cuối bảng tướng khi trang bị đã mở), hoặc nút trong bảng Điện, bảng doanh trại, để mở bảng Sơn Tinh.
+- Chạm vào Sơn Tinh (lúc cầu hôn đứng trên mỏm đá trong sân Điện, rước Mị Nương rồi thì ở doanh trại, về núi rồi thì hiển linh đứng chầu trong sân Điện), chip Sơn Tinh ở thẻ Truyện của bảng Tướng, hoặc nút trong bảng Điện, bảng doanh trại, để mở bảng Sơn Tinh.
 
   | Lễ vật | Lấy ở đâu |
   |---|---|
@@ -657,7 +659,7 @@ Chủ dự án đã chốt:
   - giặc trên bộ không lội qua sông, nên vòng thành dựa vào bờ sông cũng kín;
   - đoạn thành bị phá thì vòng ấy hở;
   - thành dày hai lớp liền nhau cũng tính là hai vòng.
-- Thẻ Tướng trên dock ghi số vòng ở dòng An Dương Vương (x/3); bảng Điện, bảng một đoạn thành và bảng An Dương Vương cũng ghi. Khi đang đắp thành, dòng gợi ý báo số vòng hiện có.
+- Chip An Dương Vương ở thẻ Truyện của bảng Tướng ghi số vòng (x/3); bảng Điện, bảng một đoạn thành và bảng An Dương Vương cũng ghi. Khi đang đắp thành, dòng gợi ý báo số vòng hiện có.
 - Giặc phải phá thành mới qua (chi phí tìm đường 45, cao hơn mọi loại tường khác).
 
 ### Giặc chương 3
@@ -687,7 +689,7 @@ Chủ dự án đã chốt:
 
 ### An Dương Vương và nỏ thần
 
-- Chạm vào An Dương Vương đứng chầu trong sân Điện, vào An Dương Vương trong thẻ Tướng trên dock (cuối bảng tướng khi trang bị đã mở), hoặc nút trong bảng Điện, để mở bảng An Dương Vương: số vòng thành, ba bước để có nỏ thần, nút chế nỏ, kỹ năng.
+- Chạm vào An Dương Vương đứng chầu trong sân Điện, chip An Dương Vương ở thẻ Truyện của bảng Tướng, hoặc nút trong bảng Điện, để mở bảng An Dương Vương: số vòng thành, ba bước để có nỏ thần, nút chế nỏ, kỹ năng.
 - **Chế nỏ thần** (Cao Lỗ lấy vuốt Rùa Vàng làm lẫy) cần:
   - đã diệt yêu tinh (thắng màn 19);
   - thành Cổ Loa đủ **3 vòng** quanh Điện lúc chế;
@@ -760,7 +762,7 @@ Chủ dự án đã chốt:
 - **Báo trước khi xuất quân** (thẻ màn và bảng xếp quân), bằng dòng đỏ:
   - tướng lẽ ra ra trận đang kiệt sức: còn bao nhiêu giây, và ai ra thay hay trận này không có tướng. Vẫn cho xuất quân;
   - Đền Phù Đổng đang hư: quân ta mất 10% máu và sức đánh.
-- Trong thẻ Tướng trên dock (trang bị đã mở thì ở cuối bảng tướng), tướng nghỉ thì ghi 💤, kể cả khi Gióng đã về trời hay Sơn Tinh đã về núi (lúc khỏe thì tướng đã đi không còn trong danh sách).
+- Ở thẻ Truyện của bảng Tướng, tướng nghỉ thì chip ghi 💤, kể cả khi Gióng đã về trời hay Sơn Tinh đã về núi (lúc khỏe thì tướng đã đi không còn trong danh sách).
 
 ## Kế hoạch: kinh đô lớn tiếp và Hội Tết (đã chốt, đã làm)
 
@@ -822,7 +824,7 @@ Giá mỗi cấp mới khoảng gấp đôi cấp trước; sản lượng mỗi
 | 2 | lò rèn cấp 7, đã rèn bậc 1 | 900 sắt, 900 vỏ ốc | thêm +10% (cộng 20%) |
 | 3 | lò rèn cấp 9 (sau truyện), đã rèn bậc 2 | 2000 sắt, 2000 vỏ ốc | thêm +10% (cộng 30%); thêm sau, xem mục Kế hoạch: Điện cấp 9, 10 |
 
-Rèn riêng cho giáo binh, cung thủ, voi chiến. Có tác dụng ở mọi trận (phó bản, giữ kinh đô), cộng thêm vào phần của Đền Phù Đổng và phúc lành Tết. Chuẩn cân bằng phó bản vẫn tính lính chưa rèn.
+Rèn riêng cho giáo binh, cung thủ, voi chiến. Có tác dụng ở phó bản, đánh đồn, giữ kinh đô, Đấu thành, trận đảo (dã ngoại, Lôi đài không có lính), cộng thêm vào phần của Đền Phù Đổng và phúc lành Tết. Chuẩn cân bằng phó bản vẫn tính lính chưa rèn.
 
 **Nhịp** (test mô phỏng người biết dành dụm trong `balance.test.ts`, không tính thưởng phó bản):
 - sau khi lên Điện 5 còn chừng nửa giờ chương 1 thì vào chương 2; lên Điện 6 rồi còn chừng nửa giờ chương 2 thì vào chương 3;
@@ -1568,7 +1570,7 @@ Thử thách 2 (từ ×3,95) và 8 (từ ×2,2) nâng máu khi bãi chương 1 c
 
 - Bảng **Huân công** mở từ bản đồ phó bản. Có 5 nhánh: giáo binh, cung thủ, voi chiến, lính nỏ, tướng. Mỗi nhánh 3 bậc.
 - Giá bậc 1, 2, 3 là 3, 5, 8 huân công. Một nhánh hết 16, cả 5 nhánh hết đúng 80, bằng số huân công của cả 32 thử thách.
-- Mỗi bậc thêm **4% máu và sức đánh** cho binh chủng ấy. Nhánh tướng thì cho mọi tướng. Có tác dụng ở mọi trận, cộng thêm vào phần của rèn binh khí, Đền và phúc lành Tết.
+- Mỗi bậc thêm **4% máu và sức đánh** cho binh chủng ấy. Nhánh tướng thì cho mọi tướng. Có tác dụng ở phó bản, thử thách, đánh đồn, giữ kinh đô, Đấu thành (dã ngoại, Lôi đài, trận đảo không tính; thẻ Sức mạnh của bảng Tướng ghi rõ), cộng thêm vào phần của rèn binh khí, Đền và phúc lành Tết.
 - Chuẩn cân bằng của màn thường và của thử thách đều tính không có huân công.
 - Dáng: chip 🎖 trên bản đồ phó bản ghi số huân công đang có. Thẻ màn có thử thách đã thắng thì có ngôi sao đồng.
 
@@ -2657,7 +2659,7 @@ Chủ dự án chọn mỗi bà cưỡi một voi: Trưng Trắc và Trưng Nh�
   - Chọn tướng: `heroesFor` (`son.ts`) chương 5 ra Hai Bà khỏe; cả hai kiệt sức thì như chương 4 (Cao Lỗ, Sơn Tinh, Gióng) ở kinh đô, còn phó bản thì khóa (`haiBaKietSuc` ở `canStartStage`). Bảng xếp quân báo bà nào nghỉ, bà kia ra một mình.
   - Giữ kinh đô: mỗi bà ra từ doanh trại mình chỉ huy; chưa chỉ huy trại nào thì ra từ hai bên trước Điện, cách 1,2 ô.
   - Nghĩa binh là quân ta (`nghiaBinh`): ngã thì không vào `battle.lost` (không mất lính thật); còn đứng thì vẫn tính là quân ta còn trên bãi (`alliesLeft`), như tướng.
-  - Thanh máu mỗi bà trên đầu bãi chiến (`.hero-hp` ở `hud.ts`), chỉ hiện khi trận có hai tướng. Ô Tướng ở dock có hai dòng Trưng Trắc, Trưng Nhị (⚔️ sẵn sàng, 💤 đang nghỉ).
+  - Thanh máu mỗi bà trên đầu bãi chiến (`.hero-hp` ở `hud.ts`), chỉ hiện khi trận có hai tướng. Thẻ Tướng ở dock có dấu ⚔️ khi một bà sẵn sàng ra trận; hai bà ở thẻ Trang bị của bảng Tướng.
   - Bản lưu 22 (`migrate21to22`): thêm `haiBa`.
 
 ### Quân Hán
@@ -3040,7 +3042,7 @@ Chủ dự án yêu cầu lập phương án PvP giữa các người chơi: **c
    - Đang đánh thử thì đồng hồ giặc đứng lại (`tick(state, ms, busy)`), như khi đang đánh phó bản.
    - **Bậc lên thành** (có sau khi làm PR 1–3): kinh đô bị đánh có bậc lên thành thì cung thủ, lính nỏ giữ thành cũng lên mặt thành bắn xuống như khi giữ kinh đô, mỗi người một ô; Trống trận của người đánh không làm họ leo nhanh. Quân đánh thành không lên mặt thành. Kinh đô máy theo mẫu kinh đô nên chưa có bậc.
 4. **PR 3: đánh thử ngoài mạng** (đã làm):
-   - Nút **Đấu thành** ở cột nút bên phải màn hình chính (dưới dải tài nguyên, cùng Dã ngoại, Thần thú) mở thẳng bảng Đấu thành: bản đồ thu nhỏ kinh đô chọn đánh (bên trái hay trên), chọn kinh đô (của mình, hay kinh đô máy kém một cấp, cùng cấp, hơn một cấp Điện, từ Điện 5), của cướp được nhiều nhất, luật ba sao, hướng tràn vào (bắc, tây); bước sau chọn quân (không quá số chỗ một trận phó bản), ghi tướng đi cùng. Chưa đủ Điện 5, chưa có doanh trại, đang có giặc thì ghi lý do.
+   - Nút **Đấu thành** ở cột nút bên phải màn hình chính (dưới dải tài nguyên, cột ra trận cùng Phó bản, Dã ngoại, Lôi đài, Việt Nam) mở thẳng bảng Đấu thành: bản đồ thu nhỏ kinh đô chọn đánh (bên trái hay trên), chọn kinh đô (của mình, hay kinh đô máy kém một cấp, cùng cấp, hơn một cấp Điện, từ Điện 5), của cướp được nhiều nhất, luật ba sao, hướng tràn vào (bắc, tây); bước sau chọn quân (không quá số chỗ một trận phó bản), ghi tướng đi cùng. Chưa đủ Điện 5, chưa có doanh trại, đang có giặc thì ghi lý do.
    - Bấm Đánh: cảnh đổi sang kinh đô bị đánh (dựng từ bản chụp), camera lướt tới bìa rừng phía tràn vào. Thanh trận như ngoài bãi: tên kinh đô, phần trăm phá, sao, giây còn lại, nút kỹ năng, Trống trận, Rút quân. Lần bấm ghi theo bước, áp ở đầu bước trận kế tiếp.
    - Vòng màu dưới chân để biết phe (hai bên cùng là lính ta): đồng nhạt cho quân đánh thành, đỏ son cho quân giữ thành.
    - Bảng kết quả: sao, phần trăm phá, phá được Điện chưa, quân ngã, của cướp được nếu đánh thật; nút Đánh lại, Về kinh đô. Đánh thử nên **quân ngã không mất, kho không thêm gì, không tính chiến công** (đề xuất 1 "lính tử trận mất thật" áp khi đánh thật ở PR 5). Về kinh đô thì cảnh và camera về như trước trận.
@@ -3620,7 +3622,7 @@ Chủ dự án yêu cầu: thêm bộ trang bị riêng cho các tướng và h�
 - Sáu tướng đánh trên bãi (`HeroKind`): Gióng, Sơn Tinh, An Dương Vương, Cao Lỗ, Trưng Trắc, Trưng Nhị. Lạc tướng không đứng trên bãi, chỉ có Trống trận. Chỉ số cố định ở `defs.ts` (`GIONG`, `SON`, `ADV`, `CAO_LO`, `TRUNG_TRAC`, `TRUNG_NHI`).
 - Tướng mạnh lên chỉ nhờ phần cộng chung, tướng nào cũng như nhau: Đền và phúc lành (`Battle.bonus`), nhánh tướng của huân công (4% mỗi bậc, tối đa 16%). Đòn kỹ năng nhân chung một hệ số (`scale` ở `useSkill`). Binh khí (`ARMS`) chỉ cho lính.
 - Đồ sắt của Gióng (`GEAR`) là mốc truyện để thành tráng sĩ, không cộng chỉ số.
-- Hai Bà chưa có bảng, chỉ có dòng trong ô Tướng ở dock.
+- Hai Bà không có bảng truyện riêng: chạm hai bà mở thẻ Trang bị của bảng Tướng.
 - Hình kỹ năng đọc thẳng hằng số (`FIRE.length`, `HILL.radius`, `ROCKS.radius`, `LIEN_CHAU.radius`, `HIEU_TRIEU.count` ở `battleView.ts`).
 - Luật không dùng `Math.random`: mọi số ngẫu nhiên lặp lại được theo bộ đếm (`cayDa.seq`, `merchant.seq`…).
 - Thưởng phó bản: thắng lần đầu đủ thưởng, đánh lại được 30% (`REPLAY_SHARE`), không giới hạn lượt. Thử thách chỉ cho huân công lần đầu. Đồn đánh một lần. Giữ kinh đô không có thưởng.
@@ -3742,12 +3744,12 @@ Kỹ năng chưa mở (Nhổ tre trước màn 6, Hiệu triệu trước màn 3
 
 ### Giao diện
 
-- **Bảng tướng** kiểu túi đồ game nhập vai (chủ dự án chọn: hình tướng mặc đúng đồ đang đeo, món đồ là mô hình 3D chụp sẵn thành ảnh, một ảnh mỗi món, giữ bốn ô; **đã làm**). Mở từ ô Tướng ở dock: trang bị đã mở thì chạm ô Tướng vào thẳng bảng tướng (chạm lần nữa thì đóng); trang bị chưa mở thì vẫn bật danh sách tướng trên dock (Hai Bà lần đầu có bảng) và nút Trang bị ở bảng từng tướng. Vẽ lại thì giữ chỗ đã cuộn.
+- **Bảng tướng** kiểu túi đồ game nhập vai (chủ dự án chọn: hình tướng mặc đúng đồ đang đeo, món đồ là mô hình 3D chụp sẵn thành ảnh, một ảnh mỗi món, giữ bốn ô; **đã làm**). Là thẻ Trang bị của bảng Tướng (đợt 6 của bản rà soát, xem mục Khung giao diện ở kinh đô): chạm ô Tướng ở dock mở bảng Tướng (chạm lần nữa thì đóng), nút Trang bị ở bảng truyện từng tướng mở thẳng thẻ này. Vẽ lại thì giữ chỗ đã cuộn.
   - **Bố cục mới** (chủ dự án chọn sau khi xem ảnh mẫu màn Heroes của một game khác và ba vòng mẫu: màn dọc mẫu 3C "túi đồ ba chế độ", màn ngang mẫu Ngang 2 "ba cột, túi đồ luôn hiện"; **đã làm**): bảng phủ cả màn hình, không còn là bảng trượt trên cảnh kinh đô.
     - Ba cột (mẫu Ngang 2; mẫu màn dọc 3C đã bỏ cùng bố cục màn dọc): tướng xếp dọc (chip ảnh bán thân, tên, Lực chiến); thẻ tướng (hình tướng mặc đồ trên nền mặt trời trống đồng, tên, Lực chiến dưới chân) cạnh sáu chỉ số gọn, kỹ năng và nút **Chi tiết chỉ số**, dưới là bốn ô đồ đang mặc và dòng bộ gọn; túi đồ (cuộn riêng) và thanh nút dưới.
     - Túi đồ có ba thẻ chế độ: **Mặc đồ** (chạm món để xem thẻ món: so Lực chiến, Mặc, Tháo, Khóa, Phân giải bấm hai lần, Cường hóa), **Cường hóa** (dấu ▲ trên món cường hóa được ngay; chạm món rồi bấm Cường hóa ở thanh dưới, có giá), **Phân giải** (thẻ viền đỏ cho khỏi nhầm; chạm món để đánh dấu, món khóa và món đang mặc mờ đi; chọn nhanh theo phẩm, Bỏ chọn; thanh dưới ghi số món, số sắt, nút Phân giải bấm hai lần). Thay cho nút phân giải hàng loạt Thường, Tốt cũ.
     - Nút **Mặc mạnh nhất** luôn ở thanh dưới, ghi trước Lực chiến tăng bao nhiêu (mờ khi đang mặc đồ mạnh nhất): mỗi ô chọn món cho Lực chiến cao nhất, tính cả hiệu ứng bộ; **không lấy món tướng khác đang mặc** (chủ dự án chọn), chỉ chọn món chưa ai mặc (`boManhNhat`, `macManhNhat` ở `game/trangBi.ts`).
-    - Nút Chi tiết chỉ số thay túi đồ bằng thẻ **Chỉ số** (sáu chỉ số kèm nguồn, kỹ năng, hiệu ứng bộ đầy đủ, cấp chung dã ngoại, nút sang bảng truyện của Gióng, Sơn Tinh, An Dương Vương, Cao Lỗ kèm dấu ⚔️/💤); nút Về túi đồ để quay lại.
+    - Nút Chi tiết chỉ số thay túi đồ bằng thẻ **Chỉ số** (sáu chỉ số kèm nguồn, kỹ năng, hiệu ứng bộ đầy đủ, liên kết, cấp chung dã ngoại; bảng truyện từng tướng ở thẻ Truyện); nút Về túi đồ để quay lại.
     - Chưa có sao, phẩm của tướng, nút nâng sao (mẫu vẽ chỉ để giữ chỗ; muốn có thì bàn luật riêng).
   - Bốn ô đồ: ô có đồ hiện ảnh món trong khung màu phẩm kèm +cường hóa; ô trống vẽ hình bóng nét mực (gươm, áo giáp, miện lá, ngọc), không dùng biểu tượng chữ. Chạm một ô thì túi lọc theo ô ấy và chọn sẵn món đang mặc; chạm lần nữa thì bỏ lọc.
   - Túi đồ: số món trên trần, chip lọc (Tất cả và bốn ô, vẽ hình bóng), lưới ô đồ nền tối chia trang (15 món một trang), mỗi ô một ảnh món, viền và nền theo phẩm, +cường hóa, dấu tướng đang mặc, khóa. Lọc một ô thì xếp theo Lực chiến khi mặc (món đang mặc đứng đầu); Tất cả thì theo phẩm, chương, cường hóa.
@@ -3963,7 +3965,7 @@ Phòng tuyến sông Như Nguyệt, nơi Lý Thường Kiệt đắp lũy tre ch
 
 ### Giao diện, hình
 
-- Lối vào: nút Dã ngoại ở cột nút bên phải màn hình chính (cùng Thần thú, Đấu thành; nút đồng chạm nổi như cột Dock bên trái); bảng chọn đội rồi vào trại map đang đứng.
+- Lối vào: nút Dã ngoại ở cột nút bên phải màn hình chính (cột ra trận cùng Phó bản, Lôi đài, Việt Nam, Đấu thành; nút đồng chạm nổi như cột Dock bên trái); bảng chọn đội, chọn thần thú đi theo rồi vào trại map đang đứng.
 - Trên map: thanh cấp và kinh nghiệm, tên map, khu và cấp quái khu; bản đồ nhỏ góc trên (khu, cổng, trại, boss còn hay đang chờ mọc); máu ba tướng; nút kỹ năng từng tướng, nút Tự đánh, nút Về kinh đô.
 - Cổng: chạm cổng thì sang map kề, chưa đủ cấp thì báo cấp cần.
 - Cảnh 3D mới cho map mở (`src/render/daNgoai/`): đất, rừng, nước, vật cản dùng lại dáng của bãi chiến và rừng kinh đô; camera đi theo đội; nhân vật vẽ bằng `battleView.ts` như trận; quái ngoài khung nhìn không vẽ.
@@ -4160,11 +4162,11 @@ Chủ dự án yêu cầu: lên kế hoạch nuôi thần thú. Như các kế h
 ### Kinh đô (chỉ để nhìn, không luật nào đọc tới)
 
 - Mọi thú đã về hiện ra: chim Lạc, rồng bay theo đường cong trên Điện; ngựa sắt, gà, rùa đi theo đường đi hay ô trống gần Điện, không đè công trình; rùa xuống sông hay Hồ Kim Quy nếu có.
-- Chạm thú mở bảng Thần thú. Có trận, đang xem bãi chiến thì ẩn.
+- Chạm thú mở thẻ Thần thú của bảng Tướng. Có trận, đang xem bãi chiến thì ẩn.
 
 ### Giao diện
 
-- Bảng Thần thú: nút Thần thú ở cột nút bên phải màn hình chính, hay chạm thú ở kinh đô. Mỗi thú: ảnh, cấp, thanh kinh nghiệm, bữa còn (đếm ngược bữa sau), nút Cho ăn (kèm giá), nút Mang theo.
+- Thẻ Thần thú của bảng Tướng (đợt 6 của bản rà soát; trước là nút Thần thú ở cột nút bên phải), hay chạm thú ở kinh đô. Chọn thú đi theo cũng làm được ngay ở bảng Dã ngoại. Mỗi thú: ảnh, cấp, thanh kinh nghiệm, bữa còn (đếm ngược bữa sau), nút Cho ăn (kèm giá), nút Mang theo.
 - Thanh trên map dã ngoại thêm máu thú.
 
 ### Code

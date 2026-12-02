@@ -1,6 +1,7 @@
-// Bảng tướng kiểu túi đồ game nhập vai: hàng tướng (ảnh bán thân), khung hình nhân (hình tướng mặc đúng đồ đang đeo ở
-// giữa, bốn ô trang bị hai bên), túi đồ (lưới ảnh món vẽ sẵn, khung màu phẩm, lọc theo ô), thẻ món (mặc, tháo, cường
-// hóa, khóa, phân giải), phân giải hàng loạt; thẻ Chỉ số (sáu chỉ số kèm phần của từng nguồn, Lực chiến, kỹ năng).
+// Thẻ Trang bị của bảng Tướng (`bangTuong.ts`), kiểu túi đồ game nhập vai: hàng tướng (ảnh bán thân), khung hình
+// nhân (hình tướng mặc đúng đồ đang đeo ở giữa, bốn ô trang bị hai bên), túi đồ (lưới ảnh món vẽ sẵn, khung màu phẩm,
+// lọc theo ô), thẻ món (mặc, tháo, cường hóa, khóa, phân giải), phân giải hàng loạt; thẻ Chỉ số (sáu chỉ số kèm phần
+// của từng nguồn, Lực chiến, kỹ năng).
 // Luật ở `game/trangBi.ts`. Ảnh món vẽ sẵn ở `public/anh-do/` (`render/anhDo.ts`); hình tướng vẽ lúc chơi
 // (`render/hinhTuong.ts`), bảng nhận qua `AnhTuong`.
 
@@ -32,12 +33,18 @@ import { capBarHtml } from './daNgoai';
 import { lienKetTuongHtml } from './lienKet';
 import { costHtml, esc, skillIconImg } from './format';
 import { pageCount } from './xayDung';
+import type { TruyenId, TuongThe } from './tuongThe';
 
 export type TuongTab = 'do' | 'chiSo';
 
 /** Chỗ đang xem trong bảng tướng (không thuộc state, không lưu). */
 export interface TuongUi {
   hero: HeroKind;
+  /** Thẻ đang xem của bảng Tướng (`bangTuong.ts`). */
+  the: TuongThe;
+  /** Bảng truyện đang xem ở thẻ Truyện. */
+  truyen: TruyenId;
+  /** Thẻ Trang bị: túi đồ hay chi tiết chỉ số. */
   tab: TuongTab;
   /** Túi đồ đang lọc theo ô nào (null: mọi ô). Chạm một ô trên khung hình nhân thì lọc theo ô ấy. */
   o: ODo | null;
@@ -55,7 +62,7 @@ export interface TuongUi {
 export type TuiChe = 'mac' | 'cuong' | 'phan';
 export const TUI_CHE: TuiChe[] = ['mac', 'cuong', 'phan'];
 
-export const newTuongUi = (hero: HeroKind): TuongUi => ({ hero, tab: 'do', o: null, mon: null, page: 0, che: 'mac', chon: [], armed: null });
+export const newTuongUi = (hero: HeroKind): TuongUi => ({ hero, the: 'trang', truyen: 'giong', tab: 'do', o: null, mon: null, page: 0, che: 'mac', chon: [], armed: null });
 
 /** Số món mỗi trang lưới đồ (ba hàng năm ô). */
 export const DO_PER_PAGE = 15;
@@ -450,13 +457,12 @@ function banHtml(kind: HeroKind, anh: AnhTuong | null): string {
 }
 
 /**
- * Nội dung bảng tướng (bảng phủ cả màn hình): hàng tướng, thẻ tướng và chỉ số, bốn ô đồ, túi đồ ba chế độ (mặc,
- * cường hóa, phân giải) hay chi tiết chỉ số, thanh nút dưới; xếp ba cột (CSS `.tg`).
- * `them`: phần hud thêm (lối sang bảng truyện từng tướng), nằm cuối phần chi tiết chỉ số.
+ * Thẻ Trang bị của bảng Tướng (`bangTuong.ts`, bảng phủ cả màn hình): hàng tướng, thẻ tướng và chỉ số, bốn ô đồ, túi
+ * đồ ba chế độ (mặc, cường hóa, phân giải) hay chi tiết chỉ số, thanh nút dưới; xếp ba cột (CSS `.tg`).
  */
-export function tuongHtml(s: GameState, ui: TuongUi, anh: AnhTuong | null = null, them = ''): string {
+export function tuongHtml(s: GameState, ui: TuongUi, anh: AnhTuong | null = null): string {
   const t = vi.trangBi;
-  if (!doMo(s)) return `<p>${t.chuaMo}</p><p class="muted">${t.nguon}</p>${them}`;
+  if (!doMo(s)) return `<p>${t.chuaMo}</p><p class="muted">${t.nguon}</p>`;
   const heroes = tuongDo(s);
   const chips = heroes
     .map(
@@ -466,7 +472,7 @@ export function tuongHtml(s: GameState, ui: TuongUi, anh: AnhTuong | null = null
     .join('');
   const main =
     ui.tab === 'chiSo'
-      ? `<div class="tg-cs">${chiSoTab(s, ui.hero)}${boLine(s, ui.hero)}${lienKetTuongHtml(s, ui.hero, anh)}${capBarHtml(s)}${them}</div>`
+      ? `<div class="tg-cs">${chiSoTab(s, ui.hero)}${boLine(s, ui.hero)}${lienKetTuongHtml(s, ui.hero, anh)}${capBarHtml(s)}</div>`
       : tuiHtml(s, ui);
   return `<div class="tg">
     <div class="do-heroes tg-heroes">${chips}</div>

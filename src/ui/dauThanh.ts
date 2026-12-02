@@ -350,7 +350,7 @@ function thatHtml(state: GameState, view: DauView): string {
     return `${prof}${busy}${err}
       <p class="rule">⭐ ${vi.dauThanh.rules}</p>
       ${cant ? `<p class="why">${vi.dauThanh.reasons[cant]}</p>` : ''}
-      <div class="actions">
+      <div class="actions nut-day">
         <button class="btn ghost" data-act="dauRank" ${off}>${vi.dauThanh.rankBtn}</button>
         <button class="btn" data-act="dauFind" ${off || (cant ? 'disabled' : '')}>${vi.dauThanh.find}</button>
       </div>
@@ -366,7 +366,7 @@ function thatHtml(state: GameState, view: DauView): string {
     <p class="rule">⭐ ${vi.dauThanh.rules}</p>
     <div class="hero-pick"><h4>${vi.dauThanh.sideTitle}</h4><div class="dau-sides">${sidesHtml(view)}</div></div>
     ${cant ? `<p class="why">${vi.dauThanh.reasons[cant]}</p>` : ''}
-    <div class="actions">
+    <div class="actions nut-day">
       <button class="btn ghost" data-act="dauFind" ${off}>${vi.dauThanh.findAgain}</button>
       <button class="btn" data-act="dauNext" ${off || (cant ? 'disabled' : '')}>${vi.dauThanh.next}</button>
     </div>`;
@@ -431,7 +431,7 @@ export function dauHtml(state: GameState, view: DauView): string {
     ${rows ? `<div class="units">${rows}</div>` : `<p class="why">${vi.ui.noTroops}</p>`}
     ${bad ? `<p class="why">${vi.dauThanh.reasons[bad]}</p>` : ''}
     ${busy}${err}
-    <div class="actions">
+    <div class="actions nut-day">
       <button class="btn ghost" data-act="dauBack">${vi.ui.back}</button>
       <button class="btn" data-act="dauAttack" ${off}>${vi.dauThanh.attack}</button>
     </div>

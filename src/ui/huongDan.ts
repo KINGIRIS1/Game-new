@@ -39,8 +39,10 @@ export const BUOC: Record<HuongDanId, Buoc[]> = {
     { cho: '[data-act=prepareChallenge]', xem: true },
     { cho: '[data-act=openHuan]' },
   ],
+  // Thần thú ở thẻ Thần thú của bảng Tướng (đợt 6 của bản rà soát).
   thanThu: [
-    { cho: '[data-act=goThanThu]' },
+    { cho: '[data-act=tabTuong]' },
+    { cho: '[data-act=tuongThe][data-the=thanThu]' },
     { cho: '[data-act=thuAn]', xem: true },
     { cho: '[data-act=thuChon]', xem: true },
   ],

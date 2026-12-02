@@ -3581,12 +3581,27 @@ body.man-vao-on #hud > * {
 .da-hero:disabled {
   opacity: 0.45;
 }
+.da-thu .thu-anh {
+  --thu-co: 34px;
+}
 
 .da-btns {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   margin: 8px 0;
+}
+
+/* Nút chính bám đáy bảng (B3.3 bản rà soát): bảng dài phải cuộn thì nút vẫn nằm ở đáy khung, không phải cuộn tìm.
+   Chỗ bám tính từ mép trong lề dưới của `.camp-panel` (14px), nên lùi xuống đúng lề ấy và lót kín phần lề. */
+.camp-panel .nut-day {
+  position: sticky;
+  bottom: -14px;
+  z-index: 3;
+  padding-top: 6px;
+  padding-bottom: 14px;
+  background: var(--paper);
+  box-shadow: 0 -10px 10px -8px rgba(58, 42, 26, 0.28);
 }
 
 .da-maps {
@@ -5303,6 +5318,62 @@ body.man-vao-on #hud > * {
 .tg-st-nm { display: none; font-style: normal; }
 .tg-sk small { display: none; }
 
+/* Bảng Tướng (ui/bangTuong.ts): cột thẻ bên trái, nội dung thẻ bên phải. Thẻ Trang bị là lưới `.tg`; thẻ khác cuộn. */
+.tg-khung { flex: 1; min-width: 0; min-height: 0; display: flex; gap: 8px; }
+.tg-khung > .the-cot { position: static; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; }
+.tg-mat { flex: 1; min-width: 0; min-height: 0; display: flex; }
+.tg-cuon { flex: 1; min-width: 0; overflow-y: auto; overscroll-behavior: contain; padding-right: 2px; }
+.tg-cuon > p:first-child { margin-top: 0; }
+.sm-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 8px; align-items: start; }
+.sm-the { padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--paper-2); }
+.sm-dau { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.sm-so { font-weight: 800; color: var(--red-dark); white-space: nowrap; }
+.sm-the > p { margin: 3px 0 5px; }
+.sm-noi { display: flex; flex-wrap: wrap; gap: 3px; }
+.sm-n { padding: 1px 6px; border-radius: 999px; border: 1px dashed var(--line); font-size: 11px; color: var(--ink-soft); opacity: 0.55; }
+.sm-n.on { border-style: solid; border-color: #a8700f; background: #fff1c4; color: var(--ink); font-weight: 700; opacity: 1; }
+.sm-the .units, .sm-the .da-cap, .sm-the .lk-bat { margin: 6px 0 0; }
+.sm-the .units { gap: 4px; }
+.sm-the .unit-row { padding: 3px 8px; border-radius: 10px; }
+.sm-the .unit-icon { font-size: 18px; }
+.sm-the .unit-info b { font-size: 13px; }
+.sm-the .unit-row .btn.small { padding-top: 4px; padding-bottom: 4px; }
+.sm-tuongs { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.sm-tuong {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px 3px 4px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fffaf0;
+  font: inherit;
+  font-size: 12px;
+  color: var(--ink);
+  cursor: pointer;
+}
+.sm-tuong small { color: var(--ink-soft); }
+.tr-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.tr-chip {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px 4px 6px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  background: #fffaf0;
+  font: inherit;
+  font-size: 13px;
+  color: var(--ink);
+  cursor: pointer;
+}
+.tr-chip.on { border-color: var(--bronze); background: #fff1c4; }
+.tr-chip .ic { font-size: 18px; }
+.tr-chip .mark { font-size: 12px; color: var(--ink-soft); }
+.tr-than { max-width: 760px; }
+.tg-thu { display: grid; grid-template-columns: minmax(180px, 240px) minmax(0, 1fr); gap: 12px; align-items: start; }
+.tg-thu .thu-big { position: sticky; top: 0; height: auto; justify-content: flex-start; }
+
 /* Bảng tướng phủ màn: ẩn tạm dải trên, chip thợ, hai cột nút và nút kỹ năng thủ thành để không thò mép hoặc bị cắt chữ sau bảng. */
 #hud:has(.sheet.tg-full.open) :is(.topbar, .tho-chip, .dock, .dock-phai, .raid-skills) {
   visibility: hidden;
@@ -6578,8 +6649,9 @@ body.man-vao-on #hud > * {
   gap: 10px;
 }
 
-/* Bốn thẻ xếp dọc bên trái bảng bên. */
-.bdv-tabs {
+/* Bốn thẻ xếp dọc bên trái bảng bên. Kiểu thẻ chung (B3.3 bản rà soát): `.the-cot`, `.the-nut` dùng ở bảng Tướng. */
+.bdv-tabs,
+.the-cot {
   position: sticky;
   top: 0;
   z-index: 2;
@@ -6592,7 +6664,8 @@ body.man-vao-on #hud > * {
   border-right: 1px solid var(--line);
 }
 
-.bdv-tab {
+.bdv-tab,
+.the-nut {
   position: relative;
   flex: none;
   min-width: 0;
@@ -6611,20 +6684,23 @@ body.man-vao-on #hud > * {
   cursor: pointer;
 }
 
-.bdv-tab .nut-noi {
+.bdv-tab .nut-noi,
+.the-nut .nut-noi {
   width: 30px;
   height: 30px;
   opacity: 0.72;
 }
 
-.bdv-tab.on {
+.bdv-tab.on,
+.the-nut.on {
   background: var(--paper-2);
   border-color: var(--bronze);
   color: var(--ink);
   font-weight: 700;
 }
 
-.bdv-tab.on .nut-noi {
+.bdv-tab.on .nut-noi,
+.the-nut.on .nut-noi {
   opacity: 1;
 }
 
@@ -6662,15 +6738,18 @@ body.man-vao-on #hud > * {
     width: 460px;
   }
 
-  .bdv-tabs {
+  .bdv-tabs,
+  .the-cot {
     flex-basis: 60px;
   }
 
-  .bdv-tab {
+  .bdv-tab,
+  .the-nut {
     font-size: 12px;
   }
 
-  .bdv-tab .nut-noi {
+  .bdv-tab .nut-noi,
+  .the-nut .nut-noi {
     width: 36px;
     height: 36px;
   }

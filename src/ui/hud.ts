@@ -2,7 +2,7 @@
 // bản đồ phó bản và các nút trong trận.
 
 import { enemiesLeft, alliesLeft, heroSetups, heroSkills, holdProgress, skillReady, wavesArrived, type Battle, type HeroKind } from '../game/battle';
-import { advJoined, advLook, advResting, inChapter3, ruaVangCame, wallRings } from '../game/coLoa';
+import { advJoined, advLook, inChapter3, ruaVangCame, wallRings } from '../game/coLoa';
 import {
   BUILDINGS,
   CA_BIEN_PER_MIN,
@@ -27,7 +27,6 @@ import {
   isBridge,
   isDecor,
   isRoad,
-  RINGS_NEEDED,
   STAGES,
   UNITS,
   UNIT_TYPES,
@@ -100,12 +99,12 @@ import {
   type StoryId,
 } from '../game/game';
 import { chapterStages, stageHeroCheck } from '../game/campaign';
-import { caoLoJoined, caoLoResting } from '../game/caoLo';
+import { caoLoJoined } from '../game/caoLo';
 import { inChapter4, mergeCost, mergeable, mergedLevel } from '../game/chuong4';
-import { CH5_LAST, HAI_BA_KINDS, haiBaJoined, haiBaResting, inChapter5 } from '../game/chuong5';
-import { giongAppeared, giongLook, giongReady, giongResting } from '../game/giong';
+import { CH5_LAST, inChapter5 } from '../game/chuong5';
+import { giongAppeared, giongLook } from '../game/giong';
 import { KHOANH_N } from '../game/khoanh';
-import { inChapter2, sonJoined, sonLook, sonResting, giftCount } from '../game/son';
+import { inChapter2, sonLook } from '../game/son';
 import { floodToleranceOf, groundOf, hasOpenCong } from '../game/terrain';
 import { tetOpen, tetStarted, type Banh } from '../game/tet';
 import { dichOf, duongGanh } from '../game/vanChuyen';
@@ -118,16 +117,17 @@ import { soThuong } from '../game/nhaThuoc';
 import { XayLabels, fillXay, hetThoHtml, jobHtml, jobName, pendingHtml, quizHtml, realMs, thoHtml, type QuizResult } from './xay';
 import { armyHtml, defaultPick, huanHtml, mapHtml, nextRow, pickNu, stageHtml, stageResultHtml, stepPick, type ArmyPick, type MapChapter } from './campaign';
 import { armsHtml } from './binhKhi';
-import { advHtml, caoLoHtml } from './coLoa';
 import { buildingDesc, buildingName, costHtml, esc, fmt, fmtShort, skillIconImg } from './format';
-import { endingHtml, giongHtml, isEnding, storyHtml } from './giong';
-import { gomRoiHtml, newTuongUi, roiHtml, tuongHtml, tuongMo, type AnhTuong, type TuiChe, type TuongTab, type TuongUi } from './trangBi';
+import { endingHtml, isEnding, storyHtml } from './giong';
+import { gomRoiHtml, newTuongUi, roiHtml, tuongMo, type AnhTuong, type TuiChe, type TuongTab, type TuongUi } from './trangBi';
+import { bangTuongHtml } from './bangTuong';
+import { theMacDinh, tuongSan, tuongTheCo, type TruyenId, type TuongThe } from './tuongThe';
 import { thanHtml } from './lienKet';
-import { doMo, monO } from '../game/trangBi';
+import { monO } from '../game/trangBi';
 import { bossCho, canLen, daMo, mapKhoa, type DaThuong } from '../game/daNgoai';
 import { tuongDau } from '../game/daNgoaiTran';
 import { choTen, daMapHtml, daNgoaiHtml, expPct, khoaTen, miniSvg } from './daNgoai';
-import { thanThuHtml, thanThuMapHtml, thuAnh } from './thanThu';
+import { thuAnh } from './thanThu';
 import { loiDaiHtml, loiDaiMapHtml } from './loiDai';
 import { loiDaiMo } from '../game/loiDai';
 import { BanDoVN, quyVeHtml, tinhCoGiac, vietNamHtml, type VnMay, type VnTab } from './vietNam';
@@ -135,7 +135,6 @@ import { phanHa } from '../game/giacChung';
 import { vietNamMo } from '../game/vietNam';
 import type { ThanThuId } from '../game/defs';
 import type { ODo } from '../game/defs';
-import { sonHtml } from './son';
 import { blessingHtml, tetHtml } from './tet';
 import { khoanhHtml } from './khoanh';
 import { benKiaHtml } from './benKia';
@@ -390,10 +389,6 @@ type Sheet =
   | { kind: 'building'; id: number }
   | ({ kind: 'settings' } & CaiDatMay)
   | { kind: 'merchant' }
-  | { kind: 'giong' }
-  | { kind: 'son' }
-  | { kind: 'adv' }
-  | { kind: 'caoLo' }
   | { kind: 'tuong' }
   | { kind: 'tet' }
   | { kind: 'khoanh'; id: number }
@@ -440,14 +435,17 @@ function syncSkill(btn: HTMLButtonElement, b: Battle, k: SkillId): void {
 }
 
 /** Bảng mở thẳng từ cột nút bên phải màn hình chính (thay chỗ bản đồ phó bản). */
-export type CampStepRieng = 'daNgoai' | 'thanThu' | 'loiDai' | 'dau' | 'vietNam';
+export type CampStepRieng = 'daNgoai' | 'loiDai' | 'dau' | 'vietNam';
+
+/** Các bước của bảng Phó bản (nút Phó bản ở cột phải sáng khi bảng ở một trong các bước này). */
+const PHO_BAN_STEPS: readonly CampaignView['step'][] = ['stage', 'army', 'huan'];
 
 /** Bản đồ phó bản đang mở: chương nào, màn đang xem, đang xem thẻ màn hay đang xếp quân. */
 interface CampaignView {
   chapter: MapChapter;
   stage: number | null;
   /** Thẻ màn, bảng xếp quân (màn thường hay thử thách, theo `pick.challenge`), bảng Huân công, bảng Đấu thành. */
-  step: 'stage' | 'army' | 'huan' | 'dau' | 'daNgoai' | 'thanThu' | 'loiDai' | 'vietNam';
+  step: 'stage' | 'army' | 'huan' | 'dau' | 'daNgoai' | 'loiDai' | 'vietNam';
   /** Bảng Bản đồ Việt Nam: tỉnh đang xem (thẻ tỉnh ở bảng bên). */
   vnChon?: string | null;
   /** Thẻ đang mở của bảng bản đồ Việt Nam, và có hiện lời giải thích luật không. */
@@ -512,9 +510,9 @@ export class Hud {
   private readonly lhEl: HTMLElement;
   private lhHtml = '';
   readonly hangLoi = new HangLoi();
-  /** Dock năm thẻ ở đáy: Quân, Phó bản, Xây dựng, Tướng, Lạc hầu. */
+  /** Dock bốn thẻ dựng cột bên trái: Quân, Xây dựng, Tướng, Lạc hầu (Phó bản ở cột nút bên phải). */
   private readonly dock: HTMLElement;
-  /** Cột nút bên phải: Dã ngoại, Thần thú, Đấu thành (mở thẳng bảng của mỗi việc). */
+  /** Cột nút bên phải (cột ra trận): Phó bản, Dã ngoại, Lôi đài, Việt Nam, Đấu thành (mở thẳng bảng của mỗi việc). */
   private readonly rail: HTMLElement;
   /** Bản đồ Việt Nam: dựng một lần, gắn lại mỗi khi bảng vẽ lại (giữ chỗ kéo, phóng). */
   readonly banDoVN = new BanDoVN();
@@ -529,7 +527,7 @@ export class Hud {
   private sheet: Sheet = null;
   private sheetHtml = '';
   /** Ô bật lên đang mở: bảng kho (trên), thẻ Lạc hầu hay danh sách tướng (trên dock). */
-  private pop: 'res' | 'quest' | 'heroes' | null = null;
+  private pop: 'res' | 'quest' | null = null;
   /** Tin đang xem trên dòng tin, và bộ tin lúc ấy (đổi bộ tin thì về tin đầu, tin gấp nhất). */
   private alertIndex = 0;
   private alertIds = '';
@@ -691,8 +689,17 @@ export class Hud {
         this.sheetEl.querySelector('.sheet-body')?.scrollTo(0, 0);
         return;
       case 'tuongHero':
-        this.tuongUi = { ...newTuongUi(el.dataset.hero as HeroKind), tab: this.tuongUi.tab, che: this.tuongUi.che };
+        this.tuongUi = { ...newTuongUi(el.dataset.hero as HeroKind), the: this.tuongUi.the, truyen: this.tuongUi.truyen, tab: this.tuongUi.tab, che: this.tuongUi.che };
         return this.refreshSheet(this.getState());
+      case 'tuongThe':
+        // Cột thẻ của bảng Tướng: Trang bị, Sức mạnh, Truyện, Thần thú.
+        this.tuongUi = { ...this.tuongUi, the: el.dataset.the as TuongThe, armed: null };
+        return this.refreshSheet(this.getState());
+      case 'tuongTruyen':
+        this.tuongUi = { ...this.tuongUi, truyen: el.dataset.truyen as TruyenId };
+        this.refreshSheet(this.getState());
+        this.sheetEl.querySelector('.tg-cuon')?.scrollTo(0, 0);
+        return;
       case 'tuongTab':
         this.tuongUi = { ...this.tuongUi, tab: el.dataset.tab as TuongTab, mon: null, page: 0, armed: null };
         this.refreshSheet(this.getState());
@@ -786,20 +793,21 @@ export class Hud {
         // Chạm lại thẻ đang sáng thì đóng bảng.
         if (this.sheet?.kind === 'build') return this.onAction({ kind: 'closeSheet' });
         return this.onAction({ kind: 'openBuild' });
-      case 'tabTuong': {
-        const st = this.getState();
-        if (!doMo(st)) return this.setPop(this.pop === 'heroes' ? null : 'heroes');
+      case 'tabTuong':
+        // Thẻ Tướng ở dock mở bảng Tướng ở thẻ xem lần trước; chạm lại thì đóng.
         if (this.sheet?.kind === 'tuong') return this.onAction({ kind: 'closeSheet' });
         return this.onAction({ kind: 'openTuong' });
-      }
+      case 'openCampaign':
+        // Chạm lại nút Phó bản đang sáng thì đóng bản đồ phó bản.
+        if (this.camp && PHO_BAN_STEPS.includes(this.camp.step)) return this.closeCampaign();
+        return this.onAction({ kind: 'openCampaign' });
       case 'goDaNgoai':
-      case 'goThanThu':
       case 'goLoiDai':
       case 'goVietNam':
       case 'goDau': {
         // Cột nút bên phải: mở thẳng bảng của việc ấy; chạm lại nút đang sáng thì đóng.
         const step: CampStepRieng =
-          act === 'goDaNgoai' ? 'daNgoai' : act === 'goThanThu' ? 'thanThu' : act === 'goLoiDai' ? 'loiDai' : act === 'goVietNam' ? 'vietNam' : 'dau';
+          act === 'goDaNgoai' ? 'daNgoai' : act === 'goLoiDai' ? 'loiDai' : act === 'goVietNam' ? 'vietNam' : 'dau';
         if (this.camp?.step === step) return this.closeCampaign();
         return this.onAction({ kind: 'openCampaign', step });
       }
@@ -1296,47 +1304,11 @@ export class Hud {
     return this.sheet?.kind === 'building' && findBuilding(state, this.sheet.id)?.type === 'doanhTrai';
   }
 
-  /** Các tướng đang có ở kinh đô (hay đang nghỉ dù đã đi), với dấu: đang góp đủ chưa, sẵn sàng ⚔️ hay nghỉ 💤. */
-  private heroes(state: GameState): { act: string; hero?: HeroKind; icon: string; name: string; mark: string }[] {
-    const list: ReturnType<Hud['heroes']> = [];
-    const look = giongLook(state);
-    if (look) {
-      const mark = giongReady(state) ? (giongResting(state) ? '💤' : '⚔️') : `${state.giong.fed}/5`;
-      list.push({ act: 'openGiong', icon: vi.giongLooks[look].icon, name: vi.ui.giong, mark });
-    } else if (state.giong.ascended && giongResting(state)) {
-      // Gióng đã về trời thì không đứng ở kinh đô, nhưng vẫn báo khi đang kiệt sức để người chơi khỏi xuất quân thiếu tướng.
-      list.push({ act: 'openGiong', icon: '🐎', name: vi.ui.giong, mark: '💤' });
-    }
-    const sLook = sonLook(state);
-    if (sLook) {
-      const mark = sonJoined(state) ? (sonResting(state) ? '💤' : '⚔️') : `${giftCount(state)}/5`;
-      list.push({ act: 'openSon', icon: vi.sonLooks[sLook].icon, name: vi.ui.son, mark });
-    } else if (state.son.won && sonResting(state)) {
-      list.push({ act: 'openSon', icon: '⛰️', name: vi.ui.son, mark: '💤' });
-    }
-    const aLook = advLook(state);
-    if (aLook) {
-      const mark = advJoined(state) ? (advResting(state) ? '💤' : '⚔️') : `${Math.min(wallRings(state), RINGS_NEEDED)}/${RINGS_NEEDED}`;
-      list.push({ act: 'openAdv', icon: vi.advLooks[aLook].icon, name: vi.ui.adv, mark });
-    } else if (state.adv.bien && advResting(state)) {
-      // Vua đã xuống biển thì không đứng ở Điện, nhưng vẫn báo khi đang kiệt sức (vẫn ra trận ở màn 17–25).
-      list.push({ act: 'openAdv', icon: '🏹', name: vi.ui.adv, mark: '💤' });
-    }
-    // Cao Lỗ cầm quân từ màn 25.
-    if (caoLoJoined(state)) list.push({ act: 'openCaoLo', icon: '🎯', name: vi.ui.caoLo, mark: caoLoResting(state) ? '💤' : '⚔️' });
-    // Hai Bà Trưng từ chương 5: bảng của hai bà là bảng tướng (trang bị, chỉ số); báo bà nào sẵn sàng, bà nào đang nghỉ.
-    if (haiBaJoined(state)) {
-      for (const k of HAI_BA_KINDS) list.push({ act: 'openTuong', hero: k, icon: vi.ui.tuongIcons[k], name: vi.ui.heroNames[k], mark: haiBaResting(state, k) ? '💤' : '⚔️' });
-    }
-    return list;
-  }
-
-  /** Dock năm thẻ và ô bật lên trên dock (thẻ Lạc hầu, danh sách tướng). */
+  /** Dock bốn thẻ, cột nút bên phải (cột ra trận) và thẻ Lạc hầu bật lên trên dock. */
   updateQuest(state: GameState): void {
     const quest = currentQuest(state);
     const progress = questProgress(state);
     const done = questDone(state);
-    const heroes = this.heroes(state);
     const cap = troopCap(state);
     const tab = (o: { act: string; pop?: string; icon: string; label: string; on: boolean; off?: boolean; badge?: string; hot?: boolean; main?: boolean; title?: string }) =>
       `<button class="tab ${o.on ? 'on' : ''} ${o.main ? 'main' : ''}" data-act="${o.act}" ${o.pop ? `data-pop="${o.pop}"` : ''} ${o.title ? `title="${o.title}"` : ''} ${o.off ? 'disabled' : ''}>
@@ -1344,10 +1316,9 @@ export class Hud {
     // Xây dựng nổi tròn ở giữa: việc làm nhiều nhất, ngón cái với tới dễ nhất.
     const dock =
       tab({ act: 'openBarracks', icon: nutNoi('quan'), label: vi.ui.tabArmy, on: this.barracksOpen(state), off: !cap, badge: cap ? `${troopSpace(state)}/${cap}` : '', title: cap ? vi.ui.troopSpace(troopSpace(state), cap) : '' }) +
-      tab({ act: 'openCampaign', icon: nutNoi('phoBan'), label: vi.ui.campaign, on: this.camp !== null, off: countOf(state, 'doanhTrai') === 0 }) +
       tab({ act: 'openBuild', icon: nutNoi('xayDung'), label: vi.ui.build, on: this.sheet?.kind === 'build', main: true }) +
-      // Trang bị đã mở thì thẻ Tướng mở thẳng bảng tướng (trang bị, chỉ số); chưa mở thì danh sách tướng bật lên trên dock.
-      tab({ act: 'tabTuong', icon: nutNoi('tuong'), label: vi.ui.tabHeroes, on: this.pop === 'heroes' || this.sheet?.kind === 'tuong', off: !heroes.length && !doMo(state), badge: heroes.some((h) => h.mark === '⚔️') ? '⚔️' : '', hot: true }) +
+      // Thẻ Tướng mở bảng Tướng (Trang bị, Sức mạnh, Truyện, Thần thú); dấu ⚔️ khi có tướng sẵn sàng ra trận.
+      tab({ act: 'tabTuong', icon: nutNoi('tuong'), label: vi.ui.tabHeroes, on: this.sheet?.kind === 'tuong', off: !tuongTheCo(state).length, badge: tuongSan(state) ? '⚔️' : '', hot: true }) +
       tab({ act: 'togglePop', pop: 'quest', icon: nutNoi('lacHau'), label: vi.ui.lacHau, on: this.pop === 'quest', badge: done ? '!' : progress ? `${progress.have}/${progress.need}` : '', hot: done }) +
       `<button class="icon-btn rotate" data-act="rotateView" aria-label="${vi.ui.rotate}" title="${vi.ui.rotate}">${nutNoi('xoay')}</button>`;
     if (dock !== this.dockHtml) {
@@ -1355,13 +1326,12 @@ export class Hud {
       this.dock.innerHTML = dock;
     }
     this.dock.classList.toggle('quest-ready', done);
-    // Cột bên phải: Dã ngoại, Thần thú mở từ chương 2 (`daMo`); Đấu thành khi có doanh trại (như thẻ Phó bản).
+    // Cột bên phải là cột ra trận (đợt 6 của bản rà soát): Phó bản (có doanh trại mới đánh được), Dã ngoại từ chương 2
+    // (`daMo`), Lôi đài, Việt Nam, Đấu thành khi có doanh trại. Thần thú ở thẻ Thần thú của bảng Tướng.
     const step = this.camp?.step;
     const rail =
-      (daMo(state)
-        ? tab({ act: 'goDaNgoai', icon: nutNoi('daNgoai'), label: vi.daNgoai.title, on: step === 'daNgoai' }) +
-          tab({ act: 'goThanThu', icon: nutNoi('thanThu'), label: vi.thanThu.title, on: step === 'thanThu' })
-        : '') +
+      tab({ act: 'openCampaign', icon: nutNoi('phoBan'), label: vi.ui.campaign, on: !!step && PHO_BAN_STEPS.includes(step), off: countOf(state, 'doanhTrai') === 0 }) +
+      (daMo(state) ? tab({ act: 'goDaNgoai', icon: nutNoi('daNgoai'), label: vi.daNgoai.title, on: step === 'daNgoai' }) : '') +
       (loiDaiMo(state) ? tab({ act: 'goLoiDai', icon: nutNoi('loiDai'), label: vi.loiDai.title, on: step === 'loiDai' }) : '') +
       (vietNamMo(state) ? tab({ act: 'goVietNam', icon: nutNoi('vietNam'), label: vi.vietNam.nut, on: step === 'vietNam', title: vi.vietNam.title }) : '') +
       (countOf(state, 'doanhTrai') > 0 ? tab({ act: 'goDau', icon: nutNoi('dauThanh'), label: vi.dauThanh.title, on: step === 'dau' }) : '');
@@ -1372,7 +1342,7 @@ export class Hud {
     }
 
     let pop = '';
-    const closePop = (p: 'quest' | 'heroes') =>
+    const closePop = (p: 'quest') =>
       `<button class="pop-close" data-act="togglePop" data-pop="${p}" aria-label="${vi.ui.close}">✕</button>`;
     if (this.pop === 'quest') {
       if (!quest || !progress) {
@@ -1387,14 +1357,6 @@ export class Hud {
             ${done ? `<button class="btn small bronze" data-act="claimQuest">${vi.ui.claim}</button>` : ''}
           </div>${soNutHtml(state)}</div>`;
       }
-    } else if (this.pop === 'heroes') {
-      // Chỉ hiện khi trang bị chưa mở (đã mở thì thẻ Tướng mở thẳng bảng tướng).
-      pop = `<div class="pop-card"><h4><span>🎖️ ${vi.ui.tabHeroes}</span>${closePop('heroes')}</h4>${heroes
-        .map((h) => {
-          const inner = `<span class="ic">${h.icon}</span><b>${h.name}</b><span class="mark">${h.mark}</span>`;
-          return h.act ? `<button class="hero-row" data-act="${h.act}" ${h.hero ? `data-hero="${h.hero}"` : ''}>${inner}</button>` : `<div class="hero-row">${inner}</div>`;
-        })
-        .join('')}</div>`;
     }
     if (pop !== this.popHtml) {
       this.popHtml = pop;
@@ -1497,17 +1459,21 @@ export class Hud {
   }
 
   showGiong(state: GameState): void {
-    this.sheet = { kind: 'giong' };
-    this.refreshSheet(state);
+    this.showTruyen(state, 'giong');
   }
 
   showSon(state: GameState): void {
-    this.sheet = { kind: 'son' };
-    this.refreshSheet(state);
+    this.showTruyen(state, 'son');
   }
 
   showAdv(state: GameState): void {
-    this.sheet = { kind: 'adv' };
+    this.showTruyen(state, 'adv');
+  }
+
+  /** Bảng Tướng ở thẻ Truyện, bảng truyện `id` (chạm tướng ở kinh đô, nút Gióng ở lò rèn). */
+  private showTruyen(state: GameState, id: TruyenId): void {
+    this.tuongUi = { ...this.tuongUi, the: 'truyen', truyen: id };
+    this.sheet = { kind: 'tuong' };
     this.refreshSheet(state);
   }
 
@@ -1560,14 +1526,27 @@ export class Hud {
   }
 
   showCaoLo(state: GameState): void {
-    this.sheet = { kind: 'caoLo' };
+    this.showTruyen(state, 'caoLo');
+  }
+
+  /**
+   * Bảng Tướng. Có `hero` (nút Trang bị, chạm Hai Bà) thì mở thẻ Trang bị của tướng ấy; không ghi (thẻ Tướng ở dock)
+   * thì mở thẻ xem lần trước, thẻ ấy chưa có thì thẻ mặc định.
+   */
+  showTuong(state: GameState, hero?: HeroKind): void {
+    const kind = tuongMo(state, hero ?? this.tuongUi.hero);
+    if (this.sheet?.kind !== 'tuong' || kind !== this.tuongUi.hero)
+      this.tuongUi = { ...newTuongUi(kind), the: this.tuongUi.the, truyen: this.tuongUi.truyen, tab: this.tuongUi.tab, che: this.tuongUi.che };
+    const co = tuongTheCo(state);
+    const the: TuongThe = hero && co.includes('trang') ? 'trang' : co.includes(this.tuongUi.the) ? this.tuongUi.the : theMacDinh(state);
+    this.tuongUi = { ...this.tuongUi, the };
+    this.sheet = { kind: 'tuong' };
     this.refreshSheet(state);
   }
 
-  /** Bảng tướng của tướng `hero` (không ghi thì tướng đang xem lần trước, hay tướng đầu đã về). */
-  showTuong(state: GameState, hero?: HeroKind): void {
-    const kind = tuongMo(state, hero ?? this.tuongUi.hero);
-    if (this.sheet?.kind !== 'tuong' || kind !== this.tuongUi.hero) this.tuongUi = { ...newTuongUi(kind), tab: this.tuongUi.tab, che: this.tuongUi.che };
+  /** Bảng Tướng ở thẻ Thần thú (chạm thú đi lại trong kinh đô). */
+  showThanThu(state: GameState): void {
+    this.tuongUi = { ...this.tuongUi, the: 'thanThu' };
     this.sheet = { kind: 'tuong' };
     this.refreshSheet(state);
   }
@@ -1577,18 +1556,6 @@ export class Hud {
     this.tuongUi.armed = null;
     this.tuongUi.chon = this.tuongUi.chon.filter((id) => state.trangBi.kho.some((m) => m.id === id));
     if (this.tuongUi.mon !== null && !state.trangBi.kho.some((m) => m.id === this.tuongUi.mon)) this.tuongUi.mon = null;
-  }
-
-  /** Cuối bảng tướng: nút mở bảng truyện của từng tướng (Gióng, Sơn Tinh, An Dương Vương, Cao Lỗ), vì thẻ Tướng ở dock mở thẳng bảng tướng. */
-  private truyenLinks(state: GameState): string {
-    const list = this.heroes(state).filter((h) => h.act !== 'openTuong');
-    if (!list.length) return '';
-    return `<div class="do-links">${list.map((h) => `<button class="hero-row" data-act="${h.act}"><span class="ic">${h.icon}</span><b>${h.name}</b><span class="mark">${h.mark}</span></button>`).join('')}</div>`;
-  }
-
-  /** Nút mở bảng tướng ở cuối bảng của một tướng (khi trang bị đã mở). */
-  private tuongBtn(state: GameState, hero: HeroKind): string {
-    return doMo(state) ? `<div class="actions"><button class="btn bronze" data-act="openTuong" data-hero="${hero}">${vi.trangBi.open}</button></div>` : '';
   }
 
   /** Mẫu vừa bấm Áp lần đầu (chờ bấm lần nữa cho chắc). */
@@ -1813,21 +1780,9 @@ export class Hud {
       if (!state.merchant.visit) return this.closeSheet();
       title = `⛵ ${vi.ui.merchantTitle}`;
       body = this.merchantHtml(state);
-    } else if (this.sheet.kind === 'giong') {
-      title = `🐎 ${vi.ui.giong}`;
-      body = giongHtml(state) + (giongReady(state) ? this.tuongBtn(state, 'giong') : '');
-    } else if (this.sheet.kind === 'son') {
-      title = `⛰️ ${vi.ui.son}`;
-      body = sonHtml(state) + (sonJoined(state) ? this.tuongBtn(state, 'sonTinh') : '');
-    } else if (this.sheet.kind === 'adv') {
-      title = `🏹 ${vi.ui.adv}`;
-      body = advHtml(state) + (advJoined(state) ? this.tuongBtn(state, 'anDuong') : '');
-    } else if (this.sheet.kind === 'caoLo') {
-      title = `🎯 ${vi.ui.caoLo}`;
-      body = caoLoHtml(state) + this.tuongBtn(state, 'caoLo');
     } else if (this.sheet.kind === 'tuong') {
       title = `⚜️ ${vi.trangBi.title}`;
-      body = tuongHtml(state, this.tuongUi, this.anhTuong, this.truyenLinks(state));
+      body = bangTuongHtml(state, this.tuongUi, this.anhTuong);
     } else if (this.sheet.kind === 'khoanh') {
       // Đã phát xong thì đóng bảng.
       if (state.khoanh.includes(this.sheet.id)) return this.closeSheet();
@@ -1876,14 +1831,14 @@ export class Hud {
     this.sheetEl.classList.toggle('tall', this.sheet.kind === 'build' || this.sheet.kind === 'tuong' || this.barracksOpen(state));
     // Bảng doanh trại: thẻ cột trái, nội dung cuộn riêng; màn thấp thì cao như bảng Xây dựng.
     this.sheetEl.classList.toggle('trai', this.barracksOpen(state));
-    // Bảng tướng phủ cả màn hình (ba cột: tướng, thẻ tướng và ô đồ, túi đồ với thanh nút dưới).
-    this.sheetEl.classList.toggle('tg-full', this.sheet.kind === 'tuong' && doMo(state));
+    // Bảng Tướng phủ cả màn hình: cột thẻ bên trái, thẻ Trang bị ba cột (tướng, thẻ tướng và ô đồ, túi đồ với thanh nút).
+    this.sheetEl.classList.toggle('tg-full', this.sheet.kind === 'tuong');
     this.sheetEl.classList.add('open');
     this.root.classList.add('sheet-open');
     // Bảng vừa vẽ lại hay vừa đổi cỡ (thẻ lớp ở trên): tiêu đề dài lấn chỗ rồng đầu bảng thì ẩn rồng.
     if (veLai || opening) xetRongDau(this.sheetEl.querySelector('.sheet-head'));
-    // Thẻ Lạc hầu, danh sách tướng nằm đúng chỗ bảng: mở bảng thì đóng chúng.
-    if (this.pop === 'quest' || this.pop === 'heroes') this.pop = null;
+    // Thẻ Lạc hầu nằm đúng chỗ bảng: mở bảng thì đóng thẻ.
+    if (this.pop === 'quest') this.pop = null;
     if (opening) this.updateQuest(state);
   }
 
@@ -2530,7 +2485,7 @@ export class Hud {
   /** Khổ máy tính của bảng tướng (cùng điều kiện với `.sheet.tg-full` trong style.css). */
   private tuiGon: MediaQueryList | null | undefined;
 
-  /** Mở bản đồ phó bản; `step` thì mở thẳng bảng Dã ngoại, Thần thú hay Đấu thành (cột nút bên phải). */
+  /** Mở bản đồ phó bản; `step` thì mở thẳng bảng Dã ngoại, Lôi đài, Việt Nam hay Đấu thành (cột nút bên phải). */
   showCampaign(state: GameState, step?: CampStepRieng): void {
     this.closeSheet();
     // Mở ở chương có màn kế tiếp chưa thắng, hay chương mới nhất nếu đã thắng hết.
@@ -2633,11 +2588,6 @@ export class Hud {
     this.refreshCampaign(state);
   }
 
-  /** Mở thẳng bảng Thần thú (chạm thú đi lại trong kinh đô). */
-  showThanThu(state: GameState): void {
-    this.showCampaign(state, 'thanThu');
-  }
-
   /** Mở thẳng bảng Đấu thành (nút Đánh lại, Đánh tiếp sau trận), ở thẻ và bước chọn. */
   showDau(state: GameState, step: DauView['step'] = 'target', mode?: DauView['mode']): DauView {
     this.showCampaign(state);
@@ -2670,7 +2620,6 @@ export class Hud {
       panel = dauHtml(state, camp.dau);
     } else if (camp.step === 'huan') panel = huanHtml(state);
     else if (camp.step === 'daNgoai') panel = daNgoaiHtml(state);
-    else if (camp.step === 'thanThu') panel = thanThuHtml(state);
     else if (camp.step === 'loiDai') panel = loiDaiHtml(state, camp.loiTang ?? null);
     else if (camp.step === 'vietNam') panel = vietNamHtml(state, camp.vnChon ?? null, Date.now(), this.vnMay, camp.vnTab, camp.vnLuat);
     else if (camp.stage) panel = camp.step === 'army' ? armyHtml(state, camp.pick, camp.stage, camp.pick.challenge) : stageHtml(state, camp.stage);
@@ -2693,16 +2642,14 @@ export class Hud {
         ? dauMapHtml(state, camp.dau)
         : camp.step === 'daNgoai'
           ? daMapHtml(state)
-          : camp.step === 'thanThu'
-            ? thanThuMapHtml(state)
             : camp.step === 'loiDai'
               ? loiDaiMapHtml(state, camp.loiTang ?? null, Date.now())
             : camp.step === 'vietNam'
               ? '<div class="bdv-cho-ban-do"></div>'
             : mapHtml(state, camp.stage, camp.chapter);
     const head =
-      camp.step === 'dau' ? `🏯 ${vi.dauThanh.title}` : camp.step === 'daNgoai' ? `🌿 ${vi.daNgoai.title}` : camp.step === 'thanThu' ? `🐉 ${vi.thanThu.title}` : camp.step === 'loiDai' ? `🥁 ${vi.loiDai.ten}` : camp.step === 'vietNam' ? `🗺️ ${vi.vietNam.title}` : `⚔️ ${title}`;
-    const own = camp.step === 'dau' || camp.step === 'daNgoai' || camp.step === 'thanThu' || camp.step === 'loiDai' || camp.step === 'vietNam';
+      camp.step === 'dau' ? `🏯 ${vi.dauThanh.title}` : camp.step === 'daNgoai' ? `🌿 ${vi.daNgoai.title}` : camp.step === 'loiDai' ? `🥁 ${vi.loiDai.ten}` : camp.step === 'vietNam' ? `🗺️ ${vi.vietNam.title}` : `⚔️ ${title}`;
+    const own = camp.step === 'dau' || camp.step === 'daNgoai' || camp.step === 'loiDai' || camp.step === 'vietNam';
     const html = `<div class="camp-head"><h2>${head}</h2>${own ? '' : tabs}${own ? '' : `<div class="camp-chips">${huan}</div>`}
         <button class="close" data-act="closeCampaign" aria-label="${vi.ui.close}">✕</button></div>
       <div class="camp-main"><div class="camp-map">${map}</div><div class="camp-panel">${panel}</div></div>`;

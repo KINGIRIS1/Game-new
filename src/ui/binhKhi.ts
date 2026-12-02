@@ -8,7 +8,8 @@ import type { GameState } from '../game/game';
 import { vi } from '../text/vi';
 import { costHtml } from './format';
 
-export function armsHtml(state: GameState): string {
+/** Mục rèn binh khí; `gon` chỉ lấy các dòng binh chủng (thẻ Sức mạnh của bảng Tướng). */
+export function armsHtml(state: GameState, gon = false): string {
   // Lính nỏ có từ chương 4.
   const rows = UNIT_TYPES.filter((k) => k !== 'no' || inChapter4(state)).map((k) => {
     const tier = state.arms[k];
@@ -27,5 +28,6 @@ export function armsHtml(state: GameState): string {
       <span class="unit-info"><b>${vi.units[k].name}</b><small>${vi.ui.armsTier(tier, ARMS.length)} <span class="level-pips">${pips}</span></small>
       ${why ? `<small class="lack">${why}</small>` : ''}</span>${action}</div>`;
   }).join('');
+  if (gon) return `<div class="units">${rows}</div>`;
   return `<h3>⚔️ ${vi.ui.armsTitle}</h3><p class="muted">${vi.ui.armsHint}</p><div class="units">${rows}</div>`;
 }
