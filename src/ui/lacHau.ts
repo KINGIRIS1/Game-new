@@ -1,0 +1,136 @@
+// Giao diện Sổ Lạc hầu (đợt 5 của bản rà soát; luật ở `game/lacHau.ts`): chữ của từng lời theo khóa trong `hinted`,
+// hàng đợi hiện từng lời một trong khung lời Lạc hầu (cạnh cột Dock, trên dòng tin), sổ xem lại mở từ ô Lạc hầu.
+
+import { BAI_HINT } from '../game/campaign';
+import type { DaoHint } from '../game/dao';
+import type { BuildingType, DaMapId, NuTuongId, ThanThuId } from '../game/defs';
+import type { GameState } from '../game/game';
+import { huongDanDaMo } from '../game/huongDan';
+import { soLoi } from '../game/lacHau';
+import { GANH_HINT } from '../game/vanChuyen';
+import { vi } from '../text/vi';
+import { esc } from './format';
+import { nutNoi } from './nutNoi';
+
+/** Chữ của lời Lạc hầu có khóa `khoa` (như ghi trong `hinted`); khóa không phải lời Lạc hầu thì `null`. */
+export function loiLacHau(khoa: string): string | null {
+  const le: Record<string, string> = {
+    cayDa: vi.ui.cayDaHint,
+    trangBi: vi.trangBi.hint,
+    lienKet: vi.lienKet.hint,
+    daNgoai: vi.daNgoai.hint,
+    loiDai: vi.loiDai.hint,
+    [GANH_HINT]: vi.ui.ganhHint,
+    [BAI_HINT]: vi.ui.baiChien.hint,
+  };
+  if (le[khoa]) return le[khoa];
+  if (khoa.startsWith('nu:')) return vi.nuTuong.hint[khoa.slice(3) as NuTuongId] ?? null;
+  if (khoa.startsWith('dao:')) return vi.bien.hint[khoa.slice(4) as DaoHint] ?? null;
+  if (khoa.startsWith('thanThu_')) {
+    const thu = khoa.slice(8) as ThanThuId;
+    return thu === 'thuLac' ? vi.thanThu.hint : (vi.thanThu.hintVe[thu as Exclude<ThanThuId, 'thuLac'>] ?? null);
+  }
+  const map = /^daNgoai(\d+)$/.exec(khoa);
+  if (map) return vi.daNgoai.hintMap[Number(map[1]) as DaMapId] ?? null;
+  return vi.ui.newHint[khoa as BuildingType] ?? null;
+}
+
+/** Bỏ lời dẫn "📜 Lạc hầu: …", "Lạc hầu tâu: …" ở đầu câu: khung lời và sổ đã ghi tên Lạc hầu. */
+export function gonLoi(text: string): string {
+  return text.replace(/^📜 Lạc hầu: /, '').replace(/^Lạc hầu tâu: (.)/, (_, c: string) => c.toUpperCase());
+}
+
+/** Khung lời hiện ít nhất chừng này (ms), cộng thêm theo độ dài câu cho kịp đọc, tới trần `DOC_MAX`. */
+const DOC_MIN = 7000;
+const DOC_MOI_CHU = 45;
+const DOC_MAX = 16000;
+export const docMs = (text: string): number => Math.min(DOC_MAX, DOC_MIN + text.length * DOC_MOI_CHU);
+
+/** Lời đang hiện trong khung: khóa, thứ tự trong lượt và số lời của lượt ấy (ghi "2/3"). */
+export interface LoiDang {
+  khoa: string;
+  thu: number;
+  tong: number;
+}
+
+/**
+ * Hàng đợi lời Lạc hầu: mỗi lúc hiện một lời, đọc xong (hay chạm Đã rõ) mới tới lời kế. Lúc không rảnh (đang đánh,
+ * đang chỉ tay, có bảng, hộp thoại che) thì lời đang hiện tạm ẩn, đồng hồ đọc đứng lại. Không dùng DOM, để test.
+ */
+export class HangLoi {
+  private hang: string[] = [];
+  private dang: string | null = null;
+  /** Thời gian đọc còn lại của lời đang hiện (ms). */
+  private con = 0;
+  /** Số lời đã hiện trong lượt này (lượt hết khi hàng trống). */
+  private daHien = 0;
+
+  /** Thêm lời vào hàng; khóa không có chữ (không phải lời Lạc hầu) thì bỏ qua, khỏi hiện khung trống. */
+  them(khoa: string): void {
+    if (!loiLacHau(khoa)) return;
+    if (khoa !== this.dang && !this.hang.includes(khoa)) this.hang.push(khoa);
+  }
+
+  /** Lời đang chờ hiện, kể cả lời đang hiện. */
+  get conLai(): number {
+    return this.hang.length + (this.dang ? 1 : 0);
+  }
+
+  /** Mỗi khung: `dt` ms đã trôi, `ranh` là lúc được nói. Trả lời đang hiện (`null` khi không có hay không rảnh). */
+  buoc(dt: number, ranh: boolean): LoiDang | null {
+    if (!ranh) return null;
+    if (this.dang) {
+      this.con -= dt;
+      if (this.con <= 0) this.dang = null;
+    }
+    if (!this.dang) {
+      const k = this.hang.shift();
+      if (!k) {
+        this.daHien = 0;
+        return null;
+      }
+      this.dang = k;
+      this.daHien++;
+      this.con = docMs(gonLoi(loiLacHau(k) ?? ''));
+    }
+    return { khoa: this.dang, thu: this.daHien, tong: this.daHien + this.hang.length };
+  }
+
+  /** Chạm Đã rõ: thôi lời đang hiện, lần `buoc` sau tới lời kế. */
+  xong(): void {
+    this.dang = null;
+  }
+}
+
+/** Khung lời Lạc hầu đang nói (`hud.ts` đặt cạnh cột Dock, trên dòng tin). */
+export function loiTheHtml(l: LoiDang): string {
+  const text = gonLoi(loiLacHau(l.khoa) ?? '');
+  return `<div class="lh-the">
+    <div class="lh-dau"><span class="lh-ic">${nutNoi('lacHau')}</span><b>${vi.lacHau.ten}</b>${l.tong > 1 ? `<small>${l.thu}/${l.tong}</small>` : ''}</div>
+    <p>${esc(text)}</p>
+    <div class="lh-nut">
+      <button class="btn small ghost" data-act="openSoLacHau">📖 ${vi.lacHau.so}</button>
+      <button class="btn small bronze" data-act="lacHauXong">${l.tong > l.thu ? vi.lacHau.tiep : vi.lacHau.daRo}</button>
+    </div></div>`;
+}
+
+/** Nút mở Sổ Lạc hầu ở thẻ Lạc hầu (ô bật trên Dock); sổ trống, chưa có hướng dẫn nào thì không hiện. */
+export function soNutHtml(s: GameState): string {
+  const n = soLoi(s).length;
+  if (!n && !huongDanDaMo(s).length) return '';
+  return `<div class="so-hd"><button class="btn small ghost" data-act="openSoLacHau">📖 ${vi.lacHau.soNut(n)}</button></div>`;
+}
+
+/** Bảng Sổ Lạc hầu: các lời đã tâu, mới nhất trước, rồi các mục hướng dẫn chỉ tay xem lại được. */
+export function soLacHauHtml(s: GameState): string {
+  const hd = huongDanDaMo(s);
+  const xem = hd.length
+    ? `<div class="lh-so-hd"><b>${vi.huongDan.so}</b><div>${hd.map((id) => `<button class="btn small ghost" data-act="xemHuongDan" data-id="${id}">${vi.huongDan.ten[id]}</button>`).join('')}</div></div>`
+    : '';
+  const loi = soLoi(s)
+    .map((k) => loiLacHau(k))
+    .filter((t): t is string => !!t)
+    .map((t) => `<li>${esc(gonLoi(t))}</li>`)
+    .join('');
+  return `<p class="muted">${vi.lacHau.soMo}</p>${loi ? `<ol class="lh-so">${loi}</ol>` : `<p class="muted">${vi.lacHau.soTrong}</p>`}${xem}`;
+}

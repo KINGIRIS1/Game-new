@@ -151,18 +151,11 @@ import { nutNoi } from './nutNoi';
 import { TET_TYPES, VongNut, doLabel, nangInfo, type Project, type TheVong } from './vongNut';
 import { goLabel, pageCount, pageOf, pickOf, thumbUrl, xayDungHtml, type BuildItem } from './xayDung';
 import type { MauId } from '../game/mau';
-import { huongDanDaMo, type HuongDanId } from '../game/huongDan';
+import type { HuongDanId } from '../game/huongDan';
 import { huongDanBat } from './huongDan';
 import { LoiDan, loiDanBat, type DanNguon } from './loiDan';
+import { HangLoi, loiTheHtml, soLacHauHtml, soNutHtml } from './lacHau';
 import { khungDo, xetRongDau } from './khungDong';
-
-/** Sổ hướng dẫn trong ô Lạc hầu: các mục chỉ tay đã mở, chạm để xem lại. */
-function soHuongDan(s: GameState): string {
-  const ids = huongDanDaMo(s);
-  if (!ids.length) return '';
-  const btns = ids.map((id) => `<button class="btn small ghost" data-act="xemHuongDan" data-id="${id}">${vi.huongDan.ten[id]}</button>`).join('');
-  return `<div class="so-hd"><span>${vi.huongDan.so}</span>${btns}</div>`;
-}
 
 /** Dòng báo thường hiện chừng này mili giây. */
 const TOAST_MS = 2600;
@@ -342,6 +335,7 @@ export type HudAction =
   | { kind: 'cancelJob'; id: number }
   | { kind: 'wallUpgradeAll'; id: number }
   | { kind: 'openTho' }
+  | { kind: 'openSoLacHau' }
   | { kind: 'askQuiz'; id: number }
   | { kind: 'openInfo'; id: number }
   | { kind: 'answerQuiz'; id: number; dung: boolean; pick: number }
@@ -406,6 +400,7 @@ type Sheet =
   | { kind: 'benKia'; id: number }
   | { kind: 'quanDao'; id: QuanDaoId }
   | { kind: 'tho' }
+  | { kind: 'soLacHau' }
   | null;
 
 /** Máy có gửi được tệp qua bảng chia sẻ của hệ điều hành (Zalo, Messenger, Drive...) không. Hỏi một lần. */
@@ -513,6 +508,10 @@ export class Hud {
   private readonly ticker: HTMLElement;
   /** Ô bật lên trên dock: thẻ Lạc hầu hay danh sách tướng. */
   private readonly dockPop: HTMLElement;
+  /** Khung lời Lạc hầu (cạnh cột Dock, trên dòng tin) và hàng đợi hiện từng lời (`ui/lacHau.ts`). */
+  private readonly lhEl: HTMLElement;
+  private lhHtml = '';
+  readonly hangLoi = new HangLoi();
   /** Dock năm thẻ ở đáy: Quân, Phó bản, Xây dựng, Tướng, Lạc hầu. */
   private readonly dock: HTMLElement;
   /** Cột nút bên phải: Dã ngoại, Thần thú, Đấu thành (mở thẳng bảng của mỗi việc). */
@@ -577,6 +576,7 @@ export class Hud {
       </div>
       <div class="hint" hidden></div>
       <div class="dock-pop"></div>
+      <div class="lac-hau-loi"></div>
       <div class="raid-skills"></div>
       <div class="ticker"></div>
       <nav class="dock" aria-label="${vi.ui.dockLabel}"></nav>
@@ -609,6 +609,7 @@ export class Hud {
     this.raidSkills = root.querySelector('.raid-skills')!;
     this.ticker = root.querySelector('.ticker')!;
     this.dockPop = root.querySelector('.dock-pop')!;
+    this.lhEl = root.querySelector('.lac-hau-loi')!;
     this.dock = root.querySelector('.dock')!;
     this.rail = root.querySelector('.dock-phai')!;
     this.banDoVN.onChon = (id) => {
@@ -775,6 +776,12 @@ export class Hud {
       case 'openTho':
         if (this.sheet?.kind === 'tho') return this.onAction({ kind: 'closeSheet' });
         return this.onAction({ kind: 'openTho' });
+      case 'lacHauXong':
+        return this.hangLoi.xong();
+      case 'openSoLacHau':
+        // Mở sổ từ khung lời thì lời đang hiện coi như đã đọc.
+        if (el.closest('.lac-hau-loi')) this.hangLoi.xong();
+        return this.onAction({ kind: 'openSoLacHau' });
       case 'openBuild':
         // Chạm lại thẻ đang sáng thì đóng bảng.
         if (this.sheet?.kind === 'build') return this.onAction({ kind: 'closeSheet' });
@@ -1371,14 +1378,14 @@ export class Hud {
       if (!quest || !progress) {
         // Hết truyện rồi thì mở lại được màn hình Hết truyện.
         const ending = state.story.seen.includes('hetTruyen') ? `<div class="quest-foot"><button class="btn small ghost" data-act="openEnding">${vi.ui.endingOpen}</button></div>` : '';
-        pop = `<div class="pop-card quest-card"><h4><span>📜 ${vi.ui.lacHau}</span>${closePop('quest')}</h4><p>${esc(vi.quests.allDone)}</p>${ending}${soHuongDan(state)}</div>`;
+        pop = `<div class="pop-card quest-card"><h4><span>📜 ${vi.ui.lacHau}</span>${closePop('quest')}</h4><p>${esc(vi.quests.allDone)}</p>${ending}${soNutHtml(state)}</div>`;
       } else {
         pop = `<div class="pop-card quest-card ${done ? 'ready' : ''}"><h4><span>📜 ${vi.ui.lacHau}</span>${closePop('quest')}</h4><p>${esc(vi.quests[quest.id])}</p>
           <div class="quest-foot">
             <span class="progress">${progress.have}/${progress.need}</span>
             <span class="reward">${vi.ui.reward}: ${costHtml(null, quest.reward)}</span>
             ${done ? `<button class="btn small bronze" data-act="claimQuest">${vi.ui.claim}</button>` : ''}
-          </div>${soHuongDan(state)}</div>`;
+          </div>${soNutHtml(state)}</div>`;
       }
     } else if (this.pop === 'heroes') {
       // Chỉ hiện khi trang bị chưa mở (đã mở thì thẻ Tướng mở thẳng bảng tướng).
@@ -1515,6 +1522,32 @@ export class Hud {
 
   closeQuiz(): void {
     this.root.querySelector('.modal-back.quiz-back')?.remove();
+  }
+
+  /** Sổ Lạc hầu: xem lại hướng dẫn chỉ tay và các lời Lạc hầu đã tâu. */
+  showSoLacHau(state: GameState): void {
+    this.setPop(null);
+    this.sheet = { kind: 'soLacHau' };
+    this.refreshSheet(state);
+  }
+
+  /** Lời Lạc hầu vừa tới lúc (`lacHau.ts`): vào hàng đợi, hiện từng lời. */
+  nhacLacHau(khoa: string): void {
+    this.hangLoi.them(khoa);
+  }
+
+  /**
+   * Khung lời Lạc hầu mỗi khung: rảnh mới nói (không bảng, ô bật lên, đang đặt công trình, truyện, hộp thoại); `ban`
+   * là lúc cảnh kinh đô không để xem (bãi chiến, có trận, đang chỉ tay, giao diện che kín). `dt` tính bằng giây.
+   */
+  updateLacHau(dt: number, ban: boolean): void {
+    const ranh = !ban && !this.sheet && this.camp === null && this.mode === 'view' && (this.pop === null || this.pop === 'res') && !this.storyOpen && !this.modalOpen;
+    const l = this.hangLoi.buoc(dt * 1000, ranh);
+    const html = l ? loiTheHtml(l) : '';
+    if (html !== this.lhHtml) {
+      this.lhHtml = html;
+      this.lhEl.innerHTML = html;
+    }
   }
 
   /** Bảng Thợ hồ: các tốp thợ và việc đang làm. */
@@ -1770,6 +1803,9 @@ export class Hud {
     } else if (this.sheet.kind === 'tho') {
       title = `🔨 ${vi.ui.thoTitle}`;
       body = thoHtml(state, this.cancelArmed);
+    } else if (this.sheet.kind === 'soLacHau') {
+      title = `📖 ${vi.lacHau.title}`;
+      body = soLacHauHtml(state);
     } else if (this.sheet.kind === 'merchant') {
       if (!state.merchant.visit) return this.closeSheet();
       title = `⛵ ${vi.ui.merchantTitle}`;

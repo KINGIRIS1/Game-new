@@ -490,7 +490,8 @@ export function daoMo(state: GameState, id: QuanDaoId): boolean {
 // ---------- Lạc hầu gợi ý ----------
 
 export type DaoHint = 'mo' | 'maVien';
-const hintKey = (k: DaoHint) => `dao:${k}`;
+/** Khóa trong `hinted`: Lạc hầu đã nói lời đóng đảo `k` (Sổ Lạc hầu ở `lacHau.ts`). */
+export const daoKhoa = (k: DaoHint) => `dao:${k}`;
 
 /**
  * Lời Lạc hầu về đóng đảo chưa nói (mỗi lời một lần, ghi vào `hinted`): `mo` khi có bến thuyền khơi cấp 3 ở Điện 10
@@ -498,13 +499,13 @@ const hintKey = (k: DaoHint) => `dao:${k}`;
  * được lâu thuyền Hán theo đường biển xuống).
  */
 export function nextDaoHint(s: GameState): DaoHint | null {
-  if (!s.hinted.includes(hintKey('mo')) && DAO_IDS.some((id) => daoMo(s, id) && benOf(s, id)!.level >= DON_DAO.benCap)) return 'mo';
-  if (!s.hinted.includes(hintKey('maVien')) && maVienCame(s) && DAO_IDS.some((id) => s.dao[id].cap > 0)) return 'maVien';
+  if (!s.hinted.includes(daoKhoa('mo')) && DAO_IDS.some((id) => daoMo(s, id) && benOf(s, id)!.level >= DON_DAO.benCap)) return 'mo';
+  if (!s.hinted.includes(daoKhoa('maVien')) && maVienCame(s) && DAO_IDS.some((id) => s.dao[id].cap > 0)) return 'maVien';
   return null;
 }
 
 export function markDaoHinted(s: GameState, k: DaoHint): void {
-  if (!s.hinted.includes(hintKey(k))) s.hinted = [...s.hinted, hintKey(k)];
+  if (!s.hinted.includes(daoKhoa(k))) s.hinted = [...s.hinted, daoKhoa(k)];
 }
 
 function ok<T>(value: T): Result<T> {

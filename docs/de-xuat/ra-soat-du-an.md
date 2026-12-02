@@ -279,7 +279,7 @@ Mỗi đợt là một PR, chạy được, có test; xong đợt này mới san
 | 2 | (**đã làm**) Sửa chữ: Mị/Mỵ thành Mị, "bệ hạ", Giữ kinh đô / Giữ thành, tên tướng một bộ, "cường hóa ở lò rèn", "Cần Điện cấp" vào `vi.ts`, gọi lời Lôi đài đang bỏ quên, bỏ tiêu đề lặp; thẻ "Bệ hạ" thành "Tỉnh ta"; bảng tướng ghi "Đánh ở dã ngoại và Lôi đài" cho tướng dã ngoại, tướng truyền thuyết (câu 4) | A2.10, B2.2, B2.4, B2.7, B2.9, câu 4 | không |
 | 3 | **đã làm**: Mối nối truyện: lời mở Con Rồng cháu Tiên, Lang Liêu kể như việc đang xảy ra, dời "Lông ngỗng", màn hình kết chương 4 (tên "Hết thời Văn Lang, Âu Lạc"), khoảng trống chương 4 → 5, thẻ "Anh linh các đời" sau truyện | A4.3–A4.5 | không (đoạn truyện mới, người chơi cũ bỏ qua đoạn mở) |
 | 4 | **đã làm**: Ai ngồi ngai, tên kinh đô theo chương, tên Điện; tượng Vua Hùng đặt bên ngai thay vì sau ngai (sau ngai bị tựa ngai che, xem `docs/thiet-ke.md` mục Kinh đô theo đời) | A4.2 | không |
-| 5 | Sổ Lạc hầu: một hàng đợi lời nhắc, xem lại được | B3.4 | không (sổ suy từ `hinted`) |
+| 5 | **đã làm**: Sổ Lạc hầu: một hàng đợi lời nhắc, xem lại được (`docs/thiet-ke.md` mục Lạc hầu và bản lưu: Sổ Lạc hầu) | B3.4 | không (sổ suy từ `hinted`) |
 | 6 | Cột phải thành cột ra trận (Phó bản sang phải), mỗi việc một bảng; bảng Tướng gom Truyện, Thần thú, Sức mạnh; nút chính bám đáy | B3.1–B3.3 | không |
 | 7 | Biểu tượng đồng thay emoji ở nút, đầu bảng; bảng thuật ngữ | B3.5 | không |
 | 8 | Dàn đều mốc mở, đổi tên trùng, lễ vật từ bếp, doanh trại 7 doanh, Lực chiến theo nơi dùng | C4.2, C4.4–C4.7 | có thể (doanh trại) |
