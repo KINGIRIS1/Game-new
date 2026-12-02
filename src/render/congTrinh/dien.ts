@@ -5,7 +5,8 @@
 import * as THREE from 'three';
 import type { NuTuongId, TuongId, TuongTtId } from '../../game/defs';
 import { above5, banner, bird, birdSpread, boatRoof, drum, drumTower, type Roof, roofFor, stiltHall } from '../buildings';
-import { bakeVuaHung, VUA_SEAT } from '../heroes';
+import type { NgaiAi } from '../../game/kinhDo';
+import { bakeVuaHung, bakeVuaHungTuong, VUA_SEAT } from '../heroes';
 import { Lot, type Zone } from '../lot';
 import { C } from '../palette';
 import { ToonModel } from '../toon';
@@ -489,7 +490,7 @@ function throneDais(m: ToonModel, v: Zone, level: number): { y: number; z: numbe
     p.box(v.w - 0.06, 0.04, v.d - 0.06, C.earthDark, v.x, y0 + 0.02, v.z);
     p.box(v.w - 0.16, 0.14, v.d - 0.16, C.earth, v.x, y0 + 0.07, v.z);
     p.box(v.w - 0.5, 0.02, v.d - 0.46, C.thatch, v.x, y0 + 0.15, v.z - 0.05);
-    return { y: y0 + 0.16, z: v.z - 0.05 };
+    return daisTop(v, level);
   }
   const th = 0.13;
   let z = v.z;
@@ -501,7 +502,24 @@ function throneDais(m: ToonModel, v: Zone, level: number): { y: number; z: numbe
     p.box(0.52, 0.014, 0.16, C.red, v.x, y0 + th * (i + 1) + 0.007, z + d / 2 - 0.09);
     if (level >= 6) p.box(w + 0.02, 0.03, 0.03, C.gold, v.x, y0 + th * (i + 1), z + d / 2);
   }
-  return { y: y0 + th * 3, z };
+  return daisTop(v, level);
+}
+
+/** Mặt bệ ngai: cấp 1–3 ụ đất nện, từ cấp 4 bậc đá trên cùng (ba bậc dày 0,13, lùi 0,1 mỗi bậc). */
+function daisTop(v: Zone, level: number): { y: number; z: number } {
+  return level < 4 ? { y: 0.21, z: v.z - 0.05 } : { y: 0.05 + 0.13 * 3, z: v.z - 0.2 };
+}
+
+/** Mặt đệm ngai cao hơn mặt bệ chừng này. */
+const NGAI_SEAT = 0.37;
+
+/**
+ * Chỗ đặt người ngồi ngai (gốc người: giữa hai bàn chân lúc đứng, như `bakeVuaHung`) trong tọa độ móng Điện: World đặt
+ * An Dương Vương, Trưng Trắc ngồi ngai ở đây (`ngaiCua`), để chạm vào được như tướng đứng chầu.
+ */
+export function ngaiCho(level: number): { y: number; z: number } {
+  const dais = daisTop(DIEN_LOT.zone('V'), level);
+  return { y: dais.y + NGAI_SEAT - VUA_SEAT, z: dais.z - 0.05 + 0.08 };
 }
 
 /**
@@ -510,7 +528,7 @@ function throneDais(m: ToonModel, v: Zone, level: number): { y: number; z: numbe
  */
 export function throne(m: ToonModel, y0: number, z: number, level: number): number {
   const p = m.plain;
-  const seat = y0 + 0.37;
+  const seat = y0 + NGAI_SEAT;
   p.box(0.82, 0.05, 0.6, C.gold, 0, y0 + 0.025, z);
   m.band.box(0.74, 0.26, 0.52, C.red, 0, y0 + 0.18, z);
   p.box(0.82, 0.06, 0.6, C.gold, 0, seat - 0.07, z);
@@ -577,7 +595,12 @@ export function stoneElephant(m: ToonModel, x: number, z: number, level: number)
   } else m.band.box(0.46, 0.05, 0.46, C.red, x, 0.94, z - 0.04);
 }
 
-export function makeDien(level: number): THREE.Group {
+/**
+ * Điện cấp `level`. `ngai`: người ngồi ngai (`ngaiCua` ở `kinhDo.ts`); không truyền thì là Vua Hùng (ảnh công trình, chụp thử).
+ * Vua Hùng thì ngồi sẵn trong mô hình; người khác World đặt riêng (`ngaiCho`) cho chạm được, ngai bỏ trống thì không ai.
+ * Từ khi Vua Hùng thôi ngồi ngai, tượng đồng Vua Hùng ngồi trên bệ đá bên ngai, lư hương nhỏ trước bệ.
+ */
+export function makeDien(level: number, ngai: NgaiAi = 'vuaHung'): THREE.Group {
   const m = new ToonModel();
   const p = m.plain;
   const L = DIEN_LOT;
@@ -630,6 +653,8 @@ export function makeDien(level: number): THREE.Group {
   const seat = throne(m, dais.y, tz, level);
   if (level >= 3) parasol(m, dais.y, tz - 0.42, level);
   if (level >= 5) featherFans(m, dais.y, tz - 0.3);
+  const tuong = ngai !== 'vuaHung';
+  if (tuong) benTuong(m);
 
   if (level >= 2) {
     // Cờ đại hồng kỳ hai bên sân; trống đồng đặt trên giá chạm khắc.
@@ -657,10 +682,38 @@ export function makeDien(level: number): THREE.Group {
   }
 
   const g = m.group();
-  const king = bakeVuaHung();
-  king.position.set(0, seat - VUA_SEAT, tz + 0.08);
-  g.add(king);
+  if (ngai === 'vuaHung') {
+    const king = bakeVuaHung();
+    king.position.set(0, seat - VUA_SEAT, tz + 0.08);
+    g.add(king);
+  }
+  if (tuong) {
+    // Tượng ngồi trên mặt bệ đá (`benTuong`), hai bàn chân buông trước mặt bệ.
+    const statue = bakeVuaHungTuong();
+    statue.scale.setScalar(TUONG_K);
+    statue.position.set(TUONG_X, BE_CAO - VUA_SEAT * TUONG_K, BE_Z + 0.05);
+    g.add(statue);
+  }
   return g;
 }
 
-export const DIEN: CongTrinh = { tiles: 10, make: makeDien, spots: dienSpots, view: { half: 10, lookY: 3.4, px: 26 } };
+/**
+ * Tượng đồng Vua Hùng ngồi trên bệ đá bên phải ngai (nhìn từ cổng vào là bên trái), ngang hàng sau của bệ ngai, quay
+ * ra cổng như người ngồi ngai, nhỏ hơn vua thật chừng `TUONG_K`. Camera nhìn chéo từ trước bên phải dọc trục Điện, nên
+ * chỗ sau ngai bị tựa ngai che, ở hiên Chính Điện thì mái che; bên này không gì đứng chắn (tướng đứng chầu ở xa hơn).
+ */
+const TUONG_K = 0.75;
+const TUONG_X = -1.6;
+const BE_Z = 0.15;
+const BE_CAO = 0.45;
+
+/** Bệ đá dưới tượng Vua Hùng (đế, thân, mặt bệ) và lư hương đồng nhỏ có hương cháy trước bệ. */
+function benTuong(m: ToonModel): void {
+  const p = m.plain;
+  p.box(0.62, 0.1, 0.52, C.rockDark, TUONG_X, 0.05, BE_Z);
+  p.box(0.5, BE_CAO - 0.16, 0.42, C.rock, TUONG_X, 0.1 + (BE_CAO - 0.16) / 2, BE_Z);
+  p.box(0.56, 0.06, 0.48, C.rockDark, TUONG_X, BE_CAO - 0.03, BE_Z);
+  royalCenser(m, TUONG_X, 0.02, BE_Z + 0.42, 0.5);
+}
+
+export const DIEN: CongTrinh = { tiles: 10, make: (level, o = {}) => makeDien(level, o.ngai), spots: dienSpots, view: { half: 10, lookY: 3.4, px: 26 } };

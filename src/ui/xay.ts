@@ -35,8 +35,8 @@ function partName(state: GameState, p: PhanViec): string {
   const b = partBuilding(state, p);
   if (p.doi) return vi.buildings[p.doi].name;
   if (!b) return '';
-  if (p.len) return `${buildingName({ type: b.type, level: b.level + 1 })} ${vi.ui.levelShort(b.level + 1)}`;
-  return buildingName(b);
+  if (p.len) return `${buildingName({ type: b.type, level: b.level + 1 }, state)} ${vi.ui.levelShort(b.level + 1)}`;
+  return buildingName(b, state);
 }
 
 /** Loại công trình của phần việc khi xong. */
@@ -61,13 +61,13 @@ export function jobDoneText(state: GameState, v: CongViec): string {
     if (p.dao) return vi.bien.donDone(vi.bien.donName(p.dao), state.dao[p.dao].cap);
     if (p.thuyen) return vi.bien.thuyenDone(vi.bien.quanDao[p.thuyen].name);
     const b = findBuilding(state, p.id);
-    if (p.len && b) return b.type === 'dien' ? vi.ui.dienUp(b.level) : vi.ui.nangDone(buildingName(b), b.level);
-    return vi.ui.xayDone(b ? buildingName(b) : partName(state, p));
+    if (p.len && b) return b.type === 'dien' ? vi.ui.dienUp(b.level) : vi.ui.nangDone(buildingName(b, state), b.level);
+    return vi.ui.xayDone(b ? buildingName(b, state) : partName(state, p));
   }
   const t = partType(state, v.o[0]);
   if (v.o.every((p) => partType(state, p) === t)) {
     const b = findBuilding(state, v.o[0].id);
-    return vi.ui.wallDone(v.o.length, b ? buildingName(b) : '');
+    return vi.ui.wallDone(v.o.length, b ? buildingName(b, state) : '');
   }
   return vi.ui.mauXong;
 }

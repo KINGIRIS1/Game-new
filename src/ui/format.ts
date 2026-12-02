@@ -2,6 +2,7 @@
 
 import { RESOURCE_IDS, isBridge, type Cost, type SkillId } from '../game/defs';
 import type { Building, GameState } from '../game/game';
+import { kinhDoCua, ngaiCua } from '../game/kinhDo';
 import { vi } from '../text/vi';
 
 /** Đường dẫn ảnh biểu tượng kỹ năng tướng vẽ bằng AI trong `public/anh-ky-nang/`. */
@@ -35,10 +36,20 @@ export function costHtml(state: GameState | null, cost: Cost): string {
   return parts.length ? `<span class="cost">${parts.join('')}</span>` : vi.ui.free;
 }
 
-/** Tên hiển thị của công trình, tính cả lũy tre đã đắp thành đất và đê đã kè đá. */
-export function buildingName(b: Pick<Building, 'type' | 'level'>): string {
+/**
+ * Tên hiển thị của công trình, tính cả lũy tre đã đắp thành đất và đê đã kè đá. Có `s` thì Điện mang tên theo kinh đô
+ * của đời đang chơi (Điện Vua Hùng, Điện Cổ Loa, Điện Mê Linh: `kinhDoCua`).
+ */
+export function buildingName(b: Pick<Building, 'type' | 'level'>, s?: GameState): string {
+  if (b.type === 'dien' && s) return vi.kinhDo.dien[kinhDoCua(s)];
   if (b.type === 'luy' && b.level >= 2) return vi.ui.wallEarth;
   if (isBridge(b.type)) return vi.ui.bridgeName(b.level, b.type === 'cauSongDa' ? vi.ui.songDa : vi.ui.songThao);
   if (b.type === 'de' && b.level >= 2) return vi.ui.dikeStone;
   return vi.buildings[b.type].name;
+}
+
+/** Lời tả công trình; Điện tả theo người đang ngồi ngai (`ngaiCua`) khi có `s`. */
+export function buildingDesc(type: Building['type'], s?: GameState): string {
+  if (type === 'dien' && s) return `${vi.kinhDo.moTa[ngaiCua(s)]} ${vi.kinhDo.nangCap}`;
+  return vi.buildings[type].desc;
 }

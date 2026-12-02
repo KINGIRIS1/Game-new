@@ -4,6 +4,7 @@
 // Danh sách ở scripts/congTrinh.ts. Ảnh vào chup/cong-trinh-<loại>.png, cảnh cỡ thật vào chup/cong-trinh-canh.png.
 // Cách dùng: node scripts/chup-cong-trinh.mjs [loại ...|canh] [--cap 8,9,10]   (loại: dien, ruong, ben, nhaSan, baiDa, loRen, kho,
 // doanhTrai, traiGiao, traiCung, chuongVoi, vuon, chuongLon, bep; donDao, thuyenChien: đồn đảo, thuyền chiến trống đồng;
+// ngai: sân chầu Điện nhìn gần, ngai vàng và tượng Vua Hùng theo đời (cấp 3, 8);
 // không ghi gì thì chụp dien, nhaSan và canh)
 // Loại còn vẽ theo móng cũ (denPhuDong, denTanVien, denCoLoa, denCuong, ruongNep...) thì chụp mô hình game dựng
 // (phóng theo móng), nhìn từ trước và từ sau.
@@ -40,9 +41,10 @@ try {
   await mkdir(path.join(ROOT, 'chup'), { recursive: true });
   for (const m of muc) {
     let html;
-    if (m === 'donDao' || m === 'thuyenChien') {
+    if (m === 'donDao' || m === 'thuyenChien' || m === 'ngai') {
       const rows = await page.evaluate(async (m) => (await import('/scripts/congTrinh.ts')).chupRieng(m), m);
-      const tieu = m === 'donDao' ? 'Đồn đảo 8×8 trên nền cát, biển trước cổng cho cầu ván' : 'Thuyền chiến trống đồng';
+      const tieu =
+        m === 'donDao' ? 'Đồn đảo 8×8 trên nền cát, biển trước cổng cho cầu ván' : m === 'ngai' ? 'Sân chầu Điện: ngai vàng và tượng Vua Hùng theo đời' : 'Thuyền chiến trống đồng';
       html = `<body style="${css}"><div style="font-size:20px;margin-bottom:8px">${tieu}</div>
         ${rows.map((r) => `<div style="display:flex;gap:10px;margin-bottom:10px">${r.map((a) => cell(a.src, a.nhan)).join('')}</div>`).join('')}</body>`;
     } else if (m === 'canh') {

@@ -26,7 +26,9 @@ import {
 } from '../src/render/buildings';
 import type { Dock, LotSpot } from '../src/render/congTrinh/chung';
 import { CONG_TRINH, lotModel } from '../src/render/congTrinh/index';
+import { makeDien as dienMoi, ngaiCho } from '../src/render/congTrinh/dien';
 import { CAU_NUOC, makeDonDao } from '../src/render/congTrinh/donDao';
+import { bakeNgoiNgai } from '../src/render/heroes';
 import { makeThuyenChien } from '../src/render/thuyenChien';
 import { addSunLights } from '../src/render/lights';
 import { makeBoat, makeSailBoat, makeTradeBoat } from '../src/render/models';
@@ -436,6 +438,28 @@ export function chupRieng(loai: string): AnhNhan[][] {
       row.push({ nhan, src: render(renderer, scene, w, h, half, new THREE.Vector3(0, 0.5, 0)) });
     }
     rows.push(row);
+  } else if (loai === 'ngai') {
+    // Sân chầu Điện nhìn gần: ngai và tượng đồng Vua Hùng theo đời (`ngaiCua` ở `kinhDo.ts`); người ngồi ngai không phải
+    // Vua Hùng World đặt riêng ở `ngaiCho`, ở đây đặt theo cùng chỗ.
+    const half = 2.6;
+    const px = 90;
+    const h = Math.round(2 * half * px);
+    const w = Math.round(h * 1.2);
+    for (const level of [3, 8]) {
+      const row: AnhNhan[] = [];
+      for (const [ngai, noThan] of [['vuaHung'], ['anDuong'], ['anDuong', true], ['trungTrac'], ['trong']] as const) {
+        const scene = newScene(12);
+        scene.add(dienMoi(level, ngai));
+        if (ngai === 'anDuong' || ngai === 'trungTrac') {
+          const c = ngaiCho(level);
+          const ai = bakeNgoiNgai(ngai, !!noThan);
+          ai.position.set(0, c.y, c.z);
+          scene.add(ai);
+        }
+        row.push({ nhan: `Cấp ${level}: ${ngai}${noThan ? ' (nỏ thần)' : ''}`, src: render(renderer, scene, w, h, half, new THREE.Vector3(0, 1.2, 0.1)) });
+      }
+      rows.push(row);
+    }
   } else throw new Error(`Không có ${loai}`);
   renderer.dispose();
   renderer.domElement.remove();
