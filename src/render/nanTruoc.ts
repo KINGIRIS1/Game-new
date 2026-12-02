@@ -2,7 +2,7 @@
 // đứng lại. Lúc mở game, một worker nặn sẵn các nhân vật của chương đang chơi, gửi về cho nanNguoi.ts dùng lại.
 
 import type { FighterKind } from '../game/battle';
-import { NU_TUONG, STAGES, UNITS, stageEnemies, type NuTuongId, type ThanThuId, type UnitType } from '../game/defs';
+import { NU_TUONG, STAGES, UNITS, YEU_QUAI, stageEnemies, type NuTuongId, type ThanThuId, type UnitType } from '../game/defs';
 import { demViec, ghiViec, luuSau, viecCan } from './nanKho';
 import { addFigures, hasFigure } from './nanNguoi';
 import type { CanhId, Job, JobDone } from './nanSan';
@@ -46,6 +46,14 @@ export function prewarmJobs(chapter: number, arms: Record<UnitType, number>, sea
     }
     if (ch === chapter) add(['canh', 'baiChien']);
     for (const c of HOLD_SCENES[ch] ?? []) add(['canh', c]);
+  }
+  // Trừ yêu (bản đồ Việt Nam, mở từ Điện 5 nên từ chương 2): yêu quái, quái hộ và quái con nó gọi ra.
+  if (chapter >= 2) {
+    for (const [y, def] of Object.entries(YEU_QUAI)) {
+      add(['danh', y as FighterKind, 0]);
+      for (const k of Object.keys(def.ho)) add(['danh', k as FighterKind, 0]);
+      for (const p of def.pha) for (const k of Object.keys(p.goi ?? {})) add(['danh', k as FighterKind, 0]);
+    }
   }
   if (sea) {
     add(['ca', 'whale']);

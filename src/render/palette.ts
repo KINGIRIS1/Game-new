@@ -218,6 +218,8 @@ export const C = {
   tieuPhu: 0x8a6440,
   chanTinh: 0x4f7a3a,
   chanTinhDark: 0x2f5226,
+  /** Bụng chằn tinh (Trừ yêu): vàng rêu nhạt. */
+  chanTinhBung: 0xb9b46a,
   yemDo: 0xc8402e,
   tuThan: 0x9a7a4a,
   vayDen: 0x2c2622,

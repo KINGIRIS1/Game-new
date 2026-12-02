@@ -1685,7 +1685,9 @@ export type EnemyType =
   | 'quachQuy'
   // Thú bờ sông Như Nguyệt (map dã ngoại 10): nai rừng, bò tót.
   | 'naiRung'
-  | 'boTot';
+  | 'boTot'
+  // Yêu quái cổ tích của Trừ yêu (bản đồ Việt Nam, `truYeu.ts`): chằn tinh trong truyện Thạch Sanh.
+  | 'chanTinh';
 export const UNIT_TYPES: UnitType[] = ['giao', 'cung', 'voi', 'no'];
 
 export interface FighterStats {
@@ -1732,7 +1734,7 @@ export const UNITS: Record<UnitType, UnitDef> = {
     range: 4.5,
     speed: 1.3,
     cooldown: 2.4,
-    strongVs: [...HEAVY, 'phoTuong', 'daiTuong', 'thuongLuong', 'thuyTinh', 'gaTrang', 'trieuDa', 'tuongThuy', 'toDinh', 'maVien', 'lucDan', 'tranBaTien', 'duongTuHuc', 'hoangThao', 'quachQuy', 'voi'],
+    strongVs: [...HEAVY, 'phoTuong', 'daiTuong', 'thuongLuong', 'thuyTinh', 'gaTrang', 'trieuDa', 'tuongThuy', 'toDinh', 'maVien', 'lucDan', 'tranBaTien', 'duongTuHuc', 'hoangThao', 'quachQuy', 'chanTinh', 'voi'],
     cost: { gao: 50, voOc: 15, sat: 10 },
     home: 'traiNo',
     space: 2,
@@ -1823,6 +1825,8 @@ export const ENEMIES: Record<EnemyType, FighterStats> = {
   quachQuy: { hp: 2000, dmg: 36, range: 1.3, speed: 1.4, cooldown: 1.2 },
   naiRung: { hp: 95, dmg: 13, range: 0.9, speed: 2.2, cooldown: 0.9 },
   boTot: { hp: 230, dmg: 19, range: 1.0, speed: 1.1, cooldown: 1.5 },
+  // Chằn tinh (Trừ yêu): trăn tinh khổng lồ, đánh xa hơn người thường vì thân dài.
+  chanTinh: { hp: 2600, dmg: 34, range: 1.6, speed: 0.9, cooldown: 1.5 },
 };
 
 /**
@@ -2068,6 +2072,42 @@ export const TO_DINH_FLEE = { at: 0.3, speed: 1.5 };
  * nhất, `dmg` sát thương mỗi người trong `radius` ô. Tên rơi sau `delay` giây kể từ lúc phất cờ.
  */
 export const MA_VIEN_VOLLEY = { first: 8, every: 14, dmg: 30, radius: 2, delay: 0.8 };
+
+/** Một pha của yêu quái Trừ yêu: máu còn dưới `at` phần thì gọi quái con `goi`, mở quấn siết `siet`, nổi giận `gian`. */
+export interface BossPha {
+  at: number;
+  goi?: Partial<Record<EnemyType, number>>;
+  siet?: boolean;
+  /** Nổi giận: sức đánh nhân chừng này, quẫy đuôi nhanh hơn (`quet.gian`). */
+  gian?: number;
+}
+
+/**
+ * Yêu quái Trừ yêu (`truYeu.ts`, `stepYeu` ở `battle.ts`): quái hộ lúc vào trận `ho`, nền bãi `nen`, các pha theo
+ * máu `pha`. Quẫy đuôi `quet`: lần đầu sau `first` giây, rồi cứ `every` giây (nổi giận thì nhân `gian`), báo trước vòng
+ * `r` ô quanh mình, `delay` giây sau thì quét: mỗi người ta trong vòng chịu `dmg` và bị hất ra `day` ô. Quấn siết `siet`
+ * (mở ở pha có `siet`): cứ `every` giây quấn người máu nhiều nhất của ta trong `tam` ô, người ấy chịu `dmg` và đứng
+ * yên `t` giây.
+ */
+export interface BossDef {
+  ho: Partial<Record<EnemyType, number>>;
+  nen: Terrain;
+  pha: BossPha[];
+  quet: { first: number; every: number; gian: number; r: number; dmg: number; delay: number; day: number };
+  siet: { every: number; tam: number; dmg: number; t: number };
+}
+
+/** Các yêu quái Trừ yêu (PR Trừ yêu 1 có chằn tinh; bốn yêu quái kia ở PR 2). */
+export type YeuId = 'chanTinh';
+export const YEU_QUAI: Record<YeuId, BossDef> = {
+  chanTinh: {
+    ho: { tranGam: 4 },
+    nen: 'rung',
+    pha: [{ at: 0.75, goi: { tranGam: 3 } }, { at: 0.5, siet: true }, { at: 0.25, goi: { tranGam: 3 }, gian: 1.3 }],
+    quet: { first: 7, every: 11, gian: 0.7, r: 2.2, dmg: 32, delay: 1, day: 1 },
+    siet: { every: 12, tam: 4, dmg: 45, t: 2 },
+  },
+};
 /**
  * Lâu thuyền Hán: đậu giữa ba ô sông sát bờ, không cập bờ. Cứ `cooldown` giây (ở `ENEMIES.lauThuyen`) bắn một loạt
  * `shots` mũi nỏ vào công trình hay lính gần nhất trong tầm, mỗi mũi `dmg` sát thương. Chỉ quân bắn xa và công trình
@@ -2251,6 +2291,7 @@ export const ENEMY_ROWS: Record<EnemyType, Row> = {
   quachQuy: 'hau',
   naiRung: 'tien',
   boTot: 'trung',
+  chanTinh: 'hau',
 };
 
 /**
@@ -3325,6 +3366,27 @@ export const GIAC_CHUNG = {
   heChuc: 1.5,
   tranNgay: 3,
   huan: 3,
+  xongMs: 60 * 60_000,
+  danhPerH: 20,
+};
+
+/**
+ * Trừ yêu (`truYeu.ts`; `docs/thiet-ke.md` mục Kế hoạch: Trừ yêu, công trình tỉnh, kiểu đánh giặc chung mới). Mỗi tuần
+ * một yêu quái cổ tích hiện ra từ thứ `tuNgay` tới hết thứ `denNgay − 1` (0 là thứ Hai): thứ Ba tới hết thứ Năm. Cả
+ * nước chung một thanh máu = số người có điểm tỉnh tuần trước (ít nhất `nguoiMin`) × `mauNguoi`. Mỗi trận ngoài bãi
+ * tối đa `FIELD.maxS` giây; máu yêu quái và quái hộ nhân hệ số `he` theo chương người đánh. Sát thương = phần trăm máu chính con yêu đã hạ (không tính quái con) × 100, Bồ chính quân nhân
+ * `heChuc`; điểm về tỉnh người đánh. Mỗi ngày `tranNgay` trận. Yêu quái bị hạ: người đã đánh được `huan` huân công và
+ * một món (nơi rơi `don`). Gửi kết quả trong `xongMs`; giới hạn lượt mỗi giờ `danhPerH`.
+ */
+export const TRU_YEU = {
+  tuNgay: 1,
+  denNgay: 4,
+  nguoiMin: 30,
+  mauNguoi: 300,
+  he: { 1: 1.5, 2: 2.5, 3: 2.7, 4: 3.8, 5: 5 } as Record<Chapter, number>,
+  heChuc: 1.5,
+  tranNgay: 3,
+  huan: 5,
   xongMs: 60 * 60_000,
   danhPerH: 20,
 };

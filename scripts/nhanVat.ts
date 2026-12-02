@@ -346,6 +346,7 @@ export const NHOM: Record<string, Entry[]> = {
     { ten: 'Cá phun nước', tao: () => makeMonster('caPhun') },
     { ten: 'Cá sấu', tao: () => makeMonster('caSau'), co: 0.9, cach: 1.3 },
     { ten: 'Thuồng luồng', tao: () => makeMonster('thuongLuong'), co: 1.2, cach: 1.2 },
+    { ten: 'Chằn tinh', tao: () => makeMonster('chanTinh'), co: 1.2, cach: 1.2 },
     { ten: 'Quỷ núi', tao: () => makeMonster('quyNui'), co: 1.0, cach: 0.9 },
     { ten: 'Ma trơi', tao: () => makeMonster('maTroi') },
   ],

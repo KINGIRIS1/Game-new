@@ -6561,6 +6561,27 @@ body.man-vao-on #hud > * {
   }
 }
 
+/* Màn thấp (điện thoại cầm ngang): sáu thẻ phải vừa cột, thu nhỏ biểu tượng. */
+@media (max-height: 520px) {
+  .bdv-tabs {
+    gap: 1px;
+  }
+
+  .bdv-tab {
+    padding: 2px 2px 1px;
+    font-size: 10px;
+  }
+
+  .bdv-tab .nut-noi {
+    width: 24px;
+    height: 24px;
+  }
+
+  .bdv-luat-nut {
+    margin-top: 2px;
+  }
+}
+
 .bdv-the {
   margin: 8px 0;
   padding: 10px 12px;
@@ -6840,6 +6861,24 @@ body.man-vao-on #hud > * {
 .bdv-giac-the {
   color: var(--red-dark);
   font-weight: 700;
+}
+
+/* Trừ yêu: lời truyện ngắn, thanh máu chung cả nước. */
+.bdv-yeu-truyen {
+  color: var(--ink-soft);
+  font-style: italic;
+}
+
+.bdv-yeu-mau {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0;
+}
+
+.bdv-yeu-mau .bdv-giac-mau {
+  height: 12px;
 }
 
 /* ---------- Bản đồ Việt Nam PR 4: kết giao, Lạc tướng và Lạc hầu, phúc lành ---------- */

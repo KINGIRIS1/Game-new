@@ -4485,7 +4485,7 @@ Chủ dự án nêu ý: map tổng thể Việt Nam, 34 map theo 34 tỉnh, hìn
 
 Sau bốn PR: map 3D từng tỉnh (dựng theo kiểu map dã ngoại, viền theo hình tỉnh) là kế hoạch riêng.
 
-## Kế hoạch: Trừ yêu, công trình tỉnh, kiểu đánh giặc chung mới (đề xuất, chờ chủ dự án duyệt số và luật)
+## Kế hoạch: Trừ yêu, công trình tỉnh, kiểu đánh giặc chung mới (chủ dự án đã duyệt, đang làm: xong Trừ yêu 1)
 
 Chủ dự án yêu cầu: thêm cơ chế, kiểu đánh giặc chung, nâng cấp công trình chung, đánh boss yêu quái theo truyện cổ tích (chằn tinh, hồ ly tinh…). Hiện tầng Việt Nam chỉ có một kiểu đánh (giặc chung thứ Sáu–Chủ nhật), từ thứ Hai tới thứ Năm chỉ góp của, và không có gì để cả tỉnh cùng xây. Như các kế hoạch trước, mọi con số được chỉnh ±20% theo test; làm xong phần nào thì ghi số cuối cùng của phần ấy.
 
@@ -4513,6 +4513,19 @@ Chủ dự án yêu cầu: thêm cơ chế, kiểu đánh giặc chung, nâng c�
 
 - **Tướng hợp truyện**: Thạch Sanh vào trận chằn tinh, đại bàng tinh; Lạc Long Quân vào trận hồ tinh, ngư tinh, mộc tinh thì đánh thêm (số đo ở PR). Hai người đã có ở `tuongTt.ts`, nhưng bản chụp giặc chung chỉ mang tướng truyện: phải cho trận Trừ yêu nhận tướng truyền thuyết (máy chủ kiểm như `BO_TT_CHUONG`).
 - **Thưởng**: hạ được yêu quái thì ai đã đánh có huân công và một món đồ (nơi rơi như dẹp đồn); người đánh nhiều nhất mỗi tỉnh có danh hiệu "Trừ yêu" tuần ấy (chỉ để nhìn, như Lạc tướng). Thua (hết thứ Năm còn máu) thì không có thưởng hạ, vẫn có điểm tỉnh.
+
+**PR Trừ yêu 1 đã làm** (luật, máy chủ, yêu quái đầu tiên Chằn tinh; số cuối cùng ở `TRU_YEU`, `YEU_QUAI` của `defs.ts`, luật ở `truYeu.ts`, `stepYeu` ở `battle.ts`):
+
+- Lịch: thứ Ba tới hết thứ Năm (`tuNgay` 1, `denNgay` 4), thứ Hai bảng báo trước; yêu quái theo lượt tuần (`yeuTuan`, PR 1 chỉ có chằn tinh).
+- Máu chung = số người có điểm tỉnh (góp của hay đánh trận) ở mọi tỉnh tuần trước, ít nhất 30, × 300 (`mauYeu`). Máy chủ tạo dòng `yeu_quai` khi có người xem hay đánh lúc yêu quái đang hiện.
+- Trận ngoài bãi 90 giây dựng như giặc chung (`setupYeu`: quân mang đi, hai tướng đầu của bản chụp kèm đồ, Đền, binh khí, huân công), chạy bằng bộ chạy trận giặc chung (`beginGiac`, `simulateGiac`), máy chủ đánh lại (`danhYeu`). Nền rừng, bố cục `baiOf('rung', chương)`. Chằn tinh (máu 2600, sức 34, tầm 1,6 ô, thân to 0,8 ô) đứng hàng hậu với 4 trăn gấm hộ; máu nhân hệ số theo chương `he` (1,5; 2,5; 2,7; 3,8; 5). Chằn tinh chết là thắng.
+- Ba pha: còn 75% máu gọi 3 trăn gấm; còn 50% mở quấn siết (cứ 12 giây quấn người máu nhiều nhất trong 4 ô: 45 sát thương, đứng yên 2 giây); còn 25% nổi giận (sức đánh ×1,3, quẫy đuôi nhanh gấp 1/0,7) và gọi thêm 3 trăn gấm. Từ đầu trận: quẫy đuôi lần đầu sau 7 giây rồi cứ 11 giây, báo trước vòng đỏ 2,2 ô quanh mình, 1 giây sau quét: 32 sát thương, hất ra 1 ô.
+- Sát thương = phần trăm máu chính con yêu đã hạ (không tính trăn con, `phanYeu`) × 100, Bồ chính quân ×1,5 (`heYeu`); điểm về tỉnh người đánh (cột `danh`, kèm kết giao). Phải đã chọn tỉnh. Mỗi ngày 3 trận (bảng `yeu_tran` riêng); gửi quá 60 phút thì như rút quân.
+- Độ khó đo theo chuẩn test cân bằng (`truYeu.test.ts`): đủ quân mẫu bấm thường hạ 70–82% máu yêu ở chương 2–5, không bấm 34–60%, nửa quân 26–40%.
+- Hạ được yêu quái: ai đã đánh (sát thương > 0) được 5 huân công và một món đồ (nơi rơi như dẹp đồn), máy khách nhận mỗi tuần một lần (`VietNamState.nhanYeu`); trận chưa gửi được giữ ở `choYeu`.
+- Bảng Việt Nam thêm thẻ Trừ yêu (biểu tượng trăn tinh và rìu, chấm đỏ khi yêu quái đang hiện): lời truyện, thanh máu cả nước, giờ lui, trận còn, nút xuất quân; dải trận ghi phần trăm máu yêu đã hạ; bảng kết quả riêng.
+- Hình: chằn tinh dùng khung, tư thế thuồng luồng, thân xanh lá úa, bụng vàng rêu, gai lưng sẫm, không sừng râu, phóng 1,9 lần; hiệu ứng vòng đỏ báo trước, đuôi quét (vệt chém, sóng đất, bụi), quấn siết (vòng xanh rêu, sao choáng), qua pha (lóe sáng; nổi giận lóe đỏ), trăn con trồi lên giữa bụi. Nặn sẵn từ chương 2.
+- Để PR Trừ yêu 2: bốn yêu quái kia, tướng hợp truyện, danh hiệu "Trừ yêu".
 
 ### B. Công trình chung của tỉnh
 

@@ -744,6 +744,27 @@ s.truyenThuyet = { ve: ['thachSanh', 'coTam', 'chuDongTu', 'lieuHanh', 'lacLongQ
     truoc: KINH_DO,
     sau: `d.giacKq(true);`,
   },
+  'viet-nam-yeu': {
+    mo: 'Máy chủ tỉnh (giả), thẻ Trừ yêu: chằn tinh đang hiện, máu chung cả nước còn 62%, Bồ chính quân ở Phú Thọ, còn 2/3 trận, nút Xuất quân; chấm đỏ trên thẻ',
+    truoc: `${KINH_DO}\ns.hinted.push('hd:vietNam');`,
+    sau: `const g = d.giacNay(); d.vietNam('12'); d.vnMay({ mua: 4, ngay: 0, toi: { tinh: '12', chuc: 'quan', mua: 4, chucLuc: Date.now() - 3600000, diemMua: 140, diemNgay: 0 }, bang: [{ tinh: '12', diem: 1875, nguoi: 22, gop: 19 }], giac: { tuan: g.tuan, nhom: g.nhom, dao: [], tranNay: 0, thuong: [] }, yeu: { tuan: g.tuan, loai: 'chanTinh', mau: 48000, con: 29760, diet: null, tranNay: 1, thuong: [] } }); document.querySelector('[data-act=vnTab][data-tab=yeu]').click();`,
+  },
+  'viet-nam-yeu-sap': {
+    mo: 'Như viet-nam-yeu, trước thứ Ba: báo chằn tinh sắp hiện, còn mấy giờ',
+    truoc: `${KINH_DO}\ns.hinted.push('hd:vietNam');`,
+    sau: `const g = d.giacNay(); d.vietNam('12'); d.vnMay({ mua: 4, ngay: 0, toi: { tinh: '12', chuc: 'nong', mua: 4, chucLuc: Date.now() - 3600000, diemMua: 40, diemNgay: 0 }, bang: [], yeu: { tuan: g.tuan + 1, loai: 'chanTinh', mau: null, con: null, diet: null, tranNay: 0, thuong: [] } }); document.querySelector('[data-act=vnTab][data-tab=yeu]').click();`,
+  },
+  'yeu-tran': {
+    mo: 'Chương 5: đánh thử Trừ yêu (không qua máy chủ), chằn tinh khổng lồ trên nền rừng, trăn gấm hộ, Hai Bà và quân trong trại, chụp sau 9 giây (vừa quẫy đuôi): thanh trận ghi phần trăm máu yêu đã hạ',
+    truoc: CHUONG5(35),
+    sau: `d.yeuThu('chanTinh');`,
+    doi: 9000,
+  },
+  'yeu-kq': {
+    mo: 'Bảng kết quả trận Trừ yêu (mẫu): phần trăm máu yêu đã hạ, sát thương, điểm tỉnh, máu chung còn, quân ngã',
+    truoc: KINH_DO,
+    sau: `d.yeuKq();`,
+  },
   'loi-dai': {
     mo: 'Chương 5 (đã thắng màn 35), đã qua 23 tầng lôi đài: bảng Lôi đài (lưới 50 tầng xếp 1 tới 50, đội giữ đài, thưởng, nút Lên đài)',
     truoc: LOI_DAI_23,

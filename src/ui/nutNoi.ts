@@ -35,7 +35,8 @@ export type NutNoi =
   // Thẻ của bảng bản đồ Việt Nam (`ui/vietNam.ts`).
   | 'bia'
   | 'an'
-  | 'bucThi';
+  | 'bucThi'
+  | 'yeu';
 
 /** Màu thân (dải đồng), nét khắc, vệt sáng nét khắc. */
 const F = 'url(#g)';
@@ -250,6 +251,14 @@ const HINH: Record<NutNoi, () => string> = {
     <rect x="48" y="6" width="4" height="40" rx="1.5"/><path d="M52 7 L80 12 L72 19 L80 26 L52 23Z"/></g>` +
     khac('M50 58 L50 82 M44 64 L50 58', 2.6) +
     khac('M16 72 L26 72 M74 80 L84 80', 2.4),
+  // Trừ yêu: trăn tinh uốn khúc chữ S ngẩng đầu, lưỡi chẻ đôi, vảy khắc dọc thân; rìu Thạch Sanh dựng bên.
+  yeu: () =>
+    `<path d="M22 90 C16 66 78 74 78 52 C78 32 30 44 34 24" fill="none" stroke="${F}" stroke-width="15" stroke-linecap="round"/>` +
+    `<g fill="${F}"><ellipse cx="40" cy="18" rx="15" ry="10" transform="rotate(-18 40 18)"/>` +
+    `<rect x="80" y="16" width="5" height="70" rx="2"/><path d="M84 18 Q98 22 96 36 Q90 32 84 34Z"/></g>` +
+    `<circle cx="44" cy="15" r="2.6" fill="${E}"/>` +
+    khac('M26 16 L16 13 M16 13 L10 9 M16 13 L10 17', 2) +
+    khac('M28 82 L34 76 M50 72 L56 70 M70 60 L74 54 M66 40 L60 38 M44 38 L40 32', 2.2),
   // Cài đặt: bánh răng đồng đúc nổi ôm mặt trống đồng sao mười bốn cánh (khác mặt trời trơn ở bốn góc khung).
   caiDat: () =>
     `<g fill="${F}">` +

@@ -198,6 +198,17 @@ function drawSerpent(r: Rig): void {
   }
 }
 
+/**
+ * Chằn tinh (Trừ yêu, truyện Thạch Sanh): trăn tinh khổng lồ dùng khung, dáng thuồng luồng nhưng không sừng, không râu;
+ * thân xanh lá úa, bụng vàng rêu, gai lưng sẫm như vảy sừng. Phóng to ở `battleView.ts`.
+ */
+function drawChanTinh(r: Rig): void {
+  serpentBody(r, SERPENT_BODY, 'quai:chanTinh', { than: C.chanTinh, bung: C.chanTinhBung });
+  SERPENT_BODY.forEach(([x, y, z, rr], i) => r.on(`s${i}`).plain.cone(0.05, 0.16, C.chanTinhDark, x, y + rr * 0.95 + 0.02, z - 0.05, [-0.5, 0, 0], 4));
+  const h = r.on('head').plain;
+  for (const s of [-1, 1]) h.cone(0.022, 0.12, C.cream, 0.05 + s * 0.06, 1.28, 0.62, [Math.PI, 0, 0], 4);
+}
+
 /** Thuồng luồng uốn mình như sóng; thủ thì rụt cổ ra sau, mổ thì lao đầu tới. */
 function poseSerpent(b: B, a: Act): void {
   resetBones(b);
@@ -461,8 +472,8 @@ function poseGhost(b: B, a: Act): void {
 
 // ---------- Trong trận ----------
 
-export type MonsterKind = 'tomBinh' | 'caPhun' | 'caSau' | 'thuongLuong' | 'quyNui' | 'maTroi' | 'ranHo' | 'cuaDa' | 'tranGam';
-const KINDS: readonly FighterKind[] = ['tomBinh', 'caPhun', 'caSau', 'thuongLuong', 'quyNui', 'maTroi', 'ranHo', 'cuaDa', 'tranGam'];
+export type MonsterKind = 'tomBinh' | 'caPhun' | 'caSau' | 'thuongLuong' | 'quyNui' | 'maTroi' | 'ranHo' | 'cuaDa' | 'tranGam' | 'chanTinh';
+const KINDS: readonly FighterKind[] = ['tomBinh', 'caPhun', 'caSau', 'thuongLuong', 'quyNui', 'maTroi', 'ranHo', 'cuaDa', 'tranGam', 'chanTinh'];
 export const isMonster = (k: FighterKind): k is MonsterKind => KINDS.includes(k);
 
 interface Spec {
@@ -487,6 +498,7 @@ const SPECS: Record<MonsterKind, Spec> = {
   ranHo: { defs: COBRA, draw: drawCobra, pose: poseCobra, fall: 'side' },
   cuaDa: { defs: CRAB, draw: drawCrab, pose: poseCrab, fall: 'none' },
   tranGam: { defs: PYTHON, draw: drawPython, pose: posePython, fall: 'none' },
+  chanTinh: { defs: SERPENT, draw: drawChanTinh, pose: poseSerpent, fall: 'side' },
 };
 
 /** Quái đông trên màn hình (mùa lũ, đêm yêu tinh): bớt độ chi tiết như lính. */

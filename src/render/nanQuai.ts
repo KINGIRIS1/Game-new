@@ -143,9 +143,16 @@ function crocPieces(detail: number): Piece[] {
 
 // ---------- Thuồng luồng ----------
 
+/** Màu thân, màu bụng của mình rắn nặn theo khúc (thuồng luồng xanh rêu đậm, chằn tinh xanh lá úa). */
+export interface MauRan {
+  than: number;
+  bung: number;
+}
+const MAU_THUONG_LUONG: MauRan = { than: C.serpent, bung: C.serpentBelly };
+
 /** Các khúc mình rắn từ đuôi lên cổ: x, y, z, bán kính (như monsters.ts). */
-function serpentPieces(body: readonly (readonly [number, number, number, number])[], detail: number): Piece[] {
-  const clay = new Clay(C.serpent);
+function serpentPieces(body: readonly (readonly [number, number, number, number])[], detail: number, mau: MauRan = MAU_THUONG_LUONG): Piece[] {
+  const clay = new Clay(mau.than);
   const pts = body.map(([x, y, z]) => [x, y, z] as V3);
   const rs = body.map((b) => b[3]);
   // Đuôi thuôn ra sau từ khúc đầu.
@@ -162,8 +169,8 @@ function serpentPieces(body: readonly (readonly [number, number, number, number]
   for (const s of [-1, 1]) clay.add('head', ellipsoid(add3(h, [s * 0.11, 0.09, 0.14]), [0.06, 0.035, 0.06]), { k: 0.03 });
   const f = clay.dist;
   const paints: Paint[] = [];
-  body.forEach(([x, y, z, rr], i) => paints.push(clay.layer(`s${i}`, ellipsoid([x, y - rr * 0.15, z + rr * 0.5], [rr * 0.72, rr * 0.75, rr * 0.5]), C.serpentBelly)));
-  paints.push(clay.layer('head', ellipsoid(add3(h, [0, -0.11, 0.14]), [0.13, 0.055, 0.17]), C.serpentBelly));
+  body.forEach(([x, y, z, rr], i) => paints.push(clay.layer(`s${i}`, ellipsoid([x, y - rr * 0.15, z + rr * 0.5], [rr * 0.72, rr * 0.75, rr * 0.5]), mau.bung)));
+  paints.push(clay.layer('head', ellipsoid(add3(h, [0, -0.11, 0.14]), [0.13, 0.055, 0.17]), mau.bung));
   for (const s of [-1, 1]) paints.push(...eye(clay, 'head', f, add3(h, [s * 0.12, 0.07, 0.17]), [s * 0.5, 0.3, 0.8], 0.04, C.ember));
   return [build(clay, [-0.42, -0.01, -1.55], [0.6, 1.68, 0.78], 0.016, 2200, detail, paints)];
 }
@@ -526,8 +533,8 @@ export function monsterBody(r: Rig, kind: keyof typeof MAKERS): void {
   figure(r as unknown as HumanRig, `quai:${kind}`, MAKERS[kind]);
 }
 
-export function serpentBody(r: Rig, body: readonly (readonly [number, number, number, number])[]): void {
-  figure(r as unknown as HumanRig, 'quai:thuongLuong', (d) => serpentPieces(body, d));
+export function serpentBody(r: Rig, body: readonly (readonly [number, number, number, number])[], key = 'quai:thuongLuong', mau: MauRan = MAU_THUONG_LUONG): void {
+  figure(r as unknown as HumanRig, key, (d) => serpentPieces(body, d, mau));
 }
 
 // ---------- Rắn hổ mang chúa ----------

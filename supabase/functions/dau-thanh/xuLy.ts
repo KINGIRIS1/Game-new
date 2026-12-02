@@ -31,6 +31,13 @@
 //                                đánh, chưa quá số trận mỗi ngày: cất bản chụp, quân; trả hạt giống, hệ số chức
 //   giacXong { tran, bam }       gửi các lần bấm: máy chủ đánh lại, trừ máu đạo, ghi điểm tỉnh (giúp láng giềng thì
 //                                chia đôi); quá giờ thì như rút quân ở bước đầu
+// Trừ yêu (bảng tỉnh trả thêm `yeu`: yêu quái tuần này, máu chung cả nước, số trận hôm nay, tuần yêu quái bị hạ mình
+// có đánh; cần đã chọn tỉnh, điểm về tỉnh mình):
+//   yeuDanh { quan, hang, banChup }
+//                                bắt đầu trận khi yêu quái đang hiện (thứ Ba tới hết thứ Năm), chưa quá số trận mỗi
+//                                ngày: cất bản chụp, quân; trả hạt giống, loại yêu quái, hệ số chức
+//   yeuXong { tran, bam }        gửi các lần bấm: máy chủ đánh lại, trừ máu chung, ghi điểm tỉnh mình; quá giờ thì như
+//                                rút quân ở bước đầu
 // Mùa, Lạc tướng và Lạc hầu, quy về (PR 4; bảng tỉnh trả thêm `quy` tỉnh đã quy về, `ket` kết giao của tỉnh chưa
 // quy về, `dau` Lạc tướng và Lạc hầu tuần này, `truoc` xếp hạng mùa trước; phần mình thêm kết quả mùa trước, danh
 // hiệu): góp, đánh giặc ở tỉnh chưa quy về thì điểm dồn vào kết giao, đủ mức thì tỉnh quy về.
@@ -48,6 +55,11 @@ import {
   xepMua,
   danhGiac,
   danhLai,
+  danhYeu,
+  heYeu,
+  mauYeu,
+  yeuDangDanh,
+  yeuTuan,
   daoTuan,
   giacDangDanh,
   heChuc,
@@ -552,6 +564,7 @@ export function taoXuLy(env: MoiTruong): (req: Request) => Promise<Response> {
       toi: me ? await toiTinh(me, now, true) : null,
       bang: [...bang.values()],
       giac: await giacBang(me, now),
+      yeu: await yeuBang(me, now),
       quy,
       dau,
       truoc: { mua: mua - 1, xep: truoc },
@@ -833,6 +846,128 @@ export function taoXuLy(env: MoiTruong): (req: Request) => Promise<Response> {
     return { ok: true, ...ket };
   }
 
+  // ---------- Trừ yêu ----------
+
+  interface YeuRow {
+    loai: string;
+    mau: number;
+    con: number;
+    diet: Date | null;
+  }
+
+  /** Số người có điểm tỉnh (góp của hay đánh trận) ở mọi tỉnh trong tuần `tuan`. */
+  async function nguoiCaNuoc(tuan: number): Promise<number> {
+    const { tu, den } = ngayTuan(tuan);
+    const [{ n }] = await sql<{ n: number }[]>`
+      select count(distinct nguoi)::int as n from public.tinh_diem where ngay >= ${tu} and ngay < ${den} and diem + danh > 0`;
+    return n;
+  }
+
+  /** Yêu quái tuần `tuan`: tạo dòng nếu chưa có (máu theo số người có điểm tỉnh tuần trước). */
+  async function yeuQuai(tuan: number): Promise<YeuRow> {
+    const [r] = await sql<YeuRow[]>`select loai, mau, con, diet from public.yeu_quai where tuan = ${tuan}`;
+    if (r) return r;
+    const mau = mauYeu(await nguoiCaNuoc(tuan - 1));
+    await sql`insert into public.yeu_quai (tuan, loai, mau, con) values (${tuan}, ${yeuTuan(tuan)}, ${mau}, ${mau}) on conflict do nothing`;
+    const [moi] = await sql<YeuRow[]>`select loai, mau, con, diet from public.yeu_quai where tuan = ${tuan}`;
+    return moi;
+  }
+
+  /** Phần Trừ yêu của bảng tỉnh: yêu quái tuần này (máu khi đang hiện), số trận hôm nay, tuần bị hạ mình có đánh. */
+  async function yeuBang(me: string | null, now: number) {
+    const tuan = tuanTinh(now);
+    const dang = yeuDangDanh(now) !== null;
+    const y = dang ? await yeuQuai(tuan) : null;
+    let tranNay = 0;
+    let thuong: number[] = [];
+    if (me) {
+      [{ n: tranNay }] = await sql<{ n: number }[]>`select count(*)::int as n from public.yeu_tran where nguoi = ${me} and ngay = ${ngayTinh(now)}`;
+      const rows = await sql<{ tuan: number }[]>`
+        select distinct t.tuan from public.yeu_tran t join public.yeu_quai q on q.tuan = t.tuan
+        where t.nguoi = ${me} and t.xong and t.sat > 0 and q.diet is not null and t.tuan >= ${tuan - 2}
+        order by t.tuan`;
+      thuong = rows.map((r) => r.tuan);
+    }
+    return { tuan, loai: y?.loai ?? yeuTuan(tuan), mau: y?.mau ?? null, con: y?.con ?? null, diet: y?.diet?.getTime() ?? null, tranNay, thuong };
+  }
+
+  async function yeuDanh(me: string, body: Record<string, unknown>, now: number) {
+    const tuan = yeuDangDanh(now);
+    if (tuan === null) throw new Loi('yeuChuaToi', 409);
+    const [r] = await sql<TinhRow[]>`select tinh, mua, chuc, chuc_luc from public.tinh_nguoi where nguoi = ${me}`;
+    if (!r) throw new Loi('chuaChonTinh', 409);
+    // Đếm lượt trước khi kiểm bản chụp (kiểm tốn CPU).
+    await demLuot(me, 'yeuDanh', CAU_HINH.yeuPerH, now);
+    const g = nhanGiac(body.banChup, body.quan, body.hang);
+    if ('loi' in g) throw new Loi(g.loi, 400, g.chiTiet);
+    const ngay = ngayTinh(now);
+    const he = heYeu(r.chuc);
+    const seed = Math.floor(ngauNhien() * 2 ** 31);
+    const y = await yeuQuai(tuan);
+    const id = await sql.begin(async (tx) => {
+      // Khóa dòng tỉnh của mình: hai trận bắt đầu cùng lúc không vượt số trận mỗi ngày.
+      await tx`select 1 from public.tinh_nguoi where nguoi = ${me} for update`;
+      const [{ n }] = await tx<{ n: number }[]>`select count(*)::int as n from public.yeu_tran where nguoi = ${me} and ngay = ${ngay}`;
+      if (n >= CAU_HINH.yeuTranNgay) throw new Loi('hetTran', 409);
+      const [d] = await tx<{ con: number }[]>`select con from public.yeu_quai where tuan = ${tuan}`;
+      if (!d || d.con <= 0) throw new Loi('yeuDaDiet', 409);
+      const [{ id }] = await tx<{ id: string }[]>`
+        insert into public.yeu_tran (nguoi, tuan, loai, tinh_ta, ngay, he, seed, ban_chup, quan, bat_dau)
+        values (${me}, ${tuan}, ${y.loai}, ${r.tinh}, ${ngay}, ${he}, ${seed}, ${g.ma}, ${tx.json(g.quan as never)}, ${luc(now)})
+        returning id::text as id`;
+      return { id, n: n + 1 };
+    });
+    return { ok: true, tran: id.id, seed, loai: y.loai, he, quan: g.quan, tranNay: id.n };
+  }
+
+  interface YeuTranRow {
+    id: string;
+    tuan: number;
+    loai: string;
+    tinh_ta: string;
+    he: number;
+    seed: number;
+    ban_chup: string;
+    quan: QuanGiac;
+    bat_dau: Date;
+    xong: boolean;
+    ket_qua: Record<string, unknown> | null;
+  }
+
+  async function yeuXong(me: string, body: Record<string, unknown>, now: number) {
+    const id = typeof body.tran === 'string' && /^[0-9]{1,18}$/.test(body.tran) ? body.tran : null;
+    if (!id) throw new Loi('khongCoTran', 404);
+    const [t] = await sql<YeuTranRow[]>`
+      select id::text as id, tuan, loai, tinh_ta, he, seed::float8 as seed, ban_chup, quan, bat_dau, xong, ket_qua
+      from public.yeu_tran where id = ${id} and nguoi = ${me}`;
+    if (!t) throw new Loi('khongCoTran', 404);
+    if (t.xong) return { ok: true, ...t.ket_qua };
+    // Gửi quá giờ: như rút quân ở bước đầu (khỏi để dành trận thử lần bấm).
+    const bam = now - t.bat_dau.getTime() > CAU_HINH.yeuXongMs ? [{ s: 0, k: 'rut' }] : body.bam;
+    const kq = danhYeu(t.ban_chup, t.quan, t.loai, Number(t.seed), bam, t.he);
+    const ngay = ngayTinh(now);
+    const mua = muaTinh(now);
+    const quyVe: string[] = [];
+    const ket = await sql.begin(async (tx) => {
+      const [lai] = await tx<{ xong: boolean; ket_qua: Record<string, unknown> | null }[]>`select xong, ket_qua from public.yeu_tran where id = ${id} for update`;
+      if (lai.xong) return lai.ket_qua ?? {};
+      const [d] = await tx<{ con: number; diet: Date | null }[]>`select con, diet from public.yeu_quai where tuan = ${t.tuan} for update`;
+      const con = Math.max(0, (d?.con ?? 0) - kq.sat);
+      const diet = d && d.con > 0 && con === 0;
+      if (d) await tx`update public.yeu_quai set con = ${con}, diet = ${diet ? luc(now) : d.diet} where tuan = ${t.tuan}`;
+      if (kq.sat > 0) {
+        await tx`
+          insert into public.tinh_diem (mua, tinh, nguoi, ngay, danh) values (${mua}, ${t.tinh_ta}, ${me}, ${ngay}, ${kq.sat})
+          on conflict (mua, tinh, nguoi, ngay) do update set danh = public.tinh_diem.danh + excluded.danh`;
+        if (await ketGiao(tx, t.tinh_ta, kq.sat, now)) quyVe.push(t.tinh_ta);
+      }
+      const ket = { pha: kq.pha, sat: kq.sat, thang: kq.thang, mat: kq.mat, buoc: kq.buoc, diem: kq.sat, tinh: t.tinh_ta, con, diet: !!diet, quyVe };
+      await tx`update public.yeu_tran set xong = true, sat = ${kq.sat}, ket_qua = ${tx.json(ket as never)}, ban_chup = '' where id = ${id}`;
+      return ket;
+    });
+    return { ok: true, ...ket };
+  }
+
   async function chonTinh(me: string, body: Record<string, unknown>, now: number) {
     const tinh = kiemTinh(body.tinh);
     if (!tinh) throw new Loi('khongCoTinh');
@@ -949,6 +1084,10 @@ export function taoXuLy(env: MoiTruong): (req: Request) => Promise<Response> {
           return tra(await giacDanh(me, body, now));
         case 'giacXong':
           return tra(await giacXong(me, body, now));
+        case 'yeuDanh':
+          return tra(await yeuDanh(me, body, now));
+        case 'yeuXong':
+          return tra(await yeuXong(me, body, now));
       }
       throw new Loi('saiLenh');
     } catch (e) {

@@ -15,8 +15,9 @@ import { choAn, chonThu, thuCo } from './game/thanThu';
 import { capGop, chonChuc, chonTinh, luongGop, muaCua, theoMay, vietNamMo, type BangTinh, type TinhToi } from './game/vietNam';
 import { NEN_GIAC, beginGiac, daoTuan, khoaThuong, phanHa, pushGiac, setupGiac, stepGiac, type GiacBang, type GiacRun, type NhomGiac } from './game/giacChung';
 import { nhanGiac } from './game/mayChu';
-import type { GiacKetQua } from './mang/mayChu';
-import { giacChoHtml, giacKetQuaHtml, ketMuaHtml, quyVeHtml, vnLoi } from './ui/vietNam';
+import type { GiacKetQua, YeuKetQua } from './mang/mayChu';
+import { laYeu, phanYeu, setupYeu, type YeuBang } from './game/truYeu';
+import { giacChoHtml, giacKetQuaHtml, ketMuaHtml, quyVeHtml, vnLoi, yeuKetQuaHtml } from './ui/vietNam';
 import { capNhatMua, nhanMua, nhanQuy, type MuaToi } from './game/muaTinh';
 import { chamMap, datTuDanh, stepDa, tuongDau } from './game/daNgoaiTran';
 import { boCuc } from './game/daNgoaiMap';
@@ -51,7 +52,7 @@ import { inChapter2, offerGift } from './game/son';
 import { buyHuan } from './game/thuThach';
 import { markStory, pendingStory } from './game/story';
 import { footprintTop } from './game/terrain';
-import { BUILDINGS, DA_MAP, DA_MAP_IDS, GIAC_CHUNG, O_DO, QUIZ_TURNS, RESOURCE_IDS, STAGES, UNIT_TYPES, U_NO, isBridge, isDecor, isRoad, type BuildingType, type Cost, type DaMapId, type NuTuongId, type ResourceId, type Row, type SkillId, type UnitType, stageEnemies } from './game/defs';
+import { BUILDINGS, DA_MAP, DA_MAP_IDS, GIAC_CHUNG, O_DO, TRU_YEU, YEU_QUAI as YEU_DEF, type YeuId, QUIZ_TURNS, RESOURCE_IDS, STAGES, UNIT_TYPES, U_NO, isBridge, isDecor, isRoad, type BuildingType, type Cost, type DaMapId, type NuTuongId, type ResourceId, type Row, type SkillId, type UnitType, stageEnemies } from './game/defs';
 import { CAMPS, benKiaOpen, bridgeSnap, campHero, campTier, canStartCamp, joinVillage, plotAt, poiAt, sendScout, setGarrison, startCamp } from './game/benKia';
 import { baiOf, stageBai } from './game/baiChien';
 import type { QuanDaoId } from './game/bien';
@@ -718,7 +719,7 @@ async function start(): Promise<void> {
    * Trận giặc chung đang đánh (bản đồ Việt Nam PR 3; không nằm trong state): trận chạy trọn bước, lần bấm ghi theo bước
    * để máy chủ đánh lại; trận ở tỉnh nào, hệ số chức, tỉnh của mình, lúc trận xong (bảng kết quả hiện trễ một chút).
    */
-  let giac: { run: GiacRun; tran: string; tinh: string; he: number; ta: string; doneAt: number; shown: boolean } | null = null;
+  let giac: { run: GiacRun; tran: string; tinh: string; he: number; ta: string; doneAt: number; shown: boolean; yeu?: YeuId } | null = null;
   /** Thôi xem lại trận đảo: về kinh đô. */
   const thoiXemDao = () => {
     if (!xemDao) return;
@@ -775,6 +776,7 @@ async function start(): Promise<void> {
     try {
       const m = await mang();
       if (state.vietNam?.cho) await guiGiac().catch(() => undefined);
+      if (state.vietNam?.choYeu) await guiYeu().catch(() => undefined);
       let bang = await m.bangTinh();
       const v = state.vietNam;
       if (!bang.toi && v?.tinh && vietNamMo(state)) {
@@ -787,6 +789,7 @@ async function start(): Promise<void> {
       may.bang = bang;
       may.loi = null;
       nhanThuongGiac(bang.giac);
+      nhanThuongYeu(bang.yeu);
       nhanThuongMua(bang.toi?.truoc);
       const moi = bang.quy && vietNamMo(state) ? nhanQuy(state, bang.quy) : [];
       if (moi.length) {
@@ -842,6 +845,40 @@ async function start(): Promise<void> {
     v.nhan = nhan.slice(-20);
   };
 
+  /** Gửi kết quả trận Trừ yêu còn chờ (`VietNamState.choYeu`), như `guiGiac`. */
+  const guiYeu = async (): Promise<YeuKetQua | null> => {
+    const cho = state.vietNam?.choYeu;
+    if (!cho) return null;
+    try {
+      const kq = await (await mang()).yeuXong(cho.tran, cho.bam);
+      if (state.vietNam?.choYeu?.tran === cho.tran) delete state.vietNam.choYeu;
+      commit();
+      return kq;
+    } catch (e) {
+      if (loiOf(e).ma !== 'mang' && state.vietNam?.choYeu?.tran === cho.tran) {
+        delete state.vietNam.choYeu;
+        commit();
+      }
+      throw e;
+    }
+  };
+
+  /** Yêu quái bị hạ mà mình có đánh: mỗi tuần nhận một lần huân công và một món đồ. */
+  const nhanThuongYeu = (y: YeuBang | undefined) => {
+    const v = state.vietNam;
+    if (!y?.thuong.length || !v) return;
+    const nhan = v.nhanYeu ?? [];
+    for (const tuan of y.thuong) {
+      if (nhan.includes(tuan)) continue;
+      nhan.push(tuan);
+      state.thuThach.huan += TRU_YEU.huan;
+      const r = roiDo(state, 'don', chapterOf(state));
+      play('claim');
+      hud.toast(vi.vietNam.yeuThuong(vi.enemies[laYeu(y.loai) ? y.loai : 'chanTinh'], TRU_YEU.huan, !!r));
+    }
+    v.nhanYeu = nhan.slice(-10);
+  };
+
   /** Hết mùa: mỗi mùa một lần ghi phúc lành tỉnh cả mùa này, trao thưởng (huân công, đồ), báo bảng hết mùa. */
   const nhanThuongMua = (t: MuaToi | null | undefined) => {
     const r = nhanMua(state, t, Date.now());
@@ -873,28 +910,45 @@ async function start(): Promise<void> {
    */
   const watchGiac = (now: number) => {
     if (!giac || !giac.run.done || giac.shown) return;
+    const pha = (r: GiacRun) => (giac?.yeu ? phanYeu(r.battle) : phanHa(r.battle));
     if (!giac.doneAt) {
       giac.doneAt = now + 900;
-      play(phanHa(giac.run.battle) > 0 ? 'upgrade' : 'error');
+      play(pha(giac.run) > 0 ? 'upgrade' : 'error');
       return;
     }
     if (now < giac.doneAt) return;
     giac.shown = true;
     const g = giac;
     const b = g.run.battle;
+    const p = pha(g.run);
     truQuanNga(state, b.lost);
-    if (state.vietNam) state.vietNam.cho = { tran: g.tran, bam: g.run.inputs.map((i) => ({ ...i })) };
+    const cho = { tran: g.tran, bam: g.run.inputs.map((i) => ({ ...i })) };
+    if (state.vietNam) {
+      if (g.yeu) state.vietNam.choYeu = cho;
+      else state.vietNam.cho = cho;
+    }
     commit();
     hud.showDauResult(giacChoHtml(g.tinh));
     void (async () => {
-      let kq: GiacKetQua | null = null;
-      try {
-        kq = await guiGiac();
-      } catch {
-        kq = null;
+      if (g.yeu) {
+        let kq: YeuKetQua | null = null;
+        try {
+          kq = await guiYeu();
+        } catch {
+          kq = null;
+        }
+        hud.closeDauResult();
+        hud.showDauResult(yeuKetQuaHtml(g.yeu, p, b.lost, kq, g.he, b.outcome === 'win'));
+      } else {
+        let kq: GiacKetQua | null = null;
+        try {
+          kq = await guiGiac();
+        } catch {
+          kq = null;
+        }
+        hud.closeDauResult();
+        hud.showDauResult(giacKetQuaHtml(g.tinh, p, b.lost, kq, g.he, g.ta));
       }
-      hud.closeDauResult();
-      hud.showDauResult(giacKetQuaHtml(g.tinh, phanHa(b), b.lost, kq, g.he, g.ta));
       thoiGiac();
       void taiTinh();
     })();
@@ -2808,6 +2862,55 @@ async function start(): Promise<void> {
         return;
       }
 
+      case 'vnYeu': {
+        if (!coMayChu() || hud.vnMay.dangDanh) return;
+        if (pvp || xemDao || giac || daB || loi || marching || world.inField || state.campaign.battle || state.raid.phase !== 'idle') {
+          hud.toast(vi.vietNam.giacBusy, true);
+          return;
+        }
+        const army = fitArmy(state.troops, fieldCap(state));
+        if (armySpace(army) <= 0) {
+          hud.toast(vi.vietNam.khongQuan, true);
+          return;
+        }
+        const rows = { ...state.campaign.rows };
+        const ma = encodeSnapshot(makeSnapshot(state));
+        const chuan = nhanGiac(ma, army, rows);
+        if ('loi' in chuan) {
+          play('error');
+          hud.toast(vnLoi({ ma: chuan.loi, chiTiet: chuan.chiTiet }), true);
+          return;
+        }
+        hud.vnMay.dangDanh = true;
+        hud.refreshCampaign(state);
+        void (async () => {
+          try {
+            const m = await mang();
+            const r = await m.yeuDanh(army, rows, ma);
+            if (hud.vnMay.bang?.yeu) hud.vnMay.bang.yeu.tranNay = r.tranNay;
+            if (!laYeu(r.loai)) throw { ma: 'capNhat' };
+            if (pvp || xemDao || giac || daB || loi || world.inField || state.campaign.battle || state.raid.phase !== 'idle') return;
+            const setup = setupYeu(decodeSnapshot(chuan.ma)!, r.quan, r.loai, r.seed);
+            const ta = state.vietNam?.tinh ?? '';
+            play('claim');
+            if (mode.kind !== 'view') exitMode();
+            select(null);
+            hud.closeSheet();
+            hud.closeCampaign();
+            giac = { run: beginGiac(setup), tran: r.tran, tinh: ta, he: r.he, ta, doneAt: 0, shown: false, yeu: r.loai };
+            world.showField(YEU_DEF[r.loai].nen, setup.bai ?? null);
+            hud.setGiac({ battle: giac.run.battle, tinh: ta, he: r.he, yeu: r.loai });
+          } catch (e) {
+            play('error');
+            hud.toast(vnLoi(loiOf(e)), true);
+          } finally {
+            hud.vnMay.dangDanh = false;
+            if (hud.campStep() === 'vietNam') hud.refreshCampaign(state);
+          }
+        })();
+        return;
+      }
+
       case 'vnGop': {
         const may = hud.vnMay;
         if (!coMayChu() || may.dangGop || !(a.diem >= 1)) return;
@@ -3698,6 +3801,22 @@ async function start(): Promise<void> {
       world.showField(NEN_GIAC[nhom], setup.bai ?? null);
       hud.setGiac({ battle: giac.run.battle, tinh, he: 1.5 });
     },
+    /** Đánh thử Trừ yêu không qua máy chủ (chụp thử thanh trận; trận xong không gửi gì); `giay` giây đã đánh trước. */
+    yeuThu: (loai: YeuId = 'chanTinh', giay = 0) => {
+      const snap = decodeSnapshot(encodeSnapshot(makeSnapshot(state)))!;
+      const setup = setupYeu(snap, { army: fitArmy(state.troops, fieldCap(state)), rows: { ...state.campaign.rows } }, loai, 1);
+      hud.closeCampaign();
+      const ta = state.vietNam?.tinh ?? '12';
+      // `giay`: cho trận chạy trước chừng ấy giây (chụp thử giữa trận ở máy vẽ chậm).
+      const run = beginGiac(setup);
+      stepGiac(run, giay * 1000);
+      giac = { run, tran: 'thu', tinh: ta, he: 1.5, ta, doneAt: 0, shown: true, yeu: loai };
+      world.showField(YEU_DEF[loai].nen, setup.bai ?? null);
+      hud.setGiac({ battle: giac.run.battle, tinh: ta, he: 1.5, yeu: loai });
+    },
+    /** Bảng kết quả trận Trừ yêu mẫu (chụp thử). */
+    yeuKq: (diet = false) =>
+      hud.showDauResult(yeuKetQuaHtml('chanTinh', 0.74, { giao: 2, voi: 1 }, { sat: 111, diem: 111, tinh: '12', con: diet ? 0 : 41_250, diet }, 1.5, false)),
     /** Bảng kết quả trận giặc chung mẫu (chụp thử). */
     giacKq: (giup = false) =>
       hud.showDauResult(

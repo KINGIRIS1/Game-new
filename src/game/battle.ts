@@ -98,6 +98,9 @@ import {
   hanHpScale,
   LAU_THUYEN,
   MA_VIEN_VOLLEY,
+  YEU_QUAI,
+  type BossPha,
+  type YeuId,
   thuyHanForces,
   thuyHanHpScale,
   raidForces,
@@ -230,6 +233,11 @@ export interface Fighter {
    */
   volley?: { next: number; land?: number; tx?: number; tz?: number };
   /**
+   * Yêu quái Trừ yêu (`stepYeu`): đã qua mấy pha, còn bao lâu tới lần quẫy đuôi (`land`: giây còn lại tới lúc quét
+   * xuống), tới lần quấn siết (null khi chưa mở), đang nổi giận chưa.
+   */
+  boss?: { pha: number; quet: number; land?: number; siet: number | null; gian: boolean };
+  /**
    * Lâu thuyền Hán: hiện ở (ox, oz) giữa luồng sông, sau `delay` giây thì chèo tới chỗ neo (tx, tz) rồi đậu bắn lên
    * bờ; hết giờ thì chèo về (ox, oz) rồi rút đi.
    */
@@ -319,7 +327,15 @@ export interface BattleEvent {
     /** Diệt Ngư Tinh: sóng thần dâng thành vòng `r` ô quanh Lạc Long Quân ở (x, z), giặc chậm `len` giây. */
     | 'songThan'
     /** Bọc trăm trứng: Âu Cơ ở (x, z) mở bọc, quân ta trong vòng `r` ô hồi máu, `n` nghĩa binh chạy ra. */
-    | 'trung';
+    | 'trung'
+    /** Trừ yêu: yêu quái ở (x, z) sắp quẫy đuôi quét vòng `r` ô quanh mình (báo trước). */
+    | 'yeuQuet'
+    /** Trừ yêu: đuôi quét xuống vòng `r` ô quanh (x, z). */
+    | 'yeuQuetHit'
+    /** Trừ yêu: yêu quái ở (x, z) quấn siết người ở (tx, tz) `len` giây (id ở `ids`). */
+    | 'yeuSiet'
+    /** Trừ yêu: yêu quái ở (x, z) qua một pha (`n`: pha thứ mấy, 1–3); nổi giận thì `len` là 1. */
+    | 'yeuPha';
   x: number;
   z: number;
   tx?: number;
@@ -484,6 +500,8 @@ export interface Battle {
    * id lạ thì đánh trên bãi phẳng.
    */
   bai?: string;
+  /** Trận Trừ yêu (`truYeu.ts`): yêu quái của trận; con yêu chết là thắng. Trận khác không có. */
+  yeu?: YeuId;
   /** Kết cục trận ngoài bãi; trận giữ kinh đô luôn để null; Đấu thành chỉ để 'retreat' khi rút quân. */
   outcome: 'win' | 'lose' | 'retreat' | null;
 }
@@ -1312,6 +1330,8 @@ export interface FieldSetup {
   nuMoi?: boolean;
   /** Bố cục bãi chiến có vật cản (`stageBai`, `baiOf` ở `baiChien.ts`); bỏ trống là bãi phẳng. */
   bai?: string | null;
+  /** Trận Trừ yêu: yêu quái của trận (trong `enemies`); con yêu chết thì thắng. */
+  yeu?: YeuId;
 }
 
 /** An Dương Vương, Cao Lỗ bắn nỏ: đứng lùi sau hàng đầu của quân ta chừng này ô. */
@@ -1335,6 +1355,7 @@ export function startFieldBattle(setup: FieldSetup): Battle {
   if (setup.dao) battle.dao = setup.dao;
   if (setup.fury) battle.fury = setup.fury;
   if (baiById(setup.bai)) battle.bai = setup.bai!;
+  if (setup.yeu) battle.yeu = setup.yeu;
   const rand = rng(setup.id * 7919 + setup.stage);
   const ours: Record<Row, FighterKind[]> = { tien: [], trung: [], hau: [] };
   for (const k of UNIT_TYPES) for (let i = 0; i < (setup.army[k] ?? 0); i++) ours[setup.rows[k]].push(k);
@@ -2806,7 +2827,9 @@ const BIG: FighterKind[] = [
   'toDinh',
 ];
 const BIG_SET = new Set<FighterKind>(BIG);
-export const bodyRadius = (k: FighterKind) => (BIG_SET.has(k) ? 0.45 : 0.27);
+/** Yêu quái Trừ yêu to hơn mọi người trên bãi. */
+const YEU_R = 0.8;
+export const bodyRadius = (k: FighterKind) => (k in YEU_QUAI ? YEU_R : BIG_SET.has(k) ? 0.45 : 0.27);
 
 /** Đẩy lính đứng chồng lên nhau ra, và giữ mọi người trong bãi. */
 function separate(battle: Battle): void {
@@ -2853,6 +2876,7 @@ export function stepField(battle: Battle, dt: number): boolean {
     if (f.kind === 'thuyTinh') stepThuyTinh(battle, f, dt);
     if (f.kind === 'toDinh' && stepToDinh(battle, f, dt)) continue;
     if (f.kind === 'maVien') stepMaVien(battle, f, dt);
+    if (f.kind === battle.yeu) stepYeu(battle, f, dt);
     stepChase(battle, f, dt);
   }
   separate(battle);
@@ -2862,8 +2886,103 @@ export function stepField(battle: Battle, dt: number): boolean {
   // Màn cầm cự: giữ đủ thời gian thì thắng, không cần diệt hết giặc; diệt hết mọi đợt sớm hơn cũng thắng.
   else if (battle.holdS !== undefined && battle.t >= battle.holdS) battle.outcome = 'win';
   else if (enemiesLeft(battle) === 0 && !pending) battle.outcome = 'win';
+  // Trừ yêu: hạ được con yêu là thắng, quái con còn lại thì tan.
+  else if (battle.yeu && yeuOf(battle)?.state === 'dead') battle.outcome = 'win';
   else if (battle.holdS === undefined && battle.t > FIELD.maxS) battle.outcome = 'lose';
   return battle.outcome !== null;
+}
+
+/** Con yêu của trận Trừ yêu (kể cả đã chết), hay undefined. */
+export function yeuOf(battle: Battle): Fighter | undefined {
+  return battle.yeu ? battle.fighters.find((f) => f.side === 'giac' && f.kind === battle.yeu) : undefined;
+}
+
+/**
+ * Yêu quái Trừ yêu (`YEU_QUAI`): máu xuống dưới mỗi ngưỡng thì qua một pha (gọi quái con, mở quấn siết, nổi giận);
+ * quẫy đuôi báo trước vòng đỏ rồi quét người ta quanh mình, hất ra; đã mở quấn siết thì cứ một lúc quấn người máu
+ * nhiều nhất gần mình. Chỉ dùng giờ trận và vị trí nên máy chủ đánh lại ra y hệt.
+ */
+function stepYeu(battle: Battle, f: Fighter, dt: number): void {
+  const def = YEU_QUAI[f.kind as YeuId];
+  const s = (f.boss ??= { pha: 0, quet: def.quet.first, siet: null, gian: false });
+  const g = geoOf(battle);
+  while (s.pha < def.pha.length && f.hp <= f.maxHp * def.pha[s.pha].at) {
+    qua(battle, f, def.pha[s.pha], s);
+    s.pha++;
+    emit(battle, { kind: 'yeuPha', x: f.x, z: f.z, n: s.pha, len: s.gian ? 1 : 0 });
+  }
+  if (s.land !== undefined) {
+    s.land -= dt;
+    if (s.land <= 0) {
+      s.land = undefined;
+      const r = def.quet.r * g;
+      for (const o of battle.fighters) {
+        if (o.side !== 'ta' || !isAlive(o)) continue;
+        const dx = o.x - f.x;
+        const dz = o.z - f.z;
+        const d = dist(dx, dz);
+        if (d > r + bodyRadius(o.kind)) continue;
+        damageFighter(battle, { kind: f.kind, dmg: def.quet.dmg }, o);
+        if (!isAlive(o)) continue;
+        const nx = d > 1e-6 ? dx / d : 0;
+        const nz = d > 1e-6 ? dz / d : 1;
+        pushTo(battle, o, clampField(o.x + nx * def.quet.day, FIELD.w), clampField(o.z + nz * def.quet.day, FIELD.d));
+      }
+      f.swing = 0.4;
+      emit(battle, { kind: 'yeuQuetHit', x: f.x, z: f.z, r });
+    }
+  }
+  if ((f.stun ?? 0) > 0) return;
+  s.quet -= dt;
+  if (s.quet <= 0 && s.land === undefined) {
+    // Chỉ quẫy khi có người ta đứng quanh; không ai thì chờ thêm chút.
+    const r = def.quet.r * g;
+    if (battle.fighters.some((o) => o.side === 'ta' && isAlive(o) && dist(o.x - f.x, o.z - f.z) <= r)) {
+      s.quet = def.quet.every * (s.gian ? def.quet.gian : 1);
+      s.land = def.quet.delay;
+      f.swing = 0.3;
+      emit(battle, { kind: 'yeuQuet', x: f.x, z: f.z, r });
+    } else s.quet = 0.5;
+  }
+  if (s.siet === null) return;
+  s.siet -= dt;
+  if (s.siet > 0) return;
+  let best: Fighter | null = null;
+  for (const o of battle.fighters) {
+    if (o.side !== 'ta' || !isAlive(o) || dist(o.x - f.x, o.z - f.z) > def.siet.tam * g) continue;
+    if (!best || o.hp > best.hp || (o.hp === best.hp && o.id < best.id)) best = o;
+  }
+  if (!best) {
+    s.siet = 0.5;
+    return;
+  }
+  s.siet = def.siet.every;
+  damageFighter(battle, { kind: f.kind, dmg: def.siet.dmg }, best);
+  if (isAlive(best)) best.stun = Math.max(best.stun ?? 0, def.siet.t);
+  f.face = Math.atan2(best.x - f.x, best.z - f.z);
+  f.swing = 0.4;
+  emit(battle, { kind: 'yeuSiet', x: f.x, z: f.z, tx: best.x, tz: best.z, len: def.siet.t, ids: [best.id] });
+}
+
+/** Yêu quái qua một pha: gọi quái con quanh mình, mở quấn siết, nổi giận. */
+function qua(battle: Battle, f: Fighter, pha: BossPha, s: NonNullable<Fighter['boss']>): void {
+  if (pha.goi) {
+    const ds = (Object.keys(pha.goi) as EnemyType[]).flatMap((k) => Array<EnemyType>(pha.goi![k] ?? 0).fill(k));
+    ds.forEach((k, i) => {
+      const a = (i / ds.length) * Math.PI * 2 + s.pha;
+      const hp = ENEMIES[k].hp * (battle.hpScale ?? 1) * FIELD.hpMul;
+      const t = newFighter(battle, 'giac', k, clampField(f.x + dsin(a) * 1.6, FIELD.w), clampField(f.z + dcos(a) * 1.6, FIELD.d), hp);
+      placeFree(battle, t);
+      battle.fighters.push(t);
+      battle.total += 1;
+    });
+    emit(battle, { kind: 'summon', x: f.x, z: f.z, by: f.kind });
+  }
+  if (pha.siet) s.siet = 0;
+  if (pha.gian) {
+    s.gian = true;
+    f.manh = pha.gian;
+  }
 }
 
 /** Phó tướng đứng lùi sau người ta ở cuối hàng chừng này ô, đi theo chậm rãi. */

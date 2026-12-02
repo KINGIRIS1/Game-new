@@ -3,7 +3,7 @@
 
 import * as THREE from 'three';
 import { heroSetups, isThanThu, type Battle, type Fighter, type FighterKind } from '../game/battle';
-import { FIRE, HIEU_TRIEU, HILL, QUAT_TIEN, VOI_XUNG, LIEN_CHAU, MA_VIEN_VOLLEY, RALLY_BEAT, ROCKS, SKILLS, SMASH, SWIMMERS, TT_WAVE, type NuTuongId, type UnitType } from '../game/defs';
+import { FIRE, HIEU_TRIEU, HILL, QUAT_TIEN, VOI_XUNG, LIEN_CHAU, MA_VIEN_VOLLEY, RALLY_BEAT, ROCKS, SKILLS, SMASH, SWIMMERS, TT_WAVE, YEU_QUAI, type NuTuongId, type UnitType } from '../game/defs';
 import { isBeast, makeBeast, makeRuaVang } from './beasts';
 import { makeThanThu, quayHao } from './thanThu';
 import { dangThu } from '../game/thanThu';
@@ -189,6 +189,7 @@ export const SCALE: Partial<Record<FighterKind, number>> = {
   naiRung: 0.8,
   boTot: 0.8,
   tranGam: 0.9,
+  chanTinh: 1.9,
   ranHo: 0.85,
   cuaDa: 0.8,
   gaTrang: 1.05,
@@ -1421,6 +1422,65 @@ export class BattleView {
    * Lệnh nỏ của Mã Viện: hắn giơ đao phất cờ lệnh, vòng đỏ hiện ở chỗ quân ta đông nhất, rồi mưa tên nỏ đen từ phía
    * quân Hán rơi xuống đúng lúc luật trận gây sát thương (`MA_VIEN_VOLLEY.delay` giây sau).
    */
+  /** Trừ yêu: yêu quái sắp quẫy đuôi, vòng đỏ báo trước quanh nó (luật quét sau `quet.delay` giây). */
+  private yeuQuet(x: number, z: number, r: number): void {
+    const { x: ox, z: oz } = this.offset;
+    const warn = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: C.red, transparent: true, depthWrite: false }));
+    warn.position.set(x + ox, this.heightAt(x, z) + 0.08, z + oz);
+    warn.renderOrder = 3;
+    this.root.add(warn);
+    this.rings.push({ mesh: warn, age: 0, size: r });
+    this.hu.vong(this.at(x, z), { mau: C.fxDo, r, life: 1 });
+  }
+
+  /** Trừ yêu: đuôi quét xuống, vệt chém vòng quanh, sóng đất và bụi tung, lá rừng bay. */
+  private yeuQuetHit(battle: Battle, x: number, z: number, r: number): void {
+    const s = this.scale;
+    const yeu = battle.fighters.find((f) => f.kind === battle.yeu);
+    const face = yeu?.face ?? 0;
+    this.hu.chem(this.at(x, z, 0.5 * s), { mau: C.chanTinhBung, r: r * 0.9, yaw: face + Math.PI, nam: true, quet: 4.5, life: 0.5 });
+    this.hu.soc(this.at(x, z), { mau: C.chanTinh, r: r * 1.15, life: 0.6 });
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      this.hu.bui(this.at(x + Math.cos(a) * r * 0.8, z + Math.sin(a) * r * 0.8, 0.2), { mau: C.fxBui, size: 1.1 * s, delay: (i / 8) * 0.15, life: 0.8, bay: new THREE.Vector3(Math.cos(a) * 1.4, 0, Math.sin(a) * 1.4) });
+    }
+    this.hu.tia(this.at(x, z, 0.4 * s), { mau: C.chanTinh, n: 16, toc: 6, len: 0.3, up: 0.6, life: 0.7 });
+  }
+
+  /** Trừ yêu: yêu quái quấn siết một người: vòng xanh rêu siết quanh người ấy, sao choáng trên đầu. */
+  private yeuSiet(tx: number, tz: number, len: number, id: number | undefined): void {
+    const s = this.scale;
+    this.hu.vong(this.at(tx, tz), { mau: C.chanTinh, r: 0.9, life: len });
+    this.hu.soc(this.at(tx, tz, 0.3 * s), { mau: C.chanTinhDark, r: 1.2, thu: true, life: 0.5 });
+    const v = id !== undefined ? this.fighters.get(id) : undefined;
+    if (v) this.hu.choang(v.obj, { mau: C.fxVang, cao: 1.75 * s, delay: 0.2, life: Math.max(0.3, len - 0.2) });
+  }
+
+  /** Trừ yêu: yêu quái qua pha: lóe sáng; nổi giận thì lóe đỏ, sóng đỏ loang ra. */
+  private yeuPha(x: number, z: number, gian: boolean): void {
+    const s = this.scale;
+    this.hu.loe(this.at(x, z, 1.2 * s), { mau: gian ? C.fxDo : C.chanTinhBung, size: (gian ? 3.2 : 2.2) * s, life: 0.6 });
+    if (gian) {
+      this.hu.soc(this.at(x, z), { mau: C.fxDo, r: 4, life: 0.8 });
+      this.hu.tia(this.at(x, z, 1 * s), { mau: C.fxDo, n: 20, toc: 7, len: 0.5, up: 0.4, life: 0.8 });
+    }
+  }
+
+  /** Trừ yêu: trăn con trồi lên quanh yêu quái giữa đám bụi đất. */
+  private yeuGoi(battle: Battle, x: number, z: number): void {
+    const s = this.scale;
+    const fresh = battle.fighters
+      .filter((f) => f.side === 'giac' && f.kind !== battle.yeu && f.state !== 'dead' && f.state !== 'gone' && Math.hypot(f.x - x, f.z - z) < 2.6)
+      .sort((a, b) => b.id - a.id)
+      .slice(0, 3);
+    for (const f of fresh) {
+      const v = this.fighters.get(f.id);
+      if (v) v.emerge = EMERGE_TIME;
+      this.hu.bui(this.at(f.x, f.z, 0.2), { mau: C.earth, size: 1.2 * s, life: 0.9 });
+    }
+    this.hu.vong(this.at(x, z), { mau: C.chanTinh, r: 2.4, life: 1 });
+  }
+
   private lenhNo(battle: Battle, seq: number, x: number, z: number, tx: number, tz: number): void {
     const { x: ox, z: oz } = this.offset;
     const boss = battle.fighters.find((f) => f.kind === 'maVien');
@@ -1899,7 +1959,14 @@ export class BattleView {
       }
       if (e.kind === 'rocks') this.raiseCrags(battle, e.x, e.z, e.seq);
       if (e.kind === 'wave' && e.tx !== undefined && e.tz !== undefined) this.surge(battle, e.x, e.z, e.tx, e.tz, e.seq, e.by);
-      if (e.kind === 'summon') this.summon(battle, e.x, e.z);
+      if (e.kind === 'summon') {
+        if (e.by && e.by in YEU_QUAI) this.yeuGoi(battle, e.x, e.z);
+        else this.summon(battle, e.x, e.z);
+      }
+      if (e.kind === 'yeuQuet') this.yeuQuet(e.x, e.z, e.r ?? 2);
+      if (e.kind === 'yeuQuetHit') this.yeuQuetHit(battle, e.x, e.z, e.r ?? 2);
+      if (e.kind === 'yeuSiet' && e.tx !== undefined && e.tz !== undefined) this.yeuSiet(e.tx, e.tz, e.len ?? 2, e.ids?.[0]);
+      if (e.kind === 'yeuPha') this.yeuPha(e.x, e.z, !!e.len);
       if (e.kind === 'shield') this.riseTurtle(battle, e.x, e.z);
       if (e.kind === 'smash' && !e.by) {
         const hero = battle.fighters.find((f) => f.kind === 'giong');
