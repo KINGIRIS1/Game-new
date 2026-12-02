@@ -229,10 +229,10 @@ Từ bản lưu 26 chỉ còn một doanh trại (đại doanh), móng 8×8 (ch�
 # J J . D D D D D D D D . L L #
 C C . . . . . , , . . . . . C C
 C C . . s . s , , s . s . . C C
-# K K . . . . , , . . . . o . #
-# K K . s . s , , s . s . o . #
-# K K . . . . , , . . . . o . #
-# K K . s . s , , s . s . . . #
+# K K . . . . , , . . . o M M #
+# K K . s . s , , s . s o M M #
+# K K . . . . , , . . . o M M #
+# K K . s . s , , s . s . M M #
 # T T . . . . , , . . . b . b #
 # T T g g f . C C . . . . . . #
 # # # # # # # C C # # # # # # #
@@ -240,7 +240,7 @@ C C . . s . s , , s . s . . C C
 
 - `#` cấp 1, rào cọc vót nhọn quanh móng (như bốn nơi ở); cấp 3 tường đất nện thấp chân kè đá, đỉnh có mái tranh nhỏ hai mái.
 - `C` cấp 1, cổng tre giữa mặt trước: hai cột đầu vót, xà ngang, vải đỏ. Cấp 2 thành lầu cổng: bốn cột chân, giằng chéo, sàn lầu lan can đỏ, chòi mái tranh cong, cờ đuôi nheo đỏ. Cấp 3 thêm lầu cổng sau, trái, phải. Chỗ cổng khớp `gates` (`src/game/doanhTrai.ts`): lính, tướng giữ kinh đô ra từ cổng gần giặc.
-- `H I J K L` nhà dài để trống không vách, mái thẳng, sàn ván thấp, chiếu ngủ, chăn cuộn; mỗi doanh một nhà theo thứ tự doanh, có khi có tướng thứ ấy (không theo cấp). Góc nhà nhìn ra sân cắm cờ hiệu màu tướng.
+- `H I J K L M` nhà dài để trống không vách, mái thẳng, sàn ván thấp, chiếu ngủ, chăn cuộn; mỗi doanh một nhà theo thứ tự doanh, có khi có tướng thứ ấy (không theo cấp). Góc nhà nhìn ra sân cắm cờ hiệu màu tướng. Bảy doanh (`DOANH_MAX`, đợt 8 của bản rà soát): Hai Bà ở chung nhà `M` trước bên phải, mỗi bà một cờ ở hai đầu nhà.
 - `D` cấp 2, đài tướng: nền đất đắp kè đá, sàn ván có mạch, chiếu cói viền đỏ mỗi chỗ tướng, lan can đỏ, bậc đá giữa, lọng đỏ giữa mép sau. Tướng ở trại đứng trên đài nhìn ra sân: Trưng Trắc (voi), Gióng (ngựa sắt), Sơn Tinh, Trưng Nhị (voi), từ trái qua phải.
 - `s` cấp 1, lính tập: cấp 1 bốn người hàng giữa, mỗi cấp thêm hai, cấp 5 mười hai. Theo tỉ lệ binh chủng đã luyện, đổi hai tư thế theo nhịp.
 - `,` cấp 1, lối từ cổng sau tới nhà dài và từ cổng trước tới bậc đài (cấp 4 lát đá có mạch). Sân tập đất nện sẫm hơn sân, cấp 4 kẻ ô vạch vôi.

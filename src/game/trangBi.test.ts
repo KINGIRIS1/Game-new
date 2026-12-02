@@ -355,11 +355,15 @@ describe('chỉ số tướng', () => {
     for (const k of ['giap', 'hoi', 'toc'] as ChiSo[]) expect(qua[k]).toBe(CHI_SO_TRAN[k]);
   });
 
-  it('chỉ số tổng ở bảng tướng: gốc, Đền, huân công, đồ; lực chiến tăng khi mặc món tốt', () => {
+  it('chỉ số ở bảng tướng: gốc và đồ; Đền, huân công ghi riêng, không vào Lực chiến; lực chiến tăng khi mặc món tốt', () => {
     const s = base();
+    const goc = chiSoTuong(s, 'giong');
     s.thuThach.bac.tuong = 2;
     const truoc = chiSoTuong(s, 'giong');
-    expect(truoc.mau).toBeCloseTo(GIONG.hp * (1 + truoc.den + 0.08), 9);
+    // Huân công chỉ cộng ở phó bản, giữ kinh đô, Đấu thành: ghi ở `huan`, chỉ số và Lực chiến không đổi (đợt 8, C4.7).
+    expect(truoc.huan).toBeCloseTo(0.08, 9);
+    expect(truoc.mau).toBeCloseTo(GIONG.hp, 9);
+    expect(truoc.lucChien).toBe(goc.lucChien);
     expect(truoc.nghi).toBe(GIONG.cooldown);
     const m = them(s, { o: 'phucSuc', chinh: 'toc', phu: [{ k: 'mau', nac: 1 }, { k: 'danh', nac: 1 }] });
     const lc = lucChienVoi(s, 'giong', m);

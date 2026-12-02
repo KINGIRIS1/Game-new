@@ -124,10 +124,15 @@ export function restAfter(s: GameState, battle: Battle): void {
   }
 }
 
-/** Lễ vật này dâng được ở kinh đô chưa (cơm nếp, bánh chưng). Voi, gà, ngựa phải giành ở phó bản. */
+/**
+ * Lễ vật này dâng được ở kinh đô chưa: cơm nếp dâng gạo, bánh chưng dâng bánh trên gác bếp (`GIFTS.banh`). Voi, gà,
+ * ngựa phải giành ở phó bản.
+ */
 export function canOffer(s: GameState, id: GiftId): Result {
   if (!inChapter2(s)) return fail('canChuong2');
   if (s.son.gifts[id]) return fail('daCoLeVat');
+  const banh = GIFTS[id].banh;
+  if (banh) return s.tet.banh.chung < banh ? fail('thieuBanh') : ok(undefined);
   const cost = GIFTS[id].cost;
   if (!cost) return fail('leVatPhoBan');
   if (!canAfford(s, cost)) return fail('thieuTaiNguyen');
@@ -144,7 +149,9 @@ function gotGift(s: GameState, id: GiftId): void {
 export function offerGift(s: GameState, id: GiftId): Result<GiftId> {
   const check = canOffer(s, id);
   if (!check.ok) return check;
-  pay(s, GIFTS[id].cost!);
+  const banh = GIFTS[id].banh;
+  if (banh) s.tet.banh.chung -= banh;
+  else pay(s, GIFTS[id].cost!);
   gotGift(s, id);
   return ok(id);
 }

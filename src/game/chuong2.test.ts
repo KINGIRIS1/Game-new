@@ -7,6 +7,7 @@ import {
   ENEMIES,
   FIELD,
   FIRST_FLOOD_MS,
+  GIFTS,
   GIFT_IDS,
   HILL,
   MAX_HEIGHT,
@@ -235,6 +236,7 @@ describe('mùa lũ ở kinh đô', () => {
     for (const g of GIFT_IDS.slice(0, 4)) s.son.gifts[g] = true;
     expect(offerGift(s, 'ngua9HongMao')).toEqual({ ok: false, reason: 'leVatPhoBan' });
     s.son.gifts.banhChung = false;
+    s.tet.banh.chung = GIFTS.banhChung.banh!;
     expect(offerGift(s, 'banhChung').ok).toBe(true);
     expect(sonJoined(s)).toBe(false);
     s.son.gifts.ngua9HongMao = false;
@@ -350,7 +352,7 @@ describe('mùa lũ ở kinh đô', () => {
 describe('Sơn Tinh', () => {
   const SON: HeroSetup = { kind: 'sonTinh', bamboo: false, glow: false, non: false };
 
-  it('lễ vật làm ở kinh đô thì dâng bằng gạo; voi, gà, ngựa phải giành ở phó bản', () => {
+  it('lễ vật làm ở kinh đô: cơm nếp dâng gạo, bánh chưng dâng bánh trên gác bếp; voi, gà, ngựa phải giành ở phó bản', () => {
     const s = ch2();
     s.questIndex = 5;
     expect(canOffer(s, 'comNep')).toEqual({ ok: false, reason: 'canChuong2' });
@@ -360,6 +362,16 @@ describe('Sơn Tinh', () => {
     expect(s.resources.gao).toBe(gao - 900);
     expect(canOffer(s, 'comNep')).toEqual({ ok: false, reason: 'daCoLeVat' });
     expect(canOffer(s, 'voi9Nga')).toEqual({ ok: false, reason: 'leVatPhoBan' });
+    // Bánh chưng lấy từ gác bếp của Hội Tết (đợt 8 của bản rà soát): thiếu bánh thì chưa dâng được, không tốn gạo.
+    const can = GIFTS.banhChung.banh!;
+    s.tet.banh.chung = can - 0.5;
+    expect(canOffer(s, 'banhChung')).toEqual({ ok: false, reason: 'thieuBanh' });
+    s.tet.banh.chung = can + 3;
+    const truoc = { ...s.resources };
+    expect(offerGift(s, 'banhChung').ok).toBe(true);
+    expect(s.tet.banh.chung).toBe(3);
+    expect(s.resources).toEqual(truoc);
+    expect(canOffer(s, 'banhChung')).toEqual({ ok: false, reason: 'daCoLeVat' });
   });
 
   it('chưa rước Mị Nương thì trận chương 2 có Gióng hiển linh; rước rồi thì có Sơn Tinh', () => {

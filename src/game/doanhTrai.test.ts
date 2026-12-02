@@ -73,7 +73,7 @@ describe('một doanh trại, mỗi tướng một doanh', () => {
     expect(limitOf(city(1), 'doanhTrai')).toBe(0);
   });
 
-  it('mỗi tướng đã về là một doanh, thêm chỗ quân theo cấp trại; tối đa năm doanh', () => {
+  it('mỗi tướng đã về là một doanh, thêm chỗ quân theo cấp trại; bảy doanh cho bảy tướng truyện', () => {
     const s = city(8);
     const b = barracks(s);
     expect(doanhCount(s)).toBe(1);
@@ -86,15 +86,17 @@ describe('một doanh trại, mỗi tướng một doanh', () => {
     // Thắng màn 25 ở chương 4: Cao Lỗ cầm quân, doanh thứ năm.
     s.questIndex = CH4_QUEST_START;
     s.campaign.cleared = 25;
-    expect(doanhCount(s)).toBe(DOANH_MAX);
+    expect(doanhCount(s)).toBe(5);
     expect(troopCap(s)).toBe(190);
-    // Hai Bà ở chương 5 cũng ở trại, nhưng không quá năm doanh.
+    // Hai Bà ở chương 5 mỗi bà một doanh (đợt 8 của bản rà soát): bảy doanh, đủ mọi tướng truyện.
     s.questIndex = CH5_QUEST_START;
     expect(generals(s)).toHaveLength(7);
-    expect(troopCap(s)).toBe(190);
+    expect(doanhCount(s)).toBe(DOANH_MAX);
+    expect(DOANH_MAX).toBe(7);
+    expect(troopCap(s)).toBe(266);
     // Trại cấp thấp: chỗ mỗi doanh theo cấp.
     b.level = 2;
-    expect(troopCap(s)).toBe(5 * 14);
+    expect(troopCap(s)).toBe(DOANH_MAX * 14);
   });
 
   it('Gióng về trời, Sơn Tinh về núi rồi vẫn là một doanh', () => {

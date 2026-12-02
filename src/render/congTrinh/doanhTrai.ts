@@ -25,10 +25,10 @@ export const DOANH_TRAI_LOT = new Lot(8, [
   '#JJ.DDDDDDDD.LL#',
   'CC.....,,.....CC',
   'CC..s.s,,s.s..CC',
-  '#KK....,,....o.#',
-  '#KK.s.s,,s.s.o.#',
-  '#KK....,,....o.#',
-  '#KK.s.s,,s.s...#',
+  '#KK....,,...oMM#',
+  '#KK.s.s,,s.soMM#',
+  '#KK....,,...oMM#',
+  '#KK.s.s,,s.s.MM#',
   '#TT....,,...b.b#',
   '#TTggf.CC......#',
   '#######CC#######',
@@ -39,13 +39,17 @@ const WALL = 3.8;
 /** Mặt đài tướng. */
 export const DAI_TOP = 0.3;
 
-/** Nhà dài của năm doanh theo thứ tự doanh: hai nhà dọc tường sau, rồi tường trái, tường phải. */
+/**
+ * Nhà dài của các doanh theo thứ tự doanh: hai nhà dọc tường sau, rồi tường trái, tường phải, rồi nhà trước bên phải
+ * (`M`) cho Hai Bà ở chung (đợt 8 của bản rà soát: bảy doanh, `DOANH_MAX`), mỗi bà một cờ ở hai đầu nhà.
+ */
 const NHA: { ch: string; along: 'x' | 'z' }[] = [
   { ch: 'H', along: 'x' },
   { ch: 'I', along: 'x' },
   { ch: 'J', along: 'z' },
   { ch: 'K', along: 'z' },
   { ch: 'L', along: 'z' },
+  { ch: 'M', along: 'z' },
 ];
 
 /** Cờ hiệu mỗi doanh theo màu tướng. */
@@ -269,13 +273,16 @@ export function makeDoanhTrai(level: number, opts: LotOpts = {}): THREE.Group {
   });
 
   // Nhà dài của từng doanh, cờ hiệu màu tướng cắm góc nhà nhìn ra sân.
+  // Doanh thứ bảy ở chung nhà thứ sáu (Hai Bà), cờ cắm đầu kia của nhà.
   const doanh = (opts.doanh ?? TUONG_IDS.slice(0, level)).slice(0, DOANH_MAX);
   doanh.forEach((t, i) => {
-    const { ch, along } = NHA[i];
+    const chung = i >= NHA.length;
+    const { ch, along } = NHA[Math.min(i, NHA.length - 1)];
     const z = L.zone(ch);
-    nhaDai(m, z.x, z.z, (along === 'x' ? z.w : z.d) - 0.25, 0.72, along, roof);
+    if (!chung) nhaDai(m, z.x, z.z, (along === 'x' ? z.w : z.d) - 0.25, 0.72, along, roof);
     const fx = along === 'x' ? z.x - Math.sign(z.x) * (z.w / 2 - 0.12) : z.x - Math.sign(z.x) * (z.w / 2 - 0.05);
-    const fz = along === 'x' ? z.z + z.d / 2 - 0.05 : z.z - Math.sign(z.z) * (z.d / 2 - 0.1);
+    const dau = chung ? -1 : 1;
+    const fz = along === 'x' ? z.z + z.d / 2 - 0.05 : z.z - dau * Math.sign(z.z) * (z.d / 2 - 0.1);
     banner(m, fx, fz, 2.15, CO[t as keyof typeof CO] ?? C.red);
   });
 

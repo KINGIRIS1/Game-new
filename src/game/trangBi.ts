@@ -214,23 +214,29 @@ export interface ChiSoTuong {
   hoi: number;
   tam: number;
   chay: number;
-  /** Phần cộng của Đền và phúc lành, của huân công, của đồ. */
+  /**
+   * Phần cộng thêm của Đền và phúc lành, của huân công nhánh Tướng (máu, sức đánh, uy lực kỹ năng): chỉ có ở phó bản,
+   * giữ kinh đô, Đấu thành nên không tính vào các số trên và Lực chiến, bảng ghi ở dòng phụ. Phần cộng của đồ.
+   */
   den: number;
   huan: number;
   do: ChiSoDo;
   lucChien: number;
 }
 
-/** Chỉ số tổng của tướng `kind` khi mặc bộ có phần cộng `d`. */
+/**
+ * Chỉ số của tướng `kind` khi mặc bộ có phần cộng `d`: chỉ số gốc và đồ, đi theo người tới mọi trận (đợt 8 của bản rà
+ * soát, C4.7: Đền, huân công không cộng ở dã ngoại, Lôi đài nên chỉ ghi riêng ở `den`, `huan`).
+ */
 export function chiSoTu(s: GameState, kind: HeroKind, d: ChiSoDo): ChiSoTuong {
   const st = HERO_STATS[kind];
   const den = troopBonus(s);
   const huan = s.thuThach.bac.tuong * HUAN_BONUS;
   const c = {
-    mau: st.hp * (1 + den + huan + d.mau),
-    danh: st.dmg * (1 + den + huan + d.danh),
+    mau: st.hp * (1 + d.mau),
+    danh: st.dmg * (1 + d.danh),
     nghi: st.cooldown / (1 + d.toc),
-    uy: 1 + den + huan + d.uy,
+    uy: 1 + d.uy,
     giap: d.giap,
     hoi: d.hoi,
     tam: st.range,
@@ -246,7 +252,8 @@ export const chiSoTuong = (s: GameState, kind: HeroKind): ChiSoTuong => chiSoTu(
 
 /**
  * Lực chiến: một con số tóm tắt, chỉ để xem (luật không đọc). Trung bình nhân của độ bền (máu chia phần sát thương
- * phải chịu) và sát thương mỗi giây, nhân uy lực kỹ năng và độ nhanh hồi kỹ năng.
+ * phải chịu) và sát thương mỗi giây, nhân uy lực kỹ năng và độ nhanh hồi kỹ năng. Chỉ tính chỉ số gốc và đồ, nên
+ * đúng ở mọi nơi tướng đánh (`chiSoTu`).
  */
 export function lucChien(c: Pick<ChiSoTuong, 'mau' | 'danh' | 'nghi' | 'uy' | 'giap' | 'hoi'>): number {
   const ben = c.mau / (1 - c.giap);
