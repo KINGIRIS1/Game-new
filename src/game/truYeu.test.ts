@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { startFieldBattle, stepField, yeuOf, type Battle } from './battle';
+import { alliesLeft, damageFighter, heroSetups, nearestEnemyOf, startFieldBattle, stepField, yeuOf, type Battle } from './battle';
 import { baiOf } from './baiChien';
-import { botSnapshot, decodeSnapshot, encodeSnapshot } from './dauThanh';
-import { DEFAULT_ROWS, TRU_YEU, YEU_QUAI, type Chapter } from './defs';
+import { botSnapshot, decodeSnapshot, encodeSnapshot, validateSnapshot } from './dauThanh';
+import { DEFAULT_ROWS, TRU_YEU, YEU_QUAI, type Chapter, type YeuId } from './defs';
 import { beginGiac, manGiac, pushGiac, satThuong, simulateGiac, stepGiac } from './giacChung';
 import { tuanCua } from './loiDai';
 import { danhYeu, nhanGiac } from './mayChu';
 import { HALF_ARMY, HALF_ARMY4, SAMPLE_ARMY, SAMPLE_ARMY4, lateHeroes, playOut } from './testkit';
-import { YEU_IDS, heYeu, laYeu, mauYeu, phanYeu, setupYeu, yeuDangDanh, yeuRutLuc, yeuToiLuc, yeuTuan } from './truYeu';
+import { YEU_IDS, heTran, heYeu, laYeu, mauYeu, phanYeu, setupYeu, yeuDangDanh, yeuRutLuc, yeuToiLuc, yeuTuan } from './truYeu';
 
 /** 0 giờ thứ Hai 23/11/2026 giờ Việt Nam. */
 const THU_HAI = Date.UTC(2026, 10, 22, 17);
@@ -35,15 +35,18 @@ describe('lịch Trừ yêu', () => {
     expect(heYeu('nong')).toBe(1);
     expect(heYeu(null)).toBe(1);
     expect(laYeu('chanTinh')).toBe(true);
+    expect(laYeu('daiBang')).toBe(true);
     expect(laYeu('hoTinh')).toBe(false);
+    expect(new Set(Array.from({ length: YEU_IDS.length }, (_, i) => yeuTuan(tuan + i))).size).toBe(YEU_IDS.length);
   });
 });
 
-/** Trận Trừ yêu chương `ch` với quân và tướng chuẩn của test cân bằng. */
-function tran(ch: Chapter, army: typeof SAMPLE_ARMY, id = 1): Battle {
-  const y = YEU_QUAI.chanTinh;
+/** Trận Trừ yêu chương `ch` với quân và tướng chuẩn của test cân bằng; `khac` thì có thêm tướng hợp truyện. */
+function tran(ch: Chapter, army: typeof SAMPLE_ARMY, id = 1, loai: YeuId = 'chanTinh', khac = false): Battle {
+  const y = YEU_QUAI[loai];
   const [h1 = null, h2 = null] = lateHeroes(manGiac(ch));
-  return startFieldBattle({ id, stage: 0, enemies: { ...y.ho, chanTinh: 1 }, hpScale: TRU_YEU.he[ch], army, rows: DEFAULT_ROWS, hero: h1, hero2: h2, bai: baiOf(y.nen, ch), yeu: 'chanTinh' });
+  const heroThem = khac ? [{ kind: y.khac, bamboo: false, glow: false, non: false }] : undefined;
+  return startFieldBattle({ id, stage: 0, enemies: { ...y.ho, [loai]: 1 }, hpScale: heTran(loai, ch), army, rows: DEFAULT_ROWS, hero: h1, hero2: h2, heroThem, bai: baiOf(y.nen, ch), yeu: loai });
 }
 
 describe('trận Trừ yêu', () => {
@@ -100,20 +103,23 @@ describe('trận Trừ yêu', () => {
     expect(phanYeu(b)).toBe(1);
   });
 
-  it('máy khách đánh theo khung hình ra y hệt máy chủ đánh lại một mạch', () => {
-    const snap = botSnapshot(8);
-    const quan = { army: { giao: 6, cung: 6, voi: 2, no: 2 }, rows: { ...DEFAULT_ROWS } };
-    const run = beginGiac(setupYeu(snap, quan, 'chanTinh', 4242));
-    let lan = 0;
-    while (!stepGiac(run, 37 + (lan++ % 5) * 11)) {
-      if (run.step === 20) pushGiac(run, 'trongTran');
-      if (run.step === 700) pushGiac(run, 'rut');
-    }
-    const lai = simulateGiac(setupYeu(snap, quan, 'chanTinh', 4242), run.inputs);
-    expect(lai.step).toBe(run.step);
-    expect(phanYeu(lai.battle)).toBe(phanYeu(run.battle));
-    expect(lai.battle.lost).toEqual(run.battle.lost);
-  });
+  for (const loai of YEU_IDS) {
+    it(`${loai}: máy khách đánh theo khung hình ra y hệt máy chủ đánh lại một mạch`, () => {
+      const snap = botSnapshot(10);
+      snap.tt = ['thachSanh', 'lacLongQuan'];
+      const quan = { army: { giao: 6, cung: 6, voi: 2, no: 2 }, rows: { ...DEFAULT_ROWS } };
+      const run = beginGiac(setupYeu(snap, quan, loai, 4242));
+      let lan = 0;
+      while (!stepGiac(run, 37 + (lan++ % 5) * 11)) {
+        if (run.step === 20) pushGiac(run, 'trongTran');
+        if (run.step === 900) pushGiac(run, 'rut');
+      }
+      const lai = simulateGiac(setupYeu(snap, quan, loai, 4242), run.inputs);
+      expect(lai.step).toBe(run.step);
+      expect(phanYeu(lai.battle)).toBe(phanYeu(run.battle));
+      expect(lai.battle.lost).toEqual(run.battle.lost);
+    });
+  }
 
   it('máy chủ đánh lại ra đúng trận máy khách dựng từ cùng mã', () => {
     const ma = encodeSnapshot(botSnapshot(6));
@@ -127,22 +133,151 @@ describe('trận Trừ yêu', () => {
     expect(danhYeu(nhan.ma, nhan.quan, 'khongCo', 77, [], 1)).toMatchObject({ sat: 0 });
   });
 
-  it('độ khó: đủ quân bấm thường hạ phần lớn máu yêu nhưng ít khi hạ hẳn; không bấm, nửa quân hạ ít hơn', () => {
-    // Như các test cân bằng: người chơi thường (bấm chậm), tướng khi đã hết truyện, không Đền, không đồ.
-    for (const ch of [2, 3, 4, 5] as Chapter[]) {
-      const tb = (army: typeof SAMPLE_ARMY, play: 'thuong' | 'khongBam') => {
-        let tong = 0;
-        for (const id of [1, 2, 3]) tong += phanYeu(playOut(tran(ch, army, id), play));
-        return tong / 3;
-      };
-      const du = tb(ch >= 4 ? SAMPLE_ARMY4 : SAMPLE_ARMY, 'thuong');
-      const khong = tb(ch >= 4 ? SAMPLE_ARMY4 : SAMPLE_ARMY, 'khongBam');
-      const nua = tb(ch >= 4 ? HALF_ARMY4 : HALF_ARMY, 'thuong');
-      expect(du, `chương ${ch} đủ quân`).toBeGreaterThanOrEqual(0.55);
-      expect(du, `chương ${ch} đủ quân`).toBeLessThanOrEqual(0.9);
-      expect(khong, `chương ${ch} không bấm`).toBeLessThan(du);
-      expect(nua, `chương ${ch} nửa quân`).toBeLessThan(du);
-      expect(nua, `chương ${ch} nửa quân vẫn hạ được`).toBeGreaterThan(0.2);
+  for (const loai of YEU_IDS) {
+    it(`độ khó ${loai}: đủ quân bấm thường hạ phần lớn máu yêu nhưng ít khi hạ hẳn; không bấm, nửa quân hạ ít hơn; có tướng hợp truyện hạ nhiều hơn`, () => {
+      // Như các test cân bằng: người chơi thường (bấm chậm), tướng khi đã hết truyện, không Đền, không đồ.
+      for (const ch of [2, 3, 4, 5] as Chapter[]) {
+        const tb = (army: typeof SAMPLE_ARMY, play: 'thuong' | 'khongBam', khac = false) => {
+          let tong = 0;
+          for (const id of [1, 2, 3]) tong += phanYeu(playOut(tran(ch, army, id, loai, khac), play));
+          return tong / 3;
+        };
+        const du = tb(ch >= 4 ? SAMPLE_ARMY4 : SAMPLE_ARMY, 'thuong');
+        const khong = tb(ch >= 4 ? SAMPLE_ARMY4 : SAMPLE_ARMY, 'khongBam');
+        const nua = tb(ch >= 4 ? HALF_ARMY4 : HALF_ARMY, 'thuong');
+        const khac = tb(ch >= 4 ? SAMPLE_ARMY4 : SAMPLE_ARMY, 'thuong', true);
+        expect(du, `chương ${ch} đủ quân`).toBeGreaterThanOrEqual(0.55);
+        expect(du, `chương ${ch} đủ quân`).toBeLessThanOrEqual(0.9);
+        expect(khong, `chương ${ch} không bấm`).toBeLessThan(du);
+        expect(nua, `chương ${ch} nửa quân`).toBeLessThan(du);
+        expect(nua, `chương ${ch} nửa quân vẫn hạ được`).toBeGreaterThan(0.2);
+        expect(khac, `chương ${ch} có tướng hợp truyện`).toBeGreaterThan(du);
+      }
+    }, 60_000);
+  }
+});
+
+describe('đại bàng tinh', () => {
+  it('bay lên thì quân đánh gần không trúng, cung thủ và Thạch Sanh trúng; hết lượt bay thì báo trước rồi sà xuống cắp lính', () => {
+    const b = tran(3, SAMPLE_ARMY, 1, 'daiBang');
+    const yeu = yeuOf(b)!;
+    let bay = false;
+    let bao: { tx?: number; tz?: number } | undefined;
+    let sa: number[] | undefined;
+    for (let i = 0; i < 2400 && !sa; i++) {
+      stepField(b, 0.05);
+      for (const e of b.events) {
+        if (e.kind === 'yeuBay' && e.len === 1) bay = true;
+        if (e.kind === 'yeuSaBao') bao = e;
+        if (e.kind === 'yeuSa') sa = e.ids;
+      }
+      if (yeu.boss?.bay?.tren) {
+        const giao = b.fighters.find((f) => f.side === 'ta' && f.kind === 'giao')!;
+        const hp = yeu.hp;
+        damageFighter(b, { kind: 'giao', dmg: 50 }, yeu);
+        expect(yeu.hp).toBe(hp);
+        expect(nearestEnemyOf(b, giao)?.kind).not.toBe('daiBang');
+        damageFighter(b, { kind: 'cung', dmg: 1 }, yeu);
+        damageFighter(b, { kind: 'thachSanh', dmg: 1 }, yeu);
+        expect(yeu.hp).toBeCloseTo(hp - 1 - TRU_YEU.khacHe);
+      }
     }
+    expect(bay).toBe(true);
+    expect(bao).toBeDefined();
+    expect(sa?.length).toBe(1);
+    const cap = b.fighters.find((f) => f.id === sa![0])!;
+    expect(cap.state).toBe('dead');
+    expect(Object.values(b.lost).reduce((a, c) => a + c, 0)).toBeGreaterThanOrEqual(1);
+    expect(yeu.boss?.bay?.tren).toBe(false);
+  });
+
+  it('còn nửa máu thì mỗi lần sà cắp hai lính', () => {
+    const b = tran(3, SAMPLE_ARMY, 2, 'daiBang');
+    const yeu = yeuOf(b)!;
+    stepField(b, 0.05);
+    yeu.hp = yeu.maxHp * 0.45;
+    stepField(b, 0.05);
+    expect(yeu.boss?.cap).toBe(2);
+  });
+});
+
+describe('ngư tinh', () => {
+  it('nằm yên ở bờ nước; sóng dữ báo trước rồi đẩy lùi, làm chậm quân ta', () => {
+    const b = tran(3, SAMPLE_ARMY, 1, 'nguTinh');
+    const yeu = yeuOf(b)!;
+    const x0 = yeu.x;
+    const z0 = yeu.z;
+    let bao = false;
+    let hit = false;
+    for (let i = 0; i < 600 && !hit; i++) {
+      stepField(b, 0.05);
+      for (const e of b.events) {
+        if (e.kind === 'yeuSong') bao = true;
+        if (e.kind === 'yeuSongHit') hit = bao;
+      }
+    }
+    expect(hit).toBe(true);
+    expect(b.fighters.some((f) => f.side === 'ta' && (f.slow ?? 0) > 0)).toBe(true);
+    expect(Math.abs(yeu.x - x0) + Math.abs(yeu.z - z0)).toBeLessThan(1);
+  });
+
+  it('nuốt lính ở nửa máu: bị đánh đủ máu thì nhả ra, quá giờ thì lính ngã; người trong bụng không tính là còn', () => {
+    const def = YEU_QUAI.nguTinh.nuot!;
+    const mo = () => {
+      const b = tran(3, SAMPLE_ARMY, 3, 'nguTinh');
+      const yeu = yeuOf(b)!;
+      stepField(b, 0.05);
+      yeu.hp = yeu.maxHp * 0.45;
+      // Kéo một lính ta tới sát miệng.
+      const linh = b.fighters.find((f) => f.side === 'ta' && f.kind === 'giao')!;
+      linh.x = yeu.x;
+      linh.z = yeu.z + 1;
+      for (let i = 0; i < 40 && linh.state !== 'aboard'; i++) stepField(b, 0.05);
+      return { b, yeu, linh };
+    };
+    const a = mo();
+    expect(a.linh.state).toBe('aboard');
+    expect(alliesLeft(a.b)).toBe(a.b.fighters.filter((f) => f.side === 'ta' && f.state !== 'dead' && f.state !== 'gone').length - a.yeu.boss!.nuot!.bung.length);
+    a.yeu.hp -= a.yeu.maxHp * (def.nhaRa + 0.01);
+    stepField(a.b, 0.05);
+    expect(a.linh.state).not.toBe('aboard');
+    expect(a.linh.state).not.toBe('dead');
+
+    const c = mo();
+    expect(c.linh.state).toBe('aboard');
+    let tieu = false;
+    for (let i = 0; i < (def.tieu + 0.5) / 0.05 && c.linh.state === 'aboard'; i++) {
+      // Giữ máu yêu cao để không nhả, không qua pha.
+      c.yeu.hp = Math.max(c.yeu.hp, c.yeu.maxHp * 0.3);
+      stepField(c.b, 0.05);
+      if (c.b.events.some((e) => e.kind === 'yeuTieu' && e.ids?.includes(c.linh.id))) tieu = true;
+    }
+    expect(c.linh.state).toBe('dead');
+    expect(tieu).toBe(true);
+    expect(c.b.lost.giao).toBeGreaterThanOrEqual(1);
+  });
+});
+
+describe('tướng hợp truyện', () => {
+  it('bản chụp mang tướng truyền thuyết đã về; trận Trừ yêu cho tướng hợp truyện theo làm tướng thứ ba', () => {
+    const snap = botSnapshot(10);
+    const quan = { army: { giao: 6, cung: 6, voi: 2, no: 2 }, rows: { ...DEFAULT_ROWS } };
+    expect(setupYeu(snap, quan, 'chanTinh', 1).heroThem).toBeUndefined();
+    snap.tt = ['thachSanh', 'lacLongQuan'];
+    expect(validateSnapshot(snap)).toBeNull();
+    expect(setupYeu(snap, quan, 'chanTinh', 1).heroThem?.map((h) => h.kind)).toEqual(['thachSanh']);
+    expect(setupYeu(snap, quan, 'nguTinh', 1).heroThem?.map((h) => h.kind)).toEqual(['lacLongQuan']);
+    const b = simulateGiac(setupYeu(snap, quan, 'nguTinh', 1), []).battle;
+    expect(heroSetups(b).map((h) => h.kind)).toContain('lacLongQuan');
+    expect(b.skills).toContain('dietNgu');
+  });
+
+  it('bản chụp sửa tay: mã lạ, trùng, chương chưa tới thì bị từ', () => {
+    const snap = botSnapshot(6);
+    for (const tt of [['thachSanh', 'thachSanh'], ['giong'], 'thachSanh']) {
+      expect(decodeSnapshot(encodeSnapshot({ ...snap, tt } as never))).toBeUndefined();
+    }
+    expect(validateSnapshot({ ...snap, tt: ['thachSanh'] })).toBeNull();
+    expect(validateSnapshot({ ...snap, tt: ['lacLongQuan'] })).toMatch(/chưa về/);
   });
 });

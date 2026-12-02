@@ -2722,7 +2722,7 @@ export class Hud {
       const secs = Math.max(0, Math.ceil(FIELD.maxS - b.t));
       if (giac.yeu) {
         // Trừ yêu: tên yêu quái; phần trăm máu chính con yêu đã hạ.
-        this.fieldTop.querySelector('b')!.textContent = vi.vietNam.yeuBanner(vi.enemies[giac.yeu]);
+        this.fieldTop.querySelector('b')!.textContent = vi.vietNam.yeuBanner(vi.enemies[giac.yeu], vi.enemyIcons[giac.yeu]);
         this.fieldTop.querySelector('span')!.textContent = vi.vietNam.yeuStatus(Math.round(phanYeu(b) * 100), alliesLeft(b), secs, giac.he > 1);
       } else {
         this.fieldTop.querySelector('b')!.textContent = vi.vietNam.giacBanner(vi.vietNam.tinh[giac.tinh] ?? giac.tinh);

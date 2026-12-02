@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import type { FighterKind } from '../game/battle';
 import { beginPose, fallPose, gripHands, lerp, stance, strikeCurve, walkCycle, type Human, type HumanBone } from './body';
 import { cobraBody, crabBody, monsterBody, pythonBody, serpentBody } from './nanQuai';
+import { lacBody, whaleBody } from './nanThu';
 import { C } from './palette';
 import { RigBuilder, bakeRig, resetBones, shapeFor, skinRig, type Act, type BoneDef, type Bones, type Poser } from './rig';
 
@@ -204,9 +205,142 @@ function drawSerpent(r: Rig): void {
  */
 function drawChanTinh(r: Rig): void {
   serpentBody(r, SERPENT_BODY, 'quai:chanTinh', { than: C.chanTinh, bung: C.chanTinhBung });
-  SERPENT_BODY.forEach(([x, y, z, rr], i) => r.on(`s${i}`).plain.cone(0.05, 0.16, C.chanTinhDark, x, y + rr * 0.95 + 0.02, z - 0.05, [-0.5, 0, 0], 4));
+  // Gai lưng to, sẫm, hai hàng so le cho nhìn xa vẫn rõ; nanh dài trắng ngà chĩa xuống.
+  SERPENT_BODY.forEach(([x, y, z, rr], i) => {
+    const b = r.on(`s${i}`).plain;
+    b.cone(0.09, 0.3, C.chanTinhDark, x, y + rr * 0.9 + 0.04, z - 0.04, [-0.55, 0, 0], 4);
+    if (i < 5) for (const s of [-1, 1]) b.cone(0.05, 0.16, C.chanTinhDark, x + s * rr * 0.6, y + rr * 0.7, z - 0.1, [-0.6, 0, s * 0.7], 4);
+  });
   const h = r.on('head').plain;
-  for (const s of [-1, 1]) h.cone(0.022, 0.12, C.cream, 0.05 + s * 0.06, 1.28, 0.62, [Math.PI, 0, 0], 4);
+  for (const s of [-1, 1]) h.cone(0.036, 0.22, C.cream, 0.05 + s * 0.07, 1.25, 0.6, [Math.PI, 0, 0], 4);
+}
+
+// ---------- Đại bàng tinh (Trừ yêu) ----------
+
+/** Khung đại bàng tinh: như chim Lạc (`LAC` ở `thanThu.ts`), thêm chân móng dưới bụng. */
+const EAGLE: Defs = {
+  ...BASE,
+  qBody: { parent: 'base', at: [0, 0.9, 0] },
+  qNeck: { parent: 'qBody', at: [0, 1.0, 0.26] },
+  qHead: { parent: 'qNeck', at: [0, 1.34, 0.54] },
+  qWingL: { parent: 'qBody', at: [-0.14, 1.0, 0.04] },
+  qWingR: { parent: 'qBody', at: [0.14, 1.0, 0.04] },
+  qWingL2: { parent: 'qWingL', at: [-0.64, 1.0, 0.04] },
+  qWingR2: { parent: 'qWingR', at: [0.64, 1.0, 0.04] },
+  qTail: { parent: 'qBody', at: [0, 0.92, -0.32] },
+};
+
+/**
+ * Đại bàng tinh (truyện Thạch Sanh): nặn từ đất nặn chim Lạc (`lacBody`), lông nâu đen, ức nâu gỉ, đầu trắng ngà, mỏ
+ * quặp vàng sẫm, móng vuốt; không mào. Phóng to ở `battleView.ts`.
+ */
+function drawDaiBang(r: Rig): void {
+  lacBody(r, 'quai:daiBang', {
+    than: C.daiBang,
+    uc: C.daiBangUc,
+    van: C.daiBangToi,
+    mo: C.gold,
+    canh: C.daiBang,
+    canhVien: C.daiBangUc,
+    canhVan: C.daiBangToi,
+    mut: [C.daiBangToi, C.daiBangUc],
+    duoi: C.daiBang,
+    duoiXen: C.daiBangUc,
+    duoiMut: C.daiBangToi,
+    quap: true,
+  });
+}
+
+/**
+ * Đại bàng tinh: bay (`walk`) thì vỗ cánh mạnh, thân ở trên cao (độ cao bay do `battleView.ts` nâng); đứng đất thì
+ * thân hạ xuống cho móng chạm đất, cánh khép; đánh thì xòe cánh vút lên, chúc đầu mổ; ngã thì cánh rũ.
+ */
+function poseEagle(b: B, a: Act): void {
+  resetBones(b);
+  const t = a.time ?? 0;
+  if (a.act === 'walk') {
+    const ph = (a.phase ?? t * 6) * 0.6;
+    const flap = Math.sin(ph);
+    b.qWingL.rotation.z = -0.8 * flap;
+    b.qWingR.rotation.z = 0.8 * flap;
+    b.qWingL2.rotation.z = -0.45 * Math.sin(ph - 0.9);
+    b.qWingR2.rotation.z = 0.45 * Math.sin(ph - 0.9);
+    b.qBody.position.y -= 0.06 * flap;
+    b.qTail.rotation.x = 0.1 * Math.sin(ph + 1);
+    return;
+  }
+  // Đứng đất: thân hạ cho móng chạm đất, cánh khép xuống và vuốt ra sau.
+  b.qBody.position.y -= 0.52;
+  b.qBody.rotation.x = -0.15;
+  b.qWingL.rotation.z = 1.15;
+  b.qWingR.rotation.z = -1.15;
+  b.qWingL.rotation.y = -0.5;
+  b.qWingR.rotation.y = 0.5;
+  b.qWingL2.rotation.z = 0.9;
+  b.qWingR2.rotation.z = -0.9;
+  b.qNeck.rotation.x = 0.06 * Math.sin(t * 1.3);
+  if (a.act === 'fight') {
+    const e = strikeCurve(a.strike, 0.25, 0.45);
+    b.qWingL.rotation.z = lerp(1.15, -0.9, e);
+    b.qWingR.rotation.z = lerp(-1.15, 0.9, e);
+    b.qWingL.rotation.y = lerp(-0.5, 0, e);
+    b.qWingR.rotation.y = lerp(0.5, 0, e);
+    b.qWingL2.rotation.z = lerp(0.9, -0.3, e);
+    b.qWingR2.rotation.z = lerp(-0.9, 0.3, e);
+    b.qBody.rotation.x = lerp(-0.15, 0.4, e);
+    b.qNeck.rotation.x = 0.4 * e;
+  } else if (a.act === 'dead') {
+    const f = a.fall ?? 1;
+    b.qWingL.rotation.z = lerp(1.15, 0.3, f);
+    b.qWingR.rotation.z = lerp(-1.15, -0.3, f);
+    b.qNeck.rotation.x = 0.7 * f;
+  }
+}
+
+// ---------- Ngư tinh (Trừ yêu) ----------
+
+/** Khung ngư tinh: như cá voi (`WHALE` ở `caBien.ts`). */
+const NGU: Defs = {
+  ...BASE,
+  tail1: { parent: 'base', at: [0, 0.05, -0.95] },
+  tail2: { parent: 'tail1', at: [0, 0.05, -1.55] },
+  fluke: { parent: 'tail2', at: [0, 0.05, -2.0] },
+  finL: { parent: 'base', at: [-0.48, -0.12, 0.4] },
+  finR: { parent: 'base', at: [0.48, -0.12, 0.4] },
+};
+
+/**
+ * Ngư tinh (Lĩnh Nam chích quái): nặn từ đất nặn cá voi (`whaleBody`), lưng xanh đen như đáy biển, bụng xám bạc, rãnh
+ * họng xanh rêu, răng nanh trắng ngà dọc miệng, gai lưng đỏ sẫm. Phóng ở `battleView.ts`.
+ */
+function drawNguTinh(r: Rig): void {
+  whaleBody(r, 'quai:nguTinh', { lung: C.nguTinh, bung: C.nguTinhBung, ranh: C.nguTinhToi, rang: C.cream, gai: C.nguTinhGai });
+}
+
+/**
+ * Ngư tinh nằm ở bờ nước: mình nhô khỏi mặt đất, đuôi quẫy chậm, vây chèo; đánh thì ngóc đầu há đớp rồi đập đuôi.
+ */
+function poseNguTinh(b: B, a: Act): void {
+  resetBones(b);
+  const t = a.time ?? 0;
+  b.base.position.y += 0.42;
+  const sway = Math.sin(t * 1.3);
+  b.tail1.rotation.y = 0.12 * sway;
+  b.tail2.rotation.y = 0.2 * Math.sin(t * 1.3 - 0.7);
+  b.fluke.rotation.x = 0.25 * Math.sin(t * 1.3 - 1.4);
+  b.finL.rotation.z = 0.2 * Math.sin(t * 0.8);
+  b.finR.rotation.z = -0.2 * Math.sin(t * 0.8);
+  if (a.act === 'fight') {
+    const e = strikeCurve(a.strike, 0.25, 0.45);
+    b.base.rotation.x = -0.28 * e;
+    b.tail1.rotation.x = 0.25 * e;
+    b.tail2.rotation.x = 0.35 * e;
+    b.fluke.rotation.x = 0.5 * e;
+  } else if (a.act === 'dead') {
+    const f = a.fall ?? 1;
+    b.base.position.y -= 0.3 * f;
+    b.tail2.rotation.y = 0.3 * f;
+  }
 }
 
 /** Thuồng luồng uốn mình như sóng; thủ thì rụt cổ ra sau, mổ thì lao đầu tới. */
@@ -472,8 +606,8 @@ function poseGhost(b: B, a: Act): void {
 
 // ---------- Trong trận ----------
 
-export type MonsterKind = 'tomBinh' | 'caPhun' | 'caSau' | 'thuongLuong' | 'quyNui' | 'maTroi' | 'ranHo' | 'cuaDa' | 'tranGam' | 'chanTinh';
-const KINDS: readonly FighterKind[] = ['tomBinh', 'caPhun', 'caSau', 'thuongLuong', 'quyNui', 'maTroi', 'ranHo', 'cuaDa', 'tranGam', 'chanTinh'];
+export type MonsterKind = 'tomBinh' | 'caPhun' | 'caSau' | 'thuongLuong' | 'quyNui' | 'maTroi' | 'ranHo' | 'cuaDa' | 'tranGam' | 'chanTinh' | 'daiBang' | 'nguTinh';
+const KINDS: readonly FighterKind[] = ['tomBinh', 'caPhun', 'caSau', 'thuongLuong', 'quyNui', 'maTroi', 'ranHo', 'cuaDa', 'tranGam', 'chanTinh', 'daiBang', 'nguTinh'];
 export const isMonster = (k: FighterKind): k is MonsterKind => KINDS.includes(k);
 
 interface Spec {
@@ -499,6 +633,8 @@ const SPECS: Record<MonsterKind, Spec> = {
   cuaDa: { defs: CRAB, draw: drawCrab, pose: poseCrab, fall: 'none' },
   tranGam: { defs: PYTHON, draw: drawPython, pose: posePython, fall: 'none' },
   chanTinh: { defs: SERPENT, draw: drawChanTinh, pose: poseSerpent, fall: 'side' },
+  daiBang: { defs: EAGLE, draw: drawDaiBang, pose: poseEagle, fall: 'side' },
+  nguTinh: { defs: NGU, draw: drawNguTinh, pose: poseNguTinh, fall: 'side' },
 };
 
 /** Quái đông trên màn hình (mùa lũ, đêm yêu tinh): bớt độ chi tiết như lính. */

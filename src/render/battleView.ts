@@ -3,7 +3,7 @@
 
 import * as THREE from 'three';
 import { heroSetups, isThanThu, type Battle, type Fighter, type FighterKind } from '../game/battle';
-import { FIRE, HIEU_TRIEU, HILL, QUAT_TIEN, VOI_XUNG, LIEN_CHAU, MA_VIEN_VOLLEY, RALLY_BEAT, ROCKS, SKILLS, SMASH, SWIMMERS, TT_WAVE, YEU_QUAI, type NuTuongId, type UnitType } from '../game/defs';
+import { FIRE, HIEU_TRIEU, HILL, QUAT_TIEN, VOI_XUNG, LIEN_CHAU, MA_VIEN_VOLLEY, RALLY_BEAT, ROCKS, SKILLS, SMASH, SWIMMERS, TT_WAVE, YEU_QUAI, type NuTuongId, type UnitType, type YeuId } from '../game/defs';
 import { isBeast, makeBeast, makeRuaVang } from './beasts';
 import { makeThanThu, quayHao } from './thanThu';
 import { dangThu } from '../game/thanThu';
@@ -45,6 +45,8 @@ interface FighterView {
   cast?: number;
   /** Tôm binh Thủy Tinh vừa gọi lên: còn bao lâu mới trồi hẳn khỏi nước. */
   emerge?: number;
+  /** Yêu quái bay (đại bàng tinh): độ cao đang bay, 0 là đứng đất, 1 là bay cao hẳn. */
+  cao?: number;
   /** Vũng nước bọt trắng dưới chân lính ta đang đi chậm vì trúng sóng Thủy Tinh. */
   wet?: THREE.Group;
   /** Nhân vật có khung xương: đi, đánh, ngã bằng cách xoay xương thay vì nhún và ngả cả thân. */
@@ -190,6 +192,8 @@ export const SCALE: Partial<Record<FighterKind, number>> = {
   boTot: 0.8,
   tranGam: 0.9,
   chanTinh: 1.9,
+  daiBang: 1.8,
+  nguTinh: 1.1,
   ranHo: 0.85,
   cuaDa: 0.8,
   gaTrang: 1.05,
@@ -215,6 +219,15 @@ export const SCALE: Partial<Record<FighterKind, number>> = {
 const inWater = (f: Fighter): boolean => f.kind === 'lauThuyen' || f.state === 'aboard' || (SWIMMERS as readonly FighterKind[]).includes(f.kind);
 /** Nữ tướng phó tướng đứng sau hàng hậu: cỡ như tướng đi bộ, nhỏ hơn Hai Bà trên voi. */
 const NU_SCALE = 0.95;
+/** Đại bàng tinh bay cao chừng này (nhân cỡ cảnh). */
+const YEU_BAY = 2.8;
+/** Màu hiệu ứng theo yêu quái của trận Trừ yêu: mình, bụng (ức), phần sẫm. */
+const MAU_YEU: Record<YeuId, { than: number; bung: number; toi: number }> = {
+  chanTinh: { than: C.chanTinh, bung: C.chanTinhBung, toi: C.chanTinhDark },
+  daiBang: { than: C.daiBang, bung: C.daiBangUc, toi: C.daiBangToi },
+  nguTinh: { than: C.nguTinh, bung: C.nguTinhBung, toi: C.nguTinhToi },
+};
+const mauYeu = (battle: Battle) => MAU_YEU[battle.yeu ?? 'chanTinh'];
 /** Nỏ thần: mũi tên vàng bay vút lên trong chừng này giây, rồi hóa mưa tên rơi xuống từng tên giặc. */
 const VOLLEY_RISE = 0.3;
 const VOLLEY_AIM = 0.9;
@@ -746,6 +759,11 @@ export class BattleView {
         this.poseShip(view, f, base, dt);
         continue;
       }
+      if (battle.yeu && f.side === 'ta') {
+        // Người trong bụng ngư tinh: ẩn tới lúc được nhả ra.
+        obj.visible = f.state !== 'aboard';
+        if (f.state === 'aboard') continue;
+      }
       if (f.state === 'dead') {
         view.deadAge += dt;
         // Người ngã ngửa; thú lăn nghiêng; ma trơi không ngả, chỉ tắt dần (theo tư thế ngã).
@@ -925,6 +943,13 @@ export class BattleView {
         obj.position.y += obj.userData.bay * (SCALE[f.kind] ?? 0.8) * this.scale + 0.08 * Math.sin(this.time * 2.2 + f.id);
         quayHao(obj, this.time);
       } else if (isThanThu(f.kind)) quayHao(obj, this.time);
+      if (f.boss?.bay) {
+        // Đại bàng tinh: bay lên cao dần, sà xuống nhanh (luật đã đặt chỗ đáp).
+        const tren = f.boss.bay.tren && !f.boss.bay.sa;
+        const cao = view.cao ?? 0;
+        view.cao = cao + ((tren ? 1 : 0) - cao) * Math.min(1, dt * (tren ? 1.5 : 4));
+        obj.position.y += view.cao * YEU_BAY * this.scale + (view.cao > 0.05 ? 0.1 * Math.sin(this.time * 2.2) : 0);
+      }
       this.syncSuong(view, battle.outcome ? 0 : (f.an ?? 0), dt);
       if (view.cast && view.cast > 0) {
         view.cast = Math.max(0, view.cast - dt);
@@ -1422,7 +1447,7 @@ export class BattleView {
    * Lệnh nỏ của Mã Viện: hắn giơ đao phất cờ lệnh, vòng đỏ hiện ở chỗ quân ta đông nhất, rồi mưa tên nỏ đen từ phía
    * quân Hán rơi xuống đúng lúc luật trận gây sát thương (`MA_VIEN_VOLLEY.delay` giây sau).
    */
-  /** Trừ yêu: yêu quái sắp quẫy đuôi, vòng đỏ báo trước quanh nó (luật quét sau `quet.delay` giây). */
+  /** Trừ yêu: vòng đỏ báo trước vòng `r` ô ở (x, z) (luật đánh xuống sau ít giây). */
   private yeuQuet(x: number, z: number, r: number): void {
     const { x: ox, z: oz } = this.offset;
     const warn = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: C.red, transparent: true, depthWrite: false }));
@@ -1438,28 +1463,30 @@ export class BattleView {
     const s = this.scale;
     const yeu = battle.fighters.find((f) => f.kind === battle.yeu);
     const face = yeu?.face ?? 0;
-    this.hu.chem(this.at(x, z, 0.5 * s), { mau: C.chanTinhBung, r: r * 0.9, yaw: face + Math.PI, nam: true, quet: 4.5, life: 0.5 });
-    this.hu.soc(this.at(x, z), { mau: C.chanTinh, r: r * 1.15, life: 0.6 });
+    const m = mauYeu(battle);
+    this.hu.chem(this.at(x, z, 0.5 * s), { mau: m.bung, r: r * 0.9, yaw: face + Math.PI, nam: true, quet: 4.5, life: 0.5 });
+    this.hu.soc(this.at(x, z), { mau: m.than, r: r * 1.15, life: 0.6 });
     for (let i = 0; i < 8; i++) {
       const a = (i / 8) * Math.PI * 2;
       this.hu.bui(this.at(x + Math.cos(a) * r * 0.8, z + Math.sin(a) * r * 0.8, 0.2), { mau: C.fxBui, size: 1.1 * s, delay: (i / 8) * 0.15, life: 0.8, bay: new THREE.Vector3(Math.cos(a) * 1.4, 0, Math.sin(a) * 1.4) });
     }
-    this.hu.tia(this.at(x, z, 0.4 * s), { mau: C.chanTinh, n: 16, toc: 6, len: 0.3, up: 0.6, life: 0.7 });
+    this.hu.tia(this.at(x, z, 0.4 * s), { mau: m.than, n: 16, toc: 6, len: 0.3, up: 0.6, life: 0.7 });
   }
 
-  /** Trừ yêu: yêu quái quấn siết một người: vòng xanh rêu siết quanh người ấy, sao choáng trên đầu. */
-  private yeuSiet(tx: number, tz: number, len: number, id: number | undefined): void {
+  /** Trừ yêu: yêu quái quấn siết một người: vòng màu yêu siết quanh người ấy, sao choáng trên đầu. */
+  private yeuSiet(battle: Battle, tx: number, tz: number, len: number, id: number | undefined): void {
     const s = this.scale;
-    this.hu.vong(this.at(tx, tz), { mau: C.chanTinh, r: 0.9, life: len });
-    this.hu.soc(this.at(tx, tz, 0.3 * s), { mau: C.chanTinhDark, r: 1.2, thu: true, life: 0.5 });
+    const m = mauYeu(battle);
+    this.hu.vong(this.at(tx, tz), { mau: m.than, r: 0.9, life: len });
+    this.hu.soc(this.at(tx, tz, 0.3 * s), { mau: m.toi, r: 1.2, thu: true, life: 0.5 });
     const v = id !== undefined ? this.fighters.get(id) : undefined;
     if (v) this.hu.choang(v.obj, { mau: C.fxVang, cao: 1.75 * s, delay: 0.2, life: Math.max(0.3, len - 0.2) });
   }
 
   /** Trừ yêu: yêu quái qua pha: lóe sáng; nổi giận thì lóe đỏ, sóng đỏ loang ra. */
-  private yeuPha(x: number, z: number, gian: boolean): void {
+  private yeuPha(battle: Battle, x: number, z: number, gian: boolean): void {
     const s = this.scale;
-    this.hu.loe(this.at(x, z, 1.2 * s), { mau: gian ? C.fxDo : C.chanTinhBung, size: (gian ? 3.2 : 2.2) * s, life: 0.6 });
+    this.hu.loe(this.at(x, z, 1.2 * s), { mau: gian ? C.fxDo : mauYeu(battle).bung, size: (gian ? 3.2 : 2.2) * s, life: 0.6 });
     if (gian) {
       this.hu.soc(this.at(x, z), { mau: C.fxDo, r: 4, life: 0.8 });
       this.hu.tia(this.at(x, z, 1 * s), { mau: C.fxDo, n: 20, toc: 7, len: 0.5, up: 0.4, life: 0.8 });
@@ -1478,7 +1505,58 @@ export class BattleView {
       if (v) v.emerge = EMERGE_TIME;
       this.hu.bui(this.at(f.x, f.z, 0.2), { mau: C.earth, size: 1.2 * s, life: 0.9 });
     }
-    this.hu.vong(this.at(x, z), { mau: C.chanTinh, r: 2.4, life: 1 });
+    this.hu.vong(this.at(x, z), { mau: mauYeu(battle).than, r: 2.4, life: 1 });
+  }
+
+  /** Trừ yêu: đại bàng tinh vỗ cánh bay lên (bụi cuộn dưới chân) hay đáp xuống. */
+  private yeuBay(battle: Battle, x: number, z: number): void {
+    const s = this.scale;
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      this.hu.bui(this.at(x + Math.cos(a) * 0.8, z + Math.sin(a) * 0.8, 0.2), { mau: C.fxBui, size: 1 * s, delay: i * 0.03, life: 0.7, bay: new THREE.Vector3(Math.cos(a) * 1.6, 0.3, Math.sin(a) * 1.6) });
+    }
+    this.hu.tia(this.at(x, z, 0.8 * s), { mau: mauYeu(battle).than, n: 10, toc: 4, len: 0.25, up: 0.8, life: 0.8 });
+  }
+
+  /** Trừ yêu: đại bàng tinh sà xuống vòng đã báo: sóng gió, bụi tung, lông vũ bay ở chỗ lính bị cắp. */
+  private yeuSa(battle: Battle, x: number, z: number, r: number, ids: number[]): void {
+    const s = this.scale;
+    const m = mauYeu(battle);
+    this.hu.soc(this.at(x, z), { mau: m.bung, r: r * 1.2, life: 0.6 });
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      this.hu.bui(this.at(x + Math.cos(a) * r * 0.7, z + Math.sin(a) * r * 0.7, 0.2), { mau: C.fxBui, size: 1.1 * s, delay: i * 0.02, life: 0.8, bay: new THREE.Vector3(Math.cos(a) * 1.8, 0, Math.sin(a) * 1.8) });
+    }
+    for (const id of ids) {
+      const f = battle.fighters.find((o) => o.id === id);
+      if (f) this.hu.tia(this.at(f.x, f.z, 0.6 * s), { mau: m.toi, n: 14, toc: 3, len: 0.2, up: 1, life: 1.1 });
+    }
+  }
+
+  /** Trừ yêu: ngư tinh sắp dâng sóng: dải đỏ báo trước từ miệng nó về phía quân ta. */
+  private yeuSong(x: number, z: number, tx: number, tz: number, r: number, len: number): void {
+    this.hu.duong(this.at(x, z), this.at(tx, tz), { mau: C.fxDo, rong: r, life: len });
+  }
+
+  /** Trừ yêu: sóng tràn dọc dải: sóng nước loang, bọt tung dọc đường sóng. */
+  private yeuSongHit(battle: Battle, x: number, z: number, tx: number, tz: number, r: number): void {
+    const s = this.scale;
+    const n = 6;
+    for (let i = 0; i <= n; i++) {
+      const k = i / n;
+      const px = lerp(x, tx, k);
+      const pz = lerp(z, tz, k);
+      this.hu.soc(this.at(px, pz), { mau: C.fxNuoc, r: r * 0.7, delay: k * 0.35, life: 0.5 });
+      this.hu.tia(this.at(px, pz, 0.3 * s), { mau: C.fxNuoc, n: 8, toc: 4, len: 0.25, up: 1.2, delay: k * 0.35, life: 0.6 });
+    }
+    this.hu.loe(this.at(x, z, 0.8 * s), { mau: mauYeu(battle).bung, size: 1.6 * s, life: 0.4 });
+  }
+
+  /** Trừ yêu: ngư tinh đớp người (bọt nước chỗ người đứng), nhả người ra (bọt tung chỗ người rơi xuống). */
+  private yeuNuot(x: number, z: number): void {
+    const s = this.scale;
+    this.hu.soc(this.at(x, z), { mau: C.fxNuoc, r: 1.2, thu: true, life: 0.5 });
+    this.hu.tia(this.at(x, z, 0.4 * s), { mau: C.fxNuoc, n: 10, toc: 3, len: 0.2, up: 1, life: 0.6 });
   }
 
   private lenhNo(battle: Battle, seq: number, x: number, z: number, tx: number, tz: number): void {
@@ -1965,8 +2043,16 @@ export class BattleView {
       }
       if (e.kind === 'yeuQuet') this.yeuQuet(e.x, e.z, e.r ?? 2);
       if (e.kind === 'yeuQuetHit') this.yeuQuetHit(battle, e.x, e.z, e.r ?? 2);
-      if (e.kind === 'yeuSiet' && e.tx !== undefined && e.tz !== undefined) this.yeuSiet(e.tx, e.tz, e.len ?? 2, e.ids?.[0]);
-      if (e.kind === 'yeuPha') this.yeuPha(e.x, e.z, !!e.len);
+      if (e.kind === 'yeuSiet' && e.tx !== undefined && e.tz !== undefined) this.yeuSiet(battle, e.tx, e.tz, e.len ?? 2, e.ids?.[0]);
+      if (e.kind === 'yeuPha') this.yeuPha(battle, e.x, e.z, !!e.len);
+      if (e.kind === 'yeuBay') this.yeuBay(battle, e.x, e.z);
+      if (e.kind === 'yeuSaBao' && e.tx !== undefined && e.tz !== undefined) this.yeuQuet(e.tx, e.tz, e.r ?? 2);
+      if (e.kind === 'yeuSa') this.yeuSa(battle, e.x, e.z, e.r ?? 2, e.ids ?? []);
+      if (e.kind === 'yeuSong' && e.tx !== undefined && e.tz !== undefined) this.yeuSong(e.x, e.z, e.tx, e.tz, e.r ?? 2, e.len ?? 1);
+      if (e.kind === 'yeuSongHit' && e.tx !== undefined && e.tz !== undefined) this.yeuSongHit(battle, e.x, e.z, e.tx, e.tz, e.r ?? 2);
+      if (e.kind === 'yeuNuot' && e.tx !== undefined && e.tz !== undefined) this.yeuNuot(e.tx, e.tz);
+      if (e.kind === 'yeuNha' && e.tx !== undefined && e.tz !== undefined) this.yeuNuot(e.tx, e.tz);
+      if (e.kind === 'yeuTieu') this.hu.loe(this.at(e.x, e.z, 0.8 * this.scale), { mau: C.fxDo, size: 1.2 * this.scale, life: 0.4 });
       if (e.kind === 'shield') this.riseTurtle(battle, e.x, e.z);
       if (e.kind === 'smash' && !e.by) {
         const hero = battle.fighters.find((f) => f.kind === 'giong');

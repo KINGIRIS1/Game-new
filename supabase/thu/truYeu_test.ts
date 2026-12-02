@@ -102,6 +102,9 @@ Deno.test({
       eq([x1.sat, x1.diem, x1.tinh, x1.con, x1.diet], [may.sat, may.sat, '12', mauYeu(40) - may.sat, false]);
       eq((await goi(A, { hanh: 'yeuXong', tran: d1.tran, bam: [{ s: 0, k: 'rut' }] })).sat, may.sat, 'đóng lại trận đã xong thì trả kết quả cũ');
       eq((await goi(B, { hanh: 'yeuXong', tran: d1.tran, bam: [] })).loi, 'khongCoTran', 'không đóng trận người khác');
+      eq((await goi(A, { hanh: 'bangTinh' })).yeu.trum, { nay: { ten: null, sat: may.sat, toi: true }, truoc: null }, 'A giữ danh hiệu Trừ yêu Phú Thọ');
+      eq((await goi(C, { hanh: 'bangTinh' })).yeu.trum, { nay: null, truoc: null }, 'tỉnh C chưa ai trừ yêu');
+      eq((await goi(null, { hanh: 'bangTinh' })).yeu.trum, null, 'chưa đăng nhập thì không có');
       const toiA = (await goi(A, { hanh: 'bangTinh' })).toi;
       eq([toiA.diemMua, toiA.diemNgay], [may.sat, 0], 'điểm trận vào điểm mùa, không vào trần góp ngày');
 
@@ -111,6 +114,15 @@ Deno.test({
       const x2 = await goi(B, { hanh: 'yeuXong', tran: d2.tran, bam: [] });
       eq(x2.sat, danhYeu(maChuan, d2.quan, loai, d2.seed, [], 1).sat);
       eq(x2.tinh, '01');
+
+      // Người khác cùng tỉnh hạ nhiều hơn thì giữ danh hiệu (tên Đấu thành nếu có).
+      await sql`insert into public.nguoi_choi (id, ten, dien, tao_luc, goi_luc) values (${D}, 'Lang Lieu', 7, now(), now())`;
+      ok((await goi(D, { hanh: 'chonTinh', tinh: '12' })).ok, 'D ở Phú Thọ');
+      const dD = await danh(D);
+      await goi(D, { hanh: 'yeuXong', tran: dD.tran, bam: [] });
+      await sql`update public.yeu_tran set sat = sat + 1000 where id = ${dD.tran}`;
+      const trumA = (await goi(A, { hanh: 'bangTinh' })).yeu.trum.nay;
+      eq([trumA.ten, trumA.toi], ['Lang Lieu', false], 'D giữ danh hiệu');
 
       // Mỗi ngày 3 trận; quá giờ gửi thì như rút quân ở bước đầu.
       const d3 = await danh(A);

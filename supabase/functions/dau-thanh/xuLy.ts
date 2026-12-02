@@ -880,6 +880,7 @@ export function taoXuLy(env: MoiTruong): (req: Request) => Promise<Response> {
     const y = dang ? await yeuQuai(tuan) : null;
     let tranNay = 0;
     let thuong: number[] = [];
+    let trum: { nay: YeuTrum | null; truoc: YeuTrum | null } | null = null;
     if (me) {
       [{ n: tranNay }] = await sql<{ n: number }[]>`select count(*)::int as n from public.yeu_tran where nguoi = ${me} and ngay = ${ngayTinh(now)}`;
       const rows = await sql<{ tuan: number }[]>`
@@ -887,8 +888,35 @@ export function taoXuLy(env: MoiTruong): (req: Request) => Promise<Response> {
         where t.nguoi = ${me} and t.xong and t.sat > 0 and q.diet is not null and t.tuan >= ${tuan - 2}
         order by t.tuan`;
       thuong = rows.map((r) => r.tuan);
+      trum = await yeuTrum(me, tuan);
     }
-    return { tuan, loai: y?.loai ?? yeuTuan(tuan), mau: y?.mau ?? null, con: y?.con ?? null, diet: y?.diet?.getTime() ?? null, tranNay, thuong };
+    return { tuan, loai: y?.loai ?? yeuTuan(tuan), mau: y?.mau ?? null, con: y?.con ?? null, diet: y?.diet?.getTime() ?? null, tranNay, thuong, trum };
+  }
+
+  interface YeuTrum {
+    ten: string | null;
+    sat: number;
+    toi: boolean;
+  }
+
+  /**
+   * Danh hiệu "Trừ yêu" (chỉ để nhìn): người hạ nhiều máu yêu quái nhất tỉnh mình tuần này và tuần trước; bằng nhau thì
+   * người có trận sớm hơn. Chưa chọn tỉnh thì null.
+   */
+  async function yeuTrum(me: string, tuan: number) {
+    const [r] = await sql<{ tinh: string }[]>`select tinh from public.tinh_nguoi where nguoi = ${me}`;
+    if (!r) return null;
+    const rows = await sql<{ tuan: number; nguoi: string; ten: string | null; sat: number }[]>`
+      select t.tuan, t.nguoi, n.ten, sum(t.sat)::int as sat
+      from public.yeu_tran t left join public.nguoi_choi n on n.id = t.nguoi
+      where t.tinh_ta = ${r.tinh} and t.tuan in (${tuan}, ${tuan - 1}) and t.xong and t.sat > 0
+      group by t.tuan, t.nguoi, n.ten
+      order by t.tuan, sat desc, min(t.id)`;
+    const dau = (w: number): YeuTrum | null => {
+      const x = rows.find((z) => z.tuan === w);
+      return x ? { ten: x.ten, sat: x.sat, toi: x.nguoi === me } : null;
+    };
+    return { nay: dau(tuan), truoc: dau(tuan - 1) };
   }
 
   async function yeuDanh(me: string, body: Record<string, unknown>, now: number) {

@@ -17,7 +17,8 @@ import { vi } from '../text/vi';
 import { VIET_NAM } from '../game/defs';
 import { CHUC_GOP, TINH_IDS, soMua, capGop, diemToiDa, hangTinh, luongGop, type BangTinh } from '../game/vietNam';
 import { daoTuan, giacRutLuc, giacToiLuc, heChuc, noiDanh, type GiacBang } from '../game/giacChung';
-import { GIAC_CHUNG, TRU_YEU, UNIT_TYPES, type UnitType, type YeuId } from '../game/defs';
+import { GIAC_CHUNG, TRU_YEU, TT_TANG, UNIT_TYPES, YEU_QUAI, type UnitType, type YeuId } from '../game/defs';
+import { ttVe } from '../game/tuongTt';
 import { heYeu, laYeu, yeuRutLuc, yeuToiLuc, type YeuBang } from '../game/truYeu';
 import { armySpace, fieldCap, fitArmy } from '../game/doanhTrai';
 import { dauError } from './dauThanh';
@@ -533,6 +534,7 @@ function taHtml(state: GameState, now: number, may: VnMay): string {
   let html = `<p class="muted ${ta ? 'bdv-luat' : ''}">${T.intro}</p>`;
   html += `<p class="bdv-ta">${ta ? `🏯 ${T.tinhCuaTa(`<b>${ten(ta)}</b>`)}${v?.chuc ? ` · ${T.chuc[v.chuc].icon} ${T.chuc[v.chuc].ten}` : ''}` : T.chuaChon}</p>`;
   if (v?.danhHieu) html += `<p class="bdv-dh">${T.toiDau(T.danhHieu(v.danhHieu.loai, ten(v.danhHieu.tinh)))}</p>`;
+  if (may.bang?.yeu?.trum?.nay?.toi) html += `<p class="bdv-dh">${T.yeuTrumToi}</p>`;
   if (v?.phuc && v.phuc.pct > 0) html += `<p class="bdv-phuc">${T.phucNay(v.phuc.pct, ten(v.phuc.tinh))}</p>`;
   html += mayTrangThai(may) + gopHtml(state, may, now);
   if (ta) html += chucHtml(state, ta, now);
@@ -739,7 +741,16 @@ const tenYeu = (loai: string): string => (laYeu(loai) ? vi.enemies[loai] : loai)
 function yeuHtml(state: GameState, y: YeuBang, now: number, dangDanh: boolean): string {
   const ten = tenYeu(y.loai);
   const truyen = laYeu(y.loai) ? T.yeuTruyen[y.loai] : '';
-  let html = `<div class="bdv-giac bdv-yeu"><h4>${T.yeuTitle(ten)}</h4><p class="bdv-yeu-truyen">${truyen}</p>`;
+  const icon = laYeu(y.loai) ? vi.enemyIcons[y.loai] : '⚔️';
+  let html = `<div class="bdv-giac bdv-yeu"><h4>${T.yeuTitle(ten, icon)}</h4><p class="bdv-yeu-truyen">${truyen}</p>`;
+  if (laYeu(y.loai)) {
+    // Tướng hợp truyện: đã về thì theo trận, chưa thì chỉ chỗ mở.
+    const k = YEU_QUAI[y.loai].khac;
+    const tuong = `${vi.lienKet.ttIcon[k]} ${vi.lienKet.ttTen[k]}`;
+    html += `<p class="bdv-yeu-khac">${ttVe(state, k) ? T.yeuKhac(tuong, ten) : `<span class="muted">${T.yeuKhacMo(tuong, TT_TANG[k], ten)}</span>`}</p>`;
+  }
+  if (y.trum?.nay) html += `<p class="bdv-dh">${T.yeuTrum(y.trum.nay.ten, y.trum.nay.sat, y.trum.nay.toi)}${y.trum.truoc ? ` <small class="muted">· ${T.yeuTrumTruoc(y.trum.truoc.ten, y.trum.truoc.toi)}</small>` : ''}</p>`;
+  else if (y.trum?.truoc) html += `<p class="bdv-dh"><small class="muted">🏅 ${T.yeuTrumTruoc(y.trum.truoc.ten, y.trum.truoc.toi)}</small></p>`;
   if (y.mau === null || y.con === null) {
     const toi = yeuToiLuc(y.tuan);
     html += `<p>${now < toi ? T.yeuSap(ten, Math.max(0, Math.ceil((toi - now) / 3_600_000))) : T.yeuDaLui(ten)}</p>`;
@@ -758,7 +769,8 @@ function yeuHtml(state: GameState, y: YeuBang, now: number, dangDanh: boolean): 
       if (!coQuan) html += `<p class="muted">${T.khongQuan}</p>`;
     }
   }
-  return `${html}<p class="muted bdv-luat"><small>${T.yeuLuat}</small></p></div>`;
+  const chieu = laYeu(y.loai) ? ` ${T.yeuChieu[y.loai]}` : '';
+  return `${html}<p class="muted bdv-luat"><small>${T.yeuLuat}${chieu}</small></p></div>`;
 }
 
 /** Bảng kết quả trận Trừ yêu (máy chủ đã đánh lại; `kq` null là chưa gửi được). */
@@ -781,7 +793,7 @@ export function yeuKetQuaHtml(
     rows.push(`<div>${kq.diet ? T.yeuKqDiet(ten) : T.yeuKqCon(kq.con)}</div>`);
   }
   rows.push(`<div>${mat ? T.kqMat(mat) : T.kqKhongMat}</div>`);
-  return `<div class="modal dau-result"><h2>${T.yeuTitle(ten)}</h2>
+  return `<div class="modal dau-result"><h2>${T.yeuTitle(ten, vi.enemyIcons[loai])}</h2>
     <div class="result-rows">${rows.join('')}</div>
     ${kq ? '' : `<p class="why">${T.kqChuaGui}</p>`}
     <div class="actions"><button class="btn bronze" data-act="vnGiacDong">${T.kqDong}</button></div></div>`;

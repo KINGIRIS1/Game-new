@@ -9,14 +9,14 @@
 
 import { baiOf } from './baiChien';
 import { yeuOf, type Battle, type FieldSetup } from './battle';
-import { tuongChup, type Snapshot } from './dauThanh';
-import { TRU_YEU, YEU_QUAI, type YeuId } from './defs';
+import { ttChup, tuongChup, type Snapshot } from './dauThanh';
+import { TRU_YEU, YEU_QUAI, type Chapter, type YeuId } from './defs';
 import { thuCua, type QuanGiac } from './giacChung';
 import { TUAN_MS, tuanCua } from './loiDai';
 import type { ChucId } from './vietNam';
 
 /** Các yêu quái theo lượt tuần. */
-export const YEU_IDS: readonly YeuId[] = ['chanTinh'];
+export const YEU_IDS: readonly YeuId[] = ['chanTinh', 'daiBang', 'nguTinh'];
 
 /** Lệch cho tuần bắt đầu 0 giờ thứ Hai giờ Việt Nam (như `tuanCua`). */
 const TUAN_LECH = 7 * 3_600_000 + 3 * 86_400_000;
@@ -53,15 +53,18 @@ export const laYeu = (id: unknown): id is YeuId => typeof id === 'string' && (YE
 export function setupYeu(snap: Snapshot, quan: QuanGiac, loai: YeuId, seed: number): FieldSetup {
   const def = YEU_QUAI[loai];
   const tuong = tuongChup(snap);
+  // Tướng hợp truyện đã về (Thạch Sanh, Lạc Long Quân) theo trận làm tướng thứ ba.
+  const khac = ttChup(snap, def.khac);
   return {
     id: seed >>> 0,
     stage: 0,
     enemies: { ...def.ho, [loai]: 1 },
-    hpScale: TRU_YEU.he[snap.chapter],
+    hpScale: heTran(loai, snap.chapter),
     army: { ...quan.army },
     rows: { ...quan.rows },
     hero: tuong[0] ?? null,
     hero2: tuong[1] ?? null,
+    ...(khac ? { heroThem: [khac] } : {}),
     bonus: snap.bonus,
     arms: { ...snap.arms },
     huan: { ...snap.huan },
@@ -69,6 +72,9 @@ export function setupYeu(snap: Snapshot, quan: QuanGiac, loai: YeuId, seed: numb
     yeu: loai,
   };
 }
+
+/** Hệ số máu yêu quái `loai` và quái hộ ở trận của người chơi chương `ch`. */
+export const heTran = (loai: YeuId, ch: Chapter): number => TRU_YEU.he[ch] * (YEU_QUAI[loai].he?.[ch] ?? 1);
 
 /** Phần máu chính con yêu đã hạ (0–1); quái con không tính. */
 export function phanYeu(b: Battle): number {
@@ -91,4 +97,16 @@ export interface YeuBang {
   tranNay: number;
   /** Các tuần yêu quái bị hạ mà mình có đánh (hai tuần gần đây), để nhận thưởng một lần. */
   thuong: number[];
+  /**
+   * Danh hiệu "Trừ yêu": người hạ nhiều máu yêu nhất tỉnh mình tuần này (`nay`) và tuần trước (`truoc`); `toi` là chính
+   * mình; `ten` null khi người ấy chưa đặt tên Đấu thành. Chưa đăng nhập, chưa chọn tỉnh thì null.
+   */
+  trum?: { nay: YeuTrum | null; truoc: YeuTrum | null } | null;
+}
+
+/** Người giữ danh hiệu "Trừ yêu" một tuần ở một tỉnh. */
+export interface YeuTrum {
+  ten: string | null;
+  sat: number;
+  toi: boolean;
 }

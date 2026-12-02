@@ -954,9 +954,42 @@ function flatX(f: Sdf, cx: number, k: number): Sdf {
  * sáu lông dài xếp lớp mút vàng; đuôi năm lông dài xòe đỏ xen vàng; chân dài thu về sau. Khớp theo khung `LAC` ở
  * `thanThu.ts`: thân `qBody`, cổ `qNeck`, đầu `qHead`, cánh trong `qWingL/R`, cánh ngoài `qWingL2/R2`, đuôi `qTail`.
  */
-function lacPieces(detail: number): Piece[] {
+export interface MauChim {
+  than: number;
+  uc: number;
+  van: number;
+  mo: number;
+  canh: number;
+  canhVien: number;
+  canhVan: number;
+  mut: [number, number];
+  duoi: number;
+  duoiXen: number;
+  duoiMut: number;
+  /** Mào ba lông (chim Lạc), không có thì đầu trơn. */
+  mao?: { mau: number; mut: number };
+  /** Mỏ quặp, móng vuốt (đại bàng tinh). */
+  quap?: boolean;
+}
+
+const MAU_LAC: MauChim = {
+  than: C.cream,
+  uc: C.ember,
+  van: C.bronze,
+  mo: C.bronzeDark,
+  canh: C.bronze,
+  canhVien: C.cream,
+  canhVan: C.bronzeDark,
+  mut: [C.ember, C.gold],
+  duoi: C.gold,
+  duoiXen: C.red,
+  duoiMut: C.bronzeDark,
+  mao: { mau: C.red, mut: C.gold },
+};
+
+function lacPieces(detail: number, m: MauChim = MAU_LAC): Piece[] {
   const out: Piece[] = [];
-  const body = new Clay(C.cream);
+  const body = new Clay(m.than);
   body.add('qBody', ellipsoid([0, 0.92, -0.02], [0.17, 0.15, 0.36], [0.08, 0, 0]), { k: 0 });
   body.add('qBody', ellipsoid([0, 0.9, 0.18], [0.15, 0.15, 0.17]), { k: 0.08 });
   body.add('qNeck', cone([0, 0.97, 0.24], [0, 1.18, 0.4], 0.1, 0.065), { k: 0.06 });
@@ -965,38 +998,52 @@ function lacPieces(detail: number): Piece[] {
   const f = body.dist;
   const paints: Paint[] = [];
   // Ức vàng nhạt, vạch đồng dọc lưng, mắt.
-  paints.push(body.layer('qBody', ellipsoid([0, 0.84, 0.2], [0.13, 0.11, 0.15]), C.ember));
-  for (let i = 0; i < 4; i++) paints.push(body.layer('qBody', (x, y, z) => Math.max(Math.abs(z - (0.16 - i * 0.11)) - 0.018, Math.abs(x) - 0.06, 1.0 - y), C.bronze));
+  paints.push(body.layer('qBody', ellipsoid([0, 0.84, 0.2], [0.13, 0.11, 0.15]), m.uc));
+  for (let i = 0; i < 4; i++) paints.push(body.layer('qBody', (x, y, z) => Math.max(Math.abs(z - (0.16 - i * 0.11)) - 0.018, Math.abs(x) - 0.06, 1.0 - y), m.van));
+  // Đại bàng tinh: đầu trắng ngà, mắt đỏ dữ.
+  if (m.quap) paints.push(body.layer('qHead', sphere([0, 1.37, 0.57], 0.11), C.cream));
   for (const s of [-1, 1]) paints.push(...eyePaints(body, 'qHead', f, [s * 0.06, 1.39, 0.61], [s, 0.2, 0.3], 0.018));
   out.push(clayPiece(body.build({ kind: 'nets', min: [-0.25, 0.7, -0.45], max: [0.25, 1.5, 0.7], cell: 0.012 / detail, target: Math.round(1500 * detail) }, paints)));
 
   // Mỏ dài nhọn, chân dài thu về sau.
-  const beak = new Clay(C.bronzeDark);
-  beak.add('qHead', cone([0, 1.36, 0.63], [0, 1.31, 1.02], 0.032, 0.004), { k: 0.01 });
-  for (const s of [-1, 1]) {
-    beak.add('qBody', cone([s * 0.06, 0.82, -0.18], [s * 0.07, 0.77, -0.62], 0.022, 0.016), { k: 0.01 });
-    beak.add('qBody', cone([s * 0.07, 0.77, -0.62], [s * 0.07, 0.72, -0.74], 0.03, 0.006), { k: 0.008 });
+  const beak = new Clay(m.mo);
+  if (m.quap) {
+    // Mỏ ngắn dày quặp xuống; chân to buông dưới bụng, móng vuốt xòe.
+    beak.add('qHead', cone([0, 1.37, 0.62], [0, 1.35, 0.78], 0.045, 0.03), { k: 0.012 });
+    beak.add('qHead', cone([0, 1.35, 0.78], [0, 1.27, 0.84], 0.03, 0.006), { k: 0.01 });
+    for (const s of [-1, 1]) {
+      beak.add('qBody', cone([s * 0.07, 0.8, 0.02], [s * 0.08, 0.6, 0.06], 0.035, 0.028), { k: 0.012 });
+      for (const a of [-0.5, 0, 0.5]) beak.add('qBody', cone([s * 0.08, 0.6, 0.06], [s * 0.08 + Math.sin(a) * 0.09, 0.55, 0.06 + Math.cos(a) * 0.09], 0.016, 0.003), { k: 0.006 });
+    }
+  } else {
+    beak.add('qHead', cone([0, 1.36, 0.63], [0, 1.31, 1.02], 0.032, 0.004), { k: 0.01 });
+    for (const s of [-1, 1]) {
+      beak.add('qBody', cone([s * 0.06, 0.82, -0.18], [s * 0.07, 0.77, -0.62], 0.022, 0.016), { k: 0.01 });
+      beak.add('qBody', cone([s * 0.07, 0.77, -0.62], [s * 0.07, 0.72, -0.74], 0.03, 0.006), { k: 0.008 });
+    }
   }
   out.push(clayPiece(beak.build({ kind: 'nets', min: [-0.15, 0.65, -0.8], max: [0.15, 1.42, 1.06], cell: 0.008 / detail, target: Math.round(400 * detail) })));
 
   // Mào ba lông đỏ dẹt, vút cao ra sau, mút vàng.
-  const crest = new Clay(C.red);
-  const tipPaint: Paint[] = [];
-  for (const [x, up, back] of [
-    [0, 0.34, -0.3],
-    [-0.035, 0.26, -0.34],
-    [0.035, 0.26, -0.34],
-  ] as const) {
-    const root: V3 = [x, 1.43, 0.55];
-    const tip: V3 = [x * 2.2, 1.43 + up, 0.55 + back];
-    const feather = flatX(cone(root, tip, 0.04, 0.012), x, 0.35);
-    crest.add('qHead', feather, { k: 0.01 });
-    tipPaint.push(crest.layer('qHead', sphere(tip, 0.07), C.gold));
+  if (m.mao) {
+    const crest = new Clay(m.mao.mau);
+    const tipPaint: Paint[] = [];
+    for (const [x, up, back] of [
+      [0, 0.34, -0.3],
+      [-0.035, 0.26, -0.34],
+      [0.035, 0.26, -0.34],
+    ] as const) {
+      const root: V3 = [x, 1.43, 0.55];
+      const tip: V3 = [x * 2.2, 1.43 + up, 0.55 + back];
+      const feather = flatX(cone(root, tip, 0.04, 0.012), x, 0.35);
+      crest.add('qHead', feather, { k: 0.01 });
+      tipPaint.push(crest.layer('qHead', sphere(tip, 0.07), m.mao.mut));
+    }
+    out.push(clayPiece(crest.build({ kind: 'nets', min: [-0.12, 1.36, 0.1], max: [0.12, 1.85, 0.62], cell: 0.008 / detail, target: Math.round(400 * detail) }, tipPaint)));
   }
-  out.push(clayPiece(crest.build({ kind: 'nets', min: [-0.12, 1.36, 0.1], max: [0.12, 1.85, 0.62], cell: 0.008 / detail, target: Math.round(400 * detail) }, tipPaint)));
 
   // Cánh: phần trong ôm vai, phần ngoài sáu lông dài xếp lớp; hoa văn trống đồng trên mặt cánh.
-  const wing = new Clay(C.bronze);
+  const wing = new Clay(m.canh);
   const wpaint: Paint[] = [];
   for (const [b, b2, s] of [
     ['qWingL', 'qWingL2', -1],
@@ -1009,35 +1056,35 @@ function lacPieces(detail: number): Piece[] {
       const root: V3 = [s * 0.64, 1.0, z0];
       const tip: V3 = [s * (0.64 + len), 1.0 - i * 0.006, z0 - 0.06 - i * 0.05];
       wing.add(b2, flatY(cone(root, tip, 0.055, 0.02), 1.0, 0.28), { k: 0.02, apart: b });
-      wpaint.push(wing.layer(b2, sphere(tip, 0.13), i % 2 ? C.gold : C.ember));
+      wpaint.push(wing.layer(b2, sphere(tip, 0.13), m.mut[i % 2]));
     }
     // Lông bao trắng ngà dọc mép trước cánh.
-    wpaint.push(wing.layer(b, ellipsoid([s * 0.44, 1.02, 0.17], [0.3, 0.06, 0.06]), C.cream));
+    wpaint.push(wing.layer(b, ellipsoid([s * 0.44, 1.02, 0.17], [0.3, 0.06, 0.06]), m.canhVien));
     // Vòng tròn đồng tâm và vạch song song trên mặt cánh trong.
     const c: V3 = [s * 0.42, 1.03, -0.02];
-    for (const rr of [0.05, 0.1]) wpaint.push(wing.layer(b, (x, y, z) => Math.max(Math.abs(Math.hypot(x - c[0], z - c[2]) - rr) - 0.011, 1.0 - y), C.bronzeDark));
-    wpaint.push(wing.layer(b, (x, y, z) => Math.max(Math.hypot(x - c[0], z - c[2]) - 0.022, 1.0 - y), C.bronzeDark));
-    for (let k = 0; k < 3; k++) wpaint.push(wing.layer(b, (x, y, z) => Math.max(Math.abs(z - (-0.12 - k * 0.035)) - 0.008, Math.abs(x - s * 0.42) - 0.2, 1.0 - y), C.bronzeDark));
+    for (const rr of [0.05, 0.1]) wpaint.push(wing.layer(b, (x, y, z) => Math.max(Math.abs(Math.hypot(x - c[0], z - c[2]) - rr) - 0.011, 1.0 - y), m.canhVan));
+    wpaint.push(wing.layer(b, (x, y, z) => Math.max(Math.hypot(x - c[0], z - c[2]) - 0.022, 1.0 - y), m.canhVan));
+    for (let k = 0; k < 3; k++) wpaint.push(wing.layer(b, (x, y, z) => Math.max(Math.abs(z - (-0.12 - k * 0.035)) - 0.008, Math.abs(x - s * 0.42) - 0.2, 1.0 - y), m.canhVan));
   }
   out.push(clayPiece(wing.build({ kind: 'nets', min: [-1.15, 0.9, -0.55], max: [1.15, 1.1, 0.3], cell: 0.01 / detail, target: Math.round(1800 * detail) }, wpaint)));
 
   // Đuôi: năm lông dài dẹt xòe ra sau, đỏ xen vàng, mút đồng sẫm.
-  const tail = new Clay(C.gold);
+  const tail = new Clay(m.duoi);
   const tpaint: Paint[] = [];
   for (let i = -2; i <= 2; i++) {
     const root: V3 = [i * 0.03, 0.92, -0.34];
     const tip: V3 = [i * 0.14, 0.93 - Math.abs(i) * 0.02, -0.95 + Math.abs(i) * 0.08];
     const feather = flatY(cone(root, tip, 0.04, 0.03), 0.92, 0.3);
     tail.add('qTail', feather, { k: 0.015 });
-    if (i % 2) tpaint.push(tail.layer('qTail', (x, y, z) => feather(x, y, z) - 0.006, C.red));
-    tpaint.push(tail.layer('qTail', sphere(tip, 0.06), C.bronzeDark));
+    if (i % 2) tpaint.push(tail.layer('qTail', (x, y, z) => feather(x, y, z) - 0.006, m.duoiXen));
+    tpaint.push(tail.layer('qTail', sphere(tip, 0.06), m.duoiMut));
   }
   out.push(clayPiece(tail.build({ kind: 'nets', min: [-0.4, 0.85, -1.05], max: [0.4, 1.0, -0.25], cell: 0.009 / detail, target: Math.round(700 * detail) }, tpaint)));
   return out;
 }
 
-export function lacBody(r: Rig): void {
-  figure(r as unknown as HumanRig, 'thanThu:lac', lacPieces);
+export function lacBody(r: Rig, key = 'thanThu:lac', mau?: MauChim): void {
+  figure(r as unknown as HumanRig, key, (d) => lacPieces(d, mau));
 }
 
 // ---------- Gà chín cựa (thần thú): dáng gà chọi ----------
@@ -1444,8 +1491,19 @@ export function turtleDrum(r: Rig, o: { color: number; rim: number }): void {
 // ---------- Cá voi, cá heo (bien.ts) ----------
 
 /** Cá voi theo khung `WHALE`: đầu to tròn, mình thon dần về cuống đuôi dẹt, bụng sáng có rãnh họng, vây ngực dài. */
-function whalePieces(detail: number): Piece[] {
-  const clay = new Clay(C.whale);
+export interface MauCa {
+  lung: number;
+  bung: number;
+  ranh: number;
+  /** Ngư tinh: hàm răng nhọn dọc đường miệng, gai lưng. */
+  rang?: number;
+  gai?: number;
+}
+
+const MAU_CA_VOI: MauCa = { lung: C.whale, bung: C.whaleBelly, ranh: 0x93a6b4 };
+
+function whalePieces(detail: number, m: MauCa = MAU_CA_VOI): Piece[] {
+  const clay = new Clay(m.lung);
   // Mình liền một khối từ đầu tới cuống đuôi, uốn theo ba khúc xương (`to` pha dần sang khúc sau).
   clay.add('base', ellipsoid([0, 0, 0.3], [0.6, 0.47, 1.15]), { k: 0, to: { bone: 'tail1', a: [0, 0, -0.45], b: [0, 0, -1.05] } });
   clay.add('base', ellipsoid([0, -0.03, 0.9], [0.54, 0.42, 0.58]), { k: 0.14 });
@@ -1470,10 +1528,10 @@ function whalePieces(detail: number): Piece[] {
   const paints: Paint[] = [];
   // Bụng sáng, rãnh họng chạy dọc từ cằm tới rốn.
   // Vây ngực giữ màu lưng.
-  paints.push(clay.layer('base', (x, y, z) => Math.max(y - (-0.17 + 0.09 * clamp01(-z / 1.5)), Math.abs(x) - 0.5), C.whaleBelly));
+  paints.push(clay.layer('base', (x, y, z) => Math.max(y - (-0.17 + 0.09 * clamp01(-z / 1.5)), Math.abs(x) - 0.5), m.bung));
   for (let i = -3; i <= 3; i++) {
     const dx = i * 0.085;
-    paints.push(clay.layer('base', (x, y, z) => Math.max(Math.abs(x - dx) - 0.011, y + 0.27, 0.15 - z, z - 1.3), 0x93a6b4));
+    paints.push(clay.layer('base', (x, y, z) => Math.max(Math.abs(x - dx) - 0.011, y + 0.27, 0.15 - z, z - 1.3), m.ranh));
   }
   // Đường miệng cong lên tới dưới mắt.
   const mouthY = (z: number) => -0.13 + 0.14 * Math.pow(clamp01((1.48 - z) / 0.72), 1.5);
@@ -1482,11 +1540,36 @@ function whalePieces(detail: number): Piece[] {
     paints.push(clay.layer('base', ellipsoid([s * 0.045, 0.47, 0.58], [0.04, 0.04, 0.06]), C.ink));
     paints.push(...eyePaints(clay, 'base', f, [s * 0.55, 0.08, 0.8], [s, 0.1, 0.25], 0.065));
   }
-  return [clayPiece(clay.build({ kind: 'nets', min: [-1.28, -0.7, -2.42], max: [1.28, 0.64, 1.56], cell: 0.022 / detail, target: Math.round(2600 * detail) }, paints))];
+  const out = [clayPiece(clay.build({ kind: 'nets', min: [-1.28, -0.7, -2.42], max: [1.28, 0.64, 1.56], cell: 0.022 / detail, target: Math.round(2600 * detail) }, paints))];
+  if (m.rang !== undefined) {
+    // Ngư tinh: răng nanh nhọn chĩa lên dọc đường miệng hai bên.
+    const rang = new Clay(m.rang);
+    for (const s of [-1, 1])
+      for (let i = 0; i < 6; i++) {
+        const z = 1.42 - i * 0.12;
+        const r0 = Math.sqrt(Math.max(0, 1 - ((z - 0.9) / 0.58) ** 2));
+        const x = s * (0.5 * r0 + 0.02);
+        const y = mouthY(z);
+        rang.add('base', cone([x, y - 0.03, z], [x * 1.02, y + 0.11 - i * 0.008, z + 0.01], 0.035, 0.004), { k: 0.004 });
+      }
+    out.push(clayPiece(rang.build({ kind: 'nets', min: [-0.7, -0.3, 0.6], max: [0.7, 0.2, 1.6], cell: 0.008 / detail, target: Math.round(500 * detail) })));
+  }
+  if (m.gai !== undefined) {
+    // Gai lưng sắc chạy dọc sống lưng tới khúc đuôi.
+    const gai = new Clay(m.gai);
+    for (let i = 0; i < 6; i++) {
+      const z = 0.75 - i * 0.28;
+      const b = z > -0.45 ? 'base' : 'tail1';
+      const y = 0.44 - Math.max(0, -z) * 0.1;
+      gai.add(b, narrow(cone([0, y - 0.05, z], [0, y + 0.22 - i * 0.02, z - 0.16], 0.09, 0.01), 0.3), { k: 0.01 });
+    }
+    out.push(clayPiece(gai.build({ kind: 'nets', min: [-0.15, 0.2, -1.2], max: [0.15, 0.8, 1.0], cell: 0.01 / detail, target: Math.round(500 * detail) })));
+  }
+  return out;
 }
 
-export function whaleBody(r: Rig): void {
-  figure(r as unknown as HumanRig, 'whale', whalePieces);
+export function whaleBody(r: Rig, key = 'whale', mau?: MauCa): void {
+  figure(r as unknown as HumanRig, key, (d) => whalePieces(d, mau));
 }
 
 /** Cá heo theo khung `DOLPHIN`: mình thon, trán gồ, mõm dài, vây lưng cong, bụng sáng, miệng cười. */

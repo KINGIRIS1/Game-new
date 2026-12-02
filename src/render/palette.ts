@@ -220,6 +220,15 @@ export const C = {
   chanTinhDark: 0x2f5226,
   /** Bụng chằn tinh (Trừ yêu): vàng rêu nhạt. */
   chanTinhBung: 0xb9b46a,
+  // Đại bàng tinh: lông nâu đen, ức nâu gỉ, vằn sẫm.
+  daiBang: 0x4a3426,
+  daiBangUc: 0x8a5a32,
+  daiBangToi: 0x24180f,
+  // Ngư tinh: lưng xanh đen như đáy biển, bụng xám bạc, rãnh họng xanh rêu, gai lưng đỏ sẫm.
+  nguTinh: 0x2c4654,
+  nguTinhBung: 0xa9b8b4,
+  nguTinhToi: 0x4f6b5a,
+  nguTinhGai: 0x8a2a22,
   yemDo: 0xc8402e,
   tuThan: 0x9a7a4a,
   vayDen: 0x2c2622,

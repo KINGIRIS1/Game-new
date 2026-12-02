@@ -1687,7 +1687,9 @@ export type EnemyType =
   | 'naiRung'
   | 'boTot'
   // Yêu quái cổ tích của Trừ yêu (bản đồ Việt Nam, `truYeu.ts`): chằn tinh trong truyện Thạch Sanh.
-  | 'chanTinh';
+  | 'chanTinh'
+  | 'daiBang'
+  | 'nguTinh';
 export const UNIT_TYPES: UnitType[] = ['giao', 'cung', 'voi', 'no'];
 
 export interface FighterStats {
@@ -1734,7 +1736,7 @@ export const UNITS: Record<UnitType, UnitDef> = {
     range: 4.5,
     speed: 1.3,
     cooldown: 2.4,
-    strongVs: [...HEAVY, 'phoTuong', 'daiTuong', 'thuongLuong', 'thuyTinh', 'gaTrang', 'trieuDa', 'tuongThuy', 'toDinh', 'maVien', 'lucDan', 'tranBaTien', 'duongTuHuc', 'hoangThao', 'quachQuy', 'chanTinh', 'voi'],
+    strongVs: [...HEAVY, 'phoTuong', 'daiTuong', 'thuongLuong', 'thuyTinh', 'gaTrang', 'trieuDa', 'tuongThuy', 'toDinh', 'maVien', 'lucDan', 'tranBaTien', 'duongTuHuc', 'hoangThao', 'quachQuy', 'chanTinh', 'daiBang', 'nguTinh', 'voi'],
     cost: { gao: 50, voOc: 15, sat: 10 },
     home: 'traiNo',
     space: 2,
@@ -1827,6 +1829,9 @@ export const ENEMIES: Record<EnemyType, FighterStats> = {
   boTot: { hp: 230, dmg: 19, range: 1.0, speed: 1.1, cooldown: 1.5 },
   // Chằn tinh (Trừ yêu): trăn tinh khổng lồ, đánh xa hơn người thường vì thân dài.
   chanTinh: { hp: 2600, dmg: 34, range: 1.6, speed: 0.9, cooldown: 1.5 },
+  daiBang: { hp: 2200, dmg: 36, range: 1.4, speed: 1.3, cooldown: 1.4 },
+  /** Ngư tinh nằm ở bờ nước, không bò lên bãi: đánh ai tới gần, còn lại dùng sóng, nuốt. */
+  nguTinh: { hp: 2300, dmg: 40, range: 2.2, speed: 0, cooldown: 1.6 },
 };
 
 /**
@@ -2073,39 +2078,79 @@ export const TO_DINH_FLEE = { at: 0.3, speed: 1.5 };
  */
 export const MA_VIEN_VOLLEY = { first: 8, every: 14, dmg: 30, radius: 2, delay: 0.8 };
 
-/** Một pha của yêu quái Trừ yêu: máu còn dưới `at` phần thì gọi quái con `goi`, mở quấn siết `siet`, nổi giận `gian`. */
+/**
+ * Một pha của yêu quái Trừ yêu: máu còn dưới `at` phần thì gọi quái con `goi`, mở quấn siết `siet`, mở nuốt lính
+ * `nuot`, mỗi lần sà xuống cắp `cap` lính, nổi giận `gian`.
+ */
 export interface BossPha {
   at: number;
   goi?: Partial<Record<EnemyType, number>>;
   siet?: boolean;
-  /** Nổi giận: sức đánh nhân chừng này, quẫy đuôi nhanh hơn (`quet.gian`). */
+  nuot?: boolean;
+  cap?: number;
+  /** Nổi giận: sức đánh nhân chừng này, chiêu nhanh hơn (`gian` của từng chiêu). */
   gian?: number;
 }
 
 /**
  * Yêu quái Trừ yêu (`truYeu.ts`, `stepYeu` ở `battle.ts`): quái hộ lúc vào trận `ho`, nền bãi `nen`, các pha theo
- * máu `pha`. Quẫy đuôi `quet`: lần đầu sau `first` giây, rồi cứ `every` giây (nổi giận thì nhân `gian`), báo trước vòng
- * `r` ô quanh mình, `delay` giây sau thì quét: mỗi người ta trong vòng chịu `dmg` và bị hất ra `day` ô. Quấn siết `siet`
- * (mở ở pha có `siet`): cứ `every` giây quấn người máu nhiều nhất của ta trong `tam` ô, người ấy chịu `dmg` và đứng
- * yên `t` giây.
+ * máu `pha`, tướng hợp truyện `khac` (đòn vào con yêu nhân `TRU_YEU.khacHe`). Mỗi chiêu tùy chọn:
+ * - Quẫy đuôi `quet`: lần đầu sau `first` giây, rồi cứ `every` giây (nổi giận thì nhân `gian`), báo trước vòng `r` ô
+ *   quanh mình, `delay` giây sau thì quét: mỗi người ta trong vòng chịu `dmg` và bị hất ra `day` ô.
+ * - Quấn siết `siet` (mở ở pha có `siet`): cứ `every` giây quấn người máu nhiều nhất của ta trong `tam` ô, người ấy
+ *   chịu `dmg` và đứng yên `t` giây.
+ * - Bay lượn `bay`: đứng đất `first` giây rồi bay lên `len` giây (nổi giận nhân `gian`), lượn trên chỗ quân ta đông
+ *   nhất, nhanh gấp `toc`; đang bay thì chỉ quân bắn xa và tướng khắc yêu đánh tới. Hết lượt bay thì báo trước vòng
+ *   `r` ô ở chỗ đông nhất, `delay` giây sau sà xuống: mỗi người trong vòng chịu `dmg`, cắp đi `cap` lính máu nhiều
+ *   nhất (lính ấy ngã), rồi đứng đất `xuong` giây.
+ * - Sóng dữ `song`: lần đầu sau `first` giây, rồi cứ `every` giây (nổi giận nhân `gian`), báo trước dải dài `dai` ô,
+ *   rộng `rong` ô về phía quân ta đông nhất, `delay` giây sau sóng tràn: mỗi người trong dải chịu `dmg`, bị đẩy lùi
+ *   `day` ô và đi chậm `slow` giây.
+ * - Nuốt lính `nuot` (mở ở pha có `nuot`): cứ `every` giây nuốt lính gần nhất trong `tam` ô (không nuốt tướng). Con yêu
+ *   mất thêm `nhaRa` phần máu từ lúc nuốt, hay qua pha mới, thì nhả ra; quá `tieu` giây thì lính ấy ngã.
  */
 export interface BossDef {
   ho: Partial<Record<EnemyType, number>>;
   nen: Terrain;
   pha: BossPha[];
-  quet: { first: number; every: number; gian: number; r: number; dmg: number; delay: number; day: number };
-  siet: { every: number; tam: number; dmg: number; t: number };
+  khac: TuongTtId;
+  /** Máu yêu quái và quái hộ nhân thêm theo chương (ngoài `TRU_YEU.he`), cho yêu quái khó đều các chương. */
+  he?: Partial<Record<Chapter, number>>;
+  quet?: { first: number; every: number; gian: number; r: number; dmg: number; delay: number; day: number };
+  siet?: { every: number; tam: number; dmg: number; t: number };
+  bay?: { first: number; len: number; xuong: number; gian: number; toc: number; r: number; dmg: number; delay: number; cap: number };
+  song?: { first: number; every: number; gian: number; dai: number; rong: number; dmg: number; day: number; slow: number; delay: number };
+  nuot?: { every: number; tam: number; tieu: number; nhaRa: number };
 }
 
-/** Các yêu quái Trừ yêu (PR Trừ yêu 1 có chằn tinh; bốn yêu quái kia ở PR 2). */
-export type YeuId = 'chanTinh';
+/** Các yêu quái Trừ yêu (PR Trừ yêu 2 có chằn tinh, đại bàng tinh, ngư tinh; hồ tinh, mộc tinh ở PR 3). */
+export type YeuId = 'chanTinh' | 'daiBang' | 'nguTinh';
 export const YEU_QUAI: Record<YeuId, BossDef> = {
   chanTinh: {
     ho: { tranGam: 4 },
     nen: 'rung',
+    khac: 'thachSanh',
     pha: [{ at: 0.75, goi: { tranGam: 3 } }, { at: 0.5, siet: true }, { at: 0.25, goi: { tranGam: 3 }, gian: 1.3 }],
     quet: { first: 7, every: 11, gian: 0.7, r: 2.2, dmg: 32, delay: 1, day: 1 },
     siet: { every: 12, tam: 4, dmg: 45, t: 2 },
+  },
+  daiBang: {
+    ho: { quyNui: 4 },
+    nen: 'nui',
+    khac: 'thachSanh',
+    // Chương 5 Hai Bà đánh gần, không với tới đại bàng đang bay.
+    he: { 5: 0.6 },
+    pha: [{ at: 0.75, goi: { quyNui: 3 } }, { at: 0.5, cap: 2 }, { at: 0.25, goi: { quyNui: 3 }, gian: 1.3 }],
+    quet: { first: 3, every: 8, gian: 0.7, r: 2, dmg: 22, delay: 0.7, day: 1.5 },
+    bay: { first: 6, len: 7, xuong: 8, gian: 0.7, toc: 2, r: 2, dmg: 40, delay: 1.2, cap: 1 },
+  },
+  nguTinh: {
+    ho: { tomBinh: 4, caPhun: 2 },
+    nen: 'cuaSong',
+    khac: 'lacLongQuan',
+    pha: [{ at: 0.75, goi: { caPhun: 3 } }, { at: 0.5, nuot: true }, { at: 0.25, goi: { tomBinh: 3 }, gian: 1.3 }],
+    song: { first: 5, every: 10, gian: 0.7, dai: 7, rong: 2.4, dmg: 28, day: 1.5, slow: 3, delay: 1.2 },
+    nuot: { every: 9, tam: 3.2, tieu: 8, nhaRa: 0.06 },
   },
 };
 /**
@@ -2292,6 +2337,8 @@ export const ENEMY_ROWS: Record<EnemyType, Row> = {
   naiRung: 'tien',
   boTot: 'trung',
   chanTinh: 'hau',
+  daiBang: 'hau',
+  nguTinh: 'hau',
 };
 
 /**
@@ -3389,4 +3436,6 @@ export const TRU_YEU = {
   huan: 5,
   xongMs: 60 * 60_000,
   danhPerH: 20,
+  /** Tướng hợp truyện (`BossDef.khac`) đánh vào chính con yêu mạnh gấp chừng này. */
+  khacHe: 1.5,
 };

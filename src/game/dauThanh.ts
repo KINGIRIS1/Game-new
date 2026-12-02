@@ -35,6 +35,9 @@ import {
   HUAN_COST,
   LAU_NO_TOWERS,
   O_DO,
+  BO_TT_CHUONG,
+  TUONG_TT_IDS,
+  type TuongTtId,
   RESOURCE_IDS,
   SKILL_IDS,
   TEMPLE_BONUS,
@@ -71,6 +74,7 @@ import { kinhDoMayCoDinh, khoanhTu } from './kinhDoMay';
 import { nuForUnit } from './nuTuong';
 import { fromBase64, toBase64 } from './save';
 import { heroesFor } from './son';
+import { ttVe } from './tuongTt';
 import { huanTiers } from './thuThach';
 import { chupMon, kiemMon, monDangMac, tinhDo, type MonGoc } from './trangBi';
 
@@ -112,6 +116,11 @@ export interface Snapshot {
    * gửi lên. Bản chụp cũ không có trường này: tướng không đồ.
    */
   trangBi?: Partial<Record<HeroKind, MonGoc[]>>;
+  /**
+   * Tướng truyền thuyết đã về (`ttVe`). Chỉ trận Trừ yêu đọc: tướng hợp truyện theo trận (`setupYeu`); món họ mặc ở
+   * `trangBi`. Bản chụp cũ không có trường này.
+   */
+  tt?: TuongTtId[];
   bonus: number;
   arms: Record<UnitType, number>;
   huan: Record<HuanBranch, number>;
@@ -151,12 +160,18 @@ export function ganDoChup(h: HeroSetup, mon: readonly MonGoc[] | undefined): Her
 /** Tướng của bản chụp, gắn đồ tính lại từ món trong bản chụp: tướng giữ thành, hay tướng đi đánh của người đánh. */
 export const tuongChup = (snap: Snapshot): HeroSetup[] => snap.heroes.map((h) => ganDoChup(h, snap.trangBi?.[h.kind]));
 
-/** Món đang mặc của các tướng `heroes` (chỉ tướng có mặc), để đưa vào bản chụp. */
-function monChup(state: GameState, heroes: HeroSetup[]): Snapshot['trangBi'] {
+/** Tướng truyền thuyết `kind` của bản chụp (đã về), gắn đồ tính lại từ món trong bản chụp; chưa về thì null. */
+export function ttChup(snap: Snapshot, kind: TuongTtId): HeroSetup | null {
+  if (!snap.tt?.includes(kind)) return null;
+  return ganDoChup({ kind, bamboo: false, glow: false, non: false }, snap.trangBi?.[kind]);
+}
+
+/** Món đang mặc của các tướng `kinds` (chỉ tướng có mặc), để đưa vào bản chụp. */
+function monChup(state: GameState, kinds: HeroKind[]): Snapshot['trangBi'] {
   const out: Partial<Record<HeroKind, MonGoc[]>> = {};
-  for (const h of heroes) {
-    const worn = monDangMac(state, h.kind);
-    if (worn.length) out[h.kind] = worn.map(chupMon);
+  for (const k of kinds) {
+    const worn = monDangMac(state, k);
+    if (worn.length) out[k] = worn.map(chupMon);
   }
   return Object.keys(out).length ? out : undefined;
 }
@@ -190,7 +205,8 @@ export function makeSnapshot(state: GameState): Snapshot {
   const resources = { gao: 0, voOc: 0, datDa: 0, sat: 0, go: 0 };
   for (const r of RESOURCE_IDS) resources[r] = Math.max(0, Math.min(cap, state.resources[r]));
   const heroes = defendHeroes(state);
-  const trangBi = monChup(state, heroes);
+  const tt = TUONG_TT_IDS.filter((t) => ttVe(state, t));
+  const trangBi = monChup(state, [...heroes.map((h) => h.kind), ...tt]);
   return {
     v: 1,
     dien: dienLevel(state),
@@ -211,6 +227,7 @@ export function makeSnapshot(state: GameState): Snapshot {
     troops: barracks ? { ...state.troops } : { giao: 0, cung: 0, voi: 0, no: 0 },
     heroes,
     ...(trangBi ? { trangBi } : {}),
+    ...(tt.length ? { tt } : {}),
     bonus: troopBonus(state),
     arms: { ...state.arms },
     huan: huanTiers(state) as Record<HuanBranch, number>,
@@ -301,11 +318,15 @@ function isSnapshotShape(v: unknown): v is Snapshot {
   }
   if (!isRecordOf(v.troops, UNIT_TYPES, (x) => isInt(x, 0, 9999))) return false;
   if (!Array.isArray(v.heroes) || v.heroes.length > 2 || !v.heroes.every((h) => isObj(h) && HERO_TRUYEN.includes(h.kind as HeroKind))) return false;
+  if (v.tt !== undefined) {
+    if (!Array.isArray(v.tt) || !v.tt.every((t) => TUONG_TT_IDS.includes(t as TuongTtId)) || new Set(v.tt).size !== v.tt.length) return false;
+  }
+  const tt = (v.tt ?? []) as string[];
   if (v.trangBi !== undefined) {
     // Bảng món theo tướng, mỗi tướng tối đa bốn món (từng món kiểm ở `validateSnapshot`).
     if (!isObj(v.trangBi)) return false;
     for (const [kind, list] of Object.entries(v.trangBi)) {
-      if (!HERO_TRUYEN.includes(kind as HeroKind) || !Array.isArray(list) || list.length > O_DO.length || !list.every(isObj)) return false;
+      if (!(HERO_TRUYEN.includes(kind as HeroKind) || tt.includes(kind)) || !Array.isArray(list) || list.length > O_DO.length || !list.every(isObj)) return false;
     }
   }
   if (!isNum(v.bonus, 0, 1) || typeof v.crossbows !== 'boolean' || typeof v.walls !== 'boolean') return false;
@@ -319,7 +340,7 @@ function isSnapshotShape(v: unknown): v is Snapshot {
 function kiemDoChup(snap: Snapshot): string | null {
   if (snap.heroes.some((h) => 'trangBi' in h)) return 'tướng mang sẵn chỉ số đồ';
   for (const [kind, list] of Object.entries(snap.trangBi ?? {}) as [HeroKind, MonGoc[]][]) {
-    if (!snap.heroes.some((h) => h.kind === kind)) return `${kind} không giữ thành mà có đồ`;
+    if (!snap.heroes.some((h) => h.kind === kind) && !snap.tt?.includes(kind as TuongTtId)) return `${kind} không giữ thành mà có đồ`;
     const o = new Set<string>();
     for (const m of list) {
       const why = kiemMon(m, snap.chapter);
@@ -377,6 +398,7 @@ export function validateSnapshot(snap: Snapshot): string | null {
   if (snap.bonus > TEMPLE_BONUS + TET_TROI_BONUS + 1e-9) return 'Đền cộng quá mức';
   if (snap.crossbows && !count.get('denCoLoa')) return 'không có Đền Cổ Loa';
   if (snap.walls && !count.get('hoKimQuy')) return 'không có Hồ Kim Quy';
+  for (const t of snap.tt ?? []) if ((BO_TT_CHUONG[t] ?? 5) > snap.chapter) return `${t} chưa về được ở chương ${snap.chapter}`;
   const doLoi = kiemDoChup(snap);
   if (doLoi) return doLoi;
   const cap = storageCap(defenderState(snap));
