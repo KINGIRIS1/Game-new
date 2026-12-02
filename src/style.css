@@ -424,32 +424,6 @@ button {
   font-size: 12px;
 }
 
-.hero-row {
-  width: 100%;
-  margin-top: 6px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 10px;
-  border-radius: 10px;
-  background: var(--paper-2);
-  font-size: 14px;
-}
-
-.hero-row .ic {
-  font-size: 22px;
-}
-
-.hero-row b {
-  flex: 1;
-  text-align: left;
-}
-
-.hero-row .mark {
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
 @keyframes glow {
   50% {
     box-shadow: 0 0 0 3px rgba(217, 168, 74, 0.55), var(--shadow);
@@ -665,13 +639,17 @@ button {
 /* Bảng doanh trại (`Hud.barracksHtml`): thẻ xếp cột dọc bên trái như bảng Xây dựng, bên phải là dòng chỗ quân và nội
    dung thẻ, cuộn riêng. Dòng binh chủng, tướng xếp lưới (hai cột ở màn thấp, tối đa ba cột) vì màn ngang thừa bề
    ngang mà thiếu chiều cao. */
-.sheet.trai .sheet-body {
+/* Thẻ Sức mạnh, Truyện, Thần thú của bảng Tướng (`tg-the`) cùng khuôn: cột thẻ bên trái, nội dung cuộn riêng, còn thấy
+   dải tài nguyên (thẻ có tiêu của). Thẻ Trang bị thì phủ cả màn hình (`tg-full`). */
+.sheet.trai .sheet-body,
+.sheet.tg-the .sheet-body {
   flex: 1;
   min-height: 0;
   display: flex;
   overflow: hidden;
   padding: 10px 14px 12px;
 }
+.sheet.tg-the { height: min(62vh, 460px); }
 
 .trai-khung {
   flex: 1;
@@ -3593,6 +3571,7 @@ body.man-vao-on #hud > * {
 }
 
 /* Nút chính bám đáy bảng (B3.3 bản rà soát): bảng dài phải cuộn thì nút vẫn nằm ở đáy khung, không phải cuộn tìm.
+   Nút luôn là thứ cuối của khung cuộn (khung thử thách, trận gần đây, map... đặt trước nút), nên cuộn hết là thấy đủ.
    Chỗ bám tính từ mép trong lề dưới của `.camp-panel` (14px), nên lùi xuống đúng lề ấy và lót kín phần lề. */
 .camp-panel .nut-day {
   position: sticky;
@@ -4103,9 +4082,6 @@ body.man-vao-on #hud > * {
     aspect-ratio: 16 / 10;
   }
 }
-
-/* Cuối bảng tướng: lối sang bảng truyện của từng tướng. */
-.do-links { margin-top: 10px; border-top: 1px dashed var(--line); padding-top: 4px; }
 
 /* Đồ rơi lúc vắng: gộp món giống nhau, mỗi ô một món kèm số lượng. */
 .do-gom { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 6px 0; max-height: 40vh; overflow-y: auto; }
@@ -4781,21 +4757,28 @@ body.man-vao-on #hud > * {
 /* Màn thấp: bảng doanh trại cao như bảng Xây dựng, đầu bảng và dòng binh chủng gọn lại, cho thẻ Luyện quân thấy đủ
    các binh chủng không phải cuộn. */
 @media (max-height: 520px) {
-  .sheet.trai {
+  .sheet.trai,
+  .sheet.tg-the {
     height: min(300px, calc(100vh - 78px - var(--safe-top) - var(--safe-bottom)));
     max-height: none;
   }
-  .sheet.trai .sheet-head {
+  .sheet.trai .sheet-head,
+  .sheet.tg-the .sheet-head {
     padding: 5px 14px;
   }
-  .sheet.trai .sheet-head .close {
+  .sheet.trai .sheet-head .close,
+  .sheet.tg-the .sheet-head .close {
     width: 30px;
     height: 30px;
     font-size: 16px;
   }
-  .sheet.trai .sheet-body {
+  .sheet.trai .sheet-body,
+  .sheet.tg-the .sheet-body {
     padding: 8px 12px 8px;
   }
+  /* Bảng thấp: bốn thẻ bảng Tướng phải lọt cột, nên biểu tượng nhỏ lại, tên thẻ một dòng. */
+  .sheet.tg-the .the-nut { padding: 3px 0 2px; font-size: 10px; white-space: nowrap; }
+  .sheet.tg-the .the-nut .nut-noi { width: 24px; height: 24px; }
   .trai-khung .barracks-tabs .tab {
     padding: 7px 6px;
   }
@@ -7495,7 +7478,8 @@ body.man-vao-on #hud > * {
 }
 
 @media (max-height: 520px) {
-  :root[data-khung] .sheet.trai {
+  :root[data-khung] .sheet.trai,
+  :root[data-khung] .sheet.tg-the {
     height: min(300px, calc(100vh - 2 * var(--kd-v) - var(--kd-h) / 2 - 56px - var(--safe-top) - var(--safe-bottom)));
   }
 }

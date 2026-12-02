@@ -114,10 +114,10 @@ export function daNgoaiHtml(s: GameState): string {
     ${capBarHtml(s)}
     <h4>${T.doiTitle}</h4><div class="da-heroes">${chips}</div>${lkHuyHieu(lienKetBat(s, doi, 'doi'))}<p class="muted small">${T.doiNote}</p>
     ${thus ? `<h4>${T.thuTitle}</h4><div class="da-heroes da-thus">${thus}</div>` : ''}
-    <div class="da-btns nut-day">${btns}<button class="btn small ${d.tuDanh ? 'bronze' : 'ghost'}" data-act="daTuDanh" title="${T.tuDanhTitle}">${T.tuDanh}${d.tuDanh ? ' ✓' : ''}</button></div>
     <div class="stat"><span>⏳ ${T.treoTitle}</span><b>${treo}</b></div>
     <h4>${T.mapsTitle}</h4><div class="da-maps">${maps}</div>
-    <p class="muted small">${T.note}</p>`;
+    <p class="muted small">${T.note}</p>
+    <div class="da-btns nut-day">${btns}<button class="btn small ${d.tuDanh ? 'bronze' : 'ghost'}" data-act="daTuDanh" title="${T.tuDanhTitle}">${T.tuDanh}${d.tuDanh ? ' ✓' : ''}</button></div>`;
 }
 
 /** Tên chỗ tướng đầu đang đứng: khu mấy (cấp quái), khu boss, trại, đường đi. */

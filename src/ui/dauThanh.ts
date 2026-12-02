@@ -349,12 +349,12 @@ function thatHtml(state: GameState, view: DauView): string {
   if (!foe) {
     return `${prof}${busy}${err}
       <p class="rule">⭐ ${vi.dauThanh.rules}</p>
+      ${lich}${accountHtml(state, t, off)}${leave}
       ${cant ? `<p class="why">${vi.dauThanh.reasons[cant]}</p>` : ''}
       <div class="actions nut-day">
         <button class="btn ghost" data-act="dauRank" ${off}>${vi.dauThanh.rankBtn}</button>
         <button class="btn" data-act="dauFind" ${off || (cant ? 'disabled' : '')}>${vi.dauThanh.find}</button>
-      </div>
-      ${lich}${accountHtml(state, t, off)}${leave}`;
+      </div>`;
   }
   return `${prof}${busy}${err}
     <div class="hero-pick"><h4>${vi.dauThanh.foeTitle}</h4>

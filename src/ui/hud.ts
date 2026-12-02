@@ -99,12 +99,11 @@ import {
   type StoryId,
 } from '../game/game';
 import { chapterStages, stageHeroCheck } from '../game/campaign';
-import { caoLoJoined } from '../game/caoLo';
 import { inChapter4, mergeCost, mergeable, mergedLevel } from '../game/chuong4';
 import { CH5_LAST, inChapter5 } from '../game/chuong5';
-import { giongAppeared, giongLook } from '../game/giong';
+import { giongAppeared } from '../game/giong';
 import { KHOANH_N } from '../game/khoanh';
-import { inChapter2, sonLook } from '../game/son';
+import { inChapter2 } from '../game/son';
 import { floodToleranceOf, groundOf, hasOpenCong } from '../game/terrain';
 import { tetOpen, tetStarted, type Banh } from '../game/tet';
 import { dichOf, duongGanh } from '../game/vanChuyen';
@@ -229,10 +228,7 @@ export type HudAction =
   /** Công cụ dọn: chạm ô đường hay món trang trí để dọn đi. */
   | { kind: 'chooseClear' }
   | { kind: 'raiseBuilding'; id: number }
-  | { kind: 'openSon' }
   | { kind: 'offerGift'; gift: GiftId }
-  | { kind: 'openAdv' }
-  | { kind: 'openCaoLo' }
   /** Bảng tướng: trang bị, chỉ số, kho đồ (`ui/trangBi.ts`). */
   | { kind: 'openTuong'; hero?: HeroKind }
   | { kind: 'macDo'; id: number; hero: HeroKind }
@@ -693,7 +689,7 @@ export class Hud {
         return this.refreshSheet(this.getState());
       case 'tuongThe':
         // Cột thẻ của bảng Tướng: Trang bị, Sức mạnh, Truyện, Thần thú.
-        this.tuongUi = { ...this.tuongUi, the: el.dataset.the as TuongThe, armed: null };
+        this.datThe(this.getState(), el.dataset.the as TuongThe);
         return this.refreshSheet(this.getState());
       case 'tuongTruyen':
         this.tuongUi = { ...this.tuongUi, truyen: el.dataset.truyen as TruyenId };
@@ -1472,9 +1468,23 @@ export class Hud {
 
   /** Bảng Tướng ở thẻ Truyện, bảng truyện `id` (chạm tướng ở kinh đô, nút Gióng ở lò rèn). */
   private showTruyen(state: GameState, id: TruyenId): void {
-    this.tuongUi = { ...this.tuongUi, the: 'truyen', truyen: id };
+    this.datThe(state, 'truyen');
+    this.tuongUi.truyen = id;
     this.sheet = { kind: 'tuong' };
     this.refreshSheet(state);
+  }
+
+  /**
+   * Đổi thẻ bảng Tướng. Mọi lối đổi thẻ đi qua đây: sang Trang bị thì tướng đang xem phải là tướng đã về (`tuongMo`),
+   * không thì về tướng đầu tiên đã về, như mở bảng từ dock.
+   */
+  private datThe(state: GameState, the: TuongThe): void {
+    let ui: TuongUi = { ...this.tuongUi, the, armed: null };
+    if (the === 'trang') {
+      const kind = tuongMo(state, ui.hero);
+      if (kind !== ui.hero) ui = { ...newTuongUi(kind), the, truyen: ui.truyen, tab: ui.tab, che: ui.che };
+    }
+    this.tuongUi = ui;
   }
 
   /** Hộp thoại đố sử của việc `viec`, câu `cau` ở lượt `hoi`; có `result` thì hiện kết quả vừa trả lời. */
@@ -1539,14 +1549,14 @@ export class Hud {
       this.tuongUi = { ...newTuongUi(kind), the: this.tuongUi.the, truyen: this.tuongUi.truyen, tab: this.tuongUi.tab, che: this.tuongUi.che };
     const co = tuongTheCo(state);
     const the: TuongThe = hero && co.includes('trang') ? 'trang' : co.includes(this.tuongUi.the) ? this.tuongUi.the : theMacDinh(state);
-    this.tuongUi = { ...this.tuongUi, the };
+    this.datThe(state, the);
     this.sheet = { kind: 'tuong' };
     this.refreshSheet(state);
   }
 
   /** Bảng Tướng ở thẻ Thần thú (chạm thú đi lại trong kinh đô). */
   showThanThu(state: GameState): void {
-    this.tuongUi = { ...this.tuongUi, the: 'thanThu' };
+    this.datThe(state, 'thanThu');
     this.sheet = { kind: 'tuong' };
     this.refreshSheet(state);
   }
@@ -1831,8 +1841,10 @@ export class Hud {
     this.sheetEl.classList.toggle('tall', this.sheet.kind === 'build' || this.sheet.kind === 'tuong' || this.barracksOpen(state));
     // Bảng doanh trại: thẻ cột trái, nội dung cuộn riêng; màn thấp thì cao như bảng Xây dựng.
     this.sheetEl.classList.toggle('trai', this.barracksOpen(state));
-    // Bảng Tướng phủ cả màn hình: cột thẻ bên trái, thẻ Trang bị ba cột (tướng, thẻ tướng và ô đồ, túi đồ với thanh nút).
-    this.sheetEl.classList.toggle('tg-full', this.sheet.kind === 'tuong');
+    // Thẻ Trang bị của bảng Tướng phủ cả màn hình (ba cột: tướng, thẻ tướng và ô đồ, túi đồ với thanh nút). Thẻ Sức
+    // mạnh, Truyện, Thần thú có tiêu của (rèn, huân công, cho ăn, lễ vật) nên là bảng cao, còn thấy dải tài nguyên.
+    this.sheetEl.classList.toggle('tg-full', this.sheet.kind === 'tuong' && this.tuongUi.the === 'trang');
+    this.sheetEl.classList.toggle('tg-the', this.sheet.kind === 'tuong' && this.tuongUi.the !== 'trang');
     this.sheetEl.classList.add('open');
     this.root.classList.add('sheet-open');
     // Bảng vừa vẽ lại hay vừa đổi cỡ (thẻ lớp ở trên): tiêu đề dài lấn chỗ rồng đầu bảng thì ẩn rồng.
@@ -2121,12 +2133,13 @@ export class Hud {
     }
     // Rèn binh khí cần lò rèn cấp 6, tức là từ chương 2 (Điện cấp 6).
     if (b.type === 'loRen' && inChapter2(state)) rows.push(armsHtml(state));
-    if ((b.type === 'loRen' || b.type === 'dien') && giongAppeared(state) && !state.giong.ascended) {
-      const label = b.type === 'loRen' ? `⚒️ ${vi.ui.giongForge}` : `${vi.giongLooks[giongLook(state)!].icon} ${vi.ui.giong}`;
-      rows.push(`<div class="actions"><button class="btn bronze" data-act="openGiong">${label}</button></div>`);
+    // Lò rèn rèn đồ sắt cho Gióng: nút mở thẳng bảng truyện Gióng. Điện chỉ một nút Tướng, cùng điều kiện với vòng nút
+    // (`vongNut.ts`): bảng Tướng gom truyện các tướng, trang bị, sức mạnh, thần thú.
+    if (b.type === 'loRen' && giongAppeared(state) && !state.giong.ascended) {
+      rows.push(`<div class="actions"><button class="btn bronze" data-act="openGiong">⚒️ ${vi.ui.giongForge}</button></div>`);
     }
-    if (b.type === 'dien' && sonLook(state)) {
-      rows.push(`<div class="actions"><button class="btn bronze" data-act="openSon">⛰️ ${vi.ui.son}</button></div>`);
+    if (b.type === 'dien' && tuongTheCo(state).length) {
+      rows.push(`<div class="actions"><button class="btn bronze" data-act="openTuong">⚔️ ${vi.ui.tabHeroes}</button></div>`);
     }
     if (b.type === 'thanh' && b.uNo) {
       rows.push(`<div class="stat"><span>🎯&nbsp;${vi.ui.uNo}</span><span>${b.uNo === 'hu' ? vi.ui.uNoHu : vi.ui.uNoOn}</span></div>`);
@@ -2134,10 +2147,6 @@ export class Hud {
     }
     if ((b.type === 'dien' || b.type === 'thanh') && advLook(state)) {
       rows.push(`<div class="stat"><span>${vi.ui.citadelTitle}</span><span>${vi.ui.ringsNow(wallRings(state))}</span></div>`);
-      if (b.type === 'dien') rows.push(`<div class="actions"><button class="btn bronze" data-act="openAdv">${vi.advLooks[advLook(state)!].icon} ${vi.ui.adv}</button></div>`);
-    }
-    if (b.type === 'dien' && caoLoJoined(state)) {
-      rows.push(`<div class="actions"><button class="btn bronze" data-act="openCaoLo">🎯 ${vi.ui.caoLo}</button></div>`);
     }
 
     const actions: string[] = [];

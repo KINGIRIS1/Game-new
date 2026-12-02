@@ -307,11 +307,11 @@ export function stageHtml(state: GameState, n: number): string {
     ${roiNoteHtml(state, stageDef(n)!.chapter, first)}
     ${heroNote(heroesFor(state, stageDef(n)!.chapter, n))}
     ${battleWarnings(state, n)}
+    ${challengeHtml(state, n)}
     <div class="actions nut-day">
       ${why ? `<span class="why">${esc(why)}</span>` : ''}
       <button class="btn" data-act="prepareStage" ${why ? 'disabled' : ''}>${vi.ui.prepare}</button>
     </div>
-    ${challengeHtml(state, n)}
   </div>`;
 }
 

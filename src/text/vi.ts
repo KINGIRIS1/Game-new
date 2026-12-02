@@ -2504,6 +2504,7 @@ export const vi = {
       ],
       trangBi: [
         'Tâu bệ hạ, tướng đã về: đánh thắng sẽ rơi đồ cho tướng mặc. Chạm thẻ Tướng.',
+        'Đồ tướng ở thẻ Trang bị của bảng Tướng. Chạm thẻ ấy.',
         'Mỗi tướng bốn ô đồ. Chạm một ô thì túi đồ chỉ hiện món hợp ô ấy; đủ bốn món đúng bộ thì có hiệu ứng bộ.',
         'Chạm Mặc mạnh nhất để tướng tự mặc món tốt nhất đang có. Nút Cường hóa ở túi đồ, cần lò rèn còn nguyên.',
       ],

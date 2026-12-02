@@ -154,8 +154,8 @@ export function loiDaiHtml(s: GameState, chon: number | null): string {
     ${kieuDong}
     <h4>${L.doiMay}</h4><div class="loi-chips">${doiMay}</div>
     ${thuong}
-    <div class="da-btns nut-day"><button class="btn bronze" data-act="loiVao" data-id="${tang}">${daQua ? L.vaoLai : L.vao}</button></div>
-    ${khoa}<p class="muted small">${L.note}</p><p class="muted small">${L.tuanNote(Math.round(LOI_DAI.bacHe * 100), Math.round(LOI_DAI.bacSat * 100), LOI_DAI.bacMax)}</p>`;
+    ${khoa}<p class="muted small">${L.note}</p><p class="muted small">${L.tuanNote(Math.round(LOI_DAI.bacHe * 100), Math.round(LOI_DAI.bacSat * 100), LOI_DAI.bacMax)}</p>
+    <div class="da-btns nut-day"><button class="btn bronze" data-act="loiVao" data-id="${tang}">${daQua ? L.vaoLai : L.vao}</button></div>`;
 }
 
 /**
