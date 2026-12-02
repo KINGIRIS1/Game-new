@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { alliesLeft, damageFighter, heroSetups, nearestEnemyOf, startFieldBattle, stepField, yeuOf, type Battle } from './battle';
+import { alliesLeft, bodyRadius, damageFighter, heroSetups, nearestEnemyOf, retreatField, startFieldBattle, stepField, yeuOf, type Battle } from './battle';
 import { THAN_TO, baiById, baiOf, sdfCan } from './baiChien';
 import { botSnapshot, decodeSnapshot, encodeSnapshot, validateSnapshot } from './dauThanh';
-import { DEFAULT_ROWS, TRU_YEU, YEU_QUAI, type Chapter, type YeuId } from './defs';
+import { DEFAULT_ROWS, FIELD, TRU_YEU, YEU_QUAI, type Chapter, type YeuId } from './defs';
 import { beginGiac, manGiac, pushGiac, satThuong, simulateGiac, stepGiac } from './giacChung';
 import { tuanCua } from './loiDai';
 import { danhYeu, nhanGiac } from './mayChu';
@@ -166,15 +166,26 @@ describe('yêu quái giữa vật cản', () => {
         const b = tran(ch, ch >= 4 ? SAMPLE_ARMY4 : SAMPLE_ARMY, 1, loai);
         let sat = Infinity;
         let gan = Infinity;
+        let me = 0;
         for (let i = 0; i < 1200 && !b.outcome; i++) {
           stepField(b, 0.05);
           const y = yeuOf(b)!;
           if (y.state === 'dead') break;
+          // Hồ ly mê hoặc từ nửa máu: cho tới ngay để lính bị mê đi giữa vật cản.
+          if (i === 0 && YEU_QUAI[loai].me) y.hp = y.maxHp * 0.45;
           sat = Math.min(sat, sdfCan(bai, y.x, y.z));
-          for (const f of b.fighters) if (f.side === 'ta' && f.state !== 'dead' && f.state !== 'gone') gan = Math.min(gan, Math.hypot(f.x - y.x, f.z - y.z));
+          for (const f of b.fighters) {
+            if (f.side !== 'ta' || f.state === 'dead' || f.state === 'gone' || f.state === 'aboard') continue;
+            gan = Math.min(gan, Math.hypot(f.x - y.x, f.z - y.z));
+            // Quân ta, kể cả người bị mê, bị nhả ra, bị đẩy, cũng không lọt vào vật cản.
+            const r = Math.min(bodyRadius(f.kind), THAN_TO);
+            if (sdfCan(bai, f.x, f.z) < r - 0.02) throw new Error(`chương ${ch}: ${f.kind}${(f.me ?? 0) > 0 ? ' (bị mê)' : ''} lọt vào vật cản lúc ${b.t.toFixed(2)}`);
+            if ((f.me ?? 0) > 0) me++;
+          }
         }
         expect(sat, `chương ${ch}`).toBeGreaterThanOrEqual(THAN_TO - 0.05);
         expect(gan, `chương ${ch}`).toBeLessThan(3);
+        if (YEU_QUAI[loai].me) expect(me, `chương ${ch}: có lính bị mê đi giữa vật cản`).toBeGreaterThan(0);
       }
     });
 });
@@ -211,6 +222,21 @@ describe('đại bàng tinh', () => {
     expect(cap.state).toBe('dead');
     expect(Object.values(b.lost).reduce((a, c) => a + c, 0)).toBeGreaterThanOrEqual(1);
     expect(yeu.boss?.bay?.tren).toBe(false);
+  });
+
+  it('đang bay thì không chen người dưới đất', () => {
+    const b = tran(3, SAMPLE_ARMY, 1, 'daiBang');
+    const yeu = yeuOf(b)!;
+    for (let i = 0; i < 2400 && !yeu.boss?.bay?.tren; i++) stepField(b, 0.05);
+    expect(yeu.boss?.bay?.tren).toBe(true);
+    // Một lính đứng choáng ngay dưới con yêu, ở góc bãi xa mọi người.
+    const linh = b.fighters.find((f) => f.side === 'ta' && f.kind === 'giao' && f.state !== 'dead')!;
+    yeu.x = linh.x = 1.5;
+    yeu.z = linh.z = 1.5;
+    linh.stun = 1;
+    stepField(b, 0.05);
+    expect(yeu.boss?.bay?.tren).toBe(true);
+    expect(Math.hypot(linh.x - 1.5, linh.z - 1.5)).toBeLessThan(0.01);
   });
 
   it('còn nửa máu thì mỗi lần sà cắp hai lính', () => {
@@ -280,6 +306,42 @@ describe('ngư tinh', () => {
   });
 });
 
+describe('ngư tinh: hết trận mà còn người trong bụng', () => {
+  const mo = () => {
+    const b = tran(3, SAMPLE_ARMY, 3, 'nguTinh');
+    const yeu = yeuOf(b)!;
+    stepField(b, 0.05);
+    yeu.hp = yeu.maxHp * 0.45;
+    const linh = b.fighters.find((f) => f.side === 'ta' && f.kind === 'giao')!;
+    linh.x = yeu.x;
+    linh.z = yeu.z + 1;
+    for (let i = 0; i < 40 && linh.state !== 'aboard'; i++) stepField(b, 0.05);
+    expect(linh.state).toBe('aboard');
+    return { b, yeu, linh };
+  };
+
+  it('rút quân (hay thua) thì người trong bụng mất, vào số quân ngã', () => {
+    const { b, yeu, linh } = mo();
+    const nga = b.lost.giao;
+    retreatField(b);
+    expect(b.outcome).toBe('retreat');
+    expect(linh.state).toBe('dead');
+    expect(b.lost.giao).toBe(nga + 1);
+    expect(yeu.boss?.nuot?.bung).toEqual([]);
+  });
+
+  it('hạ được con yêu thì người trong bụng được nhả ra, còn sống', () => {
+    const { b, yeu, linh } = mo();
+    const nga = b.lost.giao;
+    damageFighter(b, { kind: 'giao', dmg: yeu.maxHp * 10 }, yeu);
+    expect(yeu.state).toBe('dead');
+    stepField(b, 0.05);
+    expect(b.outcome).toBe('win');
+    expect(['move', 'fight']).toContain(linh.state);
+    expect(b.lost.giao).toBe(nga);
+  });
+});
+
 describe('hồ ly chín đuôi', () => {
   it('còn nửa máu thì mê hoặc lính gần: lính bị mê đánh quân ta, hết giờ thì trở lại; không mê tướng', () => {
     const def = YEU_QUAI.hoLy.me!;
@@ -318,6 +380,37 @@ describe('hồ ly chín đuôi', () => {
       stepField(b, 0.05);
     }
     expect(bi.filter((f) => f.state !== 'dead').every((f) => !((f.me ?? 0) > 0) || (f.me ?? 0) > def.t - 1)).toBe(true);
+  });
+  it('lính bị mê đi vòng vật cản tới người phe mình, không đi xuyên', () => {
+    const b = tran(3, SAMPLE_ARMY, 1, 'hoLy');
+    const bai = baiById(baiOf(YEU_QUAI.hoLy.nen, 3))!;
+    stepField(b, 0.05);
+    // Tìm một vật cản có chỗ trống hai bên theo chiều ngang.
+    let cho: { x: number; z: number; d: number } | null = null;
+    for (let z = 1; z < FIELD.d - 1 && !cho; z += 0.25)
+      for (let x = 1; x < FIELD.w - 1 && !cho; x += 0.25)
+        for (let d = 1; d <= 3 && !cho; d += 0.25)
+          if (sdfCan(bai, x, z) < -0.3 && x - d > 0.5 && x + d < FIELD.w - 0.5 && sdfCan(bai, x - d, z) > 0.6 && sdfCan(bai, x + d, z) > 0.6) cho = { x, z, d };
+    expect(cho).not.toBeNull();
+    const { x, z, d } = cho!;
+    const [m, v] = b.fighters.filter((f) => f.side === 'ta' && f.kind === 'giao');
+    // Chỉ còn người bị mê và một lính ta đứng choáng bên kia vật cản; con yêu ở góc xa.
+    for (const f of b.fighters) if (f !== m && f !== v && f.kind !== 'hoLy') (f.hp = 0), (f.state = 'dead');
+    const yeu = yeuOf(b)!;
+    yeu.x = FIELD.w - 0.5;
+    yeu.z = z > FIELD.d / 2 ? 0.5 : FIELD.d - 0.5;
+    m.x = x - d;
+    m.z = z;
+    m.me = 10;
+    v.x = x + d;
+    v.z = z;
+    v.stun = 10;
+    for (let i = 0; i < 36; i++) {
+      stepField(b, 0.05);
+      expect(sdfCan(bai, m.x, m.z), `lúc ${b.t.toFixed(2)}`).toBeGreaterThanOrEqual(0.27 - 0.02);
+    }
+    expect(m.state).toBe('fight');
+    expect(v.hp).toBeLessThan(v.maxHp);
   });
 });
 

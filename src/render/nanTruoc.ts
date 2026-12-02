@@ -48,10 +48,11 @@ export function prewarmJobs(chapter: number, arms: Record<UnitType, number>, sea
     if (ch === chapter) add(['canh', 'baiChien']);
     for (const c of HOLD_SCENES[ch] ?? []) add(['canh', c]);
   }
-  // Trừ yêu (bản đồ Việt Nam, mở từ Điện 5): yêu quái, quái hộ và quái con nó gọi ra.
+  // Trừ yêu (bản đồ Việt Nam, mở từ Điện 5): yêu quái, quái hộ, quái con nó gọi ra và tướng hợp truyện theo trận.
   if (vn) {
     for (const [y, def] of Object.entries(YEU_QUAI)) {
       add(['danh', y as FighterKind, 0]);
+      add(['danh', def.khac, 0]);
       for (const k of Object.keys(def.ho)) add(['danh', k as FighterKind, 0]);
       for (const p of def.pha) for (const k of Object.keys(p.goi ?? {})) add(['danh', k as FighterKind, 0]);
     }

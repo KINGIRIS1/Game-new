@@ -980,17 +980,20 @@ export function taoXuLy(env: MoiTruong): (req: Request) => Promise<Response> {
       const [lai] = await tx<{ xong: boolean; ket_qua: Record<string, unknown> | null }[]>`select xong, ket_qua from public.yeu_tran where id = ${id} for update`;
       if (lai.xong) return lai.ket_qua ?? {};
       const [d] = await tx<{ con: number; diet: Date | null }[]>`select con, diet from public.yeu_quai where tuan = ${t.tuan} for update`;
-      const con = Math.max(0, (d?.con ?? 0) - kq.sat);
-      const diet = d && d.con > 0 && con === 0;
+      // Chỉ tính phần máu yêu quái còn lại: trận đánh xong sau khi người khác đã hạ yêu quái thì không có điểm, không có thưởng.
+      const truoc = Math.max(0, d?.con ?? 0);
+      const sat = Math.min(kq.sat, truoc);
+      const con = truoc - sat;
+      const diet = d && truoc > 0 && con === 0;
       if (d) await tx`update public.yeu_quai set con = ${con}, diet = ${diet ? luc(now) : d.diet} where tuan = ${t.tuan}`;
-      if (kq.sat > 0) {
+      if (sat > 0) {
         await tx`
-          insert into public.tinh_diem (mua, tinh, nguoi, ngay, danh) values (${mua}, ${t.tinh_ta}, ${me}, ${ngay}, ${kq.sat})
+          insert into public.tinh_diem (mua, tinh, nguoi, ngay, danh) values (${mua}, ${t.tinh_ta}, ${me}, ${ngay}, ${sat})
           on conflict (mua, tinh, nguoi, ngay) do update set danh = public.tinh_diem.danh + excluded.danh`;
-        if (await ketGiao(tx, t.tinh_ta, kq.sat, now)) quyVe.push(t.tinh_ta);
+        if (await ketGiao(tx, t.tinh_ta, sat, now)) quyVe.push(t.tinh_ta);
       }
-      const ket = { pha: kq.pha, sat: kq.sat, thang: kq.thang, mat: kq.mat, buoc: kq.buoc, diem: kq.sat, tinh: t.tinh_ta, con, diet: !!diet, quyVe };
-      await tx`update public.yeu_tran set xong = true, sat = ${kq.sat}, ket_qua = ${tx.json(ket as never)}, ban_chup = '' where id = ${id}`;
+      const ket = { pha: kq.pha, sat: kq.sat, thang: kq.thang, mat: kq.mat, buoc: kq.buoc, diem: sat, tinh: t.tinh_ta, con, diet: !!diet, quyVe };
+      await tx`update public.yeu_tran set xong = true, sat = ${sat}, ket_qua = ${tx.json(ket as never)}, ban_chup = '' where id = ${id}`;
       return ket;
     });
     return { ok: true, ...ket };

@@ -136,12 +136,19 @@ Deno.test({
       now += NGAY;
       await sql`update public.yeu_quai set con = 1 where tuan = ${tuan}`;
       const d5 = await danh(A);
+      // C mở trận cùng lúc, gửi kết quả sau khi A đã hạ yêu quái.
+      const dC = await danh(C);
+      const diemC = (await goi(C, { hanh: 'bangTinh' })).toi.diemMua;
       const x5 = await goi(A, { hanh: 'yeuXong', tran: d5.tran, bam: [] });
-      eq([x5.con, x5.diet], [0, true]);
+      eq([x5.con, x5.diet, x5.diem], [0, true, 1], 'chỉ tính phần máu còn lại');
       eq((await danh(A)).loi, 'yeuDaDiet');
+      const xC = await goi(C, { hanh: 'yeuXong', tran: dC.tran, bam: [] });
+      ok(xC.sat > 0, 'trận của C vẫn đánh ra sát thương');
+      eq([xC.diem, xC.con, xC.diet], [0, 0, false], 'yêu quái đã bị hạ thì không có điểm');
+      eq((await goi(C, { hanh: 'bangTinh' })).toi.diemMua, diemC, 'điểm mùa của C không đổi');
       eq((await goi(A, { hanh: 'bangTinh' })).yeu.thuong, [tuan]);
       eq((await goi(B, { hanh: 'bangTinh' })).yeu.thuong, [tuan]);
-      eq((await goi(C, { hanh: 'bangTinh' })).yeu.thuong, []);
+      eq((await goi(C, { hanh: 'bangTinh' })).yeu.thuong, [], 'đánh sau khi yêu quái đã bị hạ thì không có thưởng');
 
       // Thứ Sáu: yêu quái đã lui; thưởng vẫn còn.
       now += 2 * NGAY;

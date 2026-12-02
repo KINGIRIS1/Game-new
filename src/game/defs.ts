@@ -2158,8 +2158,8 @@ export const YEU_QUAI: Record<YeuId, BossDef> = {
     ho: { quyNui: 4 },
     nen: 'nui',
     khac: 'thachSanh',
-    // Chương 5 Hai Bà đánh gần, không với tới đại bàng đang bay.
-    he: { 5: 0.6 },
+    // Chương 2 quân ta còn ít cung, chương 5 Hai Bà đánh gần: không với tới đại bàng đang bay.
+    he: { 2: 0.65, 5: 0.6 },
     pha: [{ at: 0.75, goi: { quyNui: 3 } }, { at: 0.5, cap: 2 }, { at: 0.25, goi: { quyNui: 3 }, gian: 1.3 }],
     quet: { first: 3, every: 8, gian: 0.7, r: 2, dmg: 22, delay: 0.7, day: 1.5 },
     bay: { first: 6, len: 7, xuong: 8, gian: 0.7, toc: 2, r: 2, dmg: 40, delay: 1.2, cap: 1 },

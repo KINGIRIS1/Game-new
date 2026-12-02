@@ -2788,6 +2788,10 @@ async function start(): Promise<void> {
         hud.refreshCampaign(state);
         void (async () => {
           try {
+            // Trận trước còn chờ gửi thì gửi trước; gửi chưa được thì thôi, khỏi ghi đè trận chờ.
+            await guiGiac().catch((e) => {
+              if (state.vietNam?.cho) throw e;
+            });
             const m = await mang();
             const r = await m.giacDanh(a.tinh, army, rows, ma);
             if (hud.vnMay.bang?.giac) hud.vnMay.bang.giac.tranNay = r.tranNay;
@@ -2838,6 +2842,9 @@ async function start(): Promise<void> {
         hud.refreshCampaign(state);
         void (async () => {
           try {
+            await guiYeu().catch((e) => {
+              if (state.vietNam?.choYeu) throw e;
+            });
             const m = await mang();
             const r = await m.yeuDanh(army, rows, ma);
             if (hud.vnMay.bang?.yeu) hud.vnMay.bang.yeu.tranNay = r.tranNay;

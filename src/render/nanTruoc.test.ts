@@ -119,11 +119,14 @@ beforeAll(async () => {
 }, 60_000);
 
 describe('nặn sẵn đủ dáng lúc vào trận ngoài bãi', () => {
-  it('bản đồ Việt Nam mở (Điện 5, có thể từ chương 1) thì nặn sẵn mọi yêu quái Trừ yêu, chưa mở thì không', async () => {
+  it('bản đồ Việt Nam mở (Điện 5, có thể từ chương 1) thì nặn sẵn mọi yêu quái Trừ yêu và tướng hợp truyện, chưa mở thì không', async () => {
     const { prewarmJobs } = await import('./nanTruoc');
     const { YEU_QUAI } = await import('../game/defs');
     const co = prewarmJobs(1, ARMS, false, [], true).map((j) => j.join(':'));
-    for (const y of Object.keys(YEU_QUAI)) expect(co).toContain(`danh:${y}:0`);
+    for (const [y, def] of Object.entries(YEU_QUAI)) {
+      expect(co).toContain(`danh:${y}:0`);
+      expect(co).toContain(`danh:${def.khac}:0`);
+    }
     expect(prewarmJobs(5, ARMS, false).map((j) => j.join(':'))).not.toContain('danh:chanTinh:0');
   });
 

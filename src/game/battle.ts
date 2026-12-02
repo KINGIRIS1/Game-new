@@ -1499,7 +1499,8 @@ function navTick(battle: Battle): void {
   if (!nav) return;
   capNhatNav(nav, battle.t, () => {
     const giac = battle.fighters.filter((o) => o.side === 'giac' && targetable(o));
-    const ta = battle.fighters.filter((o) => o.side === 'ta' && targetable(o));
+    // Người bị mê không làm đích của bản đồ phe ta: họ đi theo bản đồ ấy tới người phe mình khác.
+    const ta = battle.fighters.filter((o) => o.side === 'ta' && targetable(o) && !((o.me ?? 0) > 0));
     return { giac, ta, giacBoi: giac.length > 0 && giac.every((o) => swims(o.kind)) };
   });
 }
@@ -2147,8 +2148,9 @@ function stepChase(battle: Battle, f: Fighter, dt: number): void {
   if ((f.troi ?? 0) > 0) return;
   const mult = f.side === 'ta' && battle.rally > 0 ? RALLY.speed : 1;
   const nav = navOf(battle);
-  if ((f.me ?? 0) > 0) moveToward(f, foe.x, foe.z, dt, mult, geoOf(battle));
-  else if (nav) walkField(nav, f, f.side === 'ta' ? 'giac' : 'ta', foe.x, foe.z, reach, dt, mult);
+  // Người bị mê đi tới người phe mình: tìm đường theo bản đồ phe mình, vẫn lách vật cản như mọi người.
+  const toi: Toi = (f.me ?? 0) > 0 ? f.side : f.side === 'ta' ? 'giac' : 'ta';
+  if (nav) walkField(nav, f, toi, foe.x, foe.z, reach, dt, mult);
   else moveToward(f, foe.x, foe.z, dt, mult, geoOf(battle));
 }
 
@@ -2917,8 +2919,11 @@ function separate(battle: Battle): void {
   const before = nav ? live.map((f) => [f.x, f.z] as const) : null;
   for (let i = 0; i < live.length; i++) {
     const a = live[i];
+    // Yêu quái đang bay (đại bàng tinh) ở trên cao: không chen người dưới đất.
+    if (a.boss?.bay?.tren) continue;
     for (let j = i + 1; j < live.length; j++) {
       const b = live[j];
+      if (b.boss?.bay?.tren) continue;
       const min = bodyRadius(a.kind) + bodyRadius(b.kind);
       const dx = b.x - a.x;
       const dz = b.z - a.z;
@@ -2961,6 +2966,7 @@ export function stepField(battle: Battle, dt: number): boolean {
   }
   separate(battle);
   stepNuTuong(battle, dt);
+  xongBung(battle);
   const pending = battle.waves?.length ?? 0;
   if (alliesLeft(battle) === 0) battle.outcome = 'lose';
   // Màn cầm cự: giữ đủ thời gian thì thắng, không cần diệt hết giặc; diệt hết mọi đợt sớm hơn cũng thắng.
@@ -2969,6 +2975,7 @@ export function stepField(battle: Battle, dt: number): boolean {
   // Trừ yêu: hạ được con yêu là thắng, quái con còn lại thì tan.
   else if (battle.yeu && yeuOf(battle)?.state === 'dead') battle.outcome = 'win';
   else if (battle.holdS === undefined && battle.t > FIELD.maxS) battle.outcome = 'lose';
+  xongBung(battle);
   return battle.outcome !== null;
 }
 
@@ -3280,6 +3287,25 @@ function nhaRa(battle: Battle, f: Fighter, o: Fighter): void {
   emit(battle, { kind: 'yeuNha', x: f.x, z: f.z, tx: o.x, tz: o.z, ids: [o.id] });
 }
 
+/**
+ * Người trong bụng yêu quái khi trận tới hồi kết: con yêu chết thì nhả hết ra (còn sống); trận đã ngã ngũ (thua, hết
+ * giờ, rút quân) mà còn người trong bụng thì người ấy mất, vào `battle.lost` như ngã trận.
+ */
+function xongBung(battle: Battle): void {
+  const y = yeuOf(battle);
+  const n = y?.boss?.nuot;
+  if (!y || !n?.bung.length) return;
+  const chet = y.state === 'dead';
+  if (!chet && !battle.outcome) return;
+  for (const b of n.bung) {
+    const o = battle.fighters.find((x) => x.id === b.id);
+    if (o?.state !== 'aboard') continue;
+    if (chet) nhaRa(battle, y, o);
+    else chetNgay(battle, o);
+  }
+  n.bung = [];
+}
+
 /** Yêu quái qua một pha: nhả hết người trong bụng, gọi quái con quanh mình, mở chiêu mới, nổi giận. */
 function qua(battle: Battle, f: Fighter, pha: BossPha, s: NonNullable<Fighter['boss']>): void {
   if (s.nuot?.bung.length) {
@@ -3467,6 +3493,7 @@ function stepThuyTinh(battle: Battle, f: Fighter, dt: number): void {
 /** Rút quân khỏi trận ngoài bãi: lính còn sống được giữ lại, không có thưởng. */
 export function retreatField(battle: Battle): void {
   if ((battle.mode === 'field' || battle.mode === 'pvp') && !battle.outcome) battle.outcome = 'retreat';
+  xongBung(battle);
 }
 
 /** Tướng đang đứng trong trận (chưa kiệt sức). */
