@@ -23,12 +23,12 @@ const dien = (s: GameState) => s.buildings.find((b) => b.type === 'dien')!;
 const acts = (s: GameState, id: number) => nutCua(s, id).map((n) => n.act);
 
 describe('vòng nút quanh công trình', () => {
-  it('Điện: ℹ️ đầu vòng, nâng cấp mở thẻ, Gióng, dời, xoay; không có nút dỡ', () => {
+  it('Điện: ℹ️ đầu vòng, nâng cấp mở thẻ, một nút Tướng, dời, xoay; không có nút dỡ', () => {
     const s = city(3);
     const nut = nutCua(s, dien(s).id);
     expect(nut[0]).toMatchObject({ act: 'openInfo', hinh: 'thongTin' });
     expect(nut.find((n) => n.hinh === 'nangCap')).toMatchObject({ act: 'vongThe', the: 'nang', kem: false });
-    expect(acts(s, dien(s).id)).toEqual(['openInfo', 'vongThe', 'openGiong', 'startMove', 'rotateBuilding']);
+    expect(acts(s, dien(s).id)).toEqual(['openInfo', 'vongThe', 'openTuong', 'startMove', 'rotateBuilding']);
     s.story.seen.push('langLieu');
     expect(acts(s, dien(s).id)).toContain('openTet');
   });
@@ -91,7 +91,7 @@ describe('vòng nút quanh công trình', () => {
       b.damaged = true;
       expect(nutCua(s, b.id).length).toBeLessThanOrEqual(VONG_MAX);
     }
-    const all = new Set(s.buildings.flatMap((b) => acts(s, b.id)).concat('toggleCong', 'askQuiz', 'openTet', 'openGiong', 'openSon', 'openAdv', 'openCaoLo', 'repairUNo', 'placeUNo', 'startMerge', 'seeIsland', 'openQuanDao'));
+    const all = new Set(s.buildings.flatMap((b) => acts(s, b.id)).concat('toggleCong', 'askQuiz', 'openTet', 'openGiong', 'openTuong', 'repairUNo', 'placeUNo', 'startMerge', 'seeIsland', 'openQuanDao'));
     for (const a of all) expect(hud.includes(`case '${a}'`) || main.includes(`case '${a}'`), a).toBe(true);
   });
 });

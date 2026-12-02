@@ -1937,27 +1937,6 @@ async function start(): Promise<void> {
         return;
       }
 
-      case 'openSon':
-        if (mode.kind !== 'view') exitMode();
-        select(null);
-        play('tap');
-        hud.showSon(state);
-        return;
-
-      case 'openAdv':
-        if (mode.kind !== 'view') exitMode();
-        select(null);
-        play('tap');
-        hud.showAdv(state);
-        return;
-
-      case 'openCaoLo':
-        if (mode.kind !== 'view') exitMode();
-        select(null);
-        play('tap');
-        hud.showCaoLo(state);
-        return;
-
       case 'openTuong':
         if (mode.kind !== 'view') exitMode();
         select(null);

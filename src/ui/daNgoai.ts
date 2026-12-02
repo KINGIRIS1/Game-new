@@ -1,9 +1,9 @@
 // Giao diện dã ngoại (docs/thiet-ke.md mục Kế hoạch: dã ngoại): bảng mở từ nút Dã ngoại ở cột nút bên phải màn hình chính (cấp chung, chọn đội,
-// năm map, treo máy, ra map hay gọi đội về), bản đồ nhỏ của map (dùng ở bảng và góc màn hình khi đang trên map), dải
+// chọn thần thú đi theo, năm map, treo máy, ra map hay gọi đội về), bản đồ nhỏ của map (dùng ở bảng và góc màn hình khi đang trên map), dải
 // cấp chung ở bảng tướng.
 
 import type { Battle } from '../game/battle';
-import { DA_MAP, DA_MAP_CUOI, DA_MAP_IDS, DA_TUONG, type DaMapId } from '../game/defs';
+import { DA_MAP, DA_MAP_CUOI, DA_MAP_IDS, DA_TUONG, THAN_THU_IDS, type DaMapId } from '../game/defs';
 import { bossCho, canLen, daMo, dangTreo, doiNay, khuDangDung, mapKhoa, mapMo, nhipTreo, tuongCo, type DaKhoa } from '../game/daNgoai';
 import { boCuc, khuTai } from '../game/daNgoaiMap';
 import { capBonus, capKhu, tuongDau } from '../game/daNgoaiTran';
@@ -12,6 +12,8 @@ import { chiSoTuong } from '../game/trangBi';
 import { formatDuration, vi } from '../text/vi';
 import { lienKetBat } from '../game/lienKet';
 import { lkHuyHieu } from './lienKet';
+import { capThu, thuDiTheo, thuVe } from '../game/thanThu';
+import { thuAnh } from './thanThu';
 
 const t = () => vi.daNgoai;
 
@@ -95,6 +97,14 @@ export function daNgoaiHtml(s: GameState): string {
     return `<button class="da-mapi ${here ? 'on' : ''}" data-act="daMap" data-id="${id}" ${toi ? '' : 'disabled'}>
       <b>${id}. ${T.maps[id]}${here ? ` <small>· ${T.mapHere}</small>` : ''}</b><small>${sub}</small></button>`;
   }).join('');
+  // Thú đi theo đội (đợt 6 của bản rà soát): chọn ngay ở đây; cho ăn, xem kỹ năng ở thẻ Thần thú của bảng Tướng.
+  const theo = thuDiTheo(s);
+  const thus = THAN_THU_IDS.filter((id) => thuVe(s, id))
+    .map(
+      (id) =>
+        `<button class="da-hero da-thu ${id === theo ? 'on' : ''}" data-act="thuChon" data-thu="${id}" aria-pressed="${id === theo}">${thuAnh(id)}<span>${vi.thanThu.ten[id]}</span><small>${vi.thanThu.cap(capThu(s, id))}</small></button>`,
+    )
+    .join('');
   const khu = khuDangDung(s);
   const treo = !d.dangO ? T.treoNone : dangTreo(s) ? T.treoOn(khu + 1, Math.round(nhipTreo(s) * 10) / 10) : T.treoOff;
   const btns = d.dangO
@@ -103,10 +113,11 @@ export function daNgoaiHtml(s: GameState): string {
   return `<p class="muted">${T.intro}</p>
     ${capBarHtml(s)}
     <h4>${T.doiTitle}</h4><div class="da-heroes">${chips}</div>${lkHuyHieu(lienKetBat(s, doi, 'doi'))}<p class="muted small">${T.doiNote}</p>
-    <div class="da-btns">${btns}<button class="btn small ${d.tuDanh ? 'bronze' : 'ghost'}" data-act="daTuDanh" title="${T.tuDanhTitle}">${T.tuDanh}${d.tuDanh ? ' ✓' : ''}</button></div>
+    ${thus ? `<h4>${T.thuTitle}</h4><div class="da-heroes da-thus">${thus}</div>` : ''}
     <div class="stat"><span>⏳ ${T.treoTitle}</span><b>${treo}</b></div>
     <h4>${T.mapsTitle}</h4><div class="da-maps">${maps}</div>
-    <p class="muted small">${T.note}</p>`;
+    <p class="muted small">${T.note}</p>
+    <div class="da-btns nut-day">${btns}<button class="btn small ${d.tuDanh ? 'bronze' : 'ghost'}" data-act="daTuDanh" title="${T.tuDanhTitle}">${T.tuDanh}${d.tuDanh ? ' ✓' : ''}</button></div>`;
 }
 
 /** Tên chỗ tướng đầu đang đứng: khu mấy (cấp quái), khu boss, trại, đường đi. */

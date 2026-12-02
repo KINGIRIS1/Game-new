@@ -644,9 +644,19 @@ s.truyenThuyet = { ve: ['thachSanh', 'coTam', 'chuDongTu', 'lieuHanh', 'lacLongQ
     sau: `document.querySelector('[data-act=goDaNgoai]').click();`,
   },
   'than-thu': {
-    mo: 'Như da-ngoai, đã hạ boss map 1–4 (đủ năm thần thú), ngựa sắt dáng thần đi theo: bảng Thần thú có ảnh động từng thú',
+    mo: 'Như da-ngoai, đã hạ boss map 1–4 (đủ năm thần thú), ngựa sắt dáng thần đi theo: thẻ Thần thú của bảng Tướng có ảnh động từng thú',
     truoc: `${CHUONG5(35)}\ns.daNgoai.boss[0] = s.daNgoai.boss[1] = s.daNgoai.boss[2] = s.daNgoai.boss[3] = 1; s.thanThu = { cap: { thuLac: 5, thuNgua: 32, thuGa: 12, thuRua: 1, thuRong: 1 }, exp: { thuLac: 0, thuNgua: 0, thuGa: 0, thuRua: 0, thuRong: 0 }, bua: 3, buaMs: 0, chon: 'thuNgua' };`,
-    sau: `document.querySelector('[data-act=goThanThu]').click();`,
+    sau: `document.querySelector('[data-act=tabTuong]').click(); document.querySelector('[data-act=tuongThe][data-the=thanThu]').click();`,
+  },
+  'tuong-suc-manh': {
+    mo: 'Chương 5 (đã thắng màn 35), có huân công, lò rèn: thẻ Sức mạnh của bảng Tướng (mỗi nguồn ghi trận nào có tính)',
+    truoc: `${CHUONG5(35)}\ns.thuThach.huan = 9; s.thuThach.bac.tuong = 2; s.thuThach.bac.giao = 1; s.daNgoai.cap = 12;`,
+    sau: `document.querySelector('[data-act=tabTuong]').click(); document.querySelector('[data-act=tuongThe][data-the=sucManh]').click();`,
+  },
+  'tuong-truyen': {
+    mo: 'Chương 5 (đã thắng màn 35): thẻ Truyện của bảng Tướng, bảng truyện Cao Lỗ',
+    truoc: `${CHUONG5(35)}`,
+    sau: `document.querySelector('[data-act=tabTuong]').click(); document.querySelector('[data-act=tuongThe][data-the=truyen]').click(); document.querySelector('[data-act=tuongTruyen][data-truyen=caoLo]')?.click();`,
   },
   'viet-nam': {
     mo: 'Kinh đô Điện 5, chưa chọn tỉnh: bảng Bản đồ Việt Nam cả nước (34 tỉnh, Hoàng Sa, Trường Sa), thẻ Phú Thọ',

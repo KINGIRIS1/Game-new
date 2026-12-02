@@ -307,11 +307,11 @@ export function stageHtml(state: GameState, n: number): string {
     ${roiNoteHtml(state, stageDef(n)!.chapter, first)}
     ${heroNote(heroesFor(state, stageDef(n)!.chapter, n))}
     ${battleWarnings(state, n)}
-    <div class="actions">
+    ${challengeHtml(state, n)}
+    <div class="actions nut-day">
       ${why ? `<span class="why">${esc(why)}</span>` : ''}
       <button class="btn" data-act="prepareStage" ${why ? 'disabled' : ''}>${vi.ui.prepare}</button>
     </div>
-    ${challengeHtml(state, n)}
   </div>`;
 }
 
@@ -362,8 +362,8 @@ function challengeHtml(state: GameState, n: number): string {
   </div>`;
 }
 
-/** Bảng Huân công: năm nhánh, mỗi nhánh bốn bậc. */
-export function huanHtml(state: GameState): string {
+/** Bảng Huân công: năm nhánh, mỗi nhánh bốn bậc. `gon`: chỉ các nhánh (thẻ Sức mạnh của bảng Tướng ghi số đang có ở đầu thẻ). */
+export function huanHtml(state: GameState, gon = false): string {
   const tt = state.thuThach;
   const rows = HUAN_BRANCHES.map((k: HuanBranch) => {
     const info = k === 'tuong' ? vi.ui.huanTuong : vi.units[k];
@@ -380,6 +380,7 @@ export function huanHtml(state: GameState): string {
       ${btn}
     </div>`;
   }).join('');
+  if (gon) return `<div class="units">${rows}</div>`;
   return `<div class="stage-card">
     <h3>🎖 ${vi.ui.huanTitle}</h3>
     <p class="muted">${vi.ui.huanHint}</p>
@@ -458,7 +459,7 @@ export function armyHtml(state: GameState, pick: ArmyPick, stage: number, challe
     ${don ? warningsFor(state, CAMPS[don].chapter) : battleWarnings(state, stage, challenge)}
     ${owned.length ? `<div class="stat"><span>${vi.ui.fieldSpace(space, cap)}</span></div><div class="units">${rows}</div>` : `<p class="why">${vi.ui.noTroops}</p>`}
     ${bannedHtml}
-    <div class="actions">
+    <div class="actions nut-day">
       <button class="btn ghost" data-act="${don ? 'donBack' : 'backToStage'}">${vi.ui.back}</button>
       <button class="btn" data-act="${don ? 'donMarch' : 'march'}" ${total || hero ? '' : 'disabled'}>${vi.ui.march}</button>
     </div>

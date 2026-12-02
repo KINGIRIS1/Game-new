@@ -27,7 +27,13 @@ export const BUOC: Record<HuongDanId, Buoc[]> = {
     { cho: '[data-act=prepareStage]' },
     { cho: '[data-act=march]' },
   ],
-  trangBi: [{ cho: '[data-act=tabTuong]' }, { cho: '.tg [data-act=tuongO]', xem: true }, { cho: '[data-act=macManhNhat]' }],
+  // Bảng Tướng nhớ thẻ xem lần trước (truyện Gióng mở thẻ Truyện): chạm thẻ Trang bị trước khi chỉ ô đồ.
+  trangBi: [
+    { cho: '[data-act=tabTuong]' },
+    { cho: '[data-act=tuongThe][data-the=trang]' },
+    { cho: '.tg [data-act=tuongO]', xem: true },
+    { cho: '[data-act=macManhNhat]' },
+  ],
   daNgoai: [
     { cho: '[data-act=goDaNgoai]' },
     { cho: '.da-heroes', xem: true },
@@ -39,8 +45,10 @@ export const BUOC: Record<HuongDanId, Buoc[]> = {
     { cho: '[data-act=prepareChallenge]', xem: true },
     { cho: '[data-act=openHuan]' },
   ],
+  // Thần thú ở thẻ Thần thú của bảng Tướng (đợt 6 của bản rà soát).
   thanThu: [
-    { cho: '[data-act=goThanThu]' },
+    { cho: '[data-act=tabTuong]' },
+    { cho: '[data-act=tuongThe][data-the=thanThu]' },
     { cho: '[data-act=thuAn]', xem: true },
     { cho: '[data-act=thuChon]', xem: true },
   ],

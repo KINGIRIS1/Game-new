@@ -92,6 +92,23 @@ describe('hướng dẫn chỉ tay', () => {
     }
   });
 
+  it('bảng Tướng nhớ thẻ lần trước: mục nào chỉ vào trong một thẻ thì chạm đúng thẻ ấy trước', () => {
+    // Truyện Gióng mở bảng Tướng ở thẻ Truyện; Gióng về thì đồ mở, chạm thẻ Tướng ở dock lại ra thẻ Truyện. Bước chỉ ô
+    // đồ (lưới `.tg` của thẻ Trang bị) phải có bước chạm thẻ Trang bị trước, không thì không thấy nút, chỉ tay bỏ dở.
+    const sel = (id: keyof typeof BUOC) => BUOC[id].map((b) => (typeof b.cho === 'function' ? b.cho(createInitialState(0)) : b.cho) ?? '');
+    const the: [keyof typeof BUOC, string, RegExp][] = [
+      ['trangBi', 'trang', /\.tg\b|tuongO|macManhNhat/],
+      ['thanThu', 'thanThu', /thuAn|thuChon/],
+    ];
+    for (const [id, ten, trong] of the) {
+      const s = sel(id);
+      const cham = s.findIndex((x) => x.includes(`[data-act=tuongThe][data-the=${ten}]`));
+      const dau = s.findIndex((x) => trong.test(x));
+      expect(cham, `${id}: chạm thẻ ${ten}`).toBeGreaterThan(s.findIndex((x) => x.includes('tabTuong')));
+      expect(cham, `${id}: trước bước trong thẻ`).toBeLessThan(dau);
+    }
+  });
+
   it('người chơi mô phỏng chơi tới Điện 7: các mục kinh đô lần lượt tới lúc, mỗi lần một mục', () => {
     const s = createInitialState(0);
     initHuongDan(s);

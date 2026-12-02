@@ -3,9 +3,7 @@
 // `data-id` như nút trong bảng, nên `Hud.onClick` và `main.ts` xử lý y như bấm trong bảng.
 
 import { seaIndex, seaRoute } from '../game/bien';
-import { caoLoJoined } from '../game/caoLo';
 import { inChapter4, mergeCost, mergeable } from '../game/chuong4';
-import { advLook } from '../game/coLoa';
 import { BUILDINGS, DON_DAO, UNITS, UNIT_TYPES, U_NO, isDecor, type BuildingType } from '../game/defs';
 import {
   canAfford,
@@ -24,10 +22,11 @@ import {
 import { giongAppeared } from '../game/giong';
 import { canCat, catDuocLoai } from '../game/khoCat';
 import { farBankOf } from '../game/map';
-import { inChapter2, sonLook } from '../game/son';
+import { inChapter2 } from '../game/son';
 import { tetStarted } from '../game/tet';
 import { canStartUpgrade, isBusy, jobOf, pendingBuilding, planWallUpgrade, wallComponent, xayMs } from '../game/xay';
 import { formatXay, vi } from '../text/vi';
+import { tuongTheCo } from './tuongThe';
 import { buildingName, costHtml, esc } from './format';
 import { nutNoi, type NutNoi } from './nutNoi';
 import { hetThoHtml, quizLeft, realMs } from './xay';
@@ -149,14 +148,10 @@ export function nutRieng(state: GameState, b: Building): NutVong[] {
   if (UNIT_TYPES.some((k) => UNITS[k].home === b.type)) out.push(info('luyen', t.luyen, { cuon: '[data-act=train]' }));
   if (b.type === 'loRen' && inChapter2(state)) out.push(info('ren', t.ren, { cuon: '[data-act=forgeArms]' }));
   if (b.type === 'dien' && tetStarted(state)) out.push({ act: 'openTet', id, hinh: 'tet', nhan: t.tet });
-  if ((b.type === 'loRen' || b.type === 'dien') && giongAppeared(state) && !state.giong.ascended) {
-    out.push({ act: 'openGiong', id, hinh: 'tuong', nhan: t.giong });
-  }
-  if (b.type === 'dien') {
-    if (sonLook(state)) out.push({ act: 'openSon', id, hinh: 'tuong', nhan: t.son });
-    if (advLook(state)) out.push({ act: 'openAdv', id, hinh: 'tuong', nhan: t.adv });
-    if (caoLoJoined(state)) out.push({ act: 'openCaoLo', id, hinh: 'tuong', nhan: t.caoLo });
-  }
+  // Lò rèn rèn đồ sắt cho Gióng: nút mở thẳng bảng truyện Gióng. Điện chỉ một nút Tướng (đợt 6 của bản rà soát): bảng
+  // Tướng gom truyện các tướng, trang bị, sức mạnh, thần thú.
+  if (b.type === 'loRen' && giongAppeared(state) && !state.giong.ascended) out.push({ act: 'openGiong', id, hinh: 'tuong', nhan: t.giong });
+  if (b.type === 'dien' && tuongTheCo(state).length) out.push({ act: 'openTuong', id, hinh: 'tuong', nhan: t.tuong });
   if (TET_TYPES.includes(b.type)) out.push({ act: 'openTet', id, hinh: 'tet', nhan: t.tet });
   if (b.type === 'thanh' && b.uNo === 'hu') {
     // Sửa thành trước rồi mới sửa được ụ trên mặt thành.
