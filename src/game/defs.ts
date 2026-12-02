@@ -1689,7 +1689,11 @@ export type EnemyType =
   // Yêu quái cổ tích của Trừ yêu (bản đồ Việt Nam, `truYeu.ts`): chằn tinh trong truyện Thạch Sanh.
   | 'chanTinh'
   | 'daiBang'
-  | 'nguTinh';
+  | 'nguTinh'
+  // Trừ yêu 3: hồ ly tinh chín đuôi, bóng hồ nó hóa ra, mộc tinh (cây chiên đàn thành tinh).
+  | 'hoLy'
+  | 'bongHo'
+  | 'mocTinh';
 export const UNIT_TYPES: UnitType[] = ['giao', 'cung', 'voi', 'no'];
 
 export interface FighterStats {
@@ -1736,7 +1740,7 @@ export const UNITS: Record<UnitType, UnitDef> = {
     range: 4.5,
     speed: 1.3,
     cooldown: 2.4,
-    strongVs: [...HEAVY, 'phoTuong', 'daiTuong', 'thuongLuong', 'thuyTinh', 'gaTrang', 'trieuDa', 'tuongThuy', 'toDinh', 'maVien', 'lucDan', 'tranBaTien', 'duongTuHuc', 'hoangThao', 'quachQuy', 'chanTinh', 'daiBang', 'nguTinh', 'voi'],
+    strongVs: [...HEAVY, 'phoTuong', 'daiTuong', 'thuongLuong', 'thuyTinh', 'gaTrang', 'trieuDa', 'tuongThuy', 'toDinh', 'maVien', 'lucDan', 'tranBaTien', 'duongTuHuc', 'hoangThao', 'quachQuy', 'chanTinh', 'daiBang', 'nguTinh', 'hoLy', 'mocTinh', 'voi'],
     cost: { gao: 50, voOc: 15, sat: 10 },
     home: 'traiNo',
     space: 2,
@@ -1832,6 +1836,12 @@ export const ENEMIES: Record<EnemyType, FighterStats> = {
   daiBang: { hp: 2200, dmg: 36, range: 1.4, speed: 1.3, cooldown: 1.4 },
   /** Ngư tinh nằm ở bờ nước, không bò lên bãi: đánh ai tới gần, còn lại dùng sóng, nuốt. */
   nguTinh: { hp: 2300, dmg: 40, range: 2.2, speed: 0, cooldown: 1.6 },
+  /** Hồ ly chín đuôi: nhanh, vồ liên hồi. */
+  hoLy: { hp: 2500, dmg: 30, range: 1.2, speed: 1.6, cooldown: 1.1 },
+  /** Bóng hồ ly hóa ra: mỏng máu, cắn đau. */
+  bongHo: { hp: 70, dmg: 15, range: 0.9, speed: 2.0, cooldown: 1.0 },
+  /** Mộc tinh: lê rễ rất chậm, cành quật xa. */
+  mocTinh: { hp: 2300, dmg: 38, range: 2.0, speed: 0.5, cooldown: 1.8 },
 };
 
 /**
@@ -2088,6 +2098,8 @@ export interface BossPha {
   siet?: boolean;
   nuot?: boolean;
   cap?: number;
+  /** Mở mê hoặc (`BossDef.me`). */
+  me?: boolean;
   /** Nổi giận: sức đánh nhân chừng này, chiêu nhanh hơn (`gian` của từng chiêu). */
   gian?: number;
 }
@@ -2108,6 +2120,11 @@ export interface BossPha {
  *   `day` ô và đi chậm `slow` giây.
  * - Nuốt lính `nuot` (mở ở pha có `nuot`): cứ `every` giây nuốt lính gần nhất trong `tam` ô (không nuốt tướng). Con yêu
  *   mất thêm `nhaRa` phần máu từ lúc nuốt, hay qua pha mới, thì nhả ra; quá `tieu` giây thì lính ấy ngã.
+ * - Mê hoặc `me` (mở ở pha có `me`): cứ `every` giây (nổi giận nhân `gian`), `n` lính ta gần nhất trong `tam` ô (không
+ *   mê tướng) bị mê `t` giây: quay sang đánh lính ta gần nhất.
+ * - Rễ trói `re`: lần đầu sau `first` giây, rồi cứ `every` giây (nổi giận nhân `gian`), báo trước vòng `r` ô ở chỗ quân
+ *   ta đông nhất, `delay` giây sau rễ trồi lên: mỗi người trong vòng chịu `dmg` và bị trói `t` giây (đứng yên, vẫn đánh).
+ * - Mọc lại máu `hoi`: mỗi giây hồi `moi` phần máu, nổi giận thì nhân `gian`.
  */
 export interface BossDef {
   ho: Partial<Record<EnemyType, number>>;
@@ -2121,10 +2138,13 @@ export interface BossDef {
   bay?: { first: number; len: number; xuong: number; gian: number; toc: number; r: number; dmg: number; delay: number; cap: number };
   song?: { first: number; every: number; gian: number; dai: number; rong: number; dmg: number; day: number; slow: number; delay: number };
   nuot?: { every: number; tam: number; tieu: number; nhaRa: number };
+  me?: { every: number; gian: number; tam: number; n: number; t: number };
+  re?: { first: number; every: number; gian: number; r: number; dmg: number; t: number; delay: number };
+  hoi?: { moi: number; gian: number };
 }
 
-/** Các yêu quái Trừ yêu (PR Trừ yêu 2 có chằn tinh, đại bàng tinh, ngư tinh; hồ tinh, mộc tinh ở PR 3). */
-export type YeuId = 'chanTinh' | 'daiBang' | 'nguTinh';
+/** Các yêu quái Trừ yêu: chằn tinh (PR 1), đại bàng tinh, ngư tinh (PR 2), hồ ly chín đuôi, mộc tinh (PR 3). */
+export type YeuId = 'chanTinh' | 'daiBang' | 'nguTinh' | 'hoLy' | 'mocTinh';
 export const YEU_QUAI: Record<YeuId, BossDef> = {
   chanTinh: {
     ho: { tranGam: 4 },
@@ -2151,6 +2171,24 @@ export const YEU_QUAI: Record<YeuId, BossDef> = {
     pha: [{ at: 0.75, goi: { caPhun: 3 } }, { at: 0.5, nuot: true }, { at: 0.25, goi: { tomBinh: 3 }, gian: 1.3 }],
     song: { first: 5, every: 10, gian: 0.7, dai: 7, rong: 2.4, dmg: 28, day: 1.5, slow: 3, delay: 1.2 },
     nuot: { every: 9, tam: 3.2, tieu: 8, nhaRa: 0.06 },
+  },
+  hoLy: {
+    ho: { bongHo: 3 },
+    nen: 'rung',
+    khac: 'lacLongQuan',
+    he: { 2: 1.1 },
+    pha: [{ at: 0.75, goi: { bongHo: 4 } }, { at: 0.5, me: true }, { at: 0.25, goi: { bongHo: 4 }, gian: 1.3 }],
+    quet: { first: 5, every: 9, gian: 0.7, r: 2, dmg: 24, delay: 0.8, day: 1.2 },
+    me: { every: 10, gian: 0.7, tam: 4, n: 2, t: 4 },
+  },
+  mocTinh: {
+    ho: { maTroi: 4 },
+    nen: 'rung',
+    khac: 'lacLongQuan',
+    he: { 3: 1.1, 4: 0.9 },
+    pha: [{ at: 0.75, goi: { maTroi: 3 } }, { at: 0.5, goi: { maTroi: 3 } }, { at: 0.25, gian: 1.3 }],
+    re: { first: 4, every: 9, gian: 0.7, r: 2, dmg: 18, t: 3, delay: 1.2 },
+    hoi: { moi: 0.0025, gian: 1.5 },
   },
 };
 /**
@@ -2339,6 +2377,9 @@ export const ENEMY_ROWS: Record<EnemyType, Row> = {
   chanTinh: 'hau',
   daiBang: 'hau',
   nguTinh: 'hau',
+  hoLy: 'hau',
+  bongHo: 'tien',
+  mocTinh: 'hau',
 };
 
 /**

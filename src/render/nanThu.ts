@@ -625,6 +625,89 @@ export function dholeBody(r: Rig): void {
   figure(r as unknown as HumanRig, 'soiDo', dholePieces);
 }
 
+// ---------- Hồ ly chín đuôi (Trừ yêu) ----------
+
+/** Màu hồ ly: lông, phần sẫm (chân, tai trong), chóp đuôi và vệt mắt. */
+export interface MauHo {
+  long: number;
+  sam: number;
+  chop: number;
+}
+
+/** Chín chiếc đuôi xòe hình quạt sau lưng: mỗi đuôi phình giữa, thon chóp; trả chỗ chóp từng đuôi. */
+const DUOI_HO: { giua: V3; mut: V3 }[] = Array.from({ length: 9 }, (_, i) => {
+  // Xòe hình quạt từ -70° tới 70° sau lưng, đuôi giữa dựng cao nhất, đuôi rìa vươn ngang.
+  const a = (i / 8 - 0.5) * 2.45;
+  const dai = 0.6 - 0.06 * Math.abs(a);
+  const mut: V3 = [Math.sin(a) * dai, 0.12 + Math.cos(a) * dai * 0.85, -0.26 - 0.12 * Math.cos(a)];
+  const giua: V3 = [mut[0] * 0.45, mut[1] * 0.35, mut[2] * 0.75 - 0.04];
+  return { giua, mut };
+});
+
+/**
+ * Hồ ly chín đuôi: mình thon chân mảnh, mõm dài nhọn, tai to vểnh nhọn, chín đuôi xòe quạt sau lưng, chóp đuôi và vệt
+ * mắt đỏ son. Nặn theo khung `FOX` (monsters.ts; cùng tên xương với sói đỏ).
+ */
+function foxPieces(detail: number, m: MauHo): Piece[] {
+  const clay = new Clay(m.long);
+  clay.add('qBody', ellipsoid([0, 0.52, -0.02], [0.13, 0.14, 0.34]), { k: 0 });
+  clay.add('qBody', ellipsoid([0, 0.57, 0.2], [0.14, 0.16, 0.16]), { k: 0.08 });
+  // Bờm cổ xù.
+  clay.add('qBody', ellipsoid([0, 0.6, 0.27], [0.15, 0.13, 0.1]), { k: 0.06 });
+  for (const [b, x, z] of [
+    ['qFL', -0.09, 0.24],
+    ['qFR', 0.09, 0.24],
+    ['qBL', -0.09, -0.26],
+    ['qBR', 0.09, -0.26],
+  ] as [string, number, number][]) {
+    clay.add(b, cone([x, 0.46, z], [x, 0.06, z + 0.02], 0.048, 0.028), { k: 0.04 });
+    clay.add(b, ellipsoid([x, 0.032, z + 0.04], [0.034, 0.028, 0.05]), { k: 0.02 });
+  }
+  clay.add('qHead', ellipsoid([0, 0.68, 0.4], [0.11, 0.1, 0.11]), { k: 0.05 });
+  // Má xù hai bên.
+  for (const s of [-1, 1]) clay.add('qHead', ellipsoid([s * 0.09, 0.64, 0.4], [0.06, 0.05, 0.05]), { k: 0.04 });
+  clay.add('qHead', cone([0, 0.66, 0.46], [0, 0.61, 0.66], 0.065, 0.022), { k: 0.04 });
+  // Tai to vểnh nhọn.
+  for (const s of [-1, 1]) clay.add('qHead', cone([s * 0.065, 0.74, 0.37], [s * 0.1, 0.92, 0.33], 0.055, 0.008), { k: 0.02 });
+  const goc: V3 = [0, 0.58, -0.34];
+  const chop: V3[] = [];
+  const cong = (a: V3, b: V3): V3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+  for (const d of DUOI_HO) {
+    const giua = cong(goc, d.giua);
+    const mut = cong(goc, d.mut);
+    // Đuôi xù: phình to ở khúc ngoài, chóp nhọn mềm.
+    clay.add('qTail', cone(goc, giua, 0.03, 0.055), { k: 0.008 });
+    const phinh: V3 = [giua[0] + (mut[0] - giua[0]) * 0.45, giua[1] + (mut[1] - giua[1]) * 0.45, giua[2] + (mut[2] - giua[2]) * 0.45];
+    clay.add('qTail', cone(giua, phinh, 0.055, 0.068), { k: 0.006 });
+    clay.add('qTail', cone(phinh, mut, 0.068, 0.016), { k: 0.006 });
+    chop.push(mut);
+  }
+  const f = clay.dist;
+  const paints: Paint[] = [];
+  paints.push(clay.layer('qBody', ellipsoid([0, 0.42, 0.06], [0.1, 0.07, 0.28]), C.cream));
+  paints.push(clay.layer('qHead', ellipsoid([0, 0.6, 0.55], [0.05, 0.035, 0.08]), C.cream));
+  paints.push(clay.layer('qHead', ellipsoid([0, 0.62, 0.665], [0.03, 0.025, 0.025]), C.ink));
+  for (const s of [-1, 1]) paints.push(clay.layer('qHead', cone([s * 0.065, 0.76, 0.38], [s * 0.1, 0.92, 0.34], 0.03, 0.004), m.sam));
+  for (const b of ['qFL', 'qFR', 'qBL', 'qBR']) paints.push(clay.layer(b, (_x, y) => y - 0.12, m.sam));
+  // Chóp đuôi đỏ son.
+  paints.push(
+    clay.layer('qTail', (x, y, z) => {
+      let d = Infinity;
+      for (const c of chop) d = Math.min(d, Math.hypot(x - c[0], y - c[1], z - c[2]) - 0.12);
+      return d;
+    }, m.chop),
+  );
+  // Vệt đỏ kéo từ khóe mắt lên thái dương.
+  for (const s of [-1, 1]) paints.push(clay.layer('qHead', ellipsoid([s * 0.075, 0.71, 0.46], [0.018, 0.012, 0.05], [0.3, s * 0.5, 0]), m.chop));
+  for (const s of [-1, 1]) paints.push(...eyePaints(clay, 'qHead', f, [s * 0.06, 0.7, 0.48], [s * 0.6, 0.2, 0.8], 0.016, false));
+  return [clayPiece(clay.build({ kind: 'nets', min: [-0.7, -0.01, -0.9], max: [0.7, 1.3, 0.7], cell: 0.01 / detail, target: Math.round(3000 * detail) }, paints))];
+}
+
+/** Hồ ly chín đuôi (và bóng hồ ly cùng dáng, khác màu, khác khóa). */
+export function foxBody(r: Rig, key: string, m: MauHo): void {
+  figure(r as unknown as HumanRig, key, (d) => foxPieces(d, m));
+}
+
 // ---------- Nai rừng ----------
 
 /**

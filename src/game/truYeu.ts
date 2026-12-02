@@ -16,7 +16,7 @@ import { TUAN_MS, tuanCua } from './loiDai';
 import type { ChucId } from './vietNam';
 
 /** Các yêu quái theo lượt tuần. */
-export const YEU_IDS: readonly YeuId[] = ['chanTinh', 'daiBang', 'nguTinh'];
+export const YEU_IDS: readonly YeuId[] = ['chanTinh', 'daiBang', 'nguTinh', 'hoLy', 'mocTinh'];
 
 /** Lệch cho tuần bắt đầu 0 giờ thứ Hai giờ Việt Nam (như `tuanCua`). */
 const TUAN_LECH = 7 * 3_600_000 + 3 * 86_400_000;

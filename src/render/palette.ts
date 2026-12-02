@@ -229,6 +229,16 @@ export const C = {
   nguTinhBung: 0xa9b8b4,
   nguTinhToi: 0x4f6b5a,
   nguTinhGai: 0x8a2a22,
+  // Hồ ly chín đuôi: lông trắng ngà, chót đuôi và viền mắt đỏ son, phần sẫm tím mận.
+  hoLy: 0xf1e6d0,
+  hoLyDuoi: 0xc23a2a,
+  hoLyToi: 0x5a2a4a,
+  bongHo: 0xb9a8d8,
+  // Mộc tinh: vỏ cây chiên đàn nâu sẫm, tán lá xanh rêu, hốc mắt đỏ hổ phách.
+  mocTinh: 0x5a3e28,
+  mocTinhLa: 0x4c7a34,
+  mocTinhToi: 0x2e2216,
+  mocTinhMat: 0xe0702a,
   yemDo: 0xc8402e,
   tuThan: 0x9a7a4a,
   vayDen: 0x2c2622,

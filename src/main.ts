@@ -8,7 +8,7 @@ import { KIEU_CHUONG, taoChau, taoNguoi } from './render/loiDai';
 import { LoiDau } from './ui/loiDaiTran';
 import { apKhung } from './ui/khungDong';
 import { play, setMuted, stopRally, unlockAudio } from './audio/sfx';
-import { skillReady, startFieldBattle, stepField, useSkill, type Battle, type HeroKind, type FighterKind } from './game/battle';
+import { skillReady, startFieldBattle, stepField, useSkill, yeuOf, type Battle, type HeroKind, type FighterKind } from './game/battle';
 import { canLen, capNhatDa, chonMap, daMo, datDoi, doiNay, mapMo, moMap, quaCong, tichTreo, vaoDa, veKinhDo, type DaThuong } from './game/daNgoai';
 import { khoaTen } from './ui/daNgoai';
 import { choAn, chonThu, thuCo } from './game/thanThu';
@@ -3802,13 +3802,19 @@ async function start(): Promise<void> {
       hud.setGiac({ battle: giac.run.battle, tinh, he: 1.5 });
     },
     /** Đánh thử Trừ yêu không qua máy chủ (chụp thử thanh trận; trận xong không gửi gì); `giay` giây đã đánh trước. */
-    yeuThu: (loai: YeuId = 'chanTinh', giay = 0) => {
+    yeuThu: (loai: YeuId = 'chanTinh', giay = 0, mau = 0) => {
       const snap = decodeSnapshot(encodeSnapshot(makeSnapshot(state)))!;
       const setup = setupYeu(snap, { army: fitArmy(state.troops, fieldCap(state)), rows: { ...state.campaign.rows } }, loai, 1);
       hud.closeCampaign();
       const ta = state.vietNam?.tinh ?? '12';
       // `giay`: cho trận chạy trước chừng ấy giây (chụp thử giữa trận ở máy vẽ chậm).
       const run = beginGiac(setup);
+      // `mau`: hạ máu yêu quái còn chừng ấy phần ngay đầu trận (chụp thử chiêu mở ở pha sau).
+      if (mau) {
+        stepGiac(run, 50);
+        const y = yeuOf(run.battle);
+        if (y) y.hp = y.maxHp * mau;
+      }
       stepGiac(run, giay * 1000);
       giac = { run, tran: 'thu', tinh: ta, he: 1.5, ta, doneAt: 0, shown: true, yeu: loai };
       world.showField(YEU_DEF[loai].nen, setup.bai ?? null);

@@ -227,6 +227,10 @@ export interface Fighter {
   stun?: number;
   /** Bị sóng Thủy Tinh quét: còn bao nhiêu giây đi chậm. */
   slow?: number;
+  /** Trừ yêu: lính ta bị hồ ly mê hoặc còn bao nhiêu giây (đánh lính ta gần nhất). */
+  me?: number;
+  /** Trừ yêu: bị rễ mộc tinh trói còn bao nhiêu giây (không đi được, vẫn đánh). */
+  troi?: number;
   /** Thủy Tinh: còn bao lâu tới lần hô sóng, lần gọi thủy quái tiếp theo, và đã gọi mấy lần. */
   spell?: { wave: number; summon: number; summoned: number };
   /**
@@ -252,6 +256,10 @@ export interface Fighter {
     song?: { t: number; land?: number; dx: number; dz: number };
     /** Nuốt lính (mở ở pha có `nuot`): còn bao lâu tới lần sau; người đang trong bụng (id, giây còn lại, máu yêu lúc nuốt). */
     nuot?: { t: number; bung: { id: number; t: number; hp0: number }[] };
+    /** Mê hoặc (mở ở pha có `me`): còn bao lâu tới lần sau. */
+    me?: number;
+    /** Rễ trói: còn bao lâu tới lần sau; `land` là giây còn lại tới lúc rễ trồi lên vòng ở (x, z). */
+    re?: { t: number; land?: number; x: number; z: number };
   };
   /**
    * Lâu thuyền Hán: hiện ở (ox, oz) giữa luồng sông, sau `delay` giây thì chèo tới chỗ neo (tx, tz) rồi đậu bắn lên
@@ -367,7 +375,13 @@ export interface BattleEvent {
     /** Trừ yêu: yêu quái ở (x, z) nhả người ra (id ở `ids`, đứng ở (tx, tz)). */
     | 'yeuNha'
     /** Trừ yêu: người trong bụng yêu quái ở (x, z) ngã (id ở `ids`). */
-    | 'yeuTieu';
+    | 'yeuTieu'
+    /** Trừ yêu: yêu quái ở (x, z) mê hoặc những người có id ở `ids` trong `len` giây. */
+    | 'yeuMe'
+    /** Trừ yêu: yêu quái ở (x, z) sắp cho rễ trồi lên vòng `r` ô ở (tx, tz) sau `len` giây (báo trước). */
+    | 'yeuReBao'
+    /** Trừ yêu: rễ trồi lên vòng `r` ô ở (x, z), trói những người có id ở `ids` trong `len` giây. */
+    | 'yeuRe';
   x: number;
   z: number;
   tx?: number;
@@ -1859,6 +1873,21 @@ export function nearestEnemyOf(battle: Battle, f: Fighter, within = Infinity): F
   return best;
 }
 
+/** Người phe mình gần nhất (người bị mê hoặc đánh). */
+function nearestFriendOf(battle: Battle, f: Fighter): Fighter | null {
+  let best: Fighter | null = null;
+  let bestD = Infinity;
+  for (const o of battle.fighters) {
+    if (o === f || o.side !== f.side || (o.state !== 'move' && o.state !== 'fight')) continue;
+    const d = dist(o.x - f.x, o.z - f.z);
+    if (d < bestD) {
+      bestD = d;
+      best = o;
+    }
+  }
+  return best;
+}
+
 function chooseTarget(state: GameState, battle: Battle, f: Fighter): Building | null {
   const pick = (list: Building[]) =>
     list.reduce<Building | null>((best, b) => (!best || rectDist(f.x, f.z, b) < rectDist(f.x, f.z, best) ? b : best), null);
@@ -2099,7 +2128,8 @@ function stepEnemy(state: GameState, battle: Battle, f: Fighter, dt: number, idx
 function stepChase(battle: Battle, f: Fighter, dt: number): void {
   if (stunned(f, dt)) return;
   const st = statsOf(f.kind);
-  const foe = nearestEnemyOf(battle, f);
+  // Bị hồ ly mê hoặc: quay sang đánh người phe mình gần nhất (không đổi phe nên đếm quân vẫn đúng).
+  const foe = (f.me ?? 0) > 0 ? nearestFriendOf(battle, f) : nearestEnemyOf(battle, f);
   if (!foe) {
     f.state = 'move';
     return;
@@ -2113,9 +2143,12 @@ function stepChase(battle: Battle, f: Fighter, dt: number): void {
     return;
   }
   f.state = 'move';
+  // Bị rễ trói: đứng yên chờ, ai tới gần thì vẫn đánh.
+  if ((f.troi ?? 0) > 0) return;
   const mult = f.side === 'ta' && battle.rally > 0 ? RALLY.speed : 1;
   const nav = navOf(battle);
-  if (nav) walkField(nav, f, f.side === 'ta' ? 'giac' : 'ta', foe.x, foe.z, reach, dt, mult);
+  if ((f.me ?? 0) > 0) moveToward(f, foe.x, foe.z, dt, mult, geoOf(battle));
+  else if (nav) walkField(nav, f, f.side === 'ta' ? 'giac' : 'ta', foe.x, foe.z, reach, dt, mult);
   else moveToward(f, foe.x, foe.z, dt, mult, geoOf(battle));
 }
 
@@ -2913,6 +2946,8 @@ export function stepField(battle: Battle, dt: number): boolean {
     f.cd -= dt;
     f.swing = Math.max(0, f.swing - dt);
     if (f.slow) f.slow = Math.max(0, f.slow - dt);
+    if (f.me) f.me = Math.max(0, f.me - dt);
+    if (f.troi) f.troi = Math.max(0, f.troi - dt);
     if (f.kind === 'thuyTinh') stepThuyTinh(battle, f, dt);
     if (f.kind === 'toDinh' && stepToDinh(battle, f, dt)) continue;
     if (f.kind === 'maVien') stepMaVien(battle, f, dt);
@@ -2951,6 +2986,7 @@ function stepYeu(battle: Battle, f: Fighter, dt: number): boolean {
     s.pha++;
     emit(battle, { kind: 'yeuPha', x: f.x, z: f.z, n: s.pha, len: s.gian ? 1 : 0 });
   }
+  if (def.hoi) f.hp = Math.min(f.maxHp, f.hp + def.hoi.moi * (s.gian ? def.hoi.gian : 1) * f.maxHp * dt);
   if (def.quet && s.land !== undefined) {
     s.land -= dt;
     if (s.land <= 0) {
@@ -2992,7 +3028,61 @@ function stepYeu(battle: Battle, f: Fighter, dt: number): boolean {
   if (def.song) songBao(battle, f, def.song, s, dt, g);
   if (def.nuot && s.nuot) nuotLinh(battle, f, def.nuot, s.nuot, dt, g);
   if (def.siet && s.siet !== null) quanSiet(battle, f, def.siet, s, dt, g);
+  if (def.me && s.me !== undefined) meHoac(battle, f, def.me, s, dt, g);
+  if (def.re) reTroi(battle, f, def.re, s, dt, g);
   return false;
+}
+
+/** Mê hoặc: tới lượt thì mê những lính ta gần nhất trong tầm (không mê tướng, người đang bị mê). */
+function meHoac(battle: Battle, f: Fighter, def: NonNullable<BossDef['me']>, s: NonNullable<Fighter['boss']>, dt: number, g: number): void {
+  s.me! -= dt;
+  if (s.me! > 0) return;
+  const linh = battle.fighters
+    .filter((o) => linhTa(battle, o) && !((o.me ?? 0) > 0) && dist(o.x - f.x, o.z - f.z) <= def.tam * g)
+    .sort((a, c) => dist(a.x - f.x, a.z - f.z) - dist(c.x - f.x, c.z - f.z) || a.id - c.id)
+    .slice(0, def.n);
+  if (!linh.length) {
+    s.me = 0.5;
+    return;
+  }
+  s.me = def.every * (s.gian ? def.gian : 1);
+  for (const o of linh) o.me = def.t;
+  f.swing = 0.3;
+  emit(battle, { kind: 'yeuMe', x: f.x, z: f.z, ids: linh.map((o) => o.id), len: def.t });
+}
+
+/** Rễ trói: báo trước vòng ở chỗ quân ta đông nhất, rồi rễ trồi lên đánh và trói người trong vòng. */
+function reTroi(battle: Battle, f: Fighter, def: NonNullable<BossDef['re']>, s: NonNullable<Fighter['boss']>, dt: number, g: number): void {
+  const w = (s.re ??= { t: def.first, x: 0, z: 0 });
+  const r = def.r * g;
+  if (w.land !== undefined) {
+    w.land -= dt;
+    if (w.land > 0) return;
+    w.land = undefined;
+    const ids: number[] = [];
+    for (const o of battle.fighters) {
+      if (o.side !== 'ta' || !isAlive(o) || dist(o.x - w.x, o.z - w.z) > r + bodyRadius(o.kind)) continue;
+      damageFighter(battle, { kind: f.kind, dmg: def.dmg }, o);
+      if (!isAlive(o)) continue;
+      o.troi = Math.max(o.troi ?? 0, def.t);
+      ids.push(o.id);
+    }
+    emit(battle, { kind: 'yeuRe', x: w.x, z: w.z, r, ids, len: def.t });
+    return;
+  }
+  w.t -= dt;
+  if (w.t > 0) return;
+  const dich = densest(battle, r, 'ta');
+  if (!dich) {
+    w.t = 0.5;
+    return;
+  }
+  w.x = dich.x;
+  w.z = dich.z;
+  w.land = def.delay;
+  w.t = def.every * (s.gian ? def.gian : 1);
+  f.swing = 0.3;
+  emit(battle, { kind: 'yeuReBao', x: f.x, z: f.z, tx: w.x, tz: w.z, r, len: def.delay });
 }
 
 /** Quấn siết: quấn người máu nhiều nhất của ta trong tầm, người ấy chịu đòn và đứng yên. */
@@ -3209,6 +3299,7 @@ function qua(battle: Battle, f: Fighter, pha: BossPha, s: NonNullable<Fighter['b
   if (pha.siet) s.siet = 0;
   if (pha.nuot) s.nuot ??= { t: 0, bung: [] };
   if (pha.cap) s.cap = pha.cap;
+  if (pha.me) s.me ??= 0;
   if (pha.gian) {
     s.gian = true;
     f.manh = pha.gian;

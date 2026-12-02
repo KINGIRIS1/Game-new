@@ -258,6 +258,90 @@ describe('ngư tinh', () => {
   });
 });
 
+describe('hồ ly chín đuôi', () => {
+  it('còn nửa máu thì mê hoặc lính gần: lính bị mê đánh quân ta, hết giờ thì trở lại; không mê tướng', () => {
+    const def = YEU_QUAI.hoLy.me!;
+    const b = tran(3, SAMPLE_ARMY, 1, 'hoLy');
+    const yeu = yeuOf(b)!;
+    stepField(b, 0.05);
+    expect(yeu.boss?.me).toBeUndefined();
+    yeu.hp = yeu.maxHp * 0.45;
+    // Kéo hai lính ta tới cạnh hồ ly, một lính khác đứng cạnh họ.
+    const giao = b.fighters.filter((f) => f.side === 'ta' && f.kind === 'giao');
+    giao[0].x = yeu.x + 0.8;
+    giao[0].z = yeu.z + 0.8;
+    giao[1].x = yeu.x - 0.8;
+    giao[1].z = yeu.z + 0.8;
+    let ids: number[] | undefined;
+    for (let i = 0; i < 20 && !ids; i++) {
+      stepField(b, 0.05);
+      ids = b.events.find((e) => e.kind === 'yeuMe')?.ids;
+    }
+    expect(ids?.length).toBe(def.n);
+    const bi = b.fighters.filter((f) => ids!.includes(f.id));
+    expect(bi.every((f) => f.kind in b.lost && (f.me ?? 0) > 0)).toBe(true);
+    // Người bị mê nhắm người phe mình: đưa một người bị mê và một lính ta ra góc bãi xa mọi người, người ấy bị đánh.
+    const m = bi[0];
+    const v = b.fighters.find((f) => f.side === 'ta' && f.kind === 'cung' && f.state !== 'dead')!;
+    m.x = 0.5;
+    m.z = 0.5;
+    v.x = 0.5;
+    v.z = 1.1;
+    m.cd = 0;
+    const hpV = v.hp;
+    stepField(b, 0.05);
+    expect(v.hp).toBeLessThan(hpV);
+    for (let i = 0; i < (def.t + 0.2) / 0.05; i++) {
+      yeu.hp = Math.max(yeu.hp, yeu.maxHp * 0.3);
+      stepField(b, 0.05);
+    }
+    expect(bi.filter((f) => f.state !== 'dead').every((f) => !((f.me ?? 0) > 0) || (f.me ?? 0) > def.t - 1)).toBe(true);
+  });
+});
+
+describe('mộc tinh', () => {
+  it('rễ báo trước vòng đỏ rồi trồi lên: người trong vòng đứng yên nhưng vẫn đánh', () => {
+    const b = tran(3, SAMPLE_ARMY, 1, 'mocTinh');
+    let bao = false;
+    let ids: number[] | undefined;
+    for (let i = 0; i < 400 && !ids?.length; i++) {
+      stepField(b, 0.05);
+      for (const e of b.events) {
+        if (e.kind === 'yeuReBao') bao = true;
+        if (e.kind === 'yeuRe' && bao) ids = e.ids;
+      }
+    }
+    expect(ids?.length).toBeGreaterThan(0);
+    const troi = b.fighters.filter((f) => ids!.includes(f.id) && f.state !== 'dead' && f.state !== 'gone');
+    const cho = troi.map((f) => [f.x, f.z]);
+    let danh = false;
+    for (let i = 0; i < 20; i++) {
+      stepField(b, 0.05);
+      if (troi.some((f) => f.swing > 0.25)) danh = true;
+    }
+    // Đứng yên (chỉ xê dịch chút vì người quanh chen), ai tới gần thì vẫn ra đòn.
+    troi.forEach((f, i) => f.state !== 'dead' && expect(Math.hypot(f.x - cho[i][0], f.z - cho[i][1])).toBeLessThan(0.4));
+    expect(danh).toBe(true);
+  });
+
+  it('mỗi giây tự mọc lại máu, nổi giận thì mọc nhanh hơn', () => {
+    const def = YEU_QUAI.mocTinh.hoi!;
+    const b = tran(3, SAMPLE_ARMY, 2, 'mocTinh');
+    const yeu = yeuOf(b)!;
+    // Tách quân ta ra xa để không ai đánh tới.
+    for (const f of b.fighters) if (f.side === 'ta') f.stun = 99;
+    stepField(b, 0.05);
+    yeu.hp = yeu.maxHp * 0.8;
+    stepField(b, 1);
+    expect(yeu.hp).toBeCloseTo(yeu.maxHp * (0.8 + def.moi), 0);
+    yeu.hp = yeu.maxHp * 0.2;
+    stepField(b, 0.05);
+    const h = yeu.hp;
+    stepField(b, 1);
+    expect(yeu.hp - h).toBeCloseTo(yeu.maxHp * def.moi * def.gian, 0);
+  });
+});
+
 describe('tướng hợp truyện', () => {
   it('bản chụp mang tướng truyền thuyết đã về; trận Trừ yêu cho tướng hợp truyện theo làm tướng thứ ba', () => {
     const snap = botSnapshot(10);

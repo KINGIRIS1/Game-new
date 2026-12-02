@@ -777,6 +777,18 @@ s.truyenThuyet = { ve: ['thachSanh', 'coTam', 'chuDongTu', 'lieuHanh', 'lacLongQ
     sau: `d.yeuThu('nguTinh', 12.5);`,
     doi: 200,
   },
+  'yeu-ho-ly': {
+    mo: 'Chương 5: đánh thử hồ ly chín đuôi trên nền rừng, bóng hồ ly hộ; máu hồ ly hạ còn nửa nên mê hoặc lính đứng gần (vòng tím trên đầu)',
+    truoc: CHUONG5(35),
+    sau: `d.yeuThu('hoLy', 13.4, 0.49);`,
+    doi: 200,
+  },
+  'yeu-moc-tinh': {
+    mo: 'Chương 5: đánh thử mộc tinh trên nền rừng, ma trơi hộ; chụp lúc rễ vừa trồi lên vòng đã báo, người trong vòng bị trói (vòng rễ nâu dưới chân)',
+    truoc: CHUONG5(35),
+    sau: `d.yeuThu('mocTinh', 5.6);`,
+    doi: 200,
+  },
   'yeu-kq': {
     mo: 'Bảng kết quả trận Trừ yêu (mẫu): phần trăm máu yêu đã hạ, sát thương, điểm tỉnh, máu chung còn, quân ngã',
     truoc: KINH_DO,

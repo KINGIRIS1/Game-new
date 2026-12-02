@@ -63,6 +63,11 @@ interface FighterView {
   hang?: THREE.Mesh;
   /** Vòng xám tím dưới chân giặc đang nao núng (Nam quốc sơn hà). */
   nao?: THREE.Mesh;
+  /** Trừ yêu: vòng tím xoay trên đầu người bị hồ ly mê hoặc, vòng rễ nâu dưới chân người bị mộc tinh trói. */
+  me?: THREE.Mesh;
+  troi?: THREE.Group;
+  /** Mộc tinh: còn bao lâu tới lần tỏa hạt xanh mọc lại máu. */
+  hoi?: number;
 }
 
 /** Vòng núi đá Dời non quanh Sơn Tinh: từng mỏm trồi vụt lên lần lượt, đứng một lúc rồi lún xuống. */
@@ -194,6 +199,9 @@ export const SCALE: Partial<Record<FighterKind, number>> = {
   chanTinh: 1.9,
   daiBang: 1.8,
   nguTinh: 1.1,
+  hoLy: 2.2,
+  bongHo: 1.05,
+  mocTinh: 1.6,
   ranHo: 0.85,
   cuaDa: 0.8,
   gaTrang: 1.05,
@@ -226,6 +234,8 @@ const MAU_YEU: Record<YeuId, { than: number; bung: number; toi: number }> = {
   chanTinh: { than: C.chanTinh, bung: C.chanTinhBung, toi: C.chanTinhDark },
   daiBang: { than: C.daiBang, bung: C.daiBangUc, toi: C.daiBangToi },
   nguTinh: { than: C.nguTinh, bung: C.nguTinhBung, toi: C.nguTinhToi },
+  hoLy: { than: C.hoLy, bung: C.hoLyDuoi, toi: C.hoLyToi },
+  mocTinh: { than: C.mocTinh, bung: C.mocTinhLa, toi: C.mocTinhToi },
 };
 const mauYeu = (battle: Battle) => MAU_YEU[battle.yeu ?? 'chanTinh'];
 /** Nỏ thần: mũi tên vàng bay vút lên trong chừng này giây, rồi hóa mưa tên rơi xuống từng tên giặc. */
@@ -354,6 +364,11 @@ const reedMat = new THREE.MeshBasicMaterial({ color: C.lauSay });
 /** Vòng đỏ sẫm dưới chân người đang được Hắc Đế dấy binh thêm sức đánh. */
 const hangMat = new THREE.MeshBasicMaterial({ color: C.fxDo, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
 const naoMat = new THREE.MeshBasicMaterial({ color: C.fxTim, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
+const meMat = new THREE.MeshBasicMaterial({ color: C.fxTim, transparent: true, opacity: 0.95, depthWrite: false, toneMapped: false, side: THREE.DoubleSide });
+const troiMat = new THREE.MeshBasicMaterial({ color: C.mocTinhToi, transparent: true, opacity: 0.9, depthWrite: false });
+/** Rễ mộc tinh trồi quanh chân người bị trói: cọc rễ cong nhọn. */
+const reGeo = new THREE.ConeGeometry(0.09, 0.75, 5).translate(0, 0.37, 0);
+const reMat = new THREE.MeshLambertMaterial({ color: C.mocTinh });
 /** Bốn chữ thơ thần bay lên khi Lý Thường Kiệt ngâm Nam quốc sơn hà. */
 const CHU_THO = ['Nam', 'quốc', 'sơn', 'hà'];
 const chuTex = new Map<string, THREE.Texture>();
@@ -754,6 +769,7 @@ export class BattleView {
       this.syncShell(view, f.side === 'ta' && f.state !== 'dead' && battle.shield > 0 && !battle.outcome);
       this.syncHang(view, f.state !== 'dead' && (f.hang ?? 0) > 0 && !battle.outcome);
       this.syncNao(view, f.state !== 'dead' && (f.nao ?? 0) > 0 && !battle.outcome);
+      if (battle.yeu) this.syncYeuDau(battle, view, f, dt);
       this.syncOrder(view, f.kind === 'no' && f.state !== 'dead' && (battle.lenh ?? 0) > 0 && !battle.outcome);
       if (f.kind === 'lauThuyen') {
         this.poseShip(view, f, base, dt);
@@ -1739,6 +1755,81 @@ export class BattleView {
     if (view.nao) view.nao.scale.setScalar(1.0 + 0.08 * Math.sin(this.time * 3));
   }
 
+  /**
+   * Trừ yêu: người bị hồ ly mê hoặc có vòng tím xoay trên đầu; người bị rễ trói có vòng rễ nâu dưới chân; mộc tinh còn
+   * hụt máu thì tỏa hạt xanh lá (mọc lại máu).
+   */
+  private syncYeuDau(battle: Battle, view: FighterView, f: Fighter, dt: number): void {
+    const song = f.state !== 'dead' && f.state !== 'gone' && !battle.outcome;
+    const me = song && (f.me ?? 0) > 0;
+    if (me && !view.me) {
+      view.me = new THREE.Mesh(auraGeo, meMat);
+      view.me.position.y = 1.95;
+      view.me.renderOrder = 3;
+      view.obj.add(view.me);
+    } else if (!me && view.me) {
+      view.me.removeFromParent();
+      view.me = undefined;
+    }
+    if (view.me) {
+      view.me.rotation.y = this.time * 4;
+      view.me.rotation.x = 0.25 * Math.sin(this.time * 3);
+    }
+    const troi = song && (f.troi ?? 0) > 0;
+    if (troi && !view.troi) {
+      const g = new THREE.Group();
+      const vong = new THREE.Mesh(auraGeo, troiMat);
+      vong.position.y = 0.04;
+      vong.renderOrder = 2;
+      g.add(vong);
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2 + 0.4;
+        const re = new THREE.Mesh(reGeo, reMat);
+        re.position.set(Math.cos(a) * 0.5, 0, Math.sin(a) * 0.5);
+        // Ngả vào phía người, như rễ quặp lấy chân.
+        re.rotation.set(-Math.sin(a) * 0.5, 0, Math.cos(a) * 0.5);
+        g.add(re);
+      }
+      view.troi = g;
+      view.obj.add(g);
+    } else if (!troi && view.troi) {
+      view.troi.removeFromParent();
+      view.troi = undefined;
+    }
+    if (view.troi) view.troi.children[0].scale.setScalar(1.5 + 0.08 * Math.sin(this.time * 5));
+    if (f.kind === 'mocTinh' && song && f.hp < f.maxHp) {
+      view.hoi = (view.hoi ?? 0) - dt;
+      if (view.hoi <= 0) {
+        view.hoi = 0.7;
+        this.hu.hat(this.at(f.x, f.z, 0.3 * this.scale), { mau: C.fxXanh, n: 6, r: 0.9, h: 2.6 * this.scale, size: 0.22, life: 1.2 });
+      }
+    }
+  }
+
+  /** Trừ yêu: hồ ly mê hoặc: lóe tím ở miệng hồ ly, sợi tím bay tới từng người bị mê. */
+  private yeuMe(battle: Battle, x: number, z: number, ids: number[]): void {
+    const s = this.scale;
+    this.hu.loe(this.at(x, z, 1.4 * s), { mau: C.fxTim, size: 2.2 * s, life: 0.5 });
+    this.hu.soc(this.at(x, z), { mau: C.fxTim, r: 2.5, life: 0.6 });
+    for (const id of ids) {
+      const f = battle.fighters.find((o) => o.id === id);
+      if (!f) continue;
+      this.hu.duong(this.at(x, z), this.at(f.x, f.z), { mau: C.fxTim, rong: 0.35, life: 0.5 });
+      this.hu.hat(this.at(f.x, f.z, 0.4 * s), { mau: C.fxTim, n: 8, r: 0.5, h: 1.8 * s, size: 0.2, life: 0.9 });
+    }
+  }
+
+  /** Trừ yêu: rễ mộc tinh trồi lên vòng đã báo: đất tung, que rễ nâu tóe lên, sóng đất. */
+  private yeuRe(x: number, z: number, r: number): void {
+    const s = this.scale;
+    this.hu.soc(this.at(x, z), { mau: C.mocTinh, r: r * 1.1, life: 0.6 });
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      this.hu.bui(this.at(x + Math.cos(a) * r * 0.6, z + Math.sin(a) * r * 0.6, 0.2), { mau: C.earth, size: 1.1 * s, delay: i * 0.03, life: 0.9 });
+    }
+    this.hu.tia(this.at(x, z, 0.2 * s), { mau: C.mocTinhToi, n: 18, toc: 4, len: 0.45, up: 1.6, life: 0.8 });
+  }
+
   /** Tướng truyền thuyết `kind` đang làm phép: đặt tư thế kỹ năng. */
   private ttCast(battle: Battle, kind: FighterKind): void {
     const hero = battle.fighters.find((f) => f.kind === kind);
@@ -2052,6 +2143,9 @@ export class BattleView {
       if (e.kind === 'yeuSongHit' && e.tx !== undefined && e.tz !== undefined) this.yeuSongHit(battle, e.x, e.z, e.tx, e.tz, e.r ?? 2);
       if (e.kind === 'yeuNuot' && e.tx !== undefined && e.tz !== undefined) this.yeuNuot(e.tx, e.tz);
       if (e.kind === 'yeuNha' && e.tx !== undefined && e.tz !== undefined) this.yeuNuot(e.tx, e.tz);
+      if (e.kind === 'yeuMe') this.yeuMe(battle, e.x, e.z, e.ids ?? []);
+      if (e.kind === 'yeuReBao' && e.tx !== undefined && e.tz !== undefined) this.yeuQuet(e.tx, e.tz, e.r ?? 2);
+      if (e.kind === 'yeuRe') this.yeuRe(e.x, e.z, e.r ?? 2);
       if (e.kind === 'yeuTieu') this.hu.loe(this.at(e.x, e.z, 0.8 * this.scale), { mau: C.fxDo, size: 1.2 * this.scale, life: 0.4 });
       if (e.kind === 'shield') this.riseTurtle(battle, e.x, e.z);
       if (e.kind === 'smash' && !e.by) {

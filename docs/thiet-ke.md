@@ -4485,7 +4485,7 @@ Chủ dự án nêu ý: map tổng thể Việt Nam, 34 map theo 34 tỉnh, hìn
 
 Sau bốn PR: map 3D từng tỉnh (dựng theo kiểu map dã ngoại, viền theo hình tỉnh) là kế hoạch riêng.
 
-## Kế hoạch: Trừ yêu, công trình tỉnh, kiểu đánh giặc chung mới (chủ dự án đã duyệt, đang làm: xong Trừ yêu 1, 2)
+## Kế hoạch: Trừ yêu, công trình tỉnh, kiểu đánh giặc chung mới (chủ dự án đã duyệt, đang làm: xong Trừ yêu 1, 2, 3)
 
 Chủ dự án yêu cầu: thêm cơ chế, kiểu đánh giặc chung, nâng cấp công trình chung, đánh boss yêu quái theo truyện cổ tích (chằn tinh, hồ ly tinh…). Hiện tầng Việt Nam chỉ có một kiểu đánh (giặc chung thứ Sáu–Chủ nhật), từ thứ Hai tới thứ Năm chỉ góp của, và không có gì để cả tỉnh cùng xây. Như các kế hoạch trước, mọi con số được chỉnh ±20% theo test; làm xong phần nào thì ghi số cuối cùng của phần ấy.
 
@@ -4537,6 +4537,14 @@ Chủ dự án yêu cầu: thêm cơ chế, kiểu đánh giặc chung, nâng c�
 - Độ khó đo theo chuẩn test cân bằng (`truYeu.test.ts`, mỗi yêu quái chương 2–5): đại bàng tinh đủ quân 65–81%, không bấm 30–57%, nửa quân 31–41%; ngư tinh đủ quân 57–76%, không bấm 35–45%, nửa quân 37–42%; có tướng hợp truyện thì hạ nhiều hơn (tới hạ hẳn).
 - Hình: đại bàng tinh nặn từ đất nặn chim Lạc (`lacBody` nhận màu: lông nâu đen, ức nâu gỉ, đầu trắng ngà, mỏ quặp, móng vuốt, không mào), bay cao theo luật, đứng đất thì cánh khép; ngư tinh nặn từ đất nặn cá voi (`whaleBody` nhận màu: lưng xanh đen, bụng xám bạc, răng nanh, gai lưng đỏ sẫm), há đớp, đập đuôi. Hiệu ứng: bụi lúc cất cánh, vòng đỏ báo sà, sóng gió và lông vũ lúc cắp; dải đỏ báo sóng, sóng nước, bọt dọc dải; bọt chỗ bị nuốt, nhả. Chằn tinh gai lưng to, hai hàng so le, nanh dài hơn.
 
+**PR Trừ yêu 3 đã làm** (hai yêu quái nặn mới; lượt tuần thành chằn tinh, đại bàng tinh, ngư tinh, hồ ly chín đuôi, mộc tinh):
+
+- Chiêu mới khai báo ở `BossDef`: mê hoặc `me` (mở ở pha có `me`), rễ trói `re`, mọc lại máu `hoi`. Người bị mê (`Fighter.me`) đánh người phe mình gần nhất, không đổi phe nên đếm quân, quân ngã vẫn đúng; người bị trói (`Fighter.troi`) không đi được, ai tới tầm thì vẫn đánh.
+- **Hồ ly chín đuôi** (`hoLy`; máu 2500, sức 30, nhanh 1,6, nền rừng, 3 bóng hồ ly hộ; khắc: Lạc Long Quân; chương 2 máu ×1,1): quẫy chín đuôi quét vòng 2 ô (lần đầu 5 giây, rồi cứ 9 giây; 24 sát thương, hất 1,2 ô). Pha: 75% hóa 4 bóng hồ ly (`bongHo`: máu 70, cắn 15, nhanh 2, hàng tiền), 50% mở mê hoặc (cứ 10 giây, 2 lính gần nhất trong 4 ô, không mê tướng, bị mê 4 giây), 25% hóa thêm 4 bóng và nổi giận (chiêu nhanh hơn, sức ×1,3). Lời truyện: Hồ Tây (Hà Nội).
+- **Mộc tinh** (`mocTinh`; máu 2300, sức 38, tầm 2 ô, đi rất chậm 0,5, nền rừng, 4 ma trơi hộ; khắc: Lạc Long Quân; chương 3 máu ×1,1, chương 4 ×0,9): mỗi giây mọc lại 0,25% máu (nổi giận ×1,5). Rễ trói: vòng đỏ 2 ô báo trước 1,2 giây ở chỗ quân ta đông nhất (lần đầu 4 giây, rồi cứ 9 giây), rễ trồi lên: 18 sát thương, trói 3 giây. Pha: 75%, 50% gọi 3 ma trơi, 25% nổi giận. Lời truyện: đất Phong Châu (Phú Thọ).
+- Độ khó (chuẩn như PR 2, chương 2–5): hồ ly đủ quân 72–78%, không bấm 41–55%, nửa quân 30–46%; mộc tinh đủ quân 64–67%, không bấm 22–35%, nửa quân 26–35%; có Lạc Long Quân thì hạ nhiều hơn (84–100%).
+- Hình: hồ ly nặn mới (`foxBody` ở `nanThu.ts`, khung `FOX`: mình thon, mõm nhọn, tai to, chín đuôi xòe quạt, chóp đuôi và vệt mắt đỏ son, mắt tím sáng); bóng hồ ly cùng dáng màu tím sương. Mộc tinh nặn mới (`cayBody` ở `nanQuai.ts`, khung `CAY`: thân gỗ có mặt khắc, mắt hổ phách sáng, ba rễ làm chân, hai cành làm tay, tán lá); lê rễ, quật cành. Hiệu ứng: lóe tím và sợi tím tới người bị mê, vòng tím xoay trên đầu người đang bị mê; vòng đỏ báo rễ, đất tung, que rễ tóe lên, vòng rễ nâu có cọc rễ quặp chân người bị trói; hạt xanh lá quanh mộc tinh khi đang mọc lại máu.
+
 ### B. Công trình chung của tỉnh
 
 - Mỗi tỉnh **năm công trình chung**, mỗi cái **5 cấp**, giữ mãi qua các mùa. Lúc góp của như hiện nay thì chọn thêm công trình nhận; **điểm thi đua không bị trừ**. Đúng chức thì góp vào công trình ×1,5.
@@ -4564,7 +4572,7 @@ Chủ dự án yêu cầu: thêm cơ chế, kiểu đánh giặc chung, nâng c�
 
 1. PR Trừ yêu 1: `BossDef`, pha boss trong `battle.ts`, `src/game/truYeu.ts`, máy chủ (bảng `yeu_quai`, `yeu_tran`; lệnh `yeuDanh`, `yeuXong`; test Deno), yêu quái đầu tiên chằn tinh (dáng có sẵn), test độ khó như `giacChung.test.ts`, bảng Việt Nam thêm phần Trừ yêu.
 2. PR Trừ yêu 2: đại bàng tinh, ngư tinh (dáng sẵn có), tướng hợp truyện, danh hiệu "Trừ yêu".
-2b. PR Trừ yêu 3: hồ tinh chín đuôi (nặn cáo chín đuôi; hóa bóng, mê hoặc lính đánh nhau), mộc tinh (nặn cây chiên đàn; rễ trói chân, mọc lại máu).
+2b. PR Trừ yêu 3 (đã làm): hồ tinh chín đuôi (nặn cáo chín đuôi; hóa bóng, mê hoặc lính đánh nhau), mộc tinh (nặn cây chiên đàn; rễ trói chân, mọc lại máu).
 3. PR Công trình tỉnh.
 4. PR kiểu đánh 1: Tướng giặc kéo tới, Giữ ải.
 5. PR kiểu đánh 2: Đại chiến cuối mùa.
