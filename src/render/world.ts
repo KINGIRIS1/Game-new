@@ -14,7 +14,7 @@ import { nuTuongList } from '../game/nuTuong';
 import { dienLevel, occupancy, stairWall, upcomingBoats, upgradeCostOf, type Building, type GameState } from '../game/game';
 import { giongLook, type GiongLook } from '../game/giong';
 import { KHOANH_N, khoanhOrigin, openMask, openStart, openable } from '../game/khoanh';
-import { FAR_PLOTS, benKiaOpen, bridgeEnds, bridgeTo, plotAt, plotOf, plotOrigin, poiAt, poiPlots, type Dat } from '../game/benKia';
+import { FAR_PLOTS, benKiaOpen, bridgeEnds, bridgeTo, hasHan, plotAt, plotOf, plotOrigin, poiAt, poiPlots, type Dat } from '../game/benKia';
 import { DIEN_HOME, FAR_FOREST, FOREST_BAND, GRID, KHOANH, RIVER_END, RIVER_START, baseHeights, farBankOf, inGrid, isNearBank, isRiver, riverFacing, rotAngle, turnLocal } from '../game/map';
 import { BAI_CAT, BIEN_DIEN, CUA_BIEN, QUAN_DAO, RIVER_MID, benDock, bienDo, daoBen, donDaoCong, donDaoHuong, isSea, quanDao, riverOf, seaIndex, seaRoute, warRoute, type QuanDao, type QuanDaoId, type SeaRoute } from '../game/bien';
 import { DAO_IDS, baoDao, benOf, giuBien, tripMs } from '../game/dao';
@@ -2860,7 +2860,9 @@ export class World {
   /** Dấu điểm lạ trên khoảnh bên kia đã dò. */
   private syncPois(state: GameState): void {
     const k = state.benKia;
-    const key = `${k.known.join(',')}|${k.cleared.join(',')}|${k.open.join(',')}|${k.villages.join(',')}|${k.dug.join(',')}`;
+    // Đồn quân Hán (bậc 5) hiện ở chỗ đồn bậc 4 đã dẹp khi vào chương 5 (`hasHan`).
+    const hanAt = poiPlots().filter((id) => k.known.includes(id) && hasHan(state, id));
+    const key = `${k.known.join(',')}|${k.cleared.join(',')}|${k.open.join(',')}|${k.villages.join(',')}|${k.dug.join(',')}|${hanAt.join(',')}`;
     if (key === this.poiKey) return;
     this.poiKey = key;
     if (this.pois) this.scene.remove(this.pois);
@@ -2873,7 +2875,9 @@ export class World {
       // Làng về theo thì nhà làng là công trình (`banLang`), vẽ như công trình khác.
       if (poi.kind === 'lang' && k.villages.includes(id)) continue;
       const o = plotOrigin(id);
-      const marker = poiMarker(poi, poi.kind === 'lang' ? k.villages.includes(id) : k.cleared.includes(id), id);
+      const marker = hanAt.includes(id)
+        ? poiMarker({ kind: 'don', tier: 5 }, false, id)
+        : poiMarker(poi, poi.kind === 'lang' ? k.villages.includes(id) : k.cleared.includes(id), id);
       marker.position.set(wx(o.x) + 2.5, this.groundY(o.x + 2, o.z + 2), wz(o.z) + 2.5);
       group.add(marker);
     }

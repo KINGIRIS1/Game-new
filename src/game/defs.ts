@@ -2560,7 +2560,8 @@ const hai = (a: UnitType, b: UnitType, hpScale: number, extra?: Partial<Record<E
  * Thử thách của từng màn 1–40 (chỉ số 0 là màn 1). Giặc dữ ở các màn có trùm và màn 1, 3. Hai binh chủng thường bỏ
  * cung thủ, binh chủng khắc loại giặc đông nhất của màn (màn 13, 21 bỏ voi chiến); từ màn 26 có lính nỏ.
  * Màn 1–4 vốn ít giặc nên thử thách có thêm giặc (`extra`), cho đông ngang màn 5–8.
- * Hệ số máu giặc đo bằng test (`thuThach.test.ts`): người chơi giỏi thắng, người chơi thường thua.
+ * Hệ số máu giặc đo bằng test (`thuThach.test.ts`): người chơi giỏi thắng, người chơi thường thua, kể cả khi chọn
+ * tướng khác đời tới chương của màn (`tuongChonDuoc`).
  */
 export const CHALLENGES: ChallengeDef[] = [
   du(3.2, { giaoAn: 10, cungAn: 7, chienXa: 3 }),
@@ -2600,10 +2601,11 @@ export const CHALLENGES: ChallengeDef[] = [
   kt(0.9),
   hai('giao', 'voi', 2.2),
   kt(0.95),
-  du(1.9),
+  // Màn 36, 39 nâng ở đợt 9 (chọn tướng ở thử thách): Cao Lỗ hiển linh thắng dễ hơn Hai Bà.
+  du(2.15),
   hai('giao', 'no', 2.85),
   kt(0.95),
-  du(1.5),
+  du(1.6),
   du(2.7),
 ];
 /** Huân công cho lần đầu thắng thử thách, theo chương của màn: màn 1–8 được 1, … màn 25–32 được 4, màn 33–40 được 5. */

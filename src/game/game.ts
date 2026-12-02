@@ -206,6 +206,8 @@ export interface StageResult {
   challenge?: { kind: ChallengeKind; huan: number };
   /** Trận đánh đồn giặc bên kia sông (khoảnh có đồn), `stage` khi ấy là 0. */
   camp?: number;
+  /** Bậc đồn vừa đánh (5: đồn quân Hán; không có ở bản lưu cũ thì là bậc của điểm lạ, `campTier`). */
+  bac?: number;
   /** Món đồ rơi ra sau trận thắng (`trangBi.ts`). */
   do?: RoiDo;
   /** Lính ngã được khiêng về nhà thuốc nam (`nhaThuoc.ts`). */
@@ -536,6 +538,8 @@ export type FailReason =
   | 'canCaoLo'
   | 'caoLoKietSuc'
   | 'haiBaKietSuc'
+  | 'tuongChuaVe'
+  | 'tuongDoiSau'
   | 'thuThachKhoa'
   | 'thuThachBinhChung'
   | 'huanToiDa'

@@ -2,7 +2,7 @@
 // chốt) và huân công (chỉ cho một lần, mua bậc, tăng sức ở mọi trận), bản lưu phiên bản 15. Chương 5 PR 4 thêm thử thách màn 33–40 và huân công bậc 4.
 
 import { describe, expect, it } from 'vitest';
-import { huanBonus, isHero, startBattle, startFieldBattle, stepField, type Battle } from './battle';
+import { huanBonus, isHero, startBattle, startFieldBattle, stepField, type Battle, type HeroKind } from './battle';
 import { canStartStage, startStage, updateCampaign } from './campaign';
 import {
   CHALLENGES,
@@ -18,6 +18,7 @@ import {
   HUAN_COST,
   STAGES,
   UNITS,
+  type Chapter,
   type ChallengeKind,
   type EnemyType,
   type UnitType,
@@ -25,9 +26,9 @@ import {
 import { createInitialState, place, type GameState } from './game';
 import { SAVE_VERSION, deserialize, serialize } from './save';
 import { CH5_LAST } from './chuong5';
-import { heroFor, heroesFor } from './son';
+import { TUONG_CHUONG, heroFor, heroesFor } from './son';
 import { markStory } from './story';
-import { FIELD_SLOTS, SAMPLE_ARMY, SAMPLE_ARMY4, SEEDS, challengeArmy, fightChallenge, lateHero, lateHeroes } from './testkit';
+import { FIELD_SLOTS, SAMPLE_ARMY, SAMPLE_ARMY4, SEEDS, challengeArmy, fightChallenge, lateHero, lateHeroes, lateTuong } from './testkit';
 import { buyHuan, canBuyHuan, challengeEnemies, challengeOf, challengeOpen, huanEarned, huanReward } from './thuThach';
 import { DIEN_END, setDien } from './testmap';
 
@@ -300,7 +301,7 @@ describe('độ khó thử thách', () => {
 
   for (let n = 1; n <= CHALLENGES.length; n++) {
     const ch = CHALLENGES[n - 1];
-    it(`thử thách màn ${n} (${ch.kind}, máu giặc ×${ch.hpScale}): người chơi giỏi thắng cả 3 hạt giống, người chơi thường thua ít nhất 2`, () => {
+    it(`thử thách màn ${n} (${ch.kind}, máu giặc ×${ch.hpScale}): người chơi giỏi thắng cả 3 hạt giống, người chơi thường thua ít nhất 2 với mọi tướng chọn được`, () => {
       for (const id of SEEDS) {
         const won = fightChallenge(n, 'gioi', id);
         expect(won.outcome).toBe('win');
@@ -309,6 +310,15 @@ describe('độ khó thử thách', () => {
       }
       const lost = SEEDS.filter((id) => fightChallenge(n, 'thuong', id).outcome !== 'win').length;
       expect(lost).toBeGreaterThanOrEqual(2);
+      // Thử thách cho chọn tướng truyện đời tới chương của màn (`tuongChonDuoc`): chọn tướng nào người chơi thường
+      // cũng thua phần lớn.
+      if (ch.kind === 'khongTuong') return;
+      const chapter = STAGES[n - 1].chapter;
+      for (const [kind, c] of Object.entries(TUONG_CHUONG) as [HeroKind, Chapter][]) {
+        if (c > chapter || lateHeroes(n).some((h) => h.kind === kind)) continue;
+        const thua = SEEDS.filter((id) => fightChallenge(n, 'thuong', id, undefined, undefined, lateTuong(kind, chapter)).outcome !== 'win').length;
+        expect(thua, `${kind} đánh thử thách màn ${n}`).toBeGreaterThanOrEqual(2);
+      }
     });
   }
 });

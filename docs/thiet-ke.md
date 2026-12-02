@@ -1616,6 +1616,8 @@ Bản đồ phó bản có thêm thẻ Chương 4, mở khi đã vào chương 4
 
   Ở màn Hai binh chủng, thường bỏ binh chủng khắc loại giặc đông nhất của màn. Màn 25 trở đi có thể chỉ định lính nỏ.
 - Màn 32 thử thách vẫn là cầm cự 90 giây.
+- **Chọn tướng** (đợt 9 rà soát, chủ dự án chọn phương án khuyên dùng): bảng xếp quân thử thách cho chọn mọi **tướng truyện đã về, đời tới chương của màn** (`tuongChonDuoc`, `TUONG_CHUONG` ở `son.ts`): chương 1 Gióng; chương 2 thêm Sơn Tinh; chương 3 thêm An Dương Vương; chương 4 thêm Cao Lỗ; chương 5 thêm Hai Bà (một lựa chọn, chọn thì cả hai cùng ra, bà nào kiệt sức thì bà kia ra một mình). Tướng đời sau không đánh trận đời trước (lý do `tuongDoiSau`); tướng dã ngoại, tướng truyền thuyết vẫn chỉ đánh ở dã ngoại, Lôi đài. Tướng chọn sẵn là tướng của màn như cũ; màn 16 vẫn chỉ Sơn Tinh. Tướng của màn kiệt sức mà còn tướng khác chọn được thì thử thách vẫn đánh được (màn thường thì vẫn khóa như cũ). Phó bản thường giữ tướng của truyện (chương 2 vẫn chọn Sơn Tinh hay Gióng), Đấu thành không đổi.
+- Chuẩn độ khó thêm một vế: người chơi thường **thua với mọi tướng chọn được** (tướng ấy khi đã hết truyện, `lateTuong` ở `testkit.ts`), không chỉ tướng chọn sẵn. Đo lại cả 40 thử thách: chỉ màn 36, 39 (Giặc dữ chương 5) quá dễ với Cao Lỗ hiển linh, nên nâng máu giặc màn 36 từ ×1,9 lên ×2,15, màn 39 từ ×1,5 lên ×1,6 (khoảng giữa hai ngưỡng: Cao Lỗ thắng tới ×2,0 và ×1,55; Hai Bà chơi giỏi thắng hết tới ×2,2 và ×1,65).
 
 **Số cuối cùng** (`CHALLENGES` ở `defs.ts`, đo bằng `thuThach.test.ts`). Mỗi màn dò hai ngưỡng với 6 hạt giống: hệ số cao nhất mà người chơi giỏi còn thắng hết, hệ số thấp nhất mà người chơi thường đã thua phần lớn; rồi lấy khoảng giữa hai ngưỡng cho có khoảng an toàn cả hai phía.
 
@@ -2301,7 +2303,7 @@ j\i  0  1  2  3  4  5  6  7  8  9
 ### Điều quân dẹp đồn
 
 - Chạm đồn đã dò: bảng đồn ghi quân giặc, bậc, cần chương nào, thưởng, vùng sẽ mở. Nút **Điều quân** mở bảng xếp quân như phó bản.
-- Bốn bậc theo bốn chương, mỗi bậc là giặc của chương ấy: bậc 1 giặc Ân (Điện 4), bậc 2 thủy quái ở đầm lau (vào chương 2), bậc 3 yêu tinh (vào chương 3), bậc 4 quân Triệu trên bộ (vào chương 4). Tướng ra trận như trận của chương ứng với bậc.
+- Bốn bậc theo bốn chương, mỗi bậc là giặc của chương ấy: bậc 1 giặc Ân (Điện 4), bậc 2 thủy quái ở đầm lau (vào chương 2), bậc 3 yêu tinh (vào chương 3), bậc 4 quân Triệu trên bộ (vào chương 4). Chương 5 thêm **đồn quân Hán bậc 5** ở chỗ đồn bậc 4 cũ (mục **Đồn quân Hán bậc 5** dưới đây). Tướng chọn sẵn như trận của chương ứng với bậc; từ đợt 9 rà soát người chơi chọn lại được tướng truyện đời tới chương ấy, như thử thách (`campHeroes`, `campHeroList`).
 - Thưởng lần đầu (nháp): bậc 1: 400 gạo, 300 vỏ ốc, 250 đất đá, 60 sắt; bậc 2: 1300, 900, 700, 180; bậc 3: 2400, 1700, 1500, 400; bậc 4: 4200, 3500, 3100, 800. Số giặc và máu đo bằng test theo **Chuẩn cân bằng phó bản**.
 - Đánh ngoài bãi chiến như phó bản: lính chết thì mất; thua thì đồn còn đó, đánh lại được; đang đánh thì đồng hồ giặc đứng. Trước trận, quân đi thành hàng từ doanh trại qua cầu tới đồn vài giây ngay trên kinh đô. Bãi chiến mới **bờ bên kia**: bãi sông có lau sậy, cầu tre sau lưng quân ta, đồn rào cọc sau lưng giặc.
 
@@ -2367,6 +2369,17 @@ j\i  0  1  2  3  4  5  6  7  8  9
    - **Hành quân**: bấm Xuất quân thì đóng bảng, quân ta (tối đa chừng 18 người theo đúng tỉ lệ binh chủng) đi thành hàng từ sân doanh trại tới đầu cầu, qua cầu, tới đồn trong 3,2 giây, camera đi theo đầu hàng; rồi sang bãi chiến.
    - **Bãi chiến bờ bên kia** (nền `benKia` trong `battlefield.ts`): sông chảy ngang sau lưng quân ta có cầu phao tre, lau sậy hai bờ (chừa chỗ Lạc tướng đánh trống và đầu cầu), giặc đóng đồn rào cọc có lều và cờ. Đồn bậc 3 (yêu tinh) dùng bãi núi Thất Diệu.
    - **Kết quả**: hộp kết quả như phó bản, tiêu đề "Dẹp xong đồn giặc", chỉ có nút về kinh đô. Ở kinh đô, đồn đã dẹp thành đất cháy sém có cờ đỏ của ta.
+
+### Đồn quân Hán bậc 5 (đợt 9 rà soát, chủ dự án đã chọn, đã làm)
+
+Chủ dự án chọn cả bốn phương án khuyên dùng (`docs/de-xuat/ra-soat-du-an.md` C4.8):
+
+- **Chỗ**: mỗi bờ một đồn, quân Hán đắp lại đồn trên nền trại quân Triệu (đồn bậc 4, khoảnh (3, 2)) đã dẹp (`HAN_CHO`, `hasHan`, `donBac` ở `benKia.ts`). Đồn không giữ vùng: đất quanh vẫn của ta, công trình vẫn làm ra; chưa dẹp đồn bậc 4 thì phải dẹp trước.
+- **Mở**: khi vào chương 5 (`tierOpen(5)`). Dẹp một lần như các đồn khác (`benKia.han`: đồn quân Hán đã dẹp; trường tùy chọn, không lên phiên bản lưu; `isBenKiaState` kiểm).
+- **Trận**: 13 lính kích, 8 nỏ thủ, 4 giáp sĩ Hán, máu ×1,7, nền thành Luy Lâu (`luyLau`, bố cục `luyLau` của chương 5). Tướng chọn sẵn là Hai Bà; chọn lại được tướng truyện đời tới chương 5. Đo theo chuẩn đồn: người chơi thường có Hai Bà (chưa hiển linh, chưa có Hiệu triệu, vì đồn mở ngay khi vào chương 5) với quân mẫu chương 4 thắng cả 10 hạt giống trong khoảng ×1,6–×1,8; không tướng hay nửa quân, chơi giỏi cũng thua (`benKia.test.ts`, `node scripts/do-bai.mjs d5`). Lấy ×1,7 ở giữa.
+- **Thưởng một lần**: 6500 gạo, 5400 vỏ ốc, 4800 đất đá, 1200 sắt, cộng một món đồ cấp chương 5 (`roiDo(…, 'don', 5)`). Trận ghi bậc (`Battle.donBac`, `StageResult.bac`; `battleBac`, `resultBac` cho bản lưu cũ đang đánh dở).
+- **Giao diện**: bảng Đất bên kia sông ở khoảnh ấy ghi trại quân Triệu đã dẹp, rồi khối Đồn quân Hán 🏕️ (lời tả, quân giặc, địa hình, thưởng, tướng, nút Điều quân); hộp kết quả ghi "Đồn quân Hán tan…". Lạc hầu báo một lần khi đồn hiện ra (khóa `donHan`, `DON_HAN_HINT` ở `lacHau.ts`).
+- **Hình**: dấu đồn trên kinh đô (`donHan` trong `poiMarker` ở `render/benKia.ts`): vòng tường đất nện thấp hở cổng, lầu canh mái ngói đen, hai lều, lửa trại, cờ đỏ son viền đen, hai lính kích gác cổng; World `syncPois` vẽ đồn quân Hán thay dấu đồn đã dẹp.
    - **Ô đầu cầu** (hai bờ) chừa làm lối lên cầu: không dựng hay dời công trình đè lên (đường đi thì trải được), như áp mẫu đã chừa.
 4. **PR 4: đặc sản, bản làng, của chôn** (đã làm). Số cuối cùng và những chỗ đổi so với nhánh cũ:
    - **Không có bước khai phá trả của**: đất bên kia mở khi bắc cầu (khoảnh đầu cầu) hay khi dẹp đồn (cả vùng). Nhánh cũ có `openPlot` trả 5% giá nâng Điện; nay bỏ theo quyết định "dẹp đồn chiếm cả vùng".
@@ -2876,10 +2889,10 @@ Bản đồ phó bản có thêm thẻ Chương 5, mở khi vào chương 5. B�
   | 33 | Không tướng | ×0,9 | ×1,11 | ×0,69 |
   | 34 | Giáo binh + voi chiến | ×2,2 | ×2,3 | ×2,09 |
   | 35 | Không tướng | ×0,95 | ×1,18 | ×0,69 |
-  | 36 | Giặc dữ | ×1,9 | ×2,18 | ×1,6 |
+  | 36 | Giặc dữ | ×2,15 (đợt 9; trước ×1,9) | ×2,2 | ×2,1 (Cao Lỗ hiển linh) |
   | 37 | Giáo binh + lính nỏ | ×2,85 | ×3,37 | ×2,36 |
   | 38 | Không tướng | ×0,95 | ×1,18 | ×0,69 |
-  | 39 | Giặc dữ | ×1,5 | ×1,66 | ×1,3 |
+  | 39 | Giặc dữ | ×1,6 (đợt 9; trước ×1,5) | ×1,65 | ×1,6 (Cao Lỗ hiển linh) |
   | 40 | Giặc dữ (cầm cự 100 giây) | ×2,7 | ×3,16 | ×2,27 |
 
 - Nữ tướng theo về tính từ màn đã thắng (`campaign.cleared` tới màn của người ấy, `nuJoined`), không cần trường lưu riêng: bản lưu cũ đã qua màn 34 có ngay Lê Chân.
@@ -5043,7 +5056,7 @@ Chủ dự án muốn dân trong kinh đô (nông dân, thợ rèn…) có lời
     **Vẽ lại công trình trên móng** (đã làm; xem mục cùng tên): mười bốn loại vẽ lại trên trọn móng; ba đền và ruộng nếp chủ dự án vẽ lại dáng, vẫn phóng theo móng.
 13. **Đường đi và đồ trang trí** (đã làm, xem mục cùng tên): bốn loại đường, bảy món trang trí, ba thẻ chọn trong bảng Xây dựng, thẻ Dọn trang trí.
 14. **Cổng thành, xưởng mộc, làng chài** (chủ dự án đã duyệt, đã làm; xem mục Kế hoạch cùng tên): gỗ là tài nguyên thứ năm, cá đỡ gạo ăn, cổng hút giặc trong vòng tường. Ba PR: gỗ và xưởng mộc, làng chài, cổng thành.
-15. **Vùng đất bên kia sông** (chủ dự án đã duyệt, đã làm cả 5 PR, bản lưu v18; xem mục Kế hoạch cùng tên): lưới qua sông, cầu ba cấp, sương mù và trinh sát, đồn giặc bốn bậc theo chương, dẹp đồn chiếm vùng, đặc sản đất, bản làng, của chôn, giặc tới từ hai bờ và đồn biên.
+15. **Vùng đất bên kia sông** (chủ dự án đã duyệt, đã làm cả 5 PR, bản lưu v18; xem mục Kế hoạch cùng tên): lưới qua sông, cầu ba cấp, sương mù và trinh sát, đồn giặc bốn bậc theo chương (đợt 9 rà soát thêm đồn quân Hán bậc 5 ở chương 5), dẹp đồn chiếm vùng, đặc sản đất, bản làng, của chôn, giặc tới từ hai bờ và đồn biên.
 16. **Điện cấp 9, 10** (đã duyệt, đã làm cả 3 PR: luật, hình, binh khí bậc 3 và lầu nỏ lên cấp; xem Kế hoạch cùng tên).
     **Hồ Kim Quy** (chủ dự án yêu cầu, đã làm; xem mục cùng tên): hồ 8×8 mở khi Rùa Vàng hiện lên, tường thành thêm 30% máu.
     **Điện Vua Hùng 10×10** (chủ dự án yêu cầu, đã làm; xem mục cùng tên): dời, xoay được; sân chầu có Vua Hùng ngồi ngai vàng, 14 chỗ tướng đứng chầu; bản lưu v20.

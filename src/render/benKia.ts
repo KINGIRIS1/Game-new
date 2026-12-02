@@ -246,6 +246,59 @@ const VILLAGER: Record<Nghe, Job> = { lua: 'nong', oc: 'nguDan', da: 'thoDa', re
  * Dấu của một điểm lạ, gốc ở giữa khoảnh. `done`: đồn đã dẹp (đất cháy sém, cờ đỏ của ta), hay làng đã về theo (cờ đỏ,
  * dân làm việc theo nghề).
  */
+/**
+ * Đồn quân Hán (bậc 5, chương 5) dựng lại trên nền trại quân Triệu đã dẹp: vòng tường đất nện thấp hở cổng phía
+ * trước, lầu canh mái ngói đen, hai lều, cờ đỏ son, lính kích gác cổng.
+ */
+function donHan(g: THREE.Group, m: ToonModel, rand: () => number): THREE.Group {
+  const p = m.plain;
+  p.cyl(1.35, 1.35, 0.03, C.earthDark, 0, 0.02, 0, undefined, 14);
+  // Tường đất nện: mười đoạn quanh vòng, bỏ một đoạn làm cổng (phía +z).
+  const doan = 11;
+  for (let k = 0; k < doan; k++) {
+    const a = (k / doan) * Math.PI * 2;
+    if (Math.abs(Math.atan2(Math.sin(a), Math.cos(a)) - Math.PI / 2) < 0.3) continue;
+    const r = 1.35;
+    p.box(0.78, 0.42, 0.2, k % 2 ? C.earth : C.earthDark, Math.cos(a) * r, 0.21, Math.sin(a) * r, [0, -a + Math.PI / 2, 0]);
+  }
+  // Lầu canh: cột gỗ, sàn, mái ngói đen.
+  for (const [x, z] of [
+    [-0.75, -0.55],
+    [-0.35, -0.55],
+    [-0.75, -0.95],
+    [-0.35, -0.95],
+  ]) p.cyl(0.04, 0.04, 0.9, C.hanWood, x, 0.45, z, undefined, 5);
+  p.box(0.6, 0.06, 0.6, C.hanWoodLight, -0.55, 0.9, -0.75);
+  p.cone(0.5, 0.35, C.hanTile, -0.55, 1.12, -0.75, undefined, 4);
+  // Lửa trại giữa sân.
+  for (let k = 0; k < 3; k++) p.box(0.36, 0.05, 0.07, C.woodDark, 0.25, 0.05, 0.05, [0, k + rand(), 0]);
+  m.glow.cone(0.12, 0.28, C.fire, 0.25, 0.18, 0.05, undefined, 6);
+  // Cờ hiệu đỏ son viền đen.
+  p.cyl(0.035, 0.04, 2.1, C.hanWood, 0.85, 1.05, -0.55, undefined, 6);
+  m.band.box(0.62, 0.44, 0.03, C.hanRed, 1.17, 1.8, -0.55);
+  m.band.box(0.66, 0.06, 0.035, C.hanBlack, 1.17, 2.04, -0.55);
+  g.add(m.group());
+  for (const [x, z] of [
+    [0.45, -0.75],
+    [-0.15, 0.45],
+  ]) {
+    const tent = makeTent();
+    tent.position.set(x, 0, z);
+    tent.scale.setScalar(0.7);
+    g.add(tent);
+  }
+  for (const [x, z] of [
+    [0.45, 1.55],
+    [-0.45, 1.55],
+  ]) {
+    const guard = makeFighter('linhHan');
+    guard.position.set(x, 0, z);
+    guard.scale.setScalar(0.75);
+    g.add(guard);
+  }
+  return g;
+}
+
 export function poiMarker(poi: Poi, done: boolean, seed: number): THREE.Group {
   const cleared = done;
   const g = new THREE.Group();
@@ -253,6 +306,7 @@ export function poiMarker(poi: Poi, done: boolean, seed: number): THREE.Group {
   const p = m.plain;
   const rand = seeded(seed);
   if (poi.kind === 'don') {
+    if (poi.tier === 5) return donHan(g, m, rand);
     if (cleared) {
       // Đồn đã dẹp: đất cháy sém, cọc rào đổ, cờ đỏ của ta.
       p.cyl(1.3, 1.3, 0.03, 0x4a3a2a, 0, 0.02, 0, undefined, 12);

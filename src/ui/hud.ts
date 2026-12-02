@@ -139,7 +139,7 @@ import type { ODo } from '../game/defs';
 import { blessingHtml, tetHtml } from './tet';
 import { khoanhHtml } from './khoanh';
 import { benKiaHtml } from './benKia';
-import { campTier, cutOff, dacSanOf, plotAt, villageOutput } from '../game/benKia';
+import { battleBac, campHeroCheck, cutOff, dacSanOf, plotAt, villageOutput } from '../game/benKia';
 import { seaIndex, seaRoute, type QuanDaoId } from '../game/bien';
 import { baoDao, buildingThuyen, canThuyen, daoGiuBien, chanThuyen } from '../game/dao';
 import { fillDao, quanDaoHtml } from './bien';
@@ -264,7 +264,7 @@ export type HudAction =
   | { kind: 'phatRung'; id: number }
   | { kind: 'trinhSat'; id: number }
   | { kind: 'ketThan'; id: number }
-  | { kind: 'marchCamp'; plot: number; army: Record<UnitType, number>; rows: Record<UnitType, Row>; nu: NuTuongId | null }
+  | { kind: 'marchCamp'; plot: number; army: Record<UnitType, number>; rows: Record<UnitType, Row>; nu: NuTuongId | null; hero: HeroKind | null }
   /** Đang xếp quân đánh màn `stage` hay đồn ở khoảnh `plot`: dựng sẵn bãi chiến lúc rảnh cho lúc xuất quân khỏi giật. */
   | { kind: 'prepareField'; stage: number; plot?: undefined }
   | { kind: 'prepareField'; plot: number; stage?: undefined }
@@ -917,8 +917,8 @@ export class Hud {
         return this.refreshSheet(this.getState());
       case 'donMarch': {
         if (!this.donPick) return;
-        const { don, army, rows, nu } = this.donPick;
-        return this.onAction({ kind: 'marchCamp', plot: don!, army: { ...army }, rows: { ...rows }, nu: nu ?? null });
+        const { don, army, rows, nu, hero } = this.donPick;
+        return this.onAction({ kind: 'marchCamp', plot: don!, army: { ...army }, rows: { ...rows }, nu: nu ?? null, hero: hero ?? null });
       }
       case 'offerBanh':
         return this.onAction({ kind: 'offerBanh', banh: el.dataset.banh as Banh });
@@ -1694,7 +1694,11 @@ export class Hud {
     const unit = el.dataset.unit as UnitType;
     if (act === 'armyDelta') stepPick(state, pick, unit, Number(el.dataset.delta));
     else if (act === 'armyNu') pickNu(state, pick, el.dataset.nu);
-    else pick.rows[unit] = nextRow(pick.rows[unit]);
+    else if (act === 'armyHero') {
+      // Chọn tướng truyện đời tới chương của bậc đồn; tướng kiệt sức thì không chọn được.
+      const hero = el.dataset.hero as HeroKind;
+      if (campHeroCheck(state, pick.don!, hero).ok) pick.hero = hero;
+    } else pick.rows[unit] = nextRow(pick.rows[unit]);
     this.refreshSheet(state);
   }
 
@@ -2586,7 +2590,7 @@ export class Hud {
     } else if (act === 'armyRow') {
       camp.pick.rows[unit] = nextRow(camp.pick.rows[unit]);
     } else if (act === 'armyHero' && camp.stage) {
-      // Phó bản chương 2: chạm thẻ Sơn Tinh hay Gióng để chọn tướng ra trận; tướng kiệt sức thì không chọn được.
+      // Phó bản chương 2, thử thách: chạm thẻ tướng để chọn tướng ra trận; tướng kiệt sức thì không chọn được.
       const hero = el.dataset.hero as HeroKind;
       if (stageHeroCheck(state, camp.stage, hero, camp.pick.challenge).ok) camp.pick.hero = hero;
     } else if (act === 'armyNu') {
@@ -2771,7 +2775,7 @@ export class Hud {
     } else {
       const secs = Math.max(0, Math.ceil((hold ? b.holdS! : FIELD.maxS) - b.t));
       const tag = b.challenge ? ` · 🎖 ${vi.ui.challengeKinds[b.challenge].name}` : '';
-      const don = b.camp !== undefined ? campTier(b.camp) : null;
+      const don = battleBac(b);
       this.fieldTop.querySelector('b')!.textContent = dao
         ? vi.bien.xemBanner(vi.bien.donName(dao.dao), dao.dot)
         : don

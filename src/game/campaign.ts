@@ -16,7 +16,7 @@ import { armySpace, fieldCap } from './doanhTrai';
 import { REPLAY_SHARE, RESOURCE_IDS, STAGES, UNIT_TYPES, type Chapter, type Cost, type NguonDo, type NuTuongId, type Row, type StageDef, type UnitType } from './defs';
 import { BATTLE_STEP, countOf, dienLevel, gain, scheduleThuyHan, troopBonus, type FailReason, type GameState, type Result, type StageResult } from './game';
 import { giongReady, giongResting } from './giong';
-import { heroesFor, inChapter2, restAfter, sonJoined, sonOnly, sonResting, winGift } from './son';
+import { heroesFor, inChapter2, restAfter, sonJoined, sonOnly, sonResting, tuongChonCheck, tuongChonDuoc, tuongRa, winGift } from './son';
 import { challengeField, challengeOf, challengeOpen, huanTiers, winChallenge } from './thuThach';
 import { phoTuongCheck, phoTuongOf, rememberPhoTuong } from './nuTuong';
 import { roiDo } from './trangBi';
@@ -73,7 +73,9 @@ export function canStartStage(state: GameState, n: number, challenge = false): R
   if (def.chapter === 5 && !inChapter5(state)) return fail('canChuong5');
   if (!stageOpen(state, n)) return fail('manKhoa');
   if (challenge && !challengeOpen(state, n)) return fail('thuThachKhoa');
-  const needs: Partial<StageDef> = heroless(n, challenge) ? {} : def;
+  // Thử thách cho chọn tướng (`stageHeroes`): còn một tướng chọn được đang khỏe thì không cần tướng của màn.
+  const coTuong = challenge && stageHeroes(state, n, true).some((k) => stageHeroCheck(state, n, k, true).ok);
+  const needs: Partial<StageDef> = heroless(n, challenge) || coTuong ? {} : def;
   if (needs.needsGiong && !giongReady(state)) return fail('canThanhGiong');
   if (needs.needsGiong && giongResting(state)) return fail('giongKietSuc');
   if (needs.needsSon && !sonJoined(state)) return fail('canSonTinh');
@@ -87,7 +89,7 @@ export function canStartStage(state: GameState, n: number, challenge = false): R
   if (needs.needsCaoLo && !caoLoJoined(state)) return fail('canCaoLo');
   if (needs.needsCaoLo && caoLoResting(state)) return fail('caoLoKietSuc');
   // Chương 5: cần ít nhất một bà khỏe; cả hai bà kiệt sức thì màn khóa.
-  if (def.chapter === 5 && !heroless(n, challenge) && !haiBaSetups(state).length) return fail('haiBaKietSuc');
+  if (def.chapter === 5 && !heroless(n, challenge) && !coTuong && !haiBaSetups(state).length) return fail('haiBaKietSuc');
   if (dienLevel(state) < def.minDien) return fail('chuaDuCapDien');
   if (state.raid.phase !== 'idle') return fail('dangCoGiac');
   if (state.campaign.battle) return fail('dangDanhPhoBan');
@@ -102,20 +104,29 @@ export function stageHero(state: GameState, n: number, challenge = false, pick?:
   return stageHeroList(state, n, challenge, pick)[0] ?? null;
 }
 
-/** Các tướng ra trận màn `n` (chương 5: Hai Bà, bà nào khỏe thì ra). */
+/**
+ * Các tướng ra trận màn `n` (chương 5: Hai Bà, bà nào khỏe thì ra). `pick` chọn được (`stageHeroCheck`) thì tướng ấy
+ * ra (`tuongRa`), không thì tướng chọn sẵn.
+ */
 export function stageHeroList(state: GameState, n: number, challenge = false, pick?: HeroKind | null) {
   const def = stageDef(n);
-  return !def || heroless(n, challenge) ? [] : heroesFor(state, def.chapter, n, pick);
+  if (!def || heroless(n, challenge)) return [];
+  if (pick && stageHeroCheck(state, n, pick, challenge).ok) return tuongRa(state, pick);
+  return heroesFor(state, def.chapter, n);
 }
 
 /**
- * Các tướng người chơi chọn được ở bảng xếp quân màn `n`, theo thứ tự chọn sẵn, kể cả tướng đang kiệt sức. Chỉ phó
- * bản chương 2 cho chọn: Sơn Tinh (đã rước Mị Nương) hay Gióng hiển linh; màn 16 chỉ Sơn Tinh. Các chương khác tướng
- * ra trận theo thứ tự của `heroFor`.
+ * Các tướng người chơi chọn được ở bảng xếp quân màn `n`, theo thứ tự chọn sẵn, kể cả tướng đang kiệt sức.
+ * - Thử thách: mọi tướng truyện đã về tới chương của màn (`tuongChonDuoc`: chương 1 Gióng, chương 2 thêm Sơn Tinh,
+ *   chương 3 thêm An Dương Vương, chương 4 thêm Cao Lỗ, chương 5 thêm Hai Bà); màn 16 chỉ Sơn Tinh.
+ * - Màn thường: chỉ phó bản chương 2 cho chọn, Sơn Tinh (đã rước Mị Nương) hay Gióng hiển linh; màn 16 chỉ Sơn Tinh.
+ *   Các chương khác tướng ra trận theo thứ tự của `heroFor`.
  */
 export function stageHeroes(state: GameState, n: number, challenge = false): HeroKind[] {
   const def = stageDef(n);
-  if (!def || def.chapter !== 2 || heroless(n, challenge)) return [];
+  if (!def || heroless(n, challenge)) return [];
+  if (challenge) return tuongChonDuoc(state, def.chapter).filter((k) => !sonOnly(n) || k === 'sonTinh');
+  if (def.chapter !== 2) return [];
   const out: HeroKind[] = [];
   if (sonJoined(state)) out.push('sonTinh');
   if (giongReady(state) && !sonOnly(n)) out.push('giong');
@@ -126,6 +137,10 @@ export function stageHeroes(state: GameState, n: number, challenge = false): Her
 export function stageHeroCheck(state: GameState, n: number, kind: HeroKind, challenge = false): Result {
   const def = stageDef(n);
   if (!def) return fail('khongTimThay');
+  if (challenge && !heroless(n, challenge)) {
+    if (sonOnly(n) && kind !== 'sonTinh') return fail('chiSonTinh');
+    return tuongChonCheck(state, kind, def.chapter);
+  }
   if (kind === 'sonTinh') {
     if (def.chapter !== 2) return fail('canChuong2');
     if (!sonJoined(state)) return fail('canSonTinh');

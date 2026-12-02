@@ -41,17 +41,22 @@ import {
   regionOf,
   sendScout,
   startCamp,
+  donBac,
+  hasHan,
+  hanDaDep,
+  campHeroes,
   type Bank,
 } from './benKia';
 import type { HeroSetup } from './battle';
 import { wallRings } from './coLoa';
-import { BRIDGE_FLOOD, BUILDINGS, CH2_QUEST_START, CH3_QUEST_START, DAC_SAN_BONUS, FIELD, FIELD_CAP, SCOUT_COST, SCOUT_MS, UNITS, VILLAGE_GIFT, VILLAGE_SHARE, isBridge, raiseBuildingCost, type UnitType } from './defs';
+import { BRIDGE_FLOOD, BUILDINGS, CH2_QUEST_START, CH3_QUEST_START, CH4_QUEST_START, CH5_QUEST_START, GIFT_IDS, NEW_HINTS, DAC_SAN_BONUS, FIELD, FIELD_CAP, SCOUT_COST, SCOUT_MS, UNITS, VILLAGE_GIFT, VILLAGE_SHARE, isBridge, raiseBuildingCost, type UnitType } from './defs';
 import { armySpace } from './doanhTrai';
 import { canMove, canPlace, createInitialState, findSpot, outputIn, outputOf, place, productionPerMinute, raiseBuilding, repair, templeBonus, tick, type Building, type GameState } from './game';
 import { FAR_FOREST, GRID, RIVER_DIVE, RIVER_END, RIVER_HEIGHT, RIVER_START, baseHeights, farBankOf, footOnLand, isNearBank, isRiver, riverDistance, riverFacing, touchesRiver } from './map';
 import { planMau } from './mau';
 import { SAVE_VERSION, deserialize, serialize } from './save';
 import { pendingStory } from './story';
+import { DON_HAN_HINT, ghiLoi, loiKe } from './lacHau';
 import { drowns, floodMap } from './terrain';
 import { edge, oldDien, setDien } from './testmap';
 import { HALF_ARMY, HALF_ARMY4, SAMPLE_ARMY, SAMPLE_ARMY4, SEEDS, fightField } from './testkit';
@@ -505,6 +510,7 @@ describe('đồn giặc và điều quân', () => {
     return id;
   }
   /** Kinh đô có doanh trại, cầu sang bờ nam, lính đủ đánh. */
+  const rows4 = { giao: 'tien', cung: 'hau', voi: 'trung', no: 'hau' } as const;
   function ready(level = 4): GameState {
     const s = rich(level);
     s.buildings.push({ id: 900, type: 'doanhTrai', x: 30, z: 30, level: 4, workers: 0 });
@@ -581,6 +587,20 @@ describe('đồn giặc và điều quân', () => {
     expect(canPlace(s, 'nhaSan', o.x + 1, o.z + 1).ok).toBe(true);
   });
 
+  it('chọn tướng đời tới chương của bậc đồn: đồn bậc 3 chọn Gióng thì Gióng ra trận; Cao Lỗ là đời sau', () => {
+    const s = ready();
+    s.questIndex = CH4_QUEST_START;
+    s.giong = { fed: 5, gear: { ngua: true, roi: true, giap: true }, whipBroken: true, restUntil: 0, ascended: true };
+    s.adv = { no: true, restUntil: 0, kimQuy: true, won: true, layTrao: true, bien: false };
+    s.caoLo = { restUntil: 0, lenhBan: true };
+    const id = campAt(s, 3);
+    expect(campHeroes(s, id)).toEqual(['anDuong', 'giong']);
+    expect(startCamp(s, id, { ...s.troops }, rows4, null, 'caoLo')).toEqual({ ok: false, reason: 'tuongDoiSau' });
+    expect(startCamp(s, id, { ...s.troops }, rows4, null, 'giong').ok).toBe(true);
+    expect(s.campaign.battle!.hero?.kind).toBe('giong');
+    expect(s.campaign.battle!.donBac).toBe(3);
+  });
+
   it('quân mẫu bậc 1 vừa số chỗ một trận ở Điện 4; không mang quá số chỗ; mỗi đồn không quá 30 giặc', () => {
     expect(armySpace(CAMP1_ARMY)).toBeLessThanOrEqual(FIELD_CAP[3]);
     const s = ready();
@@ -602,16 +622,25 @@ describe('đồn giặc và điều quân', () => {
       expect(fightField(CAMPS[1], half, null, 'gioi', id).outcome).toBe('lose');
     }
   });
-  const HEROES: [2 | 3 | 4, string, HeroSetup][] = [
+  const HEROES: [2 | 3 | 4 | 5, string, HeroSetup | HeroSetup[]][] = [
     [2, 'Gióng hiển linh', { kind: 'giong', bamboo: true, glow: true, non: false }],
     [3, 'Sơn Tinh hiển linh', { kind: 'sonTinh', bamboo: false, glow: true, non: true }],
     [4, 'An Dương Vương', { kind: 'anDuong', bamboo: false, glow: false, non: false, kimQuy: true }],
+    // Đồn quân Hán mở ngay khi vào chương 5: Hai Bà chưa hiển linh, Trưng Nhị chưa có Hiệu triệu.
+    [
+      5,
+      'Hai Bà',
+      [
+        { kind: 'trungTrac', bamboo: false, glow: false, non: false },
+        { kind: 'trungNhi', bamboo: false, glow: false, non: false },
+      ],
+    ],
   ];
   for (const [tier, name, hero] of HEROES) {
     it(`đồn bậc ${tier}: người chơi thường có ${name} thì thắng; không tướng, hay nửa quân, chơi giỏi cũng thua`, () => {
       const def = CAMPS[tier];
-      const army = tier === 4 ? SAMPLE_ARMY4 : SAMPLE_ARMY;
-      const half = tier === 4 ? HALF_ARMY4 : HALF_ARMY;
+      const army = tier >= 4 ? SAMPLE_ARMY4 : SAMPLE_ARMY;
+      const half = tier >= 4 ? HALF_ARMY4 : HALF_ARMY;
       for (const id of SEEDS) {
         const won = fightField(def, army, hero, 'thuong', id);
         expect(won.outcome).toBe('win');
@@ -621,6 +650,115 @@ describe('đồn giặc và điều quân', () => {
       }
     });
   }
+});
+
+describe('đồn quân Hán (bậc 5, đợt 9)', () => {
+  const rows = { giao: 'tien', cung: 'hau', voi: 'trung', no: 'hau' } as const;
+  /** Kinh đô chương 4, cầu sang bờ nam, đồn bậc 4 bờ nam đã dò. */
+  function setup(): { s: GameState; id: number } {
+    const s = rich(8);
+    s.buildings.push({ id: 900, type: 'doanhTrai', x: 30, z: 30, level: 5, workers: 0 });
+    bridgeTo(s, freeRiverPlot('nam', 8));
+    s.troops = { ...SAMPLE_ARMY4 };
+    s.raid.nextAt = null;
+    s.questIndex = CH4_QUEST_START;
+    const id = poiPlots().find((p) => plotOf(p).bank === 'nam' && campTier(p) === 4)!;
+    s.benKia.known = [...s.benKia.known, id];
+    return { s, id };
+  }
+  /** Cho trận đánh đồn đang đánh thắng ngay. */
+  function win(s: GameState): void {
+    const b = s.campaign.battle!;
+    for (const f of b.fighters) if (f.side === 'giac') {
+      f.hp = 0;
+      f.state = 'dead';
+    }
+    for (let i = 0; i < 20 && !b.outcome; i++) tick(s, 1000);
+  }
+
+  it('mỗi bờ một đồn, đứng chỗ đồn bậc 4; chỉ hiện khi đồn bậc 4 đã dẹp và đã vào chương 5', () => {
+    const tier4 = poiPlots().filter((p) => campTier(p) === 4);
+    expect(BANKS.map((b) => tier4.filter((p) => plotOf(p).bank === b).length)).toEqual([1, 1]);
+    const { s, id } = setup();
+    expect(donBac(s, id)).toBe(4);
+    s.questIndex = CH5_QUEST_START;
+    // Chương 5 mà đồn bậc 4 chưa dẹp: vẫn là trại quân Triệu, phải dẹp trước.
+    expect(donBac(s, id)).toBe(4);
+    expect(hasHan(s, id)).toBe(false);
+    s.questIndex = CH4_QUEST_START;
+    s.benKia.cleared = [id];
+    expect(donBac(s, id)).toBeNull();
+    expect(canStartCamp(s, id)).toEqual({ ok: false, reason: 'donDaDep' });
+    s.questIndex = CH5_QUEST_START;
+    expect(donBac(s, id)).toBe(5);
+    expect(canStartCamp(s, id).ok).toBe(true);
+    // Đồn quân Hán không giữ vùng: đất quanh vẫn của ta.
+    for (const p of regionOf(id)) expect(plotHeld(s, p)).toBe(false);
+  });
+
+  it('Hai Bà ra trận mặc định, nền thành Luy Lâu; thắng thì thưởng một lần, đồ chương 5, đất không đổi, không đánh lại', () => {
+    const { s, id } = setup();
+    s.questIndex = CH5_QUEST_START;
+    s.benKia.cleared = [id];
+    const open = [...s.benKia.open];
+    expect(campHeroes(s, id)[0]).toBe('trungTrac');
+    expect(startCamp(s, id, { ...s.troops }, rows).ok).toBe(true);
+    const b = s.campaign.battle!;
+    expect(b.donBac).toBe(5);
+    expect([b.hero?.kind, b.hero2?.kind]).toEqual(['trungTrac', 'trungNhi']);
+    expect(Object.keys(b.fighters.filter((f) => f.side === 'giac').reduce((m, f) => ({ ...m, [f.kind]: 1 }), {})).sort()).toEqual(Object.keys(CAMPS[5].enemies).sort());
+    expect(CAMPS[5].terrain).toBe('luyLau');
+    s.resources = { gao: 100, voOc: 100, datDa: 100, sat: 100, go: 100 };
+    win(s);
+    const r = s.campaign.lastResult!;
+    expect(r.outcome).toBe('win');
+    expect(r.bac).toBe(5);
+    expect(r.reward).toEqual(CAMPS[5].reward);
+    expect(s.resources.sat).toBeGreaterThan(100);
+    expect(r.do).toBeDefined();
+    expect(hanDaDep(s, id)).toBe(true);
+    expect(s.benKia.han).toEqual([id]);
+    expect(s.benKia.cleared).toEqual([id]);
+    expect(s.benKia.open).toEqual(open);
+    expect(donBac(s, id)).toBeNull();
+    expect(canStartCamp(s, id)).toEqual({ ok: false, reason: 'donDaDep' });
+  });
+
+  it('chọn tướng đời trước đánh đồn quân Hán được; tướng dã ngoại thì không', () => {
+    const { s, id } = setup();
+    s.questIndex = CH5_QUEST_START;
+    s.benKia.cleared = [id];
+    for (const g of GIFT_IDS) s.son.gifts[g] = true;
+    expect(campHeroes(s, id)).toEqual(['trungTrac', 'sonTinh']);
+    expect(startCamp(s, id, { ...s.troops }, rows, null, 'baTrieu')).toEqual({ ok: false, reason: 'khongTimThay' });
+    expect(startCamp(s, id, { ...s.troops }, rows, null, 'sonTinh').ok).toBe(true);
+    expect(s.campaign.battle!.hero?.kind).toBe('sonTinh');
+  });
+
+  it('Lạc hầu báo một lần khi đồn quân Hán hiện ra', () => {
+    const { s, id } = setup();
+    s.hinted = [...NEW_HINTS];
+    s.benKia.cleared = [id];
+    expect(loiKe(s)?.khoa).not.toBe(DON_HAN_HINT);
+    s.questIndex = CH5_QUEST_START;
+    expect(loiKe(s)?.khoa).toBe(DON_HAN_HINT);
+    ghiLoi(s, loiKe(s)!);
+    expect(loiKe(s)?.khoa).not.toBe(DON_HAN_HINT);
+  });
+
+  it('bản lưu giữ đồn quân Hán đã dẹp; bản lưu cũ không có trường này vẫn nạp được', () => {
+    const { s, id } = setup();
+    s.questIndex = CH5_QUEST_START;
+    s.benKia.cleared = [id];
+    s.benKia.han = [id];
+    expect(deserialize(serialize(s))!.benKia.han).toEqual([id]);
+    delete s.benKia.han;
+    const back = deserialize(serialize(s))!;
+    expect(back.benKia.han).toBeUndefined();
+    expect(donBac(back, id)).toBe(5);
+    expect(isBenKiaState({ ...s.benKia, han: [id, id] })).toBe(false);
+    expect(isBenKiaState({ ...s.benKia, han: [-1] })).toBe(false);
+  });
 });
 
 describe('đất bên kia được gì: đặc sản, bản làng, của chôn', () => {

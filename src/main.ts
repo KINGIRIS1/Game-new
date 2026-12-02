@@ -56,7 +56,7 @@ import { buyHuan } from './game/thuThach';
 import { markStory, pendingStory } from './game/story';
 import { footprintTop } from './game/terrain';
 import { BUILDINGS, DA_MAP, GIAC_CHUNG, O_DO, TRU_YEU, YEU_QUAI as YEU_DEF, type YeuId, QUIZ_TURNS, RESOURCE_IDS, STAGES, UNIT_TYPES, U_NO, isBridge, isDecor, isRoad, type BuildingType, type Cost, type DaMapId, type NuTuongId, type ResourceId, type Row, type SkillId, type UnitType, stageEnemies } from './game/defs';
-import { CAMPS, benKiaOpen, bridgeSnap, campHero, campTier, canStartCamp, joinVillage, plotAt, poiAt, sendScout, setGarrison, startCamp } from './game/benKia';
+import { CAMPS, battleBac, benKiaOpen, bridgeSnap, campHero, campHeroCheck, canStartCamp, donBac, joinVillage, plotAt, poiAt, sendScout, setGarrison, startCamp } from './game/benKia';
 import { baiOf, stageBai } from './game/baiChien';
 import type { QuanDaoId } from './game/bien';
 import type { Buoi } from './game/ngayDem';
@@ -1231,7 +1231,7 @@ async function start(): Promise<void> {
   };
 
   /** Quân đang hành quân qua cầu tới đồn giặc: chừng ba giây rồi mới sang bãi chiến. */
-  let marching: { plot: number; army: Record<UnitType, number>; rows: Record<UnitType, Row>; nu: NuTuongId | null; at: number } | null = null;
+  let marching: { plot: number; army: Record<UnitType, number>; rows: Record<UnitType, Row>; nu: NuTuongId | null; hero: HeroKind | null; at: number } | null = null;
   const MARCH_MS = 3200;
 
   // ---------- Dã ngoại ----------
@@ -1827,7 +1827,7 @@ async function start(): Promise<void> {
 
       case 'prepareField': {
         // Nền, bố cục bãi và giặc như `startStage`, `startCamp` sẽ dựng.
-        const tier = a.plot !== undefined ? campTier(a.plot) : null;
+        const tier = a.plot !== undefined ? donBac(state, a.plot) : null;
         const camp = tier ? CAMPS[tier] : null;
         const def = !camp && a.stage ? STAGES[a.stage - 1] : null;
         const f = camp ?? def;
@@ -1841,14 +1841,18 @@ async function start(): Promise<void> {
       case 'marchCamp': {
         const check = canStartCamp(state, a.plot);
         if (!check.ok) return fail(check.reason);
-        if (UNIT_TYPES.every((k) => !a.army[k]) && !campHero(state, a.plot)) return fail('chuaChonQuan');
+        if (a.hero) {
+          const heroCheck = campHeroCheck(state, a.plot, a.hero);
+          if (!heroCheck.ok) return fail(heroCheck.reason);
+        }
+        if (UNIT_TYPES.every((k) => !a.army[k]) && !campHero(state, a.plot, a.hero)) return fail('chuaChonQuan');
         hud.closeSheet();
         select(null);
         play('claim');
         navigator.vibrate?.(40);
         hud.toast(vi.benKia.campMarching);
         world.startMarch(state, a.plot, a.army, MARCH_MS / 1000);
-        marching = { plot: a.plot, army: a.army, rows: a.rows, nu: a.nu, at: performance.now() + MARCH_MS };
+        marching = { plot: a.plot, army: a.army, rows: a.rows, nu: a.nu, hero: a.hero, at: performance.now() + MARCH_MS };
         return;
       }
 
@@ -3405,7 +3409,7 @@ async function start(): Promise<void> {
       if (mode.kind !== 'view') exitMode();
       select(null);
       hud.closeCampaign();
-      const don = battle.camp !== undefined ? campTier(battle.camp) : null;
+      const don = battleBac(battle);
       world.showField(don ? CAMPS[don].terrain : STAGES[battle.wave - 1].terrain, battle.bai ?? null);
     } else if (!battle && world.inField && !world.inDa && !world.inLoi && !xemDao && !giac) {
       world.showField(null);
@@ -3547,7 +3551,7 @@ async function start(): Promise<void> {
       const m = marching;
       marching = null;
       world.stopMarch();
-      const r = startCamp(state, m.plot, m.army, m.rows, m.nu);
+      const r = startCamp(state, m.plot, m.army, m.rows, m.nu, m.hero);
       if (!r.ok) fail(r.reason);
       commit();
     }

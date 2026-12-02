@@ -5,6 +5,7 @@
 // (`ui/lacHau.ts`), hàng đợi hiện từng lời cũng ở giao diện.
 
 import { BAI_HINT } from './campaign';
+import { hasHan, poiPlots } from './benKia';
 import { daoKhoa, nextDaoHint } from './dao';
 import { daMo, mapMo } from './daNgoai';
 import { DA_MAP, NEW_HINTS, type BuildingType, type DaMapId } from './defs';
@@ -30,7 +31,10 @@ export interface Loi {
 export const MAP_BAO: DaMapId[] = [6, 7, 8, 9, 10];
 
 /** Khóa của các lời không theo loại (một lời mỗi khóa). */
-const KHOA_LE = ['cayDa', 'trangBi', 'lienKet', 'daNgoai', 'loiDai', GANH_HINT, BAI_HINT];
+/** Khóa lời đồn quân Hán: quân Hán đắp lại đồn ở chỗ trại quân Triệu cũ bên kia sông (`hasHan`). */
+export const DON_HAN_HINT = 'donHan';
+
+const KHOA_LE = ['cayDa', 'trangBi', 'lienKet', 'daNgoai', 'loiDai', GANH_HINT, BAI_HINT, DON_HAN_HINT];
 
 const co = (s: GameState, khoa: string): boolean => s.hinted.includes(khoa);
 const mapKhoa = (id: DaMapId): string => `daNgoai${id}`;
@@ -47,6 +51,7 @@ export function loiKe(s: GameState): Loi | null {
   if (nu) return { khoa: nuKhoa(nu) };
   const dao = nextDaoHint(s);
   if (dao) return { khoa: daoKhoa(dao), chiTay: dao === 'mo' ? 'dongDao' : undefined };
+  if (!co(s, DON_HAN_HINT) && poiPlots().some((id) => s.benKia.known.includes(id) && hasHan(s, id))) return { khoa: DON_HAN_HINT };
   if (s.cayDa.list.length && !co(s, 'cayDa')) return { khoa: 'cayDa' };
   if (s.trangBi.kho.length && !co(s, 'trangBi')) return { khoa: 'trangBi' };
   if (!co(s, 'lienKet') && coLienKet(s)) return { khoa: 'lienKet' };

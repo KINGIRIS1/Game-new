@@ -3,7 +3,7 @@
 // điểm lạ (đồn giặc, bản làng, đặc sản đất, của chôn) cố định, mọi máy như nhau. Đất bên kia không mua bằng của:
 // mỗi khoảnh thuộc vùng của một đồn giặc, dẹp đồn thì cả vùng về tay ta. Không phụ thuộc DOM hay Three.js.
 
-import { startFieldBattle, type Battle, type RaidSide } from './battle';
+import { startFieldBattle, type Battle, type HeroKind, type HeroSetup, type RaidSide } from './battle';
 import { baiOf } from './baiChien';
 import { inChapter3 } from './coLoa';
 import { inChapter4 } from './chuong4';
@@ -33,7 +33,8 @@ import {
 } from './defs';
 import { armySpace, fieldCap } from './doanhTrai';
 import { canAfford, countOf, dienLevel, gain, pay, troopBonus, type Building, type FailReason, type GameState, type Result } from './game';
-import { heroFor, inChapter2, restAfter } from './son';
+import { heroesFor, inChapter2, restAfter, tuongChonCheck, tuongChonDuoc, tuongRa } from './son';
+import { inChapter5 } from './chuong5';
 import { huanTiers } from './thuThach';
 import { pendingBuildings } from './xay';
 import { phoTuongCheck, phoTuongOf, rememberPhoTuong } from './nuTuong';
@@ -112,7 +113,8 @@ export function plotNeighbors(id: number): number[] {
 /** Nghề của bản làng: trồng lúa (gạo), mò ốc (vỏ ốc), thợ đá (đất đá), thợ rèn (sắt). */
 export type Nghe = 'lua' | 'oc' | 'da' | 'ren';
 export type Dat = 'phuSa' | 'nuiDa' | 'moSat';
-export type Tier = 1 | 2 | 3 | 4;
+/** Bậc đồn: 1–4 là đồn giặc của điểm lạ (chương 1–4), 5 là đồn quân Hán đóng lại chỗ đồn bậc 4 cũ (chương 5). */
+export type Tier = 1 | 2 | 3 | 4 | 5;
 
 /** Điểm lạ trên một khoảnh bên kia: đồn giặc (bậc theo chương), bản làng (theo nghề), đặc sản đất, của chôn. */
 export type Poi = { kind: 'don'; tier: Tier } | { kind: 'lang'; nghe: Nghe } | { kind: 'dacSan'; dat: Dat } | { kind: 'cua' };
@@ -206,6 +208,11 @@ export interface BenKiaState {
   scouts: { plot: number; from: number; at: number }[];
   /** Đồn giặc đã dẹp (khoảnh). */
   cleared: number[];
+  /**
+   * Đồn quân Hán (bậc 5) đã dẹp (khoảnh đồn bậc 4 cũ). Trường tùy chọn, không lên phiên bản lưu: bản lưu cũ không có
+   * là chưa dẹp đồn nào.
+   */
+  han?: number[];
   /** Bản làng đã về theo (khoảnh). */
   villages: number[];
   /** Của chôn đã đào (khoảnh). */
@@ -223,6 +230,26 @@ export function initialBenKia(): BenKiaState {
 /** Khoảnh `id` còn đồn giặc chưa dẹp. */
 export function hasCamp(state: GameState, id: number): boolean {
   return poiAt(id)?.kind === 'don' && !state.benKia.cleared.includes(id);
+}
+
+/** Đồn quân Hán (bậc 5) đóng lại ở chỗ đồn bậc này khi đồn cũ đã dẹp. */
+export const HAN_CHO: Tier = 4;
+
+/** Đồn quân Hán đã dẹp ở khoảnh `id`. */
+export const hanDaDep = (state: GameState, id: number): boolean => (state.benKia.han ?? []).includes(id);
+
+/**
+ * Đồn quân Hán đang đứng ở khoảnh `id`: chỗ đồn bậc 4 (`HAN_CHO`) đã dẹp, đã vào chương 5, chưa dẹp đồn quân Hán.
+ * Đồn quân Hán không giữ vùng: đất quanh vẫn của ta.
+ */
+export function hasHan(state: GameState, id: number): boolean {
+  return campTier(id) === HAN_CHO && state.benKia.cleared.includes(id) && inChapter5(state) && !hanDaDep(state, id);
+}
+
+/** Bậc đồn đang đứng ở khoảnh `id`: đồn giặc chưa dẹp (1–4), đồn quân Hán (5), hay null khi không còn đồn nào. */
+export function donBac(state: GameState, id: number): Tier | null {
+  if (hasCamp(state, id)) return campTier(id);
+  return hasHan(state, id) ? 5 : null;
 }
 
 /** Khoảnh `id` còn thuộc vùng một đồn giặc chưa dẹp (chưa về tay ta). */
@@ -395,6 +422,7 @@ export function isBenKiaState(v: unknown): v is BenKiaState {
   const k = v as Record<string, unknown>;
   const isPlots = (list: unknown) => Array.isArray(list) && list.every(validPlot) && new Set(list).size === list.length;
   if (!isPlots(k.known) || !isPlots(k.open) || !isPlots(k.cleared) || !isPlots(k.villages) || !isPlots(k.dug) || !Array.isArray(k.scouts)) return false;
+  if (k.han !== undefined && !isPlots(k.han)) return false;
   const num = (x: unknown) => typeof x === 'number' && Number.isFinite(x);
   const g = k.garrison as Record<string, Record<string, unknown>> | undefined;
   if (!g || !BANKS.every((b) => g[b] && UNIT_TYPES.every((u) => Number.isInteger(g[b][u]) && (g[b][u] as number) >= 0))) return false;
@@ -421,6 +449,8 @@ export const CAMPS: Record<Tier, CampDef> = {
   2: { enemies: { tomBinh: 11, caPhun: 7, caSau: 3 }, hpScale: 2.8, terrain: 'benKia', reward: { gao: 1300, voOc: 900, datDa: 700, sat: 180 }, chapter: 2 },
   3: { enemies: { quyNui: 12, maTroi: 7, hoTinh: 3 }, hpScale: 3.05, terrain: 'thatDieu', reward: { gao: 2400, voOc: 1700, datDa: 1500, sat: 400 }, chapter: 3 },
   4: { enemies: { linhTrieu: 14, noTrieu: 8, kyBinh: 4 }, hpScale: 2.5, terrain: 'benKia', reward: { gao: 4200, voOc: 3500, datDa: 3100, sat: 800 }, chapter: 4 },
+  // Đồn quân Hán: thành đất nện kiểu Luy Lâu dựng lại chỗ đồn bậc 4 cũ.
+  5: { enemies: { linhHan: 13, noHan: 8, giapHan: 4 }, hpScale: 1.7, terrain: 'luyLau', reward: { gao: 6500, voOc: 5400, datDa: 4800, sat: 1200 }, chapter: 5 },
 };
 
 /** Quân mẫu đánh đồn bậc 1 ở Điện cấp 4 (vừa số chỗ một trận ở Điện 4). Bậc 2–4 dùng quân mẫu chương 2, 3, 4 (38 chỗ). */
@@ -432,26 +462,58 @@ export function campTier(id: number): Tier | null {
   return poi?.kind === 'don' ? poi.tier : null;
 }
 
-/** Đã tới chương đánh được đồn bậc `tier` chưa: bậc 1 cần Điện cấp 4, bậc 2, 3, 4 cần vào chương 2, 3, 4. */
+/** Đã tới chương đánh được đồn bậc `tier` chưa: bậc 1 cần Điện cấp 4, bậc 2–5 cần vào chương 2–5. */
 export function tierOpen(state: GameState, tier: Tier): boolean {
   if (tier === 1) return dienLevel(state) >= BEN_KIA_DIEN;
   if (tier === 2) return inChapter2(state);
   if (tier === 3) return inChapter3(state);
-  return inChapter4(state);
+  if (tier === 4) return inChapter4(state);
+  return inChapter5(state);
 }
 
-/** Tướng ra trận đánh đồn ở khoảnh `id`: như trận của chương ứng với bậc đồn. */
-export function campHero(state: GameState, id: number) {
-  const tier = campTier(id);
-  return tier ? heroFor(state, CAMPS[tier].chapter) : null;
+const TIER_KHOA: Record<Tier, FailReason> = { 1: 'chuaDuCapDien', 2: 'canChuong2', 3: 'canChuong3', 4: 'canChuong4', 5: 'canChuong5' };
+
+/** Chương của trận đánh đồn đang đứng ở khoảnh `id` (không còn đồn thì null). */
+function campChapter(state: GameState, id: number): Chapter | null {
+  const tier = donBac(state, id);
+  return tier ? CAMPS[tier].chapter : null;
 }
+
+/**
+ * Tướng người chơi chọn được khi đánh đồn ở khoảnh `id`: tướng truyện đã về tới chương của bậc đồn (`tuongChonDuoc`),
+ * kể cả tướng đang kiệt sức (thẻ mờ). Hai Bà đứng tên `trungTrac`.
+ */
+export function campHeroes(state: GameState, id: number): HeroKind[] {
+  const chapter = campChapter(state, id);
+  return chapter ? tuongChonDuoc(state, chapter) : [];
+}
+
+/** Tướng `kind` đánh đồn ở khoảnh `id` được không: đúng đời, đã về, không kiệt sức. */
+export function campHeroCheck(state: GameState, id: number, kind: HeroKind): Result {
+  const chapter = campChapter(state, id);
+  return chapter ? tuongChonCheck(state, kind, chapter) : fail('khongTimThay');
+}
+
+/**
+ * Tướng ra trận đánh đồn ở khoảnh `id`: tướng người chơi chọn (`pick`, chọn được thì `tuongRa`), không thì tướng chọn
+ * sẵn của chương ứng với bậc đồn (`heroesFor`; đồn quân Hán là Hai Bà).
+ */
+export function campHeroList(state: GameState, id: number, pick?: HeroKind | null): HeroSetup[] {
+  const chapter = campChapter(state, id);
+  if (!chapter) return [];
+  if (pick && tuongChonCheck(state, pick, chapter).ok) return tuongRa(state, pick);
+  return heroesFor(state, chapter);
+}
+
+/** Tướng đầu ra trận đánh đồn ở khoảnh `id` (tướng chọn sẵn hay `pick`). */
+export const campHero = (state: GameState, id: number, pick?: HeroKind | null): HeroSetup | null => campHeroList(state, id, pick)[0] ?? null;
 
 /** Đánh được đồn ở khoảnh `id` chưa, chưa tính quân mang theo. */
 export function canStartCamp(state: GameState, id: number): Result {
-  const tier = campTier(id);
-  if (tier === null || !state.benKia.known.includes(id)) return fail('khongTimThay');
-  if (!hasCamp(state, id)) return fail('donDaDep');
-  if (!tierOpen(state, tier)) return fail(tier === 1 ? 'chuaDuCapDien' : tier === 2 ? 'canChuong2' : tier === 3 ? 'canChuong3' : 'canChuong4');
+  const tier = donBac(state, id);
+  if (campTier(id) === null || !state.benKia.known.includes(id)) return fail('khongTimThay');
+  if (tier === null) return fail('donDaDep');
+  if (!tierOpen(state, tier)) return fail(TIER_KHOA[tier]);
   if (countOf(state, 'doanhTrai') === 0) return fail('canDoanhTrai');
   const bridge = bridgeTo(state, plotOf(id).bank);
   if (!bridge) return fail('canCau');
@@ -463,7 +525,7 @@ export function canStartCamp(state: GameState, id: number): Result {
 
 /**
  * Điều quân đánh đồn ở khoảnh `id` với số lính `army`, đứng theo hàng `rows`: trận ngoài bãi như phó bản. `nu`: nữ
- * tướng đi theo làm phó tướng như ở phó bản.
+ * tướng đi theo làm phó tướng như ở phó bản. `pick`: tướng người chơi chọn (`campHeroes`); bỏ trống thì tướng chọn sẵn.
  */
 export function startCamp(
   state: GameState,
@@ -471,18 +533,23 @@ export function startCamp(
   army: Record<UnitType, number>,
   rows: Record<UnitType, Row>,
   nu?: NuTuongId | null,
+  pick?: HeroKind | null,
 ): Result {
   const check = canStartCamp(state, id);
   if (!check.ok) return check;
   const nuCheck = phoTuongCheck(state, nu);
   if (!nuCheck.ok) return nuCheck;
+  if (pick) {
+    const heroCheck = campHeroCheck(state, id, pick);
+    if (!heroCheck.ok) return heroCheck;
+  }
   if (UNIT_TYPES.some((k) => (army[k] ?? 0) < 0 || (army[k] ?? 0) > state.troops[k])) return fail('khongDuQuan');
   if (armySpace(army) > fieldCap(state)) return fail('quaChoPhoBan');
-  const def = CAMPS[campTier(id)!];
+  const tier = donBac(state, id)!;
+  const def = CAMPS[tier];
   // Liên kết tướng bật khi bạn liên kết đã về (`lienKet.ts`), cộng như chỉ số đồ.
-  const ra = campHero(state, id);
-  const lk = ganLienKet(state, ra ? [ra] : []);
-  const hero = lk.heroes[0] ?? null;
+  const lk = ganLienKet(state, campHeroList(state, id, pick));
+  const [hero = null, hero2 = null] = lk.heroes;
   if (!hero && UNIT_TYPES.every((k) => !army[k])) return fail('chuaChonQuan');
   state.campaign.rows = { ...rows };
   state.campaign.lastResult = null;
@@ -496,27 +563,42 @@ export function startCamp(
     army: { ...army },
     rows: { ...rows },
     hero,
+    hero2,
     bonus: troopBonus(state),
     arms: state.arms,
     huan: huanTiers(state),
     nuTuong: phoTuongOf(state),
     bai: baiOf(def.terrain, def.chapter),
   });
+  state.campaign.battle.donBac = tier;
   if (lk.bat.length) state.campaign.battle.lk = lk.bat.map((x) => x.id);
   return ok(undefined);
 }
 
+/** Bậc đồn của trận đánh đồn `battle` (trận đang đánh từ bản lưu cũ không ghi bậc: bậc của điểm lạ). */
+export const battleBac = (battle: Pick<Battle, 'camp' | 'donBac'>): Tier | null =>
+  battle.camp === undefined ? null : ((battle.donBac as Tier | undefined) ?? campTier(battle.camp));
+
+/** Bậc đồn của kết quả trận đánh đồn `r` (kết quả từ bản lưu cũ không ghi bậc: bậc của điểm lạ). */
+export const resultBac = (r: { camp?: number; bac?: number }): Tier | null =>
+  r.camp === undefined ? null : ((r.bac as Tier | undefined) ?? campTier(r.camp));
+
 /**
  * Trận đánh đồn vừa xong: trừ lính tử trận; thắng thì dẹp đồn, nhận thưởng, cả vùng của đồn về tay ta (dò và mở
- * luôn). Thắng đồn không tính là thắng màn phó bản. Trận vẫn giữ để vẽ cảnh cuối.
+ * luôn); đồn quân Hán (bậc 5) không giữ vùng nên dẹp chỉ có thưởng. Thắng đồn không tính là thắng màn phó bản. Trận
+ * vẫn giữ để vẽ cảnh cuối.
  */
 export function finishCamp(state: GameState, battle: Battle): void {
   const id = battle.camp!;
+  const tier = battleBac(battle)!;
   const outcome = battle.outcome ?? 'lose';
   const thuong = truQuanNga(state, battle.lost);
-  const won = outcome === 'win' && hasCamp(state, id);
-  const reward = won ? { ...CAMPS[campTier(id)!].reward } : {};
-  if (won) {
+  const won = outcome === 'win' && donBac(state, id) === tier;
+  const reward = won ? { ...CAMPS[tier].reward } : {};
+  if (won && tier === 5) {
+    gain(state, reward);
+    state.benKia.han = [...(state.benKia.han ?? []), id].sort((a, b) => a - b);
+  } else if (won) {
     gain(state, reward);
     state.benKia.cleared = [...state.benKia.cleared, id].sort((a, b) => a - b);
     // Vùng vừa chiếm có của chôn thì đào luôn, ghi chung vào phần thưởng.
@@ -525,11 +607,12 @@ export function finishCamp(state: GameState, battle: Battle): void {
   }
   restAfter(state, battle);
   // Dẹp đồn chắc rơi một món đồ cho tướng (`trangBi.ts`), cấp đồ theo chương của bậc đồn.
-  const roi = won ? roiDo(state, 'don', CAMPS[campTier(id)!].chapter) : null;
+  const roi = won ? roiDo(state, 'don', CAMPS[tier].chapter) : null;
   const than = won ? ghiThan(state, battle.lk ?? []) : [];
   state.campaign.lastResult = {
     stage: 0,
     camp: id,
+    bac: tier,
     outcome,
     first: won,
     killed: battle.killed,
