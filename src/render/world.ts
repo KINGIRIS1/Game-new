@@ -39,7 +39,8 @@ import { IsoCamera, type CamBounds } from './camera';
 import { DOOR_OPEN, banhChung, banhGiay } from './buildings';
 import { PERSON_SCALE, type LinhTap, type LotOpts } from './congTrinh/chung';
 import { BEP_TET_SEAT } from './congTrinh/bep';
-import { DIEN_LOT, bannerHeight, courtSlot, type TuongSan } from './congTrinh/dien';
+import { DIEN_LOT, bannerHeight, courtSlot, ngaiCho, type TuongSan } from './congTrinh/dien';
+import { ngaiCua } from '../game/kinhDo';
 import { doanhTraiHeroSpot, linhTapCount } from './congTrinh/doanhTrai';
 import { soChong } from './congTrinh/nhaThuoc';
 import { soThuong } from '../game/nhaThuoc';
@@ -55,7 +56,7 @@ import { DON_DAO_Y, SHORE_LAND, SeaLife, animateSea, buildSea, buildSeaMist, dao
 import { CAU_STEP, donGac, makeDonDao } from './congTrinh/donDao';
 import { makeThuyenChien, type LinhCho } from './thuyenChien';
 import { makeSoldier } from './soldier';
-import { makeAnDuong, makeBaTrieu, makeCaoLo, makeMaiThucLoan, makeNgoQuyen, makeLyThuongKiet, makeTrieuQuangPhuc, makeGiong, makeLacTuong, laTuongTtHinh, makeTuongTt, makeNuTuong, makeSonTinh, makeTrungNhi, makeTrungTrac } from './heroes';
+import { bakeNgoiNgai, makeAnDuong, makeBaTrieu, makeCaoLo, makeMaiThucLoan, makeNgoQuyen, makeLyThuongKiet, makeTrieuQuangPhuc, makeGiong, makeLacTuong, laTuongTtHinh, makeTuongTt, makeNuTuong, makeSonTinh, makeTrungNhi, makeTrungTrac } from './heroes';
 
 /** Người đứng chầu là nữ tướng (chương 5), không phải tướng chỉ huy. */
 const isNuTuong = (t: TuongId | NuTuongId): t is NuTuongId => (NU_TUONG_IDS as string[]).includes(t);
@@ -512,6 +513,7 @@ function campOpts(state: GameState, type: BuildingType, level: number): LotOpts 
   const unit = HOME_UNIT[type];
   if (unit) return { tier: state.arms[unit] ?? 0 };
   if (type === 'nhaThuoc') return { thuong: Math.min(soChong(level), soThuong(state)) };
+  if (type === 'dien') return { ngai: ngaiCua(state) };
   if (type !== 'doanhTrai') return undefined;
   const have = LINH_TAP.map((k) => Math.max(0, state.troops[k] ?? 0));
   const total = have.reduce((a, b) => a + b, 0);
@@ -528,7 +530,7 @@ function campOpts(state: GameState, type: BuildingType, level: number): LotOpts 
 const HOME_UNIT: Partial<Record<BuildingType, UnitType>> = Object.fromEntries((Object.keys(UNITS) as UnitType[]).map((k) => [UNITS[k].home, k]));
 
 /** Khóa so dáng doanh trại, nơi ở đang vẽ với state (`campOpts`); loại không theo state thì rỗng. */
-const campKey = (o: LotOpts | undefined): string => (o ? `${o.doanh?.join(',')}|${o.linh?.map((l) => l.kind + l.tier).join(',')}|${o.no ? 1 : 0}|${o.tier ?? ''}|${o.thuong ?? ''}` : '');
+const campKey = (o: LotOpts | undefined): string => (o ? `${o.doanh?.join(',')}|${o.linh?.map((l) => l.kind + l.tier).join(',')}|${o.no ? 1 : 0}|${o.tier ?? ''}|${o.thuong ?? ''}|${o.ngai ?? ''}` : '');
 
 /** Đoạn tường mà cổng thành, cống đê nối vào: cổng, cống xoay theo những đoạn này. */
 const GATE_WALLS: BuildingType[] = ['luy', 'de', 'thanh', 'congThanh', 'congDe'];
@@ -795,11 +797,11 @@ export class World {
   /** Sơn Tinh đứng chầu trong sân Điện ở chương 2 (rước dâu rồi thì ở doanh trại), đánh lui Thủy Tinh thì về núi. */
   private son?: { obj: THREE.Group; look: SonLook; key: string };
   /** An Dương Vương đứng chầu trong sân Điện từ chương 3, cạnh cột đá thề. */
-  private adv?: { obj: THREE.Group; look: AdvLook; key: string; y: number };
+  private adv?: { obj: THREE.Group; look: AdvLook; key: string; y: number; ngoi: boolean };
   /** Cao Lỗ đứng chầu trong sân Điện từ khi cầm quân (chương 4), sau An Dương Vương. */
   private caoLo?: { obj: THREE.Group; key: string; y: number };
   /** Hai Bà Trưng trên voi trận, mỗi bà một mô hình. */
-  private haiBa = new Map<HaiBaKind, { obj: THREE.Group; key: string; y: number }>();
+  private haiBa = new Map<HaiBaKind, { obj: THREE.Group; key: string; y: number; ngoi?: boolean }>();
   private pillar?: { obj: THREE.Group; key: string };
   /**
    * Tướng đứng chầu trong sân Điện mà không có dáng truyện riêng: Lạc tướng, và tướng đã về trời, về núi, xuống biển
@@ -3091,6 +3093,13 @@ export class World {
     return { x: at.x, y: this.groundY(dien.x, dien.z) + 0.05, z: at.z, ry: c.ry + rotAngle(dien.rot) };
   }
 
+  /** Chỗ người ngồi ngai vàng (An Dương Vương, Trưng Trắc: `ngaiCua`) theo cấp và hướng Điện (`ngaiCho`). */
+  private ngaiSpot(dien: Building): Required<HeroSpot> {
+    const c = ngaiCho(dien.level);
+    const at = this.dienPoint(dien, 0, c.z);
+    return { x: at.x, y: this.groundY(dien.x, dien.z) + c.y, z: at.z, ry: rotAngle(dien.rot) };
+  }
+
   /** Chỗ tướng truyền thuyết `t` đứng ở sân Đền Rồng Tiên `den` (`denSlot`), theo cỡ đền đã co vừa móng và hướng đền. */
   private denSpot(den: Building, t: TuongTtId): Required<HeroSpot> {
     const def = BUILDINGS.denRongTien;
@@ -3179,30 +3188,36 @@ export class World {
   private syncAdv(state: GameState): void {
     const look = advLook(state);
     const dien = state.buildings.find((b) => b.type === 'dien');
-    const spot = dien ? this.courtSpot(dien, 'anDuong') : null;
-    const key = look && spot ? `${look}:${spot.x}:${spot.y}:${spot.z}:${spot.ry}` : '';
+    const court = dien ? this.courtSpot(dien, 'anDuong') : null;
+    // Ngài ngồi ngai vàng (`ngaiCua`, đợt 4 của bản rà soát); chỗ đứng chầu của ngài để cột đá thề.
+    const ngoi = ngaiCua(state) === 'anDuong';
+    const spot = dien && ngoi ? this.ngaiSpot(dien) : court;
+    const key = look && spot ? `${look}:${ngoi ? 'ngai' : ''}:${spot.x}:${spot.y}:${spot.z}:${spot.ry}` : '';
     if (this.adv?.key !== key) {
-      if (this.adv) this.scene.remove(this.adv.obj);
+      if (this.adv) {
+        this.scene.remove(this.adv.obj);
+        disposeModel(this.adv.obj);
+      }
       this.adv = undefined;
       if (look && spot) {
-        const obj = makeAnDuong({ crossbow: look === 'noThan' });
-        obj.scale.setScalar(0.9);
+        const obj = ngoi ? bakeNgoiNgai('anDuong') : makeAnDuong({ crossbow: look === 'noThan' });
+        obj.scale.setScalar(ngoi ? 1 : 0.9);
         obj.position.set(spot.x, spot.y, spot.z);
         obj.rotation.y = spot.ry;
         this.scene.add(obj);
-        this.adv = { obj, look, key, y: spot.y };
+        this.adv = { obj, look, key, y: spot.y, ngoi };
       }
     }
-    const pkey = inChapter3(state) && dien && spot ? `${spot.x}:${spot.y}:${spot.z}:${spot.ry}` : '';
+    const pkey = inChapter3(state) && dien && court ? `${court.x}:${court.y}:${court.z}:${court.ry}` : '';
     if (this.pillar?.key === pkey) return;
     if (this.pillar) this.scene.remove(this.pillar.obj);
     this.pillar = undefined;
-    if (!pkey || !dien || !spot) return;
+    if (!pkey || !dien || !court) return;
     const obj = this.makePillar();
     // Cột đá đứng sau lưng tướng, chếch ra phía ngoài lối, giữa bốn chỗ đứng chầu cho khỏi vướng ai.
     const c = courtSlot('anDuong');
     const at = this.dienPoint(dien, c.x + Math.sign(c.x) * 0.5, c.z - 0.5);
-    obj.position.set(at.x, spot.y, at.z);
+    obj.position.set(at.x, court.y, at.z);
     obj.rotation.y = 0.3 + rotAngle(dien.rot);
     this.scene.add(obj);
     this.pillar = { obj, key: pkey };
@@ -3236,8 +3251,10 @@ export class World {
   private syncHaiBa(state: GameState): void {
     const dien = state.buildings.find((b) => b.type === 'dien');
     for (const kind of HAI_BA_KINDS) {
-      const spot = haiBaJoined(state) ? this.haiBaSpot(state, kind, dien) : null;
-      const key = spot ? `${spot.x}:${spot.y}:${spot.z}:${spot.ry}:${spot.onFoot}` : '';
+      // Trưng Trắc lên ngôi (thắng màn 36) thì ngồi ngai vàng trong sân Điện (`ngaiCua`).
+      const ngoi = kind === 'trungTrac' && !!dien && ngaiCua(state) === 'trungTrac';
+      const spot = !haiBaJoined(state) ? null : ngoi && dien ? { ...this.ngaiSpot(dien), onFoot: true } : this.haiBaSpot(state, kind, dien);
+      const key = spot ? `${spot.x}:${spot.y}:${spot.z}:${spot.ry}:${spot.onFoot}:${ngoi}` : '';
       const cur = this.haiBa.get(kind);
       if ((cur?.key ?? '') === key) continue;
       if (cur) {
@@ -3246,12 +3263,12 @@ export class World {
         this.haiBa.delete(kind);
       }
       if (!spot) continue;
-      const obj = kind === 'trungTrac' ? makeTrungTrac({ onFoot: spot.onFoot }) : makeTrungNhi({ onFoot: spot.onFoot });
-      obj.scale.setScalar(spot.onFoot ? 0.9 : HAI_BA_SCALE);
+      const obj = ngoi ? bakeNgoiNgai('trungTrac') : kind === 'trungTrac' ? makeTrungTrac({ onFoot: spot.onFoot }) : makeTrungNhi({ onFoot: spot.onFoot });
+      obj.scale.setScalar(ngoi ? 1 : spot.onFoot ? 0.9 : HAI_BA_SCALE);
       obj.position.set(spot.x, spot.y, spot.z);
       obj.rotation.y = spot.ry;
       this.scene.add(obj);
-      this.haiBa.set(kind, { obj, key, y: spot.y });
+      this.haiBa.set(kind, { obj, key, y: spot.y, ngoi });
     }
   }
 
@@ -4772,8 +4789,8 @@ export class World {
       (this.son.obj.userData.pose as Poser | undefined)?.({ act: 'stand', time: t });
     }
 
-    if (this.adv) {
-      // An Dương Vương đứng nhún nhẹ, nỏ (hay rìu) khẽ đưa lên xuống.
+    if (this.adv && !this.adv.ngoi) {
+      // An Dương Vương đứng nhún nhẹ, nỏ (hay rìu) khẽ đưa lên xuống (ngồi ngai thì ngồi yên).
       this.adv.obj.position.y = this.adv.y + Math.abs(Math.sin(t * 1.6)) * 0.02;
       (this.adv.obj.userData.pose as Poser | undefined)?.({ act: 'stand', time: t });
     }
@@ -4791,7 +4808,8 @@ export class World {
     }
 
     for (const [kind, h] of this.haiBa) {
-      // Hai voi đứng chầu, khẽ nhún, mỗi voi một nhịp.
+      // Hai voi đứng chầu, khẽ nhún, mỗi voi một nhịp (Trưng Vương ngồi ngai thì ngồi yên).
+      if (h.ngoi) continue;
       const off = kind === 'trungTrac' ? 0 : 1.3;
       h.obj.position.y = h.y + Math.abs(Math.sin(t * 1.2 + off)) * 0.015;
       (h.obj.userData.pose as Poser | undefined)?.({ act: 'stand', time: t + off });

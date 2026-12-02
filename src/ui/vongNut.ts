@@ -201,17 +201,17 @@ export function theHtml(state: GameState, b: Building, the: TheVong): string {
   if (the === 'uNo') {
     const check = canPlaceUNo(state, b.x, b.z);
     const why = check.ok ? '' : `<div class="why">${vi.reasons[check.reason]}</div>`;
-    return `<b>${esc(buildingName(b))} · 🎯 ${vi.ui.uNo}</b><div>${costHtml(state, U_NO.cost)}</div><p class="muted">${vi.ui.uNoDesc}</p>${why}
+    return `<b>${esc(buildingName(b, state))} · 🎯 ${vi.ui.uNo}</b><div>${costHtml(state, U_NO.cost)}</div><p class="muted">${vi.ui.uNoDesc}</p>${why}
       <div class="btn-pair">${thoi}<button class="btn small" data-act="placeUNo" data-id="${b.id}" ${check.ok ? '' : 'disabled'}>${t.dongY}</button></div>`;
   }
   if (the === 'cat') {
     const check = canCat(state, b.id);
     const why = check.ok ? '' : `<div class="why">${vi.reasons[check.reason]}</div>`;
-    return `<b>${esc(buildingName(b))}</b><p class="muted">${t.catHoi}</p>${why}
+    return `<b>${esc(buildingName(b, state))}</b><p class="muted">${t.catHoi}</p>${why}
       <div class="btn-pair">${thoi}<button class="btn small" data-act="catCongTrinh" data-id="${b.id}" ${check.ok ? '' : 'disabled'}>${vi.ui.catBtn}</button></div>`;
   }
   if (the === 'do') {
-    return `<b>${esc(buildingName(b))}</b><p class="muted">${t.doHoi}</p>
+    return `<b>${esc(buildingName(b, state))}</b><p class="muted">${t.doHoi}</p>
       <div class="btn-pair">${thoi}<button class="btn small" data-act="removeWall" data-id="${b.id}">${doLabel(b)}</button></div>`;
   }
   const n = nangInfo(state, b);
@@ -221,7 +221,7 @@ export function theHtml(state: GameState, b: Building, the: TheVong): string {
   const doan = n.doan
     ? `<button class="btn ghost small" data-act="wallUpgradeAll" data-id="${b.id}" ${n.doan.ok ? '' : 'disabled'}>${n.doan.label} · ${n.doan.costHtml}</button>`
     : '';
-  return `<b>${esc(buildingName(b))} · ${n.label}</b><div>${n.costHtml}</div>${time}${why}
+  return `<b>${esc(buildingName(b, state))} · ${n.label}</b><div>${n.costHtml}</div>${time}${why}
     <div class="btn-pair">${thoi}<button class="btn small" data-act="upgrade" data-id="${b.id}" ${n.ok ? '' : 'disabled'}>${t.dongY}</button></div>${doan}`;
 }
 

@@ -119,7 +119,7 @@ import { XayLabels, fillXay, hetThoHtml, jobHtml, jobName, pendingHtml, quizHtml
 import { armyHtml, defaultPick, huanHtml, mapHtml, nextRow, pickNu, stageHtml, stageResultHtml, stepPick, type ArmyPick, type MapChapter } from './campaign';
 import { armsHtml } from './binhKhi';
 import { advHtml, caoLoHtml } from './coLoa';
-import { buildingName, costHtml, esc, fmt, fmtShort, skillIconImg } from './format';
+import { buildingDesc, buildingName, costHtml, esc, fmt, fmtShort, skillIconImg } from './format';
 import { endingHtml, giongHtml, isEnding, storyHtml } from './giong';
 import { gomRoiHtml, newTuongUi, roiHtml, tuongHtml, tuongMo, type AnhTuong, type TuiChe, type TuongTab, type TuongUi } from './trangBi';
 import { thanHtml } from './lienKet';
@@ -1756,11 +1756,11 @@ export class Hud {
       const dung = b ? undefined : pendingBuilding(state, this.sheet.id);
       if (dung) {
         // Công trình đang dựng mới: chưa vào kinh đô, bảng chỉ có việc xây; xong thì thành bảng công trình như thường.
-        title = `${vi.buildings[dung.type].icon} ${buildingName(dung)}`;
+        title = `${vi.buildings[dung.type].icon} ${buildingName(dung, state)}`;
         body = pendingHtml(state, dung, this.cancelArmed);
       } else {
         if (!b) return this.closeSheet();
-        title = `${vi.buildings[b.type].icon} ${buildingName(b)}`;
+        title = `${vi.buildings[b.type].icon} ${buildingName(b, state)}`;
         // Doanh trại: số chỗ quân nằm trên đầu bảng, nhường chỗ cho các thẻ.
         if (b.type === 'doanhTrai') title += ` <small class="head-chip">${vi.ui.troopChip(troopSpace(state), troopCap(state), doanhCount(state))}</small>`;
         body = this.buildingHtml(state, b.id);
@@ -2217,7 +2217,7 @@ export class Hud {
     }
 
     const job = jobHtml(state, b.id, this.cancelArmed);
-    const info = `<div class="info"><p>${esc(vi.buildings[b.type].desc)}</p>${job}${rows.join('')}<div class="actions">${actions.join('')}</div></div>`;
+    const info = `<div class="info"><p>${esc(buildingDesc(b.type, state))}</p>${job}${rows.join('')}<div class="actions">${actions.join('')}</div></div>`;
     if (b.type === 'doanhTrai') return this.barracksHtml(state, b, info, repair);
     return info;
   }

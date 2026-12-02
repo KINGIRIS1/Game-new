@@ -1739,7 +1739,7 @@ async function start(): Promise<void> {
           const t = rotateBuilding(state, mode.moving!, mode.rot);
           if (!t.ok) return fail(t.reason);
           play('place');
-          hud.toast(vi.ui.turned(buildingName(t.value)));
+          hud.toast(vi.ui.turned(buildingName(t.value, state)));
           exitMode();
           commit();
           world.pop(t.value.id);

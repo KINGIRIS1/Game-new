@@ -61,7 +61,7 @@ import { horseBody, horseDrape, type HorseShape } from './nanThu';
 import { C } from './palette';
 import { bakeAnh, batAnh } from './anhVuKhi';
 import { RigBuilder, bakeRig, moveBones, resetBones, shapeFor, skinRig, type Act, type BoneDef, type Bones, type Poser, type RigShape } from './rig';
-import { ToonModel, inkThin } from './toon';
+import { ToonModel, glowMaterial, inkThin, toon } from './toon';
 import {
   CO_NU,
   IRON,
@@ -2607,8 +2607,45 @@ function drawVuaHung(h: HumanRig): void {
 
 /** Vua Hùng ngồi ngai vàng, bản tĩnh (ngồi yên) để đặt vào mô hình Điện: lưng thẳng, đùi gần nằm ngang, hai tay đặt trên gối. */
 export function bakeVuaHung(): THREE.Group {
+  return bakeNgoi(drawVuaHung);
+}
+
+/**
+ * Người ngồi ngai vàng từ chương 3 (`ngaiCua` ở `kinhDo.ts`): An Dương Vương, hay Trưng Trắc từ khi lên ngôi. Cùng cỡ,
+ * cùng thế ngồi với Vua Hùng (đặt đúng chỗ ngồi `VUA_SEAT`), bỏ binh khí trên tay.
+ */
+export function bakeNgoiNgai(ai: 'anDuong' | 'trungTrac'): THREE.Group {
+  return bakeNgoi(ai === 'anDuong' ? (h) => drawAdv(h, false, { tay: true }) : (h) => drawTrungTrac(h, { tay: true }));
+}
+
+/**
+ * Tượng thờ Vua Hùng bằng đồng (từ khi ngài thôi ngồi ngai): dáng ngồi ngai y như vua, mọi màu đổi ra sắc đồng theo độ
+ * sáng (chỗ tối đồng sẫm, chỗ sáng đồng vàng), phần tự phát sáng thôi phát sáng.
+ */
+export function bakeVuaHungTuong(): THREE.Group {
+  const g = bakeVuaHung();
+  const toi = new THREE.Color(C.bronzeDark);
+  const sang = new THREE.Color(C.bronzeLight);
+  const c = new THREE.Color();
+  g.traverse((o) => {
+    if (!(o instanceof THREE.Mesh)) return;
+    const col = o.geometry.getAttribute('color');
+    if (!col) return;
+    for (let i = 0; i < col.count; i++) {
+      const l = 0.3 * col.getX(i) + 0.59 * col.getY(i) + 0.11 * col.getZ(i);
+      c.copy(toi).lerp(sang, Math.min(1, l * 1.6));
+      col.setXYZ(i, c.r, c.g, c.b);
+    }
+    col.needsUpdate = true;
+    if (o.material === glowMaterial) o.material = toon;
+  });
+  return g;
+}
+
+/** Thế ngồi ngai chung: lưng thẳng, đùi gần nằm ngang, hai tay đặt trên gối. */
+function bakeNgoi(draw: (h: HumanRig) => void): THREE.Group {
   const r = new RigBuilder({ ...BASE, ...bigHuman('base', [0, 0, 0], K_VUA) });
-  drawBig(r, [0, 0, 0], K_VUA, drawVuaHung);
+  drawBig(r, [0, 0, 0], K_VUA, draw);
   return bakeRig(r.build(), (bones) => {
     const b = bones as unknown as Human;
     beginPose(b, 0);

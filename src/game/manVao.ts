@@ -5,12 +5,15 @@ import { inChapter5 } from './chuong5';
 import { inChapter3 } from './coLoa';
 import type { Chapter } from './defs';
 import { dienLevel, type GameState } from './game';
+import { kinhDoCua, type KinhDo } from './kinhDo';
 import { inChapter2 } from './son';
 
 export type TomTat = {
   /** Chưa xem đoạn truyện mở đầu: coi như game mới, nút là Bắt đầu. */
   moi: boolean;
   chapter: Chapter;
+  /** Kinh đô mang tên gì ở đời đang chơi (Phong Châu, Cổ Loa, Mê Linh): ô Điện ghi tên Điện theo kinh đô. */
+  kinhDo: KinhDo;
   dien: number;
   dan: number;
   /** Đã xem màn hình Hết truyện: chương 4 khi chưa sang chương 5 (sang rồi thì truyện còn tiếp), hay chương 5. */
@@ -33,6 +36,7 @@ export function tomTat(s: GameState, now: number): TomTat {
     // Chưa xem đoạn truyện nào (kể cả lời mở Con Rồng cháu Tiên) mới là game mới.
     moi: s.story.seen.length === 0,
     chapter: chapterOf(s),
+    kinhDo: kinhDoCua(s),
     dien: dienLevel(s),
     dan: s.dan,
     // Hết truyện chương 4 rồi sang chương 5 thì lại đang kể, tới khi hết truyện chương 5.

@@ -4,6 +4,7 @@ import type { HeroKind } from '../game/battle';
 import type { AdvLook } from '../game/coLoa';
 import type { BoDo, BuildingType, CayDaKind, ChallengeKind, Chapter, ChiSo, DaMapId, ODo, EnemyType, GearId, GiftId, LienKetId, NuTuongId, ResourceId, Row, SkillId, TuongId, TuongTtId, UnitType } from '../game/defs';
 import type { FailReason, StoryId } from '../game/game';
+import type { KinhDo, NgaiAi } from '../game/kinhDo';
 import type { DangCan, LoaiCham } from '../game/baiChien';
 import type { Bank, Dat, Nghe, Tier } from '../game/benKia';
 import type { QuanDaoId } from '../game/bien';
@@ -490,7 +491,7 @@ export const vi = {
     thanh2: 'Thành xây đến đâu đổ đến đấy. Xin đắp thêm một vòng nữa, cho giặc phải phá qua hai lớp thành mới tới Điện.',
     quaMan19: 'Con gà trắng nghìn năm là đầu sỏ lũ yêu tinh, đậu trên đỉnh Thất Diệu. Xin đánh màn 19 diệt tận gốc.',
     thanh3: 'Rùa Vàng đã giúp sức, thành không đổ nữa. Xin đắp đủ ba vòng thành Cổ Loa quanh Điện.',
-    noThan: 'Xin bệ hạ cho Cao Lỗ lấy vuốt Rùa Vàng làm lẫy, chế nỏ thần ở lò rèn. Chạm vào An Dương Vương trước Điện để xem.',
+    noThan: 'Xin bệ hạ cho Cao Lỗ lấy vuốt Rùa Vàng làm lẫy, chế nỏ thần ở lò rèn. Chạm vào An Dương Vương trên ngai vàng để xem.',
     chongTrieu: 'Triệu Đà ở nước Nam Việt dòm ngó Âu Lạc. Xin bệ hạ giữ vững kinh đô, đánh lui một đợt quân Triệu.',
     quaMan22: 'Triệu Đà đóng đại doanh ở núi Tiên Du. Xin đánh qua màn 22, phá doanh trại giặc.',
     coLoa: 'Triệu Đà dốc toàn quân tới chân thành Cổ Loa. Xin bệ hạ cầm nỏ thần đánh trận quyết chiến ở màn 24.',
@@ -730,7 +731,7 @@ export const vi = {
     { name: 'Đường ra biển Mộ Dạ', intro: 'Vua cùng Mị Châu phi ngựa về phương Nam, giặc lần theo lông ngỗng đuổi sát sau lưng. Cầm chân giặc cho tới khi vua tới biển!' },
     { name: 'Mê Linh', intro: 'Lính Hán về Mê Linh thu cống, bắt dân lên rừng săn voi, xuống biển mò ngọc trai. Hai Bà cưỡi voi ra đuổi lính thu cống.' },
     { name: 'Cửa sông Hát', intro: 'Nghĩa quân tụ về cửa sông Hát, nơi Hai Bà tế cờ. Quân Hán kéo tới hòng phá đàn tế. Giữ lấy cửa sông!' },
-    { name: 'Thành Cổ Loa', intro: 'Quân Hán chiếm thành Cổ Loa xưa của An Dương Vương. Hai Bà dẫn nghĩa quân lấy lại thành.' },
+    { name: 'Thành Cổ Loa', intro: 'Quân Hán đóng giữ thành Cổ Loa phía đông Mê Linh, nơi chúng đặt quan cai trị. Hai Bà dẫn nghĩa quân hạ thành.' },
     { name: 'Thành Luy Lâu', intro: 'Thái thú Tô Định đóng ở thành Luy Lâu, dốc hết quân ra chống. Hạ được thành thì cả Lĩnh Nam theo về. Trận quyết chiến!' },
     { name: 'Bờ biển Hợp Phố', intro: 'Thuyền lạ cập bờ biển Hợp Phố, lính Hán đổ lên bãi. Hai Bà đem quân ra chặn, bắt lấy vài tên mà hỏi.' },
     { name: 'Đường vào Lãng Bạc', intro: 'Quân Hán men theo bờ biển tiến vào Lãng Bạc. Hai Bà chặn đường, không cho giặc tới gần hồ.' },
@@ -965,9 +966,10 @@ export const vi = {
         { who: 'vua', text: 'Ta truyền ngôi cho Thục Phán. Từ nay người Lạc Việt với người Âu Việt là một nhà.' },
         { who: 'thucPhan', text: 'Thần xin dựng cột đá thề trước đền: đời đời giữ gìn đền thờ các vua Hùng, giữ yên non sông.' },
         { who: 'ke', text: 'Thục Phán lên ngôi, xưng là An Dương Vương, đặt tên nước là Âu Lạc, cho đắp thành lớn nhiều vòng xoáy như vỏ ốc, gọi là thành Cổ Loa.' },
+        { who: 'ke', text: 'Thành đắp ngay trên đất kinh đô cũ bên ngã ba sông, kinh đô từ đây gọi là Cổ Loa. An Dương Vương ngự ngai vàng; tượng đồng Vua Hùng được đúc, đặt trên bệ đá bên ngai mà thờ, đúng lời thề ở cột đá.' },
         { who: 'ke', text: 'Nhưng thành đắp tới đâu lở tới đó. Đêm đêm yêu tinh núi Thất Diệu kéo về phá.' },
         { who: 'lacHau', text: 'Tâu bệ hạ, xin đắp thành Cổ Loa quanh Điện. Các đoạn thành phải nối liền theo cạnh ô, dựa vào bờ sông cũng được. Giặc phải phá qua mấy lớp thành mới tới Điện thì thành có mấy vòng.' },
-        { who: 'lacHau', text: 'Đêm yêu tinh kéo về, chúng nhắm phá thành trước tiên. Xin giữ thành, và mở phó bản chương 3 lên núi Thất Diệu diệt tận gốc. Chạm vào An Dương Vương trước Điện để xem.' },
+        { who: 'lacHau', text: 'Đêm yêu tinh kéo về, chúng nhắm phá thành trước tiên. Xin giữ thành, và mở phó bản chương 3 lên núi Thất Diệu diệt tận gốc. Chạm vào An Dương Vương trên ngai vàng để xem.' },
         { who: 'lacHau', text: 'Kinh đô Âu Lạc còn rộng được nữa: Điện có thể nâng lên cấp 7. Lò rèn cấp 7 rèn được binh khí bậc hai, tốt nhất.' },
       ],
     },
@@ -1064,7 +1066,7 @@ export const vi = {
         { who: 'myChau', text: 'Thiếp một lòng trung hiếu mà bị người lừa dối. Xin chết đi hóa thành ngọc châu để rửa mối nhục này.' },
         { who: 'ke', text: 'An Dương Vương cầm sừng tê bảy tấc, theo Rùa Vàng rẽ nước xuống biển. Máu Mị Châu chảy xuống biển, trai ăn phải đều hóa ngọc.' },
         { who: 'ke', text: 'Trọng Thủy lần theo lông ngỗng tới nơi, đem xác vợ về táng ở Loa Thành. Thương nhớ khôn nguôi, chàng nhảy xuống giếng trong thành mà chết.' },
-        { who: 'lacHau', text: 'Vua đã về với biển cả, nhưng kinh đô vẫn còn đây. Dân lập Đền Cuông dưới chân núi Mộ Dạ thờ vua. Triệu Đà đã lấy được Âu Lạc nên thôi đánh kinh đô cũ, chỉ còn Thủy Tinh năm nào cũng dâng nước. Lạc tướng và Cao Lỗ giữ lấy đất này.' },
+        { who: 'lacHau', text: 'Vua đã về với biển cả, ngai vàng để trống, tượng Vua Hùng bên ngai vẫn được thờ. Kinh đô vẫn còn đây. Dân lập Đền Cuông dưới chân núi Mộ Dạ thờ vua. Triệu Đà đã lấy được Âu Lạc nên thôi đánh kinh đô cũ, chỉ còn Thủy Tinh năm nào cũng dâng nước. Lạc tướng và Cao Lỗ giữ lấy đất này.' },
       ],
     },
     hetTruyen: {
@@ -1081,7 +1083,7 @@ export const vi = {
       title: 'Đất Mê Linh',
       lines: [
         { who: 'ke', text: 'Hơn hai trăm năm sau, nước ta bị nhà Hán đô hộ. Thái thú Tô Định tham lam, tàn bạo, bắt dân lên rừng săn voi lấy ngà, xuống biển mò ngọc trai.' },
-        { who: 'ke', text: 'Nhà Hán vẫn để các Lạc tướng coi đất cũ. Kinh đô bên ngã ba sông nay là đất của Lạc tướng Mê Linh, ông có hai con gái là Trưng Trắc, Trưng Nhị. Hai Bà được mẹ là bà Man Thiện dạy võ nghệ, giỏi cưỡi voi.' },
+        { who: 'ke', text: 'Nhà Hán vẫn để các Lạc tướng coi đất cũ. Kinh đô bên ngã ba sông nay là đất của Lạc tướng Mê Linh, ngai vàng trong Điện vẫn bỏ trống. Ông có hai con gái là Trưng Trắc, Trưng Nhị. Hai Bà được mẹ là bà Man Thiện dạy võ nghệ, giỏi cưỡi voi.' },
         { who: 'ke', text: 'Trưng Trắc lấy Thi Sách, con Lạc tướng Chu Diên. Hai nhà ngầm lo việc lớn.' },
         { who: 'trungTrac', text: 'Dân ta khổ đã lâu. Em ơi, ta luyện voi, rèn giáo, chờ ngày đuổi giặc.' },
         { who: 'trungNhi', text: 'Chị cưỡi voi đi trước, em giương cung theo sau. Voi Mê Linh không chịu thua ngựa Hán.' },
@@ -1104,7 +1106,7 @@ export const vi = {
       title: 'Trưng Vương',
       lines: [
         { who: 'ke', text: 'Nghĩa quân hạ Mê Linh, Cổ Loa, rồi Luy Lâu. Tô Định cắt tóc, cạo râu, bỏ trốn về Nam Hải.' },
-        { who: 'ke', text: 'Sáu mươi lăm thành ở Lĩnh Nam theo về. Trưng Trắc lên ngôi vua, đóng đô ở Mê Linh.' },
+        { who: 'ke', text: 'Sáu mươi lăm thành ở Lĩnh Nam theo về. Trưng Trắc lên ngôi vua, đóng đô ở Mê Linh, ngự ngai vàng bỏ trống từ thời An Dương Vương.' },
         { who: 'trungTrac', text: 'Ta tha thuế hai năm cho dân. Người cày có ruộng, người chài có sông.' },
         { who: 'trungNhi', text: 'Nhà Hán chưa chịu thôi đâu. Chị em ta phải giữ kinh đô cho vững.' },
         { who: 'lacHau', text: 'Tâu Trưng Vương, quân Hán vẫn sẽ tới đánh kinh đô. Ở bờ biển Hợp Phố có thuyền lạ, xin cho quân ra dò (màn 37).' },
@@ -1603,6 +1605,22 @@ export const vi = {
   },
 
   /** Màn hình vào game: hiện mỗi lần mở game, trên cảnh kinh đô trôi chậm phía sau. */
+  /**
+   * Kinh đô theo đời (`kinhDo.ts`): tên kinh đô, tên Điện theo kinh đô, lời tả Điện theo người ngồi ngai (đợt 4 của bản
+   * rà soát, chủ dự án chọn phương án A).
+   */
+  kinhDo: {
+    ten: { phongChau: 'Phong Châu', coLoa: 'Cổ Loa', meLinh: 'Mê Linh' } satisfies Record<KinhDo, string>,
+    dien: { phongChau: 'Điện Vua Hùng', coLoa: 'Điện Cổ Loa', meLinh: 'Điện Mê Linh' } satisfies Record<KinhDo, string>,
+    moTa: {
+      vuaHung: 'Nơi Vua Hùng trị nước Văn Lang.',
+      anDuong: 'Nơi An Dương Vương trị nước Âu Lạc. Vua Hùng thành tượng đồng thờ bên ngai, đúng lời thề ở cột đá.',
+      trungTrac: 'Nơi Trưng Vương trị nước, ngự ngai vàng. Tượng Vua Hùng vẫn được thờ bên ngai.',
+      trong: 'Ngai vàng bỏ trống từ ngày nước mất; tượng Vua Hùng vẫn được thờ bên ngai.',
+    } satisfies Record<NgaiAi, string>,
+    /** Câu chung đi sau lời tả theo người ngồi ngai. */
+    nangCap: 'Nâng cấp để tăng sức chứa kho và cho phép nâng cấp các công trình khác.',
+  },
   manVao: {
     titleSmall: 'Thời đại',
     titleBig: 'Văn Lang',
@@ -1630,7 +1648,6 @@ export const vi = {
     // Thẻ tóm tắt bản lưu kiểu biên niên sử và hai thẻ giới thiệu bên phải (màn rộng).
     bienNien: 'Biên niên sử kinh đô',
     oChuong: 'Chương sử',
-    oDien: 'Điện Vua Hùng',
     oDan: 'Bách tính',
     oTrangThai: 'Trạng thái',
     chuongTen: '⚔️ Năm chương sử',
