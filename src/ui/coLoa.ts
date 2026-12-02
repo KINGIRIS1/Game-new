@@ -58,6 +58,6 @@ export function caoLoHtml(state: GameState): string {
   const list = heroSkills({ kind: 'caoLo', bamboo: false, glow: false, non: false, lenhBan: state.caoLo.lenhBan });
   const rows = list.map((k) => `<div class="skill-row"><b>${skillIconImg(k)} ${vi.skills[k].name}</b><span class="muted">${vi.skills[k].desc}</span></div>`).join('');
   const more = state.caoLo.lenhBan ? '' : `<p class="muted">${vi.ui.caoLoLenhBan}</p>`;
-  return `<div class="info giong"><div class="giong-head"><span class="big">🎯</span><b>${vi.ui.caoLo}</b></div>
+  return `<div class="info giong"><div class="giong-head"><span class="big">${vi.ui.tuongIcons.caoLo}</span><b>${vi.ui.caoLo}</b></div>
     <p class="muted">${status}</p><h3>${vi.ui.skillsTitle}</h3>${rows}${more}</div>`;
 }

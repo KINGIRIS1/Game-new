@@ -281,7 +281,7 @@ export function quizHtml(viec: number, cauId: number, hoi: number, result?: Quiz
     const line = result.dung ? (result.left > 0 ? vi.ui.quizRight(formatClock(result.left)) : vi.ui.quizDone) : vi.ui.quizWrong;
     const next = result.turns > 0 && result.left > 0 ? `<button class="btn bronze" data-act="askQuiz" data-id="${viec}">${icDong('doSu')}${vi.ui.quizNext(result.turns)}</button>` : '';
     foot = `<p class="quiz-verdict ${result.dung ? 'right' : 'wrong'}">${line}</p>
-      <p class="quiz-giang">📜 ${c.giang}</p>
+      <p class="quiz-giang">📖 ${c.giang}</p>
       <div class="btn-pair">${next}<button class="btn ghost" data-act="closeQuiz">${vi.ui.quizClose}</button></div>`;
   }
   return `<div class="modal quiz"><h2>${icDong('doSu')}${vi.ui.quizTitle}</h2>

@@ -57,7 +57,7 @@ export function truyenCo(state: GameState): TruyenMuc[] {
     list.push({ id: 'adv', icon: '🏹', name: vi.ui.adv, mark: '💤', hero: 'anDuong' });
   }
   // Cao Lỗ cầm quân từ màn 25.
-  if (caoLoJoined(state)) list.push({ id: 'caoLo', icon: '🎯', name: vi.ui.caoLo, mark: caoLoResting(state) ? '💤' : '⚔️', hero: 'caoLo' });
+  if (caoLoJoined(state)) list.push({ id: 'caoLo', icon: vi.ui.tuongIcons.caoLo, name: vi.ui.caoLo, mark: caoLoResting(state) ? '💤' : '⚔️', hero: 'caoLo' });
   return list;
 }
 

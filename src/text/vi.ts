@@ -202,7 +202,7 @@ export const vi = {
     },
     traiCung: {
       name: 'Trại cung',
-      icon: '🎯',
+      icon: '🏹',
       desc: 'Nơi cung thủ ở và tập bắn. Có trại cung mới luyện được cung thủ, luyện ở đây hay ngay trong doanh trại. Cần doanh trại cấp 2.',
     },
     chuongVoi: {
@@ -810,7 +810,7 @@ export const vi = {
     thucPhan: { name: 'Thục Phán', icon: '🏹' },
     anDuong: { name: 'An Dương Vương', icon: '🏹' },
     ruaVang: { name: 'Rùa Vàng', icon: '🐢' },
-    caoLo: { name: 'Cao Lỗ', icon: '🎯' },
+    caoLo: { name: 'Cao Lỗ', icon: '🛠️' },
     trieuDa: { name: 'Triệu Đà', icon: '🚩' },
     langLieu: { name: 'Lang Liêu', icon: '🌾' },
     myChau: { name: 'Mị Châu', icon: '👸' },
@@ -819,7 +819,7 @@ export const vi = {
     trungNhi: { name: 'Trưng Nhị', icon: '🚩' },
     baTrieu: { name: 'Bà Triệu', icon: '🗡️' },
     trieuQuangPhuc: { name: 'Triệu Quang Phục', icon: '🛶' },
-    lyNamDe: { name: 'Lý Nam Đế', icon: '🌅' },
+    lyNamDe: { name: 'Lý Nam Đế', icon: '🏛️' },
     maiThucLoan: { name: 'Mai Thúc Loan', icon: '🐃' },
     ngoQuyen: { name: 'Ngô Quyền', icon: '🌊' },
     lyThuongKiet: { name: 'Lý Thường Kiệt', icon: '🖌️' },
@@ -1709,7 +1709,7 @@ export const vi = {
     oTrangThai: 'Trạng thái',
     chuongTen: '⚔️ Năm chương sử',
     chuongTa: 'Thánh Gióng · Sơn Tinh · An Dương Vương · Mị Châu · Hai Bà Trưng',
-    tuongTen: '🐉 Thần thú và danh tướng',
+    tuongTen: '🌟 Danh tướng và thần thú',
     tuongTa: (tuong: number, thu: number) => `${tuong} tướng lịch sử · ${thu} thần thú · Biển đảo Hoàng Sa, Trường Sa`,
     soundOn: 'Đang bật tiếng, chạm để tắt',
     soundOff: 'Đang tắt tiếng, chạm để bật',
@@ -2090,7 +2090,7 @@ export const vi = {
     sat: (n: number) => `+${n} sắt`,
     hint: '📜 Lạc hầu: Tâu bệ hạ, đã đủ ba tướng về, kinh đô mở hội tỉ võ trước sân chầu! Chạm nút Lôi đài bên phải màn hình.',
     huTen: { choang: 'Choáng', cham: 'Chậm', chayMau: 'Mất máu dần', yeu: 'Yếu đòn', hang: 'Tăng sức đánh', an: 'Ẩn', khieuKhich: 'Khiêu khích', khien: 'Khiên' } as Record<string, string>,
-    huIcon: { choang: '💫', cham: '🐌', chayMau: '🩸', yeu: '🔻', hang: '🔺', an: '🌫️', khieuKhich: '🎯', khien: '🛡️' } as Record<string, string>,
+    huIcon: { choang: '💫', cham: '🐌', chayMau: '🩸', yeu: '🔻', hang: '🔺', an: '🌫️', khieuKhich: '💢', khien: '🛡️' } as Record<string, string>,
     chieu: {
       danh: 'Đánh thường',
       trongTran: 'Trống trận',
@@ -2280,7 +2280,7 @@ export const vi = {
   dauThanh: {
     title: 'Đấu thành',
     intro: 'Đánh thử kinh đô của mình hay kinh đô máy: quân ngã không mất, kho không thêm gì.',
-    modes: { that: '⚔️ Đấu thật', thu: '🎯 Đánh thử' },
+    modes: { that: '⚔️ Đấu thật', thu: '🧪 Đánh thử' },
     noServer: 'Bản game này chưa nối máy chủ Đấu thành: chỉ đánh thử được.',
     joinTitle: 'Tham gia Đấu thành',
     joinIntro: 'Tham gia thì đánh được kinh đô người khác, cướp của trong kho; người khác cũng đánh được kinh đô mình. Đăng nhập ẩn danh, không hỏi email. Kinh đô được chụp lại, tải lên máy chủ khi đang chơi.',
@@ -2874,7 +2874,7 @@ export const vi = {
     /** Bốn thẻ của bảng doanh trại. */
     barracksTabs: { quan: 'Luyện quân', giu: 'Giữ kinh đô', trai: 'Trại' },
     tuongNames: { lacTuong: 'Lạc tướng', giong: 'Thánh Gióng', sonTinh: 'Sơn Tinh', anDuong: 'An Dương Vương', caoLo: 'Cao Lỗ', trungTrac: 'Trưng Trắc', trungNhi: 'Trưng Nhị', baTrieu: 'Bà Triệu', trieuQuangPhuc: 'Triệu Quang Phục', maiThucLoan: 'Mai Thúc Loan', ngoQuyen: 'Ngô Quyền', lyThuongKiet: 'Lý Thường Kiệt', thachSanh: 'Thạch Sanh', coTam: 'Cô Tấm', chuDongTu: 'Chử Đồng Tử', lieuHanh: 'Mẫu Liễu Hạnh', lacLongQuan: 'Lạc Long Quân', auCo: 'Âu Cơ' } satisfies Record<TuongId, string>,
-    tuongIcons: { lacTuong: '🥁', giong: '🐎', sonTinh: '⛰️', anDuong: '🏹', caoLo: '🎯', trungTrac: '🐘', trungNhi: '🚩', baTrieu: '🗡️', trieuQuangPhuc: '🛶', maiThucLoan: '🐃', ngoQuyen: '🌊', lyThuongKiet: '🖌️', thachSanh: '🪕', coTam: '🐦', chuDongTu: '🪄', lieuHanh: '🪭', lacLongQuan: '🐉', auCo: '🥚' } satisfies Record<TuongId, string>,
+    tuongIcons: { lacTuong: '🥁', giong: '🐎', sonTinh: '⛰️', anDuong: '🏹', caoLo: '🛠️', trungTrac: '🐘', trungNhi: '🚩', baTrieu: '🗡️', trieuQuangPhuc: '🛶', maiThucLoan: '🐃', ngoQuyen: '🌊', lyThuongKiet: '🖌️', thachSanh: '🪕', coTam: '🐦', chuDongTu: '🪄', lieuHanh: '🪭', lacLongQuan: '🐉', auCo: '🥚' } satisfies Record<TuongId, string>,
     guardInfo: (used: number, cap: number) => `Giữ kinh đô: ${used}/${cap} chỗ (theo cấp Điện)`,
     guardAutoNote: 'Đang bố trí tự động: mọi lính giữ kinh đô cho tới đủ chỗ, giữ tỉ lệ binh chủng. Bấm − + để tự bố trí.',
     guardManualNote: 'Lính chết được quân dự trữ bù vào.',
@@ -3228,7 +3228,7 @@ export const vi = {
       ]
         .filter(Boolean)
         .join(', ') || 'Đã xếp đúng theo mẫu',
-    mauApply: '🗺️ Áp mẫu',
+    mauApply: '📐 Áp mẫu',
     /** Nút bật tắt đắp bậc thang ở thẻ Mẫu kinh đô (từ chương 2). */
     mauBac: (on: boolean) => (on ? '⛰️ Đắp bậc thang: bật' : '⛰️ Đắp bậc thang: tắt'),
     mauBacHint:

@@ -115,11 +115,11 @@ function cardHtml(t: TomTat | null): string {
   if (!t) return '';
   const m = vi.manVao;
   const chapText = t.hetTruyen
-    ? `🥁 ${esc(m.hetTruyen)}`
+    ? `🏁 ${esc(m.hetTruyen)}`
     : `${esc(m.chapter(t.chapter))} · ${esc(m.chapterNames[t.chapter])}`;
   const stateText = t.moi ? `✨ ${esc(m.newGame)}` : `🕰️ ${esc(m.vang(t.vang))}`;
   return `<div class="mv-card ${t.moi ? 'new' : ''}">
-    <div class="mv-ch-head">📜 ${esc(m.bienNien)}</div>
+    <div class="mv-ch-head">📖 ${esc(m.bienNien)}</div>
     <div class="mv-stats-grid">
       <div class="mv-stat-box wide"><span>${esc(m.oChuong)}</span><b>${chapText}</b></div>
       <div class="mv-stat-box"><span>${esc(vi.kinhDo.dien[t.kinhDo])}</span><b>${DIEN_IC} ${esc(m.dien(t.dien))}</b></div>

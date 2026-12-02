@@ -1120,12 +1120,11 @@ export class Hud {
     this.thoChip.hidden = tho.tong === 0;
     this.thoChip.classList.toggle('busy', allBusy);
     this.thoChip.classList.toggle('on', this.sheet?.kind === 'tho');
-    // Chip thợ là nút mở bảng Thợ hồ: biểu tượng đồng `tho`, số tốp rảnh (đổi thì mới dựng lại nút).
+    // Chip thợ là nút mở bảng Thợ hồ: biểu tượng đồng `tho` dựng một lần, số tốp rảnh và đếm ngược chỉ thay chữ.
+    if (!this.thoChip.firstElementChild) this.thoChip.innerHTML = `${icDong('tho')}<span></span>`;
     const chip = `${tho.ranh}/${tho.tong}${allBusy ? ` · ${formatClock(thoRanhSau(state))}` : ''}`;
-    if (this.thoChip.dataset.t !== chip) {
-      this.thoChip.dataset.t = chip;
-      this.thoChip.innerHTML = `${icDong('tho')}${chip}`;
-    }
+    const chu = this.thoChip.querySelector('span')!;
+    if (chu.textContent !== chip) chu.textContent = chip;
     for (const el of this.topbar.querySelectorAll<HTMLElement>('[data-res]')) {
       const v = state.resources[el.dataset.res as ResourceId];
       el.querySelector('b')!.textContent = fmtShort(v);
@@ -1612,7 +1611,25 @@ export class Hud {
   /** Bảng tướng đang mở thì dựng lại (ảnh tướng vừa vẽ xong). */
   refreshTuong(state: GameState): void {
     if (this.sheet?.kind === 'tuong') this.refreshSheet(state);
-    if (this.camp?.step === 'daNgoai') this.refreshCampaign(state);
+    if (this.camp?.step === 'daNgoai') this.anhDaNgoai();
+  }
+
+  /**
+   * Ảnh bán thân tướng vừa vẽ xong: thay emoji ở chip đội Dã ngoại tại chỗ. Không dựng lại bảng, vì ảnh xong từng cái
+   * một (chừng 30 ms một ảnh): dựng lại mỗi lần thì bảng nhảy về đầu, nuốt mất lần chạm.
+   */
+  private anhDaNgoai(): void {
+    for (const nut of this.campaignEl.querySelectorAll<HTMLElement>('.da-hero[data-hero]')) {
+      const em = nut.querySelector(':scope > em');
+      const src = em ? this.anhTuong?.ban(nut.dataset.hero as HeroKind) : null;
+      if (!em || !src) continue;
+      const img = document.createElement('img');
+      img.className = 'da-ban';
+      img.src = src;
+      img.alt = '';
+      img.draggable = false;
+      em.replaceWith(img);
+    }
   }
 
   /**
@@ -2757,7 +2774,7 @@ export class Hud {
       bar.classList.remove('exp');
       if (hold) {
         const rider = bar.querySelector<HTMLElement>('em')!;
-        const icon = dao ? '🌴' : camKhe ? '🐃' : '🐎';
+        const icon = dao ? '🏝️' : camKhe ? '🐃' : '🐎';
         if (rider.textContent !== icon) rider.textContent = icon;
         const k = `${Math.round(holdProgress(b) * 1000) / 10}%`;
         bar.querySelector<HTMLElement>('i')!.style.width = k;
@@ -3085,8 +3102,8 @@ export class Hud {
     }
     else if (r.foe === 'trieu') title = r.won ? '🏹 ' + vi.ui.trieuWonTitle : '🔥 ' + vi.ui.trieuLostTitle;
     else if (r.foe === 'han') title = r.won ? '🏹 ' + vi.ui.hanWonTitle : '🔥 ' + vi.ui.hanLostTitle;
-    else if (r.foe === 'thuyBinh') title = r.won ? '🎯 ' + vi.ui.thuyBinhWonTitle : '🔥 ' + vi.ui.thuyBinhLostTitle;
-    else if (r.foe === 'thuyHan') title = r.won ? '🎯 ' + vi.ui.thuyHanWonTitle : '🔥 ' + vi.ui.thuyHanLostTitle;
+    else if (r.foe === 'thuyBinh') title = r.won ? '🥁 ' + vi.ui.thuyBinhWonTitle : '🔥 ' + vi.ui.thuyBinhLostTitle;
+    else if (r.foe === 'thuyHan') title = r.won ? '🥁 ' + vi.ui.thuyHanWonTitle : '🔥 ' + vi.ui.thuyHanLostTitle;
     else title = r.won ? '🥁 ' + vi.ui.raidWonTitle : '🔥 ' + vi.ui.raidLostTitle;
     back.innerHTML = `<div class="modal">
       <h2>${title}</h2>

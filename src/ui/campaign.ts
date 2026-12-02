@@ -248,7 +248,7 @@ export function heroNote(heroes: HeroSetup | HeroSetup[] | null): string {
     if (list.length > 1) return `<p class="hero-note">🐘 ${vi.ui.haiBaJoin}</p>`;
     return `<p class="hero-note">${vi.ui.tuongIcons[hero.kind]} ${vi.ui.haiBaOne(vi.ui.heroNames[hero.kind])}</p>`;
   }
-  if (hero.kind === 'caoLo') return `<p class="hero-note">🎯 ${vi.ui.caoLoJoins}</p>`;
+  if (hero.kind === 'caoLo') return `<p class="hero-note">${vi.ui.tuongIcons.caoLo} ${vi.ui.caoLoJoins}</p>`;
   if (hero.kind === 'anDuong') return `<p class="hero-note">🏹 ${hero.glow ? vi.ui.advHienLinhJoins : vi.ui.advJoins}</p>`;
   if (hero.kind === 'sonTinh') return `<p class="hero-note">⛰️ ${hero.glow ? vi.ui.sonHienLinhJoins : vi.ui.sonJoins}</p>`;
   return `<p class="hero-note">🐎 ${hero.glow ? vi.ui.giongHienLinhJoins : vi.ui.giongJoins}</p>`;

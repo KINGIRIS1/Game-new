@@ -193,10 +193,17 @@ Tài liệu này ghi lại các quyết định đã chốt với chủ dự án
 | Emoji | Chỉ nghĩa | Đã gỡ nghĩa khác |
 |---|---|---|
 | 🏯 | Điện, kinh đô (cả "xem kinh đô", "kinh đô bị đánh", mẫu Phong Châu) | Bồ chính biên thành 🧭 (trinh sát); Đấu thành, đồn đảo thành biểu tượng đồng |
-| 🐉 | Rồng: Lạc Long Quân, rồng thần thú, Đền Rồng Tiên | Thần thú (thành biểu tượng đồng), Triệu Quang Phục thành 🛶 |
-| 📜 | Lạc hầu (người nói, tầng Hộ giá) | Lý Thường Kiệt, Nam quốc sơn hà thành 🖌️ |
-| 🥁 | Trống đồng: Lạc tướng, Trống trận, sân trống đồng, lời thắng trận | Lôi đài (thành biểu tượng đồng), Lời kể thành 📖, Đất Văn Lang thành 🗺️ |
+| 🐉 | Rồng: Lạc Long Quân, rồng thần thú, Khí rồng, thuồng luồng, Đền Rồng Tiên | Thần thú (thành biểu tượng đồng), Triệu Quang Phục thành 🛶; "Danh tướng và thần thú" ở màn hình vào game thành 🌟 |
+| 📜 | Lạc hầu (người nói, tầng Hộ giá) | Lý Thường Kiệt, Nam quốc sơn hà thành 🖌️; lời giảng đố sử, Biên niên sử ở màn hình vào game thành 📖 |
+| 📖 | Lời kể: đoạn truyện, lời giảng đố sử, Biên niên sử kinh đô | |
+| 🥁 | Trống đồng: Lạc tướng, Trống trận, sân trống đồng, lời thắng trận (cả thắng thủy binh, thủy quân Hán) | Lôi đài (thành biểu tượng đồng), Lời kể thành 📖, Đất Văn Lang thành 🗺️, Hết truyện ở màn hình vào game thành 🏁 |
 | 🎖 | Số huân công đứng cạnh con số (thưởng, giá) | Chip huân công thành biểu tượng đồng |
+| 🎯 | Nỏ: lính nỏ, nỏ thủ giặc, trại nỏ, lầu nỏ, ụ nỏ, Nỏ liên châu, mẫu Cổ Loa giữ sông | Cao Lỗ thành 🛠️ (thợ chế nỏ), Đánh thử thành 🧪, thắng thủy binh thành 🥁, trại cung thành 🏹 (cung), khiêu khích ở Lôi đài thành 💢 |
+| 🏹 | Cung: cung thủ, trại cung; An Dương Vương, Nỏ thần | |
+| 🏝️ | Đảo, quần đảo (bảng quần đảo, trận giữ đảo, dòng tin đảo) | Thanh trận giữ đảo thôi dùng 🌴 |
+| 🌴 | Cây cau (đồ trang trí) | |
+| 🌅 | Đền Cuông | Lý Nam Đế thành 🏛️ |
+| 🗺️ | Đất Văn Lang (bảng Việt Nam) | Áp mẫu kinh đô thành 📐 |
 
 ## Bản đồ
 

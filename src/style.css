@@ -4196,6 +4196,13 @@ body.man-vao-on #hud > * {
   line-height: 1;
   filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.25));
 }
+/* Biểu tượng đồng thay emoji lớn (chưa có thú đi theo, Lôi đài còn khóa): giữ cỡ, không phình theo khung. */
+.thu-big .nut-noi {
+  width: 96px;
+  height: 96px;
+  flex: none;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.25));
+}
 .thu-big .thu-anh {
   --thu-co: 140px;
   filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.25));
