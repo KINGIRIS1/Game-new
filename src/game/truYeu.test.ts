@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { alliesLeft, damageFighter, heroSetups, nearestEnemyOf, startFieldBattle, stepField, yeuOf, type Battle } from './battle';
-import { baiOf } from './baiChien';
+import { THAN_TO, baiById, baiOf, sdfCan } from './baiChien';
 import { botSnapshot, decodeSnapshot, encodeSnapshot, validateSnapshot } from './dauThanh';
 import { DEFAULT_ROWS, TRU_YEU, YEU_QUAI, type Chapter, type YeuId } from './defs';
 import { beginGiac, manGiac, pushGiac, satThuong, simulateGiac, stepGiac } from './giacChung';
@@ -155,6 +155,28 @@ describe('trận Trừ yêu', () => {
       }
     }, 60_000);
   }
+});
+
+describe('yêu quái giữa vật cản', () => {
+  for (const loai of YEU_IDS)
+    it(`${loai}: lách vật cản như thân to nhất của lưới tìm đường, không lọt vào vật cản mà vẫn tới được quân ta`, () => {
+      for (const ch of [2, 3, 4, 5] as Chapter[]) {
+        const bai = baiById(baiOf(YEU_QUAI[loai].nen, ch));
+        if (!bai) continue;
+        const b = tran(ch, ch >= 4 ? SAMPLE_ARMY4 : SAMPLE_ARMY, 1, loai);
+        let sat = Infinity;
+        let gan = Infinity;
+        for (let i = 0; i < 1200 && !b.outcome; i++) {
+          stepField(b, 0.05);
+          const y = yeuOf(b)!;
+          if (y.state === 'dead') break;
+          sat = Math.min(sat, sdfCan(bai, y.x, y.z));
+          for (const f of b.fighters) if (f.side === 'ta' && f.state !== 'dead' && f.state !== 'gone') gan = Math.min(gan, Math.hypot(f.x - y.x, f.z - y.z));
+        }
+        expect(sat, `chương ${ch}`).toBeGreaterThanOrEqual(THAN_TO - 0.05);
+        expect(gan, `chương ${ch}`).toBeLessThan(3);
+      }
+    });
 });
 
 describe('đại bàng tinh', () => {

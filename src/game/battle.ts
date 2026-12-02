@@ -142,7 +142,7 @@ import type { ChiSoDo } from './trangBi';
 import type { DaNha, DaTran } from './daNgoaiTran';
 import { boCuc, truotCan } from './daNgoaiMap';
 import type { QuanDaoId } from './bien';
-import { baiById, capNhatNav, chamAt, dayRa, huongTheo, kep, que, taoNav, truot, type Nav, type Toi } from './baiChien';
+import { THAN_TO, baiById, capNhatNav, chamAt, dayRa, huongTheo, kep, que, taoNav, truot, type Nav, type Toi } from './baiChien';
 
 export type Side = 'ta' | 'giac';
 /**
@@ -789,7 +789,7 @@ export function addHero(battle: Battle, hero: HeroSetup, x: number, z: number, h
   const f = newFighter(battle, 'ta', hero.kind, x, z, statsOf(hero.kind).hp * hpMul * (ownMult(battle, hero.kind) + (hero.trangBi?.mau ?? 0)));
   if (hero.trangBi) f.trangBi = hero.trangBi;
   const nav = navOf(battle);
-  if (nav) dayRa(nav.bai, bodyRadius(hero.kind), f);
+  if (nav) dayRa(nav.bai, canR(hero.kind), f);
   battle.fighters.push(f);
 }
 
@@ -1463,7 +1463,7 @@ function deploy(battle: Battle, side: Side, rows: Record<Row, FighterKind[]>, fr
         const f = newFighter(battle, side, kind, x, clampField(z + (rand() - 0.5) * 0.2, FIELD.d), hpOf(kind));
         f.face = dir > 0 ? Math.PI : 0;
         // Dải dàn quân để trống theo luật bố cục; vẫn đưa ra chỗ trống cho chắc.
-        if (nav) dayRa(nav.bai, bodyRadius(kind), f);
+        if (nav) dayRa(nav.bai, canR(kind), f);
         battle.fighters.push(f);
       });
       z += dir * 0.9;
@@ -1509,7 +1509,7 @@ function navTick(battle: Battle): void {
  * tới `toi` (khóa đi vòng `VONG_KHOA` giây cho khỏi đổi qua đổi lại); lội nước, bùn thì chậm; đi xong thì trượt dọc vật cản.
  */
 function walkField(nav: Nav, f: Fighter, toi: Toi, tx: number, tz: number, reach: number, dt: number, mult: number): void {
-  const r = bodyRadius(f.kind);
+  const r = canR(f.kind);
   const boi = swims(f.kind);
   f.repathIn = Math.max(0, f.repathIn - dt);
   const go = huongTheo(nav, toi, f.x, f.z, r, tx, tz, reach, boi, f.repathIn > 0);
@@ -1525,7 +1525,7 @@ const VONG_KHOA = 0.5;
 /** Kỹ năng hất, lướt dời `f` tới (x, z) (đã giữ trong bãi): bãi có vật cản thì dừng ở mép vật cản. */
 function pushTo(battle: Battle, f: Fighter, x: number, z: number): void {
   const nav = navOf(battle);
-  if (nav) que(nav.bai, bodyRadius(f.kind), f, x, z);
+  if (nav) que(nav.bai, canR(f.kind), f, x, z);
   else {
     f.x = x;
     f.z = z;
@@ -1537,7 +1537,7 @@ function pushTo(battle: Battle, f: Fighter, x: number, z: number): void {
 /** Người vừa hiện ra giữa trận (quân gọi thêm): bãi có vật cản thì đưa ra chỗ trống gần nhất. */
 function placeFree(battle: Battle, f: Fighter): void {
   const nav = navOf(battle);
-  if (nav) dayRa(nav.bai, bodyRadius(f.kind), f);
+  if (nav) dayRa(nav.bai, canR(f.kind), f);
   // Dã ngoại: trượt ra khỏi vật cản của map, giữ trong map.
   else if (battle.da) truotCan(boCuc(battle.da.map), bodyRadius(f.kind), f);
 }
@@ -2903,6 +2903,11 @@ const BIG_SET = new Set<FighterKind>(BIG);
 /** Yêu quái Trừ yêu to hơn mọi người trên bãi. */
 const YEU_R = 0.8;
 export const bodyRadius = (k: FighterKind) => (k in YEU_QUAI ? YEU_R : BIG_SET.has(k) ? 0.45 : 0.27);
+/**
+ * Thân khi đi giữa vật cản của bãi: không quá thân to nhất của lưới tìm đường (`THAN_TO`), để lối nào lưới tìm ra thì ai
+ * cũng lọt. Yêu quái vẫn chen người ra theo `bodyRadius` (to hơn), chỉ lách vật cản như voi.
+ */
+const canR = (k: FighterKind) => Math.min(bodyRadius(k), THAN_TO);
 
 /** Đẩy lính đứng chồng lên nhau ra, và giữ mọi người trong bãi. */
 function separate(battle: Battle): void {
@@ -2931,7 +2936,7 @@ function separate(battle: Battle): void {
   live.forEach((f, i) => {
     f.x = clampField(f.x, FIELD.w);
     f.z = clampField(f.z, FIELD.d);
-    if (nav) truot(nav.bai, bodyRadius(f.kind), f, before![i][0], before![i][1]);
+    if (nav) truot(nav.bai, canR(f.kind), f, before![i][0], before![i][1]);
   });
 }
 

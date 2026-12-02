@@ -109,16 +109,24 @@ beforeAll(async () => {
     const takeTouched = await khoGia();
     const { prewarmJobs } = await import('./nanTruoc');
     const { runJob } = await import('./nanSan');
-    for (const j of prewarmJobs(5, ARMS, false)) {
+    for (const j of prewarmJobs(5, ARMS, false, [], true)) {
       takeTouched();
       runJob(j);
       viec.set(j.join(':'), takeTouched());
     }
-    jobIds = (ch) => prewarmJobs(ch, ARMS, false).map((j) => j.join(':'));
+    jobIds = (ch) => prewarmJobs(ch, ARMS, false, [], true).map((j) => j.join(':'));
   }
 }, 60_000);
 
 describe('nặn sẵn đủ dáng lúc vào trận ngoài bãi', () => {
+  it('bản đồ Việt Nam mở (Điện 5, có thể từ chương 1) thì nặn sẵn mọi yêu quái Trừ yêu, chưa mở thì không', async () => {
+    const { prewarmJobs } = await import('./nanTruoc');
+    const { YEU_QUAI } = await import('../game/defs');
+    const co = prewarmJobs(1, ARMS, false, [], true).map((j) => j.join(':'));
+    for (const y of Object.keys(YEU_QUAI)) expect(co).toContain(`danh:${y}:0`);
+    expect(prewarmJobs(5, ARMS, false).map((j) => j.join(':'))).not.toContain('danh:chanTinh:0');
+  });
+
   it('việc nặn sẵn của chương sau gồm mọi việc của chương trước', () => {
     const het = new Set(jobIds(5));
     for (let ch = 1; ch < 5; ch++) expect(jobIds(ch).filter((id) => !het.has(id)), `chương ${ch}`).toEqual([]);

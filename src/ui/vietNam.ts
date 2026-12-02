@@ -790,7 +790,7 @@ export function yeuKetQuaHtml(
   if (kq) {
     rows.push(`<div>${T.yeuKqSat(kq.sat, he > 1)}</div>`);
     if (kq.diem > 0) rows.push(`<div>${T.kqDiem(kq.diem, T.tinh[kq.tinh] ?? kq.tinh)}</div>`);
-    rows.push(`<div>${kq.diet ? T.yeuKqDiet(ten) : T.yeuKqCon(kq.con)}</div>`);
+    rows.push(`<div>${kq.diet || kq.con === 0 ? T.yeuKqDiet(ten) : T.yeuKqCon(kq.con)}</div>`);
   }
   rows.push(`<div>${mat ? T.kqMat(mat) : T.kqKhongMat}</div>`);
   return `<div class="modal dau-result"><h2>${T.yeuTitle(ten, vi.enemyIcons[loai])}</h2>
@@ -817,7 +817,7 @@ export function giacKetQuaHtml(
     rows.push(`<div>${T.kqSat(kq.sat, he > 1)}</div>`);
     if (kq.diemTa > 0) rows.push(`<div>${T.kqDiem(kq.diemTa, ten(ta))}</div>`);
     if (kq.diemGiup > 0) rows.push(`<div>${T.kqGiup(kq.diemGiup, ten(tinh))}</div>`);
-    rows.push(`<div>${kq.diet ? T.kqDiet : T.kqCon(kq.con)}</div>`);
+    rows.push(`<div>${kq.diet || kq.con === 0 ? T.kqDiet : T.kqCon(kq.con)}</div>`);
   }
   rows.push(`<div>${mat ? T.kqMat(mat) : T.kqKhongMat}</div>`);
   return `<div class="modal dau-result"><h2>${T.kqTitle(ten(tinh))}</h2>
@@ -826,9 +826,9 @@ export function giacKetQuaHtml(
     <div class="actions"><button class="btn bronze" data-act="vnGiacDong">${T.kqDong}</button></div></div>`;
 }
 
-/** Bảng chờ máy chủ đánh lại trận giặc chung. */
-export const giacChoHtml = (tinh: string): string =>
-  `<div class="modal dau-result"><h2>${T.kqTitle(T.tinh[tinh] ?? tinh)}</h2><p class="muted">⏳ ${T.dangGui}</p></div>`;
+/** Bảng chờ máy chủ đánh lại trận giặc chung (hay trận Trừ yêu khi có `yeu`). */
+export const giacChoHtml = (tinh: string, yeu?: YeuId): string =>
+  `<div class="modal dau-result"><h2>${yeu ? T.yeuTitle(vi.enemies[yeu], vi.enemyIcons[yeu]) : T.kqTitle(T.tinh[tinh] ?? tinh)}</h2><p class="muted">⏳ ${T.dangGui}</p></div>`;
 
 /** Số của tỉnh mùa này trên thẻ: điểm (tỉnh chưa quy về: điểm kết giao), số người chọn, số người đã góp. */
 function soTinh(id: TinhId, may: VnMay, quy: readonly string[]): string {

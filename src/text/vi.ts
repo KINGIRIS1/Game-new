@@ -1874,6 +1874,7 @@ export const vi = {
     chuaTinhGiac: 'Chọn tỉnh để cùng đánh giặc chung.',
     khongQuan: 'Doanh trại chưa có quân để xuất trận.',
     giacBusy: 'Đang có trận khác: xong rồi hẵng xuất quân.',
+    tranBo: 'Kinh đô vừa có việc nên quân không ra trận được: lượt này tính như rút lui ngay từ đầu.',
     giacTheTinh: (con: number, mau: number) => `⚔️ Giặc đang đánh: còn ${con}/${mau} máu`,
     giacTheDiet: '⚔️ Đạo giặc ở đây đã bị diệt',
     giacTheSap: '⚔️ Sắp có giặc (từ thứ Sáu)',

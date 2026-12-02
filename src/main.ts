@@ -16,7 +16,7 @@ import { capGop, chonChuc, chonTinh, luongGop, muaCua, theoMay, vietNamMo, type 
 import { NEN_GIAC, beginGiac, daoTuan, khoaThuong, phanHa, pushGiac, setupGiac, stepGiac, type GiacBang, type GiacRun, type NhomGiac } from './game/giacChung';
 import { nhanGiac } from './game/mayChu';
 import type { GiacKetQua, YeuKetQua } from './mang/mayChu';
-import { laYeu, phanYeu, setupYeu, type YeuBang } from './game/truYeu';
+import { laYeu, phanYeu, setupYeu, yeuTuan, type YeuBang } from './game/truYeu';
 import { giacChoHtml, giacKetQuaHtml, ketMuaHtml, quyVeHtml, vnLoi, yeuKetQuaHtml } from './ui/vietNam';
 import { capNhatMua, nhanMua, nhanQuy, type MuaToi } from './game/muaTinh';
 import { chamMap, datTuDanh, stepDa, tuongDau } from './game/daNgoaiTran';
@@ -344,10 +344,11 @@ async function start(): Promise<void> {
   const prewarm = () => {
     const sea = dienLevel(state) >= 8;
     const thu = thuCo(state);
-    const key = `${chapterOf(state)}|${Object.values(state.arms).join()}|${sea}|${thu.join()}`;
+    const vn = vietNamMo(state);
+    const key = `${chapterOf(state)}|${Object.values(state.arms).join()}|${sea}|${thu.join()}|${vn}`;
     if (key === prewarmKey) return;
     prewarmKey = key;
-    nanTruoc(prewarmJobs(chapterOf(state), state.arms, sea, thu));
+    nanTruoc(prewarmJobs(chapterOf(state), state.arms, sea, thu, vn));
   };
 
   // Màn hình vào game hiện ngay; nút Chơi tiếp chỉ bấm được khi cảnh đã dựng xong (`manVao.ready`).
@@ -806,6 +807,23 @@ async function start(): Promise<void> {
     }
   };
 
+  /**
+   * Máy chủ đã mở trận (giặc chung hay Trừ yêu) mà máy khách không vào được (kinh đô vừa bận, game cũ không biết loại
+   * yêu): ghi trận chờ gửi kiểu rút lui ngay bước đầu cho máy chủ đóng trận, báo người chơi lượt ấy đã tính.
+   */
+  const boLuot = (yeu: boolean, tran: string) => {
+    const cho = { tran, bam: [{ s: 0, k: 'rut' as const }] };
+    if (state.vietNam) {
+      if (yeu) state.vietNam.choYeu = cho;
+      else state.vietNam.cho = cho;
+    }
+    commit();
+    hud.toast(vi.vietNam.tranBo, true);
+    void (yeu ? guiYeu() : guiGiac())
+      .catch(() => undefined)
+      .then(() => taiTinh());
+  };
+
   /** Yêu quái bị hạ mà mình có đánh: mỗi tuần nhận một lần huân công và một món đồ. */
   const nhanThuongYeu = (y: YeuBang | undefined) => {
     const v = state.vietNam;
@@ -817,7 +835,7 @@ async function start(): Promise<void> {
       state.thuThach.huan += TRU_YEU.huan;
       const r = roiDo(state, 'don', chapterOf(state));
       play('claim');
-      hud.toast(vi.vietNam.yeuThuong(vi.enemies[laYeu(y.loai) ? y.loai : 'chanTinh'], TRU_YEU.huan, !!r));
+      hud.toast(vi.vietNam.yeuThuong(vi.enemies[yeuTuan(tuan)], TRU_YEU.huan, !!r));
     }
     v.nhanYeu = nhan.slice(-10);
   };
@@ -871,7 +889,7 @@ async function start(): Promise<void> {
       else state.vietNam.cho = cho;
     }
     commit();
-    hud.showDauResult(giacChoHtml(g.tinh));
+    hud.showDauResult(giacChoHtml(g.tinh, g.yeu));
     void (async () => {
       if (g.yeu) {
         let kq: YeuKetQua | null = null;
@@ -2794,7 +2812,10 @@ async function start(): Promise<void> {
             const m = await mang();
             const r = await m.giacDanh(a.tinh, army, rows, ma);
             if (hud.vnMay.bang?.giac) hud.vnMay.bang.giac.tranNay = r.tranNay;
-            if (pvp || xemDao || giac || daB || loi || world.inField || state.campaign.battle || state.raid.phase !== 'idle') return;
+            if (pvp || xemDao || giac || daB || loi || marching || world.inField || state.campaign.battle || state.raid.phase !== 'idle') {
+              boLuot(false, r.tran);
+              return;
+            }
             const setup = setupGiac(decodeSnapshot(chuan.ma)!, r.quan, r.nhom, r.seed);
             play('claim');
             if (mode.kind !== 'view') exitMode();
@@ -2841,8 +2862,14 @@ async function start(): Promise<void> {
             const m = await mang();
             const r = await m.yeuDanh(army, rows, ma);
             if (hud.vnMay.bang?.yeu) hud.vnMay.bang.yeu.tranNay = r.tranNay;
-            if (!laYeu(r.loai)) throw { ma: 'capNhat' };
-            if (pvp || xemDao || giac || daB || loi || world.inField || state.campaign.battle || state.raid.phase !== 'idle') return;
+            if (!laYeu(r.loai)) {
+              boLuot(true, r.tran);
+              throw { ma: 'capNhat' };
+            }
+            if (pvp || xemDao || giac || daB || loi || marching || world.inField || state.campaign.battle || state.raid.phase !== 'idle') {
+              boLuot(true, r.tran);
+              return;
+            }
             const setup = setupYeu(decodeSnapshot(chuan.ma)!, r.quan, r.loai, r.seed);
             const ta = state.vietNam?.tinh ?? '';
             play('claim');

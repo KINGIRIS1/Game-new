@@ -1458,11 +1458,6 @@ export class BattleView {
     });
   }
 
-  /** Lệnh bắn: Cao Lỗ nâng tù và lên thổi, một vòng sóng đỏ đồng loang ra từ chỗ ngài đứng. */
-  /**
-   * Lệnh nỏ của Mã Viện: hắn giơ đao phất cờ lệnh, vòng đỏ hiện ở chỗ quân ta đông nhất, rồi mưa tên nỏ đen từ phía
-   * quân Hán rơi xuống đúng lúc luật trận gây sát thương (`MA_VIEN_VOLLEY.delay` giây sau).
-   */
   /** Trừ yêu: vòng đỏ báo trước vòng `r` ô ở (x, z) (luật đánh xuống sau ít giây). */
   private yeuQuet(x: number, z: number, r: number): void {
     const { x: ox, z: oz } = this.offset;
@@ -1575,6 +1570,10 @@ export class BattleView {
     this.hu.tia(this.at(x, z, 0.4 * s), { mau: C.fxNuoc, n: 10, toc: 3, len: 0.2, up: 1, life: 0.6 });
   }
 
+  /**
+   * Lệnh nỏ của Mã Viện: hắn giơ đao phất cờ lệnh, vòng đỏ hiện ở chỗ quân ta đông nhất, rồi mưa tên nỏ đen từ phía
+   * quân Hán rơi xuống đúng lúc luật trận gây sát thương (`MA_VIEN_VOLLEY.delay` giây sau).
+   */
   private lenhNo(battle: Battle, seq: number, x: number, z: number, tx: number, tz: number): void {
     const { x: ox, z: oz } = this.offset;
     const boss = battle.fighters.find((f) => f.kind === 'maVien');
@@ -1608,6 +1607,7 @@ export class BattleView {
     }
   }
 
+  /** Lệnh bắn: Cao Lỗ nâng tù và lên thổi, một vòng sóng đỏ đồng loang ra từ chỗ ngài đứng. */
   private lenhBan(battle: Battle, x: number, z: number): void {
     const { x: ox, z: oz } = this.offset;
     const hero = battle.fighters.find((f) => f.kind === 'caoLo');
