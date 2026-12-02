@@ -1433,11 +1433,12 @@ async function start(): Promise<void> {
       hud.showThanThu(state);
       return;
     }
-    const hero: string | null = mode.kind === 'view' ? world.pickHero(cx, cy) : null;
+    const hero = mode.kind === 'view' ? world.pickHero(cx, cy) : null;
     if (hero) {
       play('tap');
       select(null);
       if (hero === 'giong') hud.showGiong(state);
+      else if (hero === 'trungTrac' || hero === 'trungNhi') hud.showTuong(state, hero);
       else if (hero === 'adv') hud.showAdv(state);
       else if (hero === 'caoLo') hud.showCaoLo(state);
       else hud.showSon(state);
@@ -1483,7 +1484,7 @@ async function start(): Promise<void> {
         const r = clearDecorAt(state, tile.x, tile.z);
         if (!r.ok) return fail(r.reason);
         play('tap');
-        hud.setHint(vi.ui.cleared(buildingName(r.value)));
+        hud.setHint(vi.ui.cleared(buildingName(r.value, state)));
         commit();
         return;
       }
@@ -1749,7 +1750,7 @@ async function start(): Promise<void> {
           const m = move(state, mode.moving, mode.x, mode.z, mode.rot);
           if (!m.ok) return fail(m.reason);
           play('place');
-          hud.toast(vi.ui.moved(buildingName(m.value)));
+          hud.toast(vi.ui.moved(buildingName(m.value, state)));
           exitMode();
           commit();
           world.pop(m.value.id);
@@ -1759,7 +1760,7 @@ async function start(): Promise<void> {
           const m = datLai(state, mode.tuKho, mode.x, mode.z, mode.rot);
           if (!m.ok) return fail(m.reason);
           play('place');
-          hud.toast(vi.ui.datLaiDone(buildingName(m.value)));
+          hud.toast(vi.ui.datLaiDone(buildingName(m.value, state)));
           exitMode();
           commit();
           world.pop(m.value.id);
@@ -1771,7 +1772,7 @@ async function start(): Promise<void> {
           if (!s.ok) return fail(s.reason);
           lastRot[mode.type] = mode.rot;
           play('place');
-          const name = buildingName({ type: mode.type, level: 1 });
+          const name = buildingName({ type: mode.type, level: 1 }, state);
           const left = formatClock(s.value ? conLai(state, s.value) : 0);
           hud.toast(s.value?.o[0].doi ? vi.ui.doiStarted(name, left) : vi.ui.xayStarted(name, left));
           exitMode();
@@ -1782,7 +1783,7 @@ async function start(): Promise<void> {
         if (!r.ok) return fail(r.reason);
         lastRot[mode.type] = mode.rot;
         play('place');
-        hud.toast(vi.ui.placed(buildingName(r.value)));
+        hud.toast(vi.ui.placed(buildingName(r.value, state)));
         exitMode();
         commit();
         world.pop(r.value.id);
@@ -1985,7 +1986,7 @@ async function start(): Promise<void> {
         const r = raiseBuilding(state, a.id);
         if (!r.ok) return fail(r.reason);
         play('upgrade');
-        hud.toast(vi.ui.raisedBuilding(buildingName(r.value), state.heights[r.value.z * GRID + r.value.x]));
+        hud.toast(vi.ui.raisedBuilding(buildingName(r.value, state), state.heights[r.value.z * GRID + r.value.x]));
         commit();
         world.pop(r.value.id);
         world.setSelection(r.value);
@@ -2151,7 +2152,7 @@ async function start(): Promise<void> {
           // Giao một tốp thợ nâng: công trình làm ở cấp cũ tới khi xong.
           const b = findBuilding(state, a.id)!;
           play('place');
-          hud.toast(vi.ui.nangStarted(buildingName(b), b.level + 1, formatClock(conLai(state, s.value))));
+          hud.toast(vi.ui.nangStarted(buildingName(b, state), b.level + 1, formatClock(conLai(state, s.value))));
           commit();
           return;
         }
@@ -2161,8 +2162,8 @@ async function start(): Promise<void> {
           r.value.type === 'dien'
             ? vi.ui.dienUp(r.value.level)
             : r.value.type === 'luy'
-              ? vi.ui.placed(buildingName(r.value))
-              : vi.ui.upgraded(buildingName(r.value), r.value.level),
+              ? vi.ui.placed(buildingName(r.value, state))
+              : vi.ui.upgraded(buildingName(r.value, state), r.value.level),
         );
         commit();
         world.pop(r.value.id);
@@ -2256,7 +2257,7 @@ async function start(): Promise<void> {
         const r = catCongTrinh(state, a.id);
         if (!r.ok) return fail(r.reason);
         play('tap');
-        hud.toast(vi.ui.catDone(buildingName(r.value)));
+        hud.toast(vi.ui.catDone(buildingName(r.value, state)));
         hud.closeSheet();
         select(null);
         commit();

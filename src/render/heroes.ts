@@ -2612,10 +2612,16 @@ export function bakeVuaHung(): THREE.Group {
 
 /**
  * Người ngồi ngai vàng từ chương 3 (`ngaiCua` ở `kinhDo.ts`): An Dương Vương, hay Trưng Trắc từ khi lên ngôi. Cùng cỡ,
- * cùng thế ngồi với Vua Hùng (đặt đúng chỗ ngồi `VUA_SEAT`), bỏ binh khí trên tay.
+ * cùng thế ngồi với Vua Hùng (đặt đúng chỗ ngồi `VUA_SEAT`), bỏ binh khí trên tay. `noThan`: An Dương Vương đã có nỏ
+ * thần (Cao Lỗ chế xong) thì đặt nỏ nằm ngang trên đùi ngài, bao tên thần đeo sau lưng như lúc đứng.
  */
-export function bakeNgoiNgai(ai: 'anDuong' | 'trungTrac'): THREE.Group {
-  return bakeNgoi(ai === 'anDuong' ? (h) => drawAdv(h, false, { tay: true }) : (h) => drawTrungTrac(h, { tay: true }));
+export function bakeNgoiNgai(ai: 'anDuong' | 'trungTrac', noThan = false): THREE.Group {
+  if (ai === 'trungTrac') return bakeNgoi((h) => drawTrungTrac(h, { tay: true }));
+  return bakeNgoi((h) => {
+    drawAdv(h, noThan, { tay: true });
+    // Nỏ nằm ngang trên đùi (gắn xương hông: thế ngồi chỉ xoay chân), mũi nỏ chĩa sang trái ngài, dưới hai bàn tay.
+    if (noThan) h.local('hips', [0.02, 0.27, 0.14], [0, -Math.PI / 2, 0], (s) => crossbowParts(s, true, 0.62));
+  });
 }
 
 /**

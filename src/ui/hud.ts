@@ -1085,7 +1085,7 @@ export class Hud {
     if (key !== this.bandKey) {
       this.bandKey = key;
       const dienIc = `<svg class="dien-ic" viewBox="0 0 24 20" aria-hidden="true"><path d="M1 3 Q12 10 23 3 L19.5 11.5 H4.5 Z" fill="currentColor"/><rect x="5" y="11.5" width="14" height="2.4" rx="1" fill="currentColor"/><path d="M6.5 14 v4.5 M10.2 14 v4.5 M13.8 14 v4.5 M17.5 14 v4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
-      this.topbar.innerHTML = `<div class="dien-level" title="${vi.buildings.dien.name}">${dienIc}<b></b></div>
+      this.topbar.innerHTML = `<div class="dien-level">${dienIc}<b></b></div>
         <button class="res-strip" data-act="togglePop" data-pop="res" aria-label="${vi.ui.resDetail}">
           ${ids.map((r) => `<span class="res" data-res="${r}" title="${vi.resources[r].name}">${vi.resources[r].icon}<b></b></span>`).join('')}
           <span class="more"></span>
@@ -1094,7 +1094,9 @@ export class Hud {
         <button class="icon-btn" data-act="openSettings" aria-label="${vi.ui.settings}">${nutNoi('caiDat')}</button>`;
     }
     const store = storageCap(state);
-    this.topbar.querySelector('.dien-level b')!.textContent = String(dienLevel(state));
+    const dienEl = this.topbar.querySelector<HTMLElement>('.dien-level')!;
+    dienEl.title = buildingName({ type: 'dien', level: 1 }, state);
+    dienEl.querySelector('b')!.textContent = String(dienLevel(state));
     // Tốp thợ: hết tốp rảnh thì ô đổi màu, ghi lúc sớm nhất có tốp rảnh.
     const tho = soTho(state);
     const allBusy = tho.ranh === 0 && viecOf(state).length > 0;
@@ -1989,7 +1991,7 @@ export class Hud {
           attrs: `data-id="${g.ids[0]}"`,
           pic: thumbUrl(g.type),
           icon: vi.buildings[g.type].icon,
-          name: buildingName(g),
+          name: buildingName(g, state),
           meta: vi.ui.catMeta(g.ids.length, def.w, def.d, g.damaged),
           cost: costHtml(state, cost),
           why,

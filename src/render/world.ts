@@ -3200,7 +3200,7 @@ export class World {
       }
       this.adv = undefined;
       if (look && spot) {
-        const obj = ngoi ? bakeNgoiNgai('anDuong') : makeAnDuong({ crossbow: look === 'noThan' });
+        const obj = ngoi ? bakeNgoiNgai('anDuong', look === 'noThan') : makeAnDuong({ crossbow: look === 'noThan' });
         obj.scale.setScalar(ngoi ? 1 : 0.9);
         obj.position.set(spot.x, spot.y, spot.z);
         obj.rotation.y = spot.ry;
@@ -3698,13 +3698,17 @@ export class World {
     return null;
   }
 
-  /** Người chơi chạm vào tướng (ở doanh trại hay trước Điện): Gióng, Sơn Tinh, An Dương Vương hay Cao Lỗ. */
-  pickHero(clientX: number, clientY: number): 'giong' | 'son' | 'adv' | 'caoLo' | null {
+  /**
+   * Người chơi chạm vào tướng (ở doanh trại, trước Điện hay trên ngai): Gióng, Sơn Tinh, An Dương Vương, Cao Lỗ, hay
+   * một trong Hai Bà (Trưng Trắc ngồi ngai từ màn 36; Hai Bà không có bảng truyện riêng, `main.ts` mở bảng tướng).
+   */
+  pickHero(clientX: number, clientY: number): 'giong' | 'son' | 'adv' | 'caoLo' | HaiBaKind | null {
     const ray = this.view.setRay(clientX, clientY);
     if (this.giong && ray.intersectObject(this.giong.obj, true).length) return 'giong';
     if (this.son && ray.intersectObject(this.son.obj, true).length) return 'son';
     if (this.adv && ray.intersectObject(this.adv.obj, true).length) return 'adv';
     if (this.caoLo && ray.intersectObject(this.caoLo.obj, true).length) return 'caoLo';
+    for (const [kind, h] of this.haiBa) if (h.obj.visible && ray.intersectObject(h.obj, true).length) return kind;
     // Tướng hiển linh đứng chầu trong sân Điện cũng mở bảng của tướng ấy (Lạc tướng không có bảng riêng).
     const panel: Partial<Record<TuongId, 'giong' | 'son' | 'adv' | 'caoLo'>> = { giong: 'giong', sonTinh: 'son', anDuong: 'adv', caoLo: 'caoLo' };
     for (const [t, v] of this.court) {

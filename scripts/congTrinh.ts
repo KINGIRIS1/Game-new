@@ -447,16 +447,16 @@ export function chupRieng(loai: string): AnhNhan[][] {
     const w = Math.round(h * 1.2);
     for (const level of [3, 8]) {
       const row: AnhNhan[] = [];
-      for (const ngai of ['vuaHung', 'anDuong', 'trungTrac', 'trong'] as const) {
+      for (const [ngai, noThan] of [['vuaHung'], ['anDuong'], ['anDuong', true], ['trungTrac'], ['trong']] as const) {
         const scene = newScene(12);
         scene.add(dienMoi(level, ngai));
         if (ngai === 'anDuong' || ngai === 'trungTrac') {
           const c = ngaiCho(level);
-          const ai = bakeNgoiNgai(ngai);
+          const ai = bakeNgoiNgai(ngai, !!noThan);
           ai.position.set(0, c.y, c.z);
           scene.add(ai);
         }
-        row.push({ nhan: `Cấp ${level}: ${ngai}`, src: render(renderer, scene, w, h, half, new THREE.Vector3(0, 1.2, 0.1)) });
+        row.push({ nhan: `Cấp ${level}: ${ngai}${noThan ? ' (nỏ thần)' : ''}`, src: render(renderer, scene, w, h, half, new THREE.Vector3(0, 1.2, 0.1)) });
       }
       rows.push(row);
     }

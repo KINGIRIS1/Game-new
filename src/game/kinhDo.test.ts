@@ -6,6 +6,9 @@ import { CH2_QUEST_START, CH3_QUEST_START, CH4_QUEST_START, CH5_QUEST_START } fr
 import { createInitialState } from './game';
 import { coTuongVuaHung, kinhDoCua, ngaiCua } from './kinhDo';
 import { tomTat } from './manVao';
+import { startUpgrade } from './xay';
+import { buildingName } from '../ui/format';
+import { jobName } from '../ui/xay';
 
 const at = (questIndex: number) => {
   const s = createInitialState(0);
@@ -46,6 +49,18 @@ describe('kinh đô theo đời', () => {
     s.campaign.cleared = LUY_LAU_AT;
     expect(ngaiCua(s)).toBe('trungTrac');
     expect(coTuongVuaHung(s)).toBe(true);
+  });
+
+  it('Điện mang một tên theo đời ở mọi chỗ gọi tên: bảng, dòng báo, việc của thợ hồ', () => {
+    const s = at(CH3_QUEST_START);
+    const dien = s.buildings.find((b) => b.type === 'dien')!;
+    expect(buildingName(dien, s)).toBe('Điện Cổ Loa');
+    for (const r of Object.keys(s.resources) as (keyof typeof s.resources)[]) s.resources[r] = 1e9;
+    const viec = startUpgrade(s, dien.id);
+    expect(viec.ok && viec.value).toBeTruthy();
+    if (!viec.ok || !viec.value) return;
+    expect(jobName(s, viec.value)).toContain('Điện Cổ Loa');
+    expect(jobName(s, viec.value)).not.toContain('Vua Hùng');
   });
 
   it('màn hình vào game mang tên kinh đô của đời đang chơi', () => {

@@ -329,12 +329,12 @@ export const vi = {
 
   reasons: {
     thieuTaiNguyen: 'Chưa đủ tài nguyên',
-    chuaDuCapDien: 'Cần nâng Điện Vua Hùng trước',
+    chuaDuCapDien: 'Cần nâng Điện trước',
     datBiChiem: 'Chỗ này đã có công trình',
     ngoaiVung: 'Đất này chưa khai phá',
     phaiSatSong: 'Công trình này phải nằm sát bờ sông',
     phaiSatThanh: 'Bậc phải dựng sát mặt trong (phía Điện) một đoạn thành đất hay thành Cổ Loa',
-    datGioiHan: 'Đã đạt số lượng tối đa, hãy nâng Điện Vua Hùng',
+    datGioiHan: 'Đã đạt số lượng tối đa, hãy nâng Điện',
     capToiDa: 'Đã đạt cấp tối đa',
     khongTheXay: 'Không thể xây công trình này',
     khongTheDo: 'Không thể dỡ công trình này',
@@ -386,7 +386,7 @@ export const vi = {
     chuaToiTet: 'Chưa tới Tết',
     daDang: 'Tết này đã dâng bánh này rồi',
     thieuBanh: 'Chưa đủ bánh để dâng',
-    khongTheDoi: 'Điện Vua Hùng phải ở bên này sông',
+    khongTheDoi: 'Điện phải ở bên này sông',
     trungCho: 'Công trình đang ở đúng chỗ này rồi',
     khongDuCho: 'Không đủ chỗ để xếp mọi công trình theo mẫu',
     daTheoMau: 'Kinh đô đã xếp đúng theo mẫu này',
@@ -442,7 +442,7 @@ export const vi = {
     thuChuaVe: 'Thần thú này chưa về',
     loiChuaMo: 'Lôi đài mở khi đủ ba tướng về với kinh đô',
     loiTangKhoa: 'Tầng này chưa mở',
-    vnChuaMo: 'Nâng Điện Vua Hùng lên cấp 5 thì mở bản đồ Việt Nam',
+    vnChuaMo: 'Nâng Điện lên cấp 5 thì mở bản đồ Việt Nam',
     vnKhongCoTinh: 'Không có tỉnh này',
     vnDoiTinhMuaSau: 'Mỗi mùa chỉ đổi tỉnh một lần: chờ mùa sau',
     vnChuaChonTinh: 'Chọn tỉnh trước rồi mới nhận chức',
@@ -1604,7 +1604,6 @@ export const vi = {
     },
   },
 
-  /** Màn hình vào game: hiện mỗi lần mở game, trên cảnh kinh đô trôi chậm phía sau. */
   /**
    * Kinh đô theo đời (`kinhDo.ts`): tên kinh đô, tên Điện theo kinh đô, lời tả Điện theo người ngồi ngai (đợt 4 của bản
    * rà soát, chủ dự án chọn phương án A).
@@ -1621,6 +1620,8 @@ export const vi = {
     /** Câu chung đi sau lời tả theo người ngồi ngai. */
     nangCap: 'Nâng cấp để tăng sức chứa kho và cho phép nâng cấp các công trình khác.',
   },
+
+  /** Màn hình vào game: hiện mỗi lần mở game, trên cảnh kinh đô trôi chậm phía sau. */
   manVao: {
     titleSmall: 'Thời đại',
     titleBig: 'Văn Lang',
@@ -1713,7 +1714,7 @@ export const vi = {
   vietNam: {
     title: 'Bản đồ Việt Nam',
     nut: 'Việt Nam',
-    locked: 'Nâng Điện Vua Hùng lên cấp 5 thì mở bản đồ Việt Nam: chọn một tỉnh, giữ một chức Bồ chính.',
+    locked: 'Nâng Điện lên cấp 5 thì mở bản đồ Việt Nam: chọn một tỉnh, giữ một chức Bồ chính.',
     intro: 'Ba mươi tư tỉnh, thành ghép thành nước. Bệ hạ vẫn là vua ở kinh đô mình, đồng thời chọn một tỉnh và giữ một chức Bồ chính ở đó. Chạm vào tỉnh để xem; kéo, phóng bằng hai ngón.',
     chuThich: { vanLang: 'Đất Văn Lang, đã quy về', chuaVe: 'Chưa quy về', cuaTa: 'Tỉnh của bệ hạ' },
     /** Thẻ của bảng bên (`VnTab`). */
