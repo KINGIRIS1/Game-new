@@ -4485,6 +4485,67 @@ Chủ dự án nêu ý: map tổng thể Việt Nam, 34 map theo 34 tỉnh, hìn
 
 Sau bốn PR: map 3D từng tỉnh (dựng theo kiểu map dã ngoại, viền theo hình tỉnh) là kế hoạch riêng.
 
+## Kế hoạch: Trừ yêu, công trình tỉnh, kiểu đánh giặc chung mới (đề xuất, chờ chủ dự án duyệt số và luật)
+
+Chủ dự án yêu cầu: thêm cơ chế, kiểu đánh giặc chung, nâng cấp công trình chung, đánh boss yêu quái theo truyện cổ tích (chằn tinh, hồ ly tinh…). Hiện tầng Việt Nam chỉ có một kiểu đánh (giặc chung thứ Sáu–Chủ nhật), từ thứ Hai tới thứ Năm chỉ góp của, và không có gì để cả tỉnh cùng xây. Như các kế hoạch trước, mọi con số được chỉnh ±20% theo test; làm xong phần nào thì ghi số cuối cùng của phần ấy.
+
+### Đã chốt (chủ dự án chọn)
+
+- Thứ tự làm: **A. Trừ yêu → B. Công trình tỉnh → C. Kiểu đánh mới**.
+- Trừ yêu: **cả nước chung một thanh máu, thứ Ba–thứ Năm** (không trùng giặc chung cuối tuần).
+- Công trình tỉnh: **cộng nhỏ, trần chung với phúc lành tỉnh +15%**; không vào Đấu thành, không vào người chơi mô phỏng.
+- Kiểu đánh mới: **làm cả bốn** (Tướng giặc kéo tới, Giữ ải, Đại chiến cuối mùa, Hộ tống thuyền lương).
+
+### A. Trừ yêu: boss yêu quái cổ tích
+
+- **Lịch**: 0 giờ thứ Ba tới hết thứ Năm giờ Việt Nam. Mỗi tuần một yêu quái, tính thuần từ số tuần (như `daoTuan`), máy khách và máy chủ ra y hệt. Thứ Hai bảng báo trước yêu quái sắp hiện.
+- **Máu chung cả nước** = số người đã góp hay đánh tuần trước (cả nước, ít nhất 30) × hệ số. Sát thương ai đánh thì điểm về tỉnh người ấy (cột `danh` của `tinh_diem`, chung trần 3 trận mỗi ngày với giặc chung hay trần riêng: đo ở PR).
+- **Trận**: trận ngoài bãi 90 giây, tất định, máy chủ đánh lại như giặc chung (dùng lại `GiacRun`, `setupGiac`, `danhGiac`). Boss đứng giữa bãi, có **ba pha** theo máu (75%, 50%, 25%): gọi quái con, đòn vùng báo trước bằng vòng đỏ (như Lệnh nỏ của Mã Viện), nổi giận (như trùm Lôi đài). Khai báo chung `BossDef` ở `defs.ts` (máu, sức, pha, chiêu, quái con) để thêm yêu quái mới chỉ cần khai báo.
+- **Năm yêu quái** (nơi gắn với truyện ghi "theo truyền thuyết" như tên vùng xưa; không gắn yêu quái vào văn hóa Chăm, Khmer, Tây Nguyên):
+
+| Yêu quái | Truyện | Nơi theo truyền thuyết | Dáng | Chiêu riêng |
+|---|---|---|---|---|
+| Chằn tinh (trăn tinh) | Thạch Sanh | không ghi nơi | `serpentBody` (trăn gấm, thuồng luồng) phóng to | quấn siết một tướng, quẫy đuôi quét |
+| Đại bàng tinh | Thạch Sanh | không ghi nơi | `lacBody` (chim Lạc) đổi màu sẫm | bay lên (chỉ quân bắn xa trúng), sà xuống cắp lính |
+| Hồ tinh chín đuôi | Lĩnh Nam chích quái, Truyện Hồ tinh | Hồ Tây (Hà Nội) | nặn mới (cáo chín đuôi) | hóa nhiều bóng, mê hoặc lính quay đánh nhau |
+| Ngư tinh | Lĩnh Nam chích quái, Truyện Ngư tinh | biển Đông, Bạch Long Vĩ (Hải Phòng) | `makeWhale` phóng to | sóng dữ đẩy lùi, nuốt lính |
+| Mộc tinh | Lĩnh Nam chích quái, Truyện Mộc tinh | Phong Châu (Phú Thọ) | nặn mới (cây chiên đàn) | rễ mọc trói chân, mọc lại máu |
+
+- **Tướng hợp truyện**: Thạch Sanh vào trận chằn tinh, đại bàng tinh; Lạc Long Quân vào trận hồ tinh, ngư tinh, mộc tinh thì đánh thêm (số đo ở PR). Hai người đã có ở `tuongTt.ts`, nhưng bản chụp giặc chung chỉ mang tướng truyện: phải cho trận Trừ yêu nhận tướng truyền thuyết (máy chủ kiểm như `BO_TT_CHUONG`).
+- **Thưởng**: hạ được yêu quái thì ai đã đánh có huân công và một món đồ (nơi rơi như dẹp đồn); người đánh nhiều nhất mỗi tỉnh có danh hiệu "Trừ yêu" tuần ấy (chỉ để nhìn, như Lạc tướng). Thua (hết thứ Năm còn máu) thì không có thưởng hạ, vẫn có điểm tỉnh.
+
+### B. Công trình chung của tỉnh
+
+- Mỗi tỉnh **năm công trình chung**, mỗi cái **5 cấp**, giữ mãi qua các mùa. Lúc góp của như hiện nay thì chọn thêm công trình nhận; **điểm thi đua không bị trừ**. Đúng chức thì góp vào công trình ×1,5.
+
+| Công trình | Chức hợp | Hiệu ứng mỗi cấp cho người trong tỉnh |
+|---|---|---|
+| Kho lương tỉnh | nông | gạo +1% |
+| Đê tỉnh | thủy | lũ ở kinh đô làm hư ít hơn 4% |
+| Chợ liên tỉnh | thương | thuyền buôn tới thêm, giá tốt hơn 2% |
+| Ải biên | biên | đạo giặc chung ở tỉnh này máu −4% |
+| Đền Trấn yêu | quân, hải | sát thương vào yêu quái +4% |
+
+- **Trần**: cộng với phúc lành tỉnh không quá +15% sản lượng (`phucTinhBonus` hiện trần 10%). Không vào bản chụp Đấu thành, người chơi mô phỏng không có.
+- Mốc điểm mỗi cấp đề xuất theo cỡ tỉnh 30 người như kết giao: 3 000, 8 000, 15 000, 25 000, 40 000 điểm (đo lại ở PR).
+- Máy chủ: bảng `tinh_cong_trinh` (tỉnh, loại, điểm tích), lệnh `gop` nhận thêm công trình; `bangTinh` trả cấp công trình. Giao diện: biểu tượng công trình trên thẻ tỉnh và bản đồ SVG, dòng hiệu ứng đang có ở bảng Việt Nam.
+
+### C. Kiểu đánh giặc chung mới
+
+1. **Tướng giặc kéo tới**: đạo giặc ở một tỉnh còn dưới 30% máu thì tướng giặc hiện ra trong trận (dùng lại tướng giặc dã ngoại: Lục Dận, Trần Bá Tiên, Dương Tư Húc, Lưu Hoằng Tháo, Quách Quỳ theo chương), hạ tướng được thêm huân công.
+2. **Giữ ải** (tỉnh biên giới): trận cầm cự 90 giây trước các đợt giặc, dùng lại màn cầm cự (`StageDef.waves`, `holdS`); điểm theo giặc hạ và số giây giữ.
+3. **Đại chiến cuối mùa** (tuần thứ 4 của mùa): cả nước đánh một đạo giặc lớn, máu chung, thưởng gấp đôi.
+4. **Hộ tống thuyền lương** (tỉnh giáp biển): thuyền lương đi dọc bãi, giặc đổ bộ chặn; điểm theo số thuyền về tới. Cần chế độ trận mới ở `battle.ts`, nặng nhất nên làm cuối.
+
+### Thứ tự làm
+
+1. PR Trừ yêu 1: `BossDef`, pha boss trong `battle.ts`, `src/game/truYeu.ts`, máy chủ (bảng `yeu_quai`, `yeu_tran`; lệnh `yeuDanh`, `yeuXong`; test Deno), yêu quái đầu tiên chằn tinh (dáng có sẵn), test độ khó như `giacChung.test.ts`, bảng Việt Nam thêm phần Trừ yêu.
+2. PR Trừ yêu 2: bốn yêu quái còn lại (nặn cáo chín đuôi, cây mộc tinh), hiệu ứng chiêu, tướng hợp truyện, chụp kiểm tra.
+3. PR Công trình tỉnh.
+4. PR kiểu đánh 1: Tướng giặc kéo tới, Giữ ải.
+5. PR kiểu đánh 2: Đại chiến cuối mùa.
+6. PR kiểu đánh 3: Hộ tống thuyền lương.
+
 ## Kế hoạch: liên kết tướng, kiểu trận Lôi đài, tướng truyền thuyết (chủ dự án duyệt, làm một lượt)
 
 Chủ dự án yêu cầu: lên kế hoạch thêm tướng và hệ thống liên kết giữa các tướng, cho thêm hiệu quả trong trận, trong phó bản, trong tháp (Lôi đài Phong Châu); thêm kiểu trận trong tháp. Như các kế hoạch trước, mọi con số được chỉnh ±20% theo test; làm xong phần nào thì ghi số cuối cùng của phần ấy.
