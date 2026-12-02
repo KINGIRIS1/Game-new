@@ -54,13 +54,14 @@ export function rememberPhoTuong(s: GameState, id: NuTuongId | null | undefined)
 
 // ---------- Lạc hầu báo nữ tướng theo về ----------
 
-const hintKey = (id: NuTuongId) => `nu:${id}`;
+/** Khóa trong `hinted`: Lạc hầu đã báo nữ tướng `id` theo về (Sổ Lạc hầu ở `lacHau.ts`). */
+export const nuKhoa = (id: NuTuongId) => `nu:${id}`;
 
 /** Nữ tướng vừa theo về mà Lạc hầu chưa báo (mỗi người một lần, ghi vào `hinted`). */
 export function nextNuHint(s: GameState): NuTuongId | null {
-  return nuTuongList(s).find((id) => !s.hinted.includes(hintKey(id))) ?? null;
+  return nuTuongList(s).find((id) => !s.hinted.includes(nuKhoa(id))) ?? null;
 }
 
 export function markNuHinted(s: GameState, id: NuTuongId): void {
-  if (!s.hinted.includes(hintKey(id))) s.hinted = [...s.hinted, hintKey(id)];
+  if (!s.hinted.includes(nuKhoa(id))) s.hinted = [...s.hinted, nuKhoa(id)];
 }

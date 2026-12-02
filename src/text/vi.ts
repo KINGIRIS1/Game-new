@@ -1604,6 +1604,18 @@ export const vi = {
     },
   },
 
+  /** Sổ Lạc hầu (`ui/lacHau.ts`): khung lời Lạc hầu nói một lần (hiện từng lời), sổ xem lại mở từ ô Lạc hầu. */
+  lacHau: {
+    ten: 'Lạc hầu',
+    so: 'Sổ',
+    soNut: (n: number) => `Sổ Lạc hầu${n ? ` (${n} lời)` : ''}`,
+    title: 'Sổ Lạc hầu',
+    soMo: 'Lời Lạc hầu đã tâu, mới nhất ở trên.',
+    soTrong: 'Lạc hầu chưa tâu lời nào.',
+    tiep: 'Tiếp ›',
+    daRo: 'Đã rõ',
+  },
+
   /**
    * Kinh đô theo đời (`kinhDo.ts`): tên kinh đô, tên Điện theo kinh đô, lời tả Điện theo người ngồi ngai (đợt 4 của bản
    * rà soát, chủ dự án chọn phương án A).
