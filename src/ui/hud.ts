@@ -119,7 +119,7 @@ import { XayLabels, fillXay, hetThoHtml, jobHtml, jobName, pendingHtml, quizHtml
 import { armyHtml, defaultPick, huanHtml, mapHtml, nextRow, pickNu, stageHtml, stageResultHtml, stepPick, type ArmyPick, type MapChapter } from './campaign';
 import { armsHtml } from './binhKhi';
 import { advHtml, caoLoHtml } from './coLoa';
-import { buildingName, costHtml, esc, fmt, fmtShort, skillIconImg } from './format';
+import { buildingDesc, buildingName, costHtml, esc, fmt, fmtShort, skillIconImg } from './format';
 import { endingHtml, giongHtml, isEnding, storyHtml } from './giong';
 import { gomRoiHtml, newTuongUi, roiHtml, tuongHtml, tuongMo, type AnhTuong, type TuiChe, type TuongTab, type TuongUi } from './trangBi';
 import { thanHtml } from './lienKet';
@@ -153,18 +153,11 @@ import { nutNoi } from './nutNoi';
 import { TET_TYPES, VongNut, doLabel, nangInfo, type Project, type TheVong } from './vongNut';
 import { goLabel, pageCount, pageOf, pickOf, thumbUrl, xayDungHtml, type BuildItem } from './xayDung';
 import type { MauId } from '../game/mau';
-import { huongDanDaMo, type HuongDanId } from '../game/huongDan';
+import type { HuongDanId } from '../game/huongDan';
 import { huongDanBat } from './huongDan';
 import { LoiDan, loiDanBat, type DanNguon } from './loiDan';
+import { HangLoi, loiTheHtml, soLacHauHtml, soNutHtml } from './lacHau';
 import { khungDo, xetRongDau } from './khungDong';
-
-/** Sổ hướng dẫn trong ô Lạc hầu: các mục chỉ tay đã mở, chạm để xem lại. */
-function soHuongDan(s: GameState): string {
-  const ids = huongDanDaMo(s);
-  if (!ids.length) return '';
-  const btns = ids.map((id) => `<button class="btn small ghost" data-act="xemHuongDan" data-id="${id}">${vi.huongDan.ten[id]}</button>`).join('');
-  return `<div class="so-hd"><span>${vi.huongDan.so}</span>${btns}</div>`;
-}
 
 /** Dòng báo thường hiện chừng này mili giây. */
 const TOAST_MS = 2600;
@@ -346,6 +339,7 @@ export type HudAction =
   | { kind: 'cancelJob'; id: number }
   | { kind: 'wallUpgradeAll'; id: number }
   | { kind: 'openTho' }
+  | { kind: 'openSoLacHau' }
   | { kind: 'askQuiz'; id: number }
   | { kind: 'openInfo'; id: number }
   | { kind: 'answerQuiz'; id: number; dung: boolean; pick: number }
@@ -410,6 +404,7 @@ type Sheet =
   | { kind: 'benKia'; id: number }
   | { kind: 'quanDao'; id: QuanDaoId }
   | { kind: 'tho' }
+  | { kind: 'soLacHau' }
   | null;
 
 /** Máy có gửi được tệp qua bảng chia sẻ của hệ điều hành (Zalo, Messenger, Drive...) không. Hỏi một lần. */
@@ -519,6 +514,10 @@ export class Hud {
   private readonly ticker: HTMLElement;
   /** Ô bật lên trên dock: thẻ Lạc hầu hay danh sách tướng. */
   private readonly dockPop: HTMLElement;
+  /** Khung lời Lạc hầu (cạnh cột Dock, trên dòng tin) và hàng đợi hiện từng lời (`ui/lacHau.ts`). */
+  private readonly lhEl: HTMLElement;
+  private lhHtml = '';
+  readonly hangLoi = new HangLoi();
   /** Dock năm thẻ ở đáy: Quân, Phó bản, Xây dựng, Tướng, Lạc hầu. */
   private readonly dock: HTMLElement;
   /** Cột nút bên phải: Dã ngoại, Thần thú, Đấu thành (mở thẳng bảng của mỗi việc). */
@@ -583,6 +582,7 @@ export class Hud {
       </div>
       <div class="hint" hidden></div>
       <div class="dock-pop"></div>
+      <div class="lac-hau-loi"></div>
       <div class="raid-skills"></div>
       <div class="ticker"></div>
       <nav class="dock" aria-label="${vi.ui.dockLabel}"></nav>
@@ -615,6 +615,7 @@ export class Hud {
     this.raidSkills = root.querySelector('.raid-skills')!;
     this.ticker = root.querySelector('.ticker')!;
     this.dockPop = root.querySelector('.dock-pop')!;
+    this.lhEl = root.querySelector('.lac-hau-loi')!;
     this.dock = root.querySelector('.dock')!;
     this.rail = root.querySelector('.dock-phai')!;
     this.banDoVN.onChon = (id) => {
@@ -781,6 +782,12 @@ export class Hud {
       case 'openTho':
         if (this.sheet?.kind === 'tho') return this.onAction({ kind: 'closeSheet' });
         return this.onAction({ kind: 'openTho' });
+      case 'lacHauXong':
+        return this.hangLoi.xong();
+      case 'openSoLacHau':
+        // Mở sổ từ khung lời thì lời đang hiện coi như đã đọc.
+        if (el.closest('.lac-hau-loi')) this.hangLoi.xong();
+        return this.onAction({ kind: 'openSoLacHau' });
       case 'openBuild':
         // Chạm lại thẻ đang sáng thì đóng bảng.
         if (this.sheet?.kind === 'build') return this.onAction({ kind: 'closeSheet' });
@@ -1093,7 +1100,7 @@ export class Hud {
     if (key !== this.bandKey) {
       this.bandKey = key;
       const dienIc = `<svg class="dien-ic" viewBox="0 0 24 20" aria-hidden="true"><path d="M1 3 Q12 10 23 3 L19.5 11.5 H4.5 Z" fill="currentColor"/><rect x="5" y="11.5" width="14" height="2.4" rx="1" fill="currentColor"/><path d="M6.5 14 v4.5 M10.2 14 v4.5 M13.8 14 v4.5 M17.5 14 v4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
-      this.topbar.innerHTML = `<div class="dien-level" title="${vi.buildings.dien.name}">${dienIc}<b></b></div>
+      this.topbar.innerHTML = `<div class="dien-level">${dienIc}<b></b></div>
         <button class="res-strip" data-act="togglePop" data-pop="res" aria-label="${vi.ui.resDetail}">
           ${ids.map((r) => `<span class="res" data-res="${r}" title="${vi.resources[r].name}">${vi.resources[r].icon}<b></b></span>`).join('')}
           <span class="more"></span>
@@ -1102,7 +1109,9 @@ export class Hud {
         <button class="icon-btn" data-act="openSettings" aria-label="${vi.ui.settings}">${nutNoi('caiDat')}</button>`;
     }
     const store = storageCap(state);
-    this.topbar.querySelector('.dien-level b')!.textContent = String(dienLevel(state));
+    const dienEl = this.topbar.querySelector<HTMLElement>('.dien-level')!;
+    dienEl.title = buildingName({ type: 'dien', level: 1 }, state);
+    dienEl.querySelector('b')!.textContent = String(dienLevel(state));
     // Tốp thợ: hết tốp rảnh thì ô đổi màu, ghi lúc sớm nhất có tốp rảnh.
     const tho = soTho(state);
     const allBusy = tho.ranh === 0 && viecOf(state).length > 0;
@@ -1377,14 +1386,14 @@ export class Hud {
       if (!quest || !progress) {
         // Hết truyện rồi thì mở lại được màn hình Hết truyện.
         const ending = state.story.seen.includes('hetTruyen') ? `<div class="quest-foot"><button class="btn small ghost" data-act="openEnding">${vi.ui.endingOpen}</button></div>` : '';
-        pop = `<div class="pop-card quest-card"><h4><span>📜 ${vi.ui.lacHau}</span>${closePop('quest')}</h4><p>${esc(vi.quests.allDone)}</p>${ending}${soHuongDan(state)}</div>`;
+        pop = `<div class="pop-card quest-card"><h4><span>📜 ${vi.ui.lacHau}</span>${closePop('quest')}</h4><p>${esc(vi.quests.allDone)}</p>${ending}${soNutHtml(state)}</div>`;
       } else {
         pop = `<div class="pop-card quest-card ${done ? 'ready' : ''}"><h4><span>📜 ${vi.ui.lacHau}</span>${closePop('quest')}</h4><p>${esc(vi.quests[quest.id])}</p>
           <div class="quest-foot">
             <span class="progress">${progress.have}/${progress.need}</span>
             <span class="reward">${vi.ui.reward}: ${costHtml(null, quest.reward)}</span>
             ${done ? `<button class="btn small bronze" data-act="claimQuest">${vi.ui.claim}</button>` : ''}
-          </div>${soHuongDan(state)}</div>`;
+          </div>${soNutHtml(state)}</div>`;
       }
     } else if (this.pop === 'heroes') {
       // Chỉ hiện khi trang bị chưa mở (đã mở thì thẻ Tướng mở thẳng bảng tướng).
@@ -1521,6 +1530,35 @@ export class Hud {
 
   closeQuiz(): void {
     this.root.querySelector('.modal-back.quiz-back')?.remove();
+  }
+
+  /** Sổ Lạc hầu: xem lại hướng dẫn chỉ tay và các lời Lạc hầu đã tâu. */
+  showSoLacHau(state: GameState): void {
+    this.setPop(null);
+    this.sheet = { kind: 'soLacHau' };
+    this.refreshSheet(state);
+  }
+
+  /** Lời Lạc hầu vừa tới lúc (`lacHau.ts`): vào hàng đợi, hiện từng lời. */
+  nhacLacHau(khoa: string): void {
+    this.hangLoi.them(khoa);
+  }
+
+  /**
+   * Khung lời Lạc hầu mỗi khung: rảnh mới nói (không bảng, ô bật lên, vòng nút, đang đặt công trình, truyện, hộp thoại); `ban`
+   * là lúc cảnh kinh đô không để xem (bãi chiến, có trận, đang chỉ tay, giao diện che kín). `dt` tính bằng giây.
+   */
+  updateLacHau(dt: number, ban: boolean): void {
+    // Hàng trống và khung đã tắt: khỏi xét lúc rảnh (`modalOpen` dò DOM) mỗi khung.
+    if (!this.hangLoi.conLai && !this.lhHtml) return;
+    const ranh =
+      !ban && !this.sheet && this.camp === null && this.mode === 'view' && (this.pop === null || this.pop === 'res') && this.vong.id === null && !this.storyOpen && !this.modalOpen;
+    const l = this.hangLoi.buoc(dt * 1000, ranh);
+    const html = l ? loiTheHtml(l) : '';
+    if (html !== this.lhHtml) {
+      this.lhHtml = html;
+      this.lhEl.innerHTML = html;
+    }
   }
 
   /** Bảng Thợ hồ: các tốp thợ và việc đang làm. */
@@ -1764,11 +1802,11 @@ export class Hud {
       const dung = b ? undefined : pendingBuilding(state, this.sheet.id);
       if (dung) {
         // Công trình đang dựng mới: chưa vào kinh đô, bảng chỉ có việc xây; xong thì thành bảng công trình như thường.
-        title = `${vi.buildings[dung.type].icon} ${buildingName(dung)}`;
+        title = `${vi.buildings[dung.type].icon} ${buildingName(dung, state)}`;
         body = pendingHtml(state, dung, this.cancelArmed);
       } else {
         if (!b) return this.closeSheet();
-        title = `${vi.buildings[b.type].icon} ${buildingName(b)}`;
+        title = `${vi.buildings[b.type].icon} ${buildingName(b, state)}`;
         // Doanh trại: số chỗ quân nằm trên đầu bảng, nhường chỗ cho các thẻ.
         if (b.type === 'doanhTrai') title += ` <small class="head-chip">${vi.ui.troopChip(troopSpace(state), troopCap(state), doanhCount(state))}</small>`;
         body = this.buildingHtml(state, b.id);
@@ -1776,6 +1814,9 @@ export class Hud {
     } else if (this.sheet.kind === 'tho') {
       title = `🔨 ${vi.ui.thoTitle}`;
       body = thoHtml(state, this.cancelArmed);
+    } else if (this.sheet.kind === 'soLacHau') {
+      title = `📖 ${vi.lacHau.title}`;
+      body = soLacHauHtml(state);
     } else if (this.sheet.kind === 'merchant') {
       if (!state.merchant.visit) return this.closeSheet();
       title = `⛵ ${vi.ui.merchantTitle}`;
@@ -1997,7 +2038,7 @@ export class Hud {
           attrs: `data-id="${g.ids[0]}"`,
           pic: thumbUrl(g.type),
           icon: vi.buildings[g.type].icon,
-          name: buildingName(g),
+          name: buildingName(g, state),
           meta: vi.ui.catMeta(g.ids.length, def.w, def.d, g.damaged),
           cost: costHtml(state, cost),
           why,
@@ -2225,7 +2266,7 @@ export class Hud {
     }
 
     const job = jobHtml(state, b.id, this.cancelArmed);
-    const info = `<div class="info"><p>${esc(vi.buildings[b.type].desc)}</p>${job}${rows.join('')}<div class="actions">${actions.join('')}</div></div>`;
+    const info = `<div class="info"><p>${esc(buildingDesc(b.type, state))}</p>${job}${rows.join('')}<div class="actions">${actions.join('')}</div></div>`;
     if (b.type === 'doanhTrai') return this.barracksHtml(state, b, info, repair);
     return info;
   }

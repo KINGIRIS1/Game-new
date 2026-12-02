@@ -3,13 +3,13 @@
 import { initHuongDan, markHuongDan, nextHuongDan, type HuongDanId } from './game/huongDan';
 import { ChiTay, huongDanBat, luuHuongDan } from './ui/huongDan';
 import './style.css';
-import { canDanhTang, capNhatTuan, chuongTang, doiLoi, laLoiTuong, loiDaiMo, loiNay, soNguoi, tuanCua, type LoiKind } from './game/loiDai';
+import { canDanhTang, capNhatTuan, chuongTang, doiLoi, laLoiTuong, loiNay, soNguoi, tuanCua, type LoiKind } from './game/loiDai';
 import { KIEU_CHUONG, taoChau, taoNguoi } from './render/loiDai';
 import { LoiDau } from './ui/loiDaiTran';
 import { apKhung } from './ui/khungDong';
 import { play, setMuted, stopRally, unlockAudio } from './audio/sfx';
 import { skillReady, startFieldBattle, stepField, useSkill, yeuOf, type Battle, type HeroKind, type FighterKind } from './game/battle';
-import { canLen, capNhatDa, chonMap, daMo, datDoi, doiNay, mapMo, moMap, quaCong, tichTreo, vaoDa, veKinhDo, type DaThuong } from './game/daNgoai';
+import { canLen, capNhatDa, chonMap, datDoi, doiNay, moMap, quaCong, tichTreo, vaoDa, veKinhDo, type DaThuong } from './game/daNgoai';
 import { khoaTen } from './ui/daNgoai';
 import { choAn, chonThu, thuCo } from './game/thanThu';
 import { capGop, chonChuc, chonTinh, luongGop, muaCua, theoMay, vietNamMo, type BangTinh, type TinhToi } from './game/vietNam';
@@ -32,15 +32,16 @@ import { truQuanNga } from './game/nhaThuoc';
 import { HinhTuong, veBanNguoi, type MacTuong } from './render/hinhTuong';
 import { monTen, preloadMon } from './ui/trangBi';
 import { armySpace, autoGuard, fieldCap, fitArmy, setGuard } from './game/doanhTrai';
-import { markNuHinted, nextNuHint, nuTuongList } from './game/nuTuong';
-import { coLienKet } from './game/lienKet';
+import { nuTuongList } from './game/nuTuong';
+import { ghiLoi, imLang, loiKe, type Loi } from './game/lacHau';
+import { loiLacHau } from './ui/lacHau';
 import { forgeNoThan, inChapter3, wallRings } from './game/coLoa';
 import { offer, tetOpen } from './game/tet';
-import { ganhPreview, giapDuong, markGanhHinted, needsGanhHint, vungGanh } from './game/vanChuyen';
+import { ganhPreview, giapDuong, vungGanh } from './game/vanChuyen';
 import { startMau } from './game/mau';
 import { canDatLai, catCongTrinh, catOf, datLai } from './game/khoCat';
 import { advanceXay, askQuiz, canStartBuild, cancelJob, conLai, startBuild, startDon, startThuyen, startUpgrade, startWallUpgrade, startWalls, thoRanh, thoRanhSau, traLoi, viecOf, xayMs, type CongViec } from './game/xay';
-import { danhDao, markDaoHinted, nextDaoHint, setDaoLinh, setupDao, suaDon } from './game/dao';
+import { danhDao, setDaoLinh, setupDao, suaDon } from './game/dao';
 import { CAU_DO, CAU_DO_IDS } from './text/cauDo';
 
 /** Câu đố sử thời kỳ Biển đảo, hỏi trước khi thợ đóng thuyền chiến, xây đồn đảo. */
@@ -52,7 +53,7 @@ import { inChapter2, offerGift } from './game/son';
 import { buyHuan } from './game/thuThach';
 import { markStory, pendingStory } from './game/story';
 import { footprintTop } from './game/terrain';
-import { BUILDINGS, DA_MAP, DA_MAP_IDS, GIAC_CHUNG, O_DO, TRU_YEU, YEU_QUAI as YEU_DEF, type YeuId, QUIZ_TURNS, RESOURCE_IDS, STAGES, UNIT_TYPES, U_NO, isBridge, isDecor, isRoad, type BuildingType, type Cost, type DaMapId, type NuTuongId, type ResourceId, type Row, type SkillId, type UnitType, stageEnemies } from './game/defs';
+import { BUILDINGS, DA_MAP, GIAC_CHUNG, O_DO, TRU_YEU, YEU_QUAI as YEU_DEF, type YeuId, QUIZ_TURNS, RESOURCE_IDS, STAGES, UNIT_TYPES, U_NO, isBridge, isDecor, isRoad, type BuildingType, type Cost, type DaMapId, type NuTuongId, type ResourceId, type Row, type SkillId, type UnitType, stageEnemies } from './game/defs';
 import { CAMPS, benKiaOpen, bridgeSnap, campHero, campTier, canStartCamp, joinVillage, plotAt, poiAt, sendScout, setGarrison, startCamp } from './game/benKia';
 import { baiOf, stageBai } from './game/baiChien';
 import type { QuanDaoId } from './game/bien';
@@ -67,8 +68,6 @@ import {
   uNoCount,
   uNoLimit,
   applyOffline,
-  markHinted,
-  nextHint,
   buildingAt,
   canMove,
   occupant,
@@ -431,101 +430,54 @@ async function start(): Promise<void> {
     hud.updateField(state);
   };
 
-  /** Công trình mới vừa mở (`NEW_HINTS`): Lạc hầu gợi ý một lần, để lâu cho kịp đọc. */
-  const showHint = () => {
-    const type = nextHint(state);
-    if (!type) return;
-    markHinted(state, type);
-    const text = vi.ui.newHint[type];
-    if (text) hud.toast(text, false, 8000);
+  /**
+   * Lời đã vào hàng đợi mà chưa hiện, theo khóa. Lời chỉ ghi vào `hinted` (sổ, bản lưu) lúc thật sự hiện (`HangLoi.hien`):
+   * tải lại game khi lời còn chờ thì lần sau lời ấy vẫn được nói.
+   */
+  const choLoi = new Map<string, Loi>();
+  hud.hangLoi.hien = (khoa) => {
+    const loi = choLoi.get(khoa);
+    if (!loi) return;
+    choLoi.delete(khoa);
+    ghiLoi(state, loi);
+    save();
+  };
+  /** Thay bản lưu: lời đang chờ là của bản cũ. */
+  const quenLoi = () => {
+    choLoi.clear();
+    hud.hangLoi.bo();
   };
 
-  /** Nữ tướng vừa theo về (chương 5): Lạc hầu báo một lần, để lâu cho kịp đọc. */
-  const showNuHint = () => {
-    const nu = nextNuHint(state);
-    if (!nu) return;
-    markNuHinted(state, nu);
-    hud.toast(vi.nuTuong.hint[nu], false, 8000);
-  };
-
-  /** Đóng đảo: Lạc hầu gợi ý một lần khi có bến thuyền khơi cấp 3, một lần khi Mã Viện sang mà đã có đồn đảo. */
-  const showDaoHint = () => {
-    const k = nextDaoHint(state);
-    if (!k) return;
-    markDaoHinted(state, k);
-    // Bật chỉ tay thì lời mở đảo đã có ở hướng dẫn Đóng đảo (`huongDan.ts`).
-    if (k !== 'mo' || !huongDanBat()) hud.toast(vi.bien.hint[k], false, 8000);
+  /**
+   * Lời Lạc hầu nói một lần (`lacHau.ts`): vào hàng đợi, khung lời hiện từng lời, hiện rồi mới ghi sổ; lời đã có chỉ
+   * tay nói thay (bật chỉ tay, hay mục chỉ tay ấy đã chỉ) và lời không có chữ thì ghi sổ ngay. Trả `true` khi đã ghi
+   * gì vào `hinted` (phải lưu).
+   */
+  const nhacLacHau = (): boolean => {
+    const goc = state.hinted;
+    const ghiNgay: Loi[] = [];
+    // Tạm coi lời đang chờ là đã nói, để `loiKe` đi tới lời sau; xong thì trả `hinted` về như cũ.
+    state.hinted = [...goc, ...[...choLoi.values()].flatMap((l) => [...(l.kem ?? []), l.khoa])];
+    try {
+      // Mỗi vòng ghi tạm một khóa nên vòng nào cũng tiến; chặn trên phòng lỗi nguồn trả mãi một lời.
+      for (let n = 0, loi = loiKe(state); loi && n < 100; n++, loi = loiKe(state)) {
+        ghiLoi(state, loi);
+        if (imLang(state, loi, huongDanBat()) || !loiLacHau(loi.khoa)) ghiNgay.push(loi);
+        else {
+          choLoi.set(loi.khoa, loi);
+          hud.nhacLacHau(loi.khoa);
+        }
+      }
+    } finally {
+      state.hinted = goc;
+    }
+    for (const loi of ghiNgay) ghiLoi(state, loi);
+    return ghiNgay.length > 0;
   };
 
   /** Trận ngoài bãi đầu tiên có vật cản: thẻ màn, thẻ đồn thôi kèm lời Lạc hầu nhắc về vật cản. */
   const seenBai = () => {
     if (needsBaiHint(state)) markBaiHinted(state);
-  };
-
-  /** Cây dại, tảng đá đầu tiên mọc: Lạc hầu gợi ý một lần cách dọn. */
-  const showCayDaHint = () => {
-    if (!state.cayDa.list.length || state.hinted.includes('cayDa')) return;
-    state.hinted = [...state.hinted, 'cayDa'];
-    hud.toast(vi.ui.cayDaHint, false, 8000);
-  };
-
-  /** Liên kết tướng đầu tiên đủ người: Lạc hầu gợi ý một lần. */
-  const showLkHint = () => {
-    if (state.hinted.includes('lienKet') || !coLienKet(state)) return;
-    state.hinted = [...state.hinted, 'lienKet'];
-    hud.toast(vi.lienKet.hint, false, 8000);
-  };
-
-  /** Lần đầu có món đồ: Lạc hầu gợi ý một lần việc mặc đồ cho tướng. */
-  const showDoHint = () => {
-    if (!state.trangBi.kho.length || state.hinted.includes('trangBi')) return;
-    state.hinted = [...state.hinted, 'trangBi'];
-    hud.toast(vi.trangBi.hint, false, 8000);
-  };
-
-  /** Dã ngoại vừa mở (chương 2, `daMo`): Lạc hầu báo một lần chỗ vào (nút Dã ngoại ở cột bên phải). */
-  const showDaHint = () => {
-    if (!daMo(state)) return;
-    if (!state.hinted.includes('daNgoai')) {
-      state.hinted = [...state.hinted, 'daNgoai'];
-      // Bật chỉ tay thì Lạc hầu chỉ từng bước (`huongDan.ts`), khỏi báo thêm dòng này.
-      if (!huongDanBat()) hud.toast(vi.daNgoai.hint, false, 8000);
-    } else {
-      // Đủ cấp và truyện đã tới map mới (Núi Nưa, Đầm Dạ Trạch, Núi Vệ…): báo một lần map cao nhất vừa mở; các map
-      // thấp hơn coi như đã báo (lên cấp nhanh thì khỏi báo map đã qua).
-      const moi = DA_MAP_IDS.filter((id) => vi.daNgoai.hintMap[id] && state.daNgoai.cap >= DA_MAP[id].cong && mapMo(state, id));
-      const cao = moi[moi.length - 1];
-      if (cao && !state.hinted.includes(`daNgoai${cao}`)) {
-        state.hinted = [...state.hinted, ...moi.map((id) => `daNgoai${id}`).filter((k) => !state.hinted.includes(k))];
-        hud.toast(vi.daNgoai.hintMap[cao]!, false, 9000);
-      }
-    }
-  };
-
-  /**
-   * Lôi đài vừa mở (đủ ba tướng về): Lạc hầu báo một lần. Bật chỉ tay thì đã có hướng dẫn Lôi đài (`huongDan.ts`);
-   * bản lưu đã qua hướng dẫn ấy (`hd:loiDai`) thì đánh dấu lặng lẽ.
-   */
-  const showLoiHint = () => {
-    if (state.hinted.includes('loiDai') || !loiDaiMo(state)) return;
-    state.hinted = [...state.hinted, 'loiDai'];
-    if (!huongDanBat() && !state.hinted.includes('hd:loiDai')) hud.toast(vi.loiDai.hint, false, 9000);
-  };
-
-  /** Thần thú vừa về (chim Lạc khi dã ngoại mở, các con sau khi hạ boss map 1–4): Lạc hầu báo một lần mỗi con. */
-  const showThuHint = () => {
-    const moi = thuCo(state).find((k) => !state.hinted.includes(`thanThu_${k}`));
-    if (!moi) return;
-    state.hinted = [...state.hinted, `thanThu_${moi}`];
-    // Chim Lạc là thú đầu tiên: bật chỉ tay thì đã có hướng dẫn Thần thú (`huongDan.ts`).
-    if (moi !== 'thuLac' || !huongDanBat()) hud.toast(moi === 'thuLac' ? vi.thanThu.hint : vi.thanThu.hintVe[moi], false, 9000);
-  };
-
-  /** Lần đầu có công trình làm ra chưa đủ vì xa kho: Lạc hầu gợi ý một lần việc gánh hàng, trải đường. */
-  const showGanhHint = () => {
-    if (!needsGanhHint(state)) return;
-    markGanhHinted(state);
-    hud.toast(vi.ui.ganhHint, false, 8000);
   };
 
   /** Chạm vào cây dại, tảng đá ở (x, z): dân dọn, được chút gạo hay đất đá. */
@@ -566,16 +518,7 @@ async function start(): Promise<void> {
   let zoneAt = false;
 
   const commit = () => {
-    showHint();
-    showNuHint();
-    showDaoHint();
-    showCayDaHint();
-    showDoHint();
-    showLkHint();
-    showDaHint();
-    showLoiHint();
-    showThuHint();
-    showGanhHint();
+    nhacLacHau();
     seenBai();
     save();
     world.sync(scene());
@@ -1487,11 +1430,12 @@ async function start(): Promise<void> {
       hud.showThanThu(state);
       return;
     }
-    const hero: string | null = mode.kind === 'view' ? world.pickHero(cx, cy) : null;
+    const hero = mode.kind === 'view' ? world.pickHero(cx, cy) : null;
     if (hero) {
       play('tap');
       select(null);
       if (hero === 'giong') hud.showGiong(state);
+      else if (hero === 'trungTrac' || hero === 'trungNhi') hud.showTuong(state, hero);
       else if (hero === 'adv') hud.showAdv(state);
       else if (hero === 'caoLo') hud.showCaoLo(state);
       else hud.showSon(state);
@@ -1537,7 +1481,7 @@ async function start(): Promise<void> {
         const r = clearDecorAt(state, tile.x, tile.z);
         if (!r.ok) return fail(r.reason);
         play('tap');
-        hud.setHint(vi.ui.cleared(buildingName(r.value)));
+        hud.setHint(vi.ui.cleared(buildingName(r.value, state)));
         commit();
         return;
       }
@@ -1735,6 +1679,7 @@ async function start(): Promise<void> {
   function applyLoaded(loaded: GameState, toast: string, tuMay = false): void {
     state = loaded;
     state.lastSeen = Date.now();
+    quenLoi();
     if (!tuMay) quenMay();
     showRelaid();
     setMuted(state.settings.muted);
@@ -1793,7 +1738,7 @@ async function start(): Promise<void> {
           const t = rotateBuilding(state, mode.moving!, mode.rot);
           if (!t.ok) return fail(t.reason);
           play('place');
-          hud.toast(vi.ui.turned(buildingName(t.value)));
+          hud.toast(vi.ui.turned(buildingName(t.value, state)));
           exitMode();
           commit();
           world.pop(t.value.id);
@@ -1803,7 +1748,7 @@ async function start(): Promise<void> {
           const m = move(state, mode.moving, mode.x, mode.z, mode.rot);
           if (!m.ok) return fail(m.reason);
           play('place');
-          hud.toast(vi.ui.moved(buildingName(m.value)));
+          hud.toast(vi.ui.moved(buildingName(m.value, state)));
           exitMode();
           commit();
           world.pop(m.value.id);
@@ -1813,7 +1758,7 @@ async function start(): Promise<void> {
           const m = datLai(state, mode.tuKho, mode.x, mode.z, mode.rot);
           if (!m.ok) return fail(m.reason);
           play('place');
-          hud.toast(vi.ui.datLaiDone(buildingName(m.value)));
+          hud.toast(vi.ui.datLaiDone(buildingName(m.value, state)));
           exitMode();
           commit();
           world.pop(m.value.id);
@@ -1825,7 +1770,7 @@ async function start(): Promise<void> {
           if (!s.ok) return fail(s.reason);
           lastRot[mode.type] = mode.rot;
           play('place');
-          const name = buildingName({ type: mode.type, level: 1 });
+          const name = buildingName({ type: mode.type, level: 1 }, state);
           const left = formatClock(s.value ? conLai(state, s.value) : 0);
           hud.toast(s.value?.o[0].doi ? vi.ui.doiStarted(name, left) : vi.ui.xayStarted(name, left));
           exitMode();
@@ -1836,7 +1781,7 @@ async function start(): Promise<void> {
         if (!r.ok) return fail(r.reason);
         lastRot[mode.type] = mode.rot;
         play('place');
-        hud.toast(vi.ui.placed(buildingName(r.value)));
+        hud.toast(vi.ui.placed(buildingName(r.value, state)));
         exitMode();
         commit();
         world.pop(r.value.id);
@@ -2039,7 +1984,7 @@ async function start(): Promise<void> {
         const r = raiseBuilding(state, a.id);
         if (!r.ok) return fail(r.reason);
         play('upgrade');
-        hud.toast(vi.ui.raisedBuilding(buildingName(r.value), state.heights[r.value.z * GRID + r.value.x]));
+        hud.toast(vi.ui.raisedBuilding(buildingName(r.value, state), state.heights[r.value.z * GRID + r.value.x]));
         commit();
         world.pop(r.value.id);
         world.setSelection(r.value);
@@ -2205,7 +2150,7 @@ async function start(): Promise<void> {
           // Giao một tốp thợ nâng: công trình làm ở cấp cũ tới khi xong.
           const b = findBuilding(state, a.id)!;
           play('place');
-          hud.toast(vi.ui.nangStarted(buildingName(b), b.level + 1, formatClock(conLai(state, s.value))));
+          hud.toast(vi.ui.nangStarted(buildingName(b, state), b.level + 1, formatClock(conLai(state, s.value))));
           commit();
           return;
         }
@@ -2215,8 +2160,8 @@ async function start(): Promise<void> {
           r.value.type === 'dien'
             ? vi.ui.dienUp(r.value.level)
             : r.value.type === 'luy'
-              ? vi.ui.placed(buildingName(r.value))
-              : vi.ui.upgraded(buildingName(r.value), r.value.level),
+              ? vi.ui.placed(buildingName(r.value, state))
+              : vi.ui.upgraded(buildingName(r.value, state), r.value.level),
         );
         commit();
         world.pop(r.value.id);
@@ -2287,6 +2232,13 @@ async function start(): Promise<void> {
         hud.showTho(state);
         return;
 
+      case 'openSoLacHau':
+        if (mode.kind !== 'view') exitMode();
+        select(null);
+        play('tap');
+        hud.showSoLacHau(state);
+        return;
+
       case 'toggleCong': {
         const b = findBuilding(state, a.id);
         const r = setCong(state, a.id, !b?.mo);
@@ -2310,7 +2262,7 @@ async function start(): Promise<void> {
         const r = catCongTrinh(state, a.id);
         if (!r.ok) return fail(r.reason);
         play('tap');
-        hud.toast(vi.ui.catDone(buildingName(r.value)));
+        hud.toast(vi.ui.catDone(buildingName(r.value, state)));
         hud.closeSheet();
         select(null);
         commit();
@@ -2458,6 +2410,7 @@ async function start(): Promise<void> {
       case 'reset':
         if (!window.confirm(vi.ui.resetConfirm)) return;
         state = createInitialState(Date.now());
+        quenLoi();
         quenMay();
         setMuted(false);
         world.resetAll();
@@ -3328,7 +3281,6 @@ async function start(): Promise<void> {
     capNhatMua(state, Date.now());
     const offline = applyOffline(state, Date.now());
     showRelaid();
-    showHint();
     commit();
     watchXay(true);
     showOfflineIfLong(offline.ms, offline.gained, offline.built, offline.da, offline.chua);
@@ -3613,6 +3565,8 @@ async function start(): Promise<void> {
     hud.updateVong(state, (x, z, lift) => (world.inField || pvp ? null : world.screenAt(x, z, lift)));
     // Dân trò chuyện: im khi không xem kinh đô (bãi chiến, Đấu thành, đang đánh, thu nhỏ quá, giao diện che kín).
     hud.updateLoiDan(state, world, dt, che || world.inField || !!pvp || state.raid.phase === 'battle' || world.view.zoom < LOI_DAN_ZOOM);
+    // Lời Lạc hầu chờ lúc xem kinh đô yên ổn: không trận, không bãi chiến, map dã ngoại, Lôi đài, không đang chỉ tay.
+    hud.updateLacHau(dt, !entered || che || chiTay.dangChi || world.inField || !!pvp || !!giac || !!xemDao || !!daB || !!loi || state.raid.phase === 'battle');
     watchRaid();
     watchPvp(now);
     watchGiac(now);
@@ -3626,7 +3580,7 @@ async function start(): Promise<void> {
       if (cayKey !== lastCayKey) {
         lastCayKey = cayKey;
         world.sync(scene());
-        showCayDaHint();
+        if (nhacLacHau()) save();
       }
       // Tết mở, đóng: cảnh Tết trước Điện và việc của người bếp (đội mâm bánh lên Điện) đổi ngay, không chờ thao tác sau.
       if (tetOpen(state) !== lastTet) {
@@ -3674,6 +3628,12 @@ async function start(): Promise<void> {
     khung: (bat: boolean) => apKhung(hudRoot, bat),
     /** Chạy chỉ tay mục `id` ngay (để chụp thử). */
     huongDan: (id: HuongDanId) => moHuongDan(id),
+    /** Cho Lạc hầu nói các lời có khóa `khoa` (như trong `hinted`) qua hàng đợi, để chụp khung lời (`ui/lacHau.ts`). */
+    lacHau: (...khoa: string[]) => {
+      for (const k of khoa) hud.nhacLacHau(k);
+    },
+    /** Mở Sổ Lạc hầu. */
+    soLacHau: () => hud.showSoLacHau(state),
     /** Bấm qua màn hình vào game, như người chơi bấm Chơi tiếp. */
     enter: () => enter(),
     /** Hiện bảng chào lúc vào lại game với phần thưởng dã ngoại `da` (để chụp thử). */

@@ -122,7 +122,7 @@ function cardHtml(t: TomTat | null): string {
     <div class="mv-ch-head">📜 ${esc(m.bienNien)}</div>
     <div class="mv-stats-grid">
       <div class="mv-stat-box wide"><span>${esc(m.oChuong)}</span><b>${chapText}</b></div>
-      <div class="mv-stat-box"><span>${esc(m.oDien)}</span><b>${DIEN_IC} ${esc(m.dien(t.dien))}</b></div>
+      <div class="mv-stat-box"><span>${esc(vi.kinhDo.dien[t.kinhDo])}</span><b>${DIEN_IC} ${esc(m.dien(t.dien))}</b></div>
       <div class="mv-stat-box"><span>${esc(m.oDan)}</span><b>👥 ${esc(m.dan(fmt(t.dan)))}</b></div>
       <div class="mv-stat-box wide"><span>${esc(m.oTrangThai)}</span><b>${stateText}</b></div>
     </div>

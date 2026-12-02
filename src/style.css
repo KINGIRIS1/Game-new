@@ -5412,6 +5412,121 @@ body.man-vao-on #hud > * {
   font-size: 12px;
   color: var(--ink-soft);
 }
+
+/* ---------- Sổ Lạc hầu (`ui/lacHau.ts`): khung lời Lạc hầu hiện từng lời, cạnh cột Dock, ngay trên dòng tin ---------- */
+.lac-hau-loi {
+  position: absolute;
+  z-index: 4;
+  left: 98px;
+  right: 14px;
+  bottom: calc(56px + var(--safe-bottom));
+  display: flex;
+  justify-content: flex-start;
+  pointer-events: none;
+}
+
+.lac-hau-loi:empty,
+#hud.placing .lac-hau-loi,
+#hud.sheet-open .lac-hau-loi,
+#hud.in-field .lac-hau-loi,
+.dock-pop:not(:empty) ~ .lac-hau-loi {
+  display: none;
+}
+
+.lh-the {
+  pointer-events: auto;
+  width: min(440px, 100%);
+  padding: 8px 10px 8px 12px;
+  border-radius: 14px;
+  background: var(--paper);
+  border: 1.5px solid var(--bronze);
+  box-shadow: var(--shadow);
+  animation: toast-in 0.2s ease;
+}
+
+.lh-dau {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--bronze-dark);
+  font-size: 13px;
+}
+
+.lh-dau small {
+  margin-left: auto;
+  color: var(--ink-soft);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.lh-ic {
+  width: 26px;
+  height: 26px;
+  flex: none;
+}
+
+.lh-the p {
+  margin: 4px 0 6px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.lh-nut {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+/* Bảng Sổ Lạc hầu: các lời đã tâu, mới nhất trước, rồi các mục hướng dẫn chỉ tay xem lại được. */
+.lh-so-hd {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+}
+
+.lh-so-hd b {
+  font-size: 12px;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+.lh-so-hd div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.lh-so {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 8px;
+}
+
+.lh-so li {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid var(--line);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+@media (max-height: 520px) {
+  .lh-the {
+    padding: 6px 8px 6px 10px;
+  }
+
+  .lh-the p {
+    font-size: 12px;
+    margin: 2px 0 4px;
+  }
+}
 .chi-noi.giua {
   top: 50%;
   transform: translate(-50%, -50%);
@@ -7317,6 +7432,16 @@ body.man-vao-on #hud > * {
 
 :root[data-khung] .dock-pop {
   bottom: calc(var(--kd-v) + 6px + var(--safe-bottom));
+}
+
+:root[data-khung] .lac-hau-loi {
+  left: var(--kd-le);
+  right: var(--kd-le);
+  bottom: calc(var(--kd-v) + 48px + var(--safe-bottom));
+}
+
+:root[data-khung] .lh-the {
+  border-color: var(--kd-vien);
 }
 
 :root[data-khung] .sheet:not(.tg-full) {

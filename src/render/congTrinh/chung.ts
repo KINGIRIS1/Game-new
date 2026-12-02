@@ -6,6 +6,7 @@
 
 import * as THREE from 'three';
 import type { TuongId } from '../../game/defs';
+import type { NgaiAi } from '../../game/kinhDo';
 import { boatRoof, type Roof, roofFor } from '../buildings';
 import type { BridgeBanks } from '../benKia';
 import type { Job } from '../people';
@@ -167,6 +168,8 @@ export interface LotOpts {
   tier?: number;
   /** Nhà thuốc nam: số thương binh đang nằm (chõng có người). */
   thuong?: number;
+  /** Điện: người ngồi ngai (`ngaiCua` ở `kinhDo.ts`); bỏ trống là Vua Hùng. Khác Vua Hùng thì có tượng Vua Hùng trên hiên. */
+  ngai?: NgaiAi;
 }
 
 /** Binh chủng đứng tập trong sân doanh trại (voi chiến ở chuồng voi). */

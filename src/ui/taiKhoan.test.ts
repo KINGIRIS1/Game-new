@@ -107,7 +107,7 @@ describe('mục Tài khoản Google ở Cài đặt', () => {
 });
 
 describe('khối tài khoản ở màn hình vào game', () => {
-  const moi: TomTat = { moi: true, chapter: 1, dien: 1, dan: 0, vang: 0, hetTruyen: false };
+  const moi: TomTat = { moi: true, chapter: 1, kinhDo: 'phongChau', dien: 1, dan: 0, vang: 0, hetTruyen: false };
   const cu: TomTat = { ...moi, moi: false, dien: 5 };
   const tk = { google: null, lech: null, bao: null, loi: null, khac: false, ban: null };
 
