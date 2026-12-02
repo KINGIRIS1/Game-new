@@ -280,7 +280,7 @@ Mỗi đợt là một PR, chạy được, có test; xong đợt này mới san
 | 3 | **đã làm**: Mối nối truyện: lời mở Con Rồng cháu Tiên, Lang Liêu kể như việc đang xảy ra, dời "Lông ngỗng", màn hình kết chương 4 (tên "Hết thời Văn Lang, Âu Lạc"), khoảng trống chương 4 → 5, thẻ "Anh linh các đời" sau truyện | A4.3–A4.5 | không (đoạn truyện mới, người chơi cũ bỏ qua đoạn mở) |
 | 4 | **đã làm**: Ai ngồi ngai, tên kinh đô theo chương, tên Điện; tượng Vua Hùng đặt bên ngai thay vì sau ngai (sau ngai bị tựa ngai che, xem `docs/thiet-ke.md` mục Kinh đô theo đời) | A4.2 | không |
 | 5 | **đã làm**: Sổ Lạc hầu: một hàng đợi lời nhắc, xem lại được (`docs/thiet-ke.md` mục Lạc hầu và bản lưu: Sổ Lạc hầu) | B3.4 | không (sổ suy từ `hinted`) |
-| 6 | Cột phải thành cột ra trận (Phó bản sang phải), mỗi việc một bảng; bảng Tướng gom Truyện, Thần thú, Sức mạnh; nút chính bám đáy | B3.1–B3.3 | không |
+| 6 | **đã làm**: cột phải thành cột ra trận (Phó bản sang phải, bỏ nút Thần thú; bảng Dã ngoại chọn thú đi theo); bảng Tướng bốn thẻ Trang bị, Sức mạnh, Truyện, Thần thú (cột thẻ đồng như bảng Việt Nam); vòng Điện một nút Tướng; nút chính bám đáy (`docs/thiet-ke.md` mục Khung giao diện ở kinh đô) | B3.1–B3.3 | không |
 | 7 | Biểu tượng đồng thay emoji ở nút, đầu bảng; bảng thuật ngữ | B3.5 | không |
 | 8 | Dàn đều mốc mở, đổi tên trùng, lễ vật từ bếp, doanh trại 7 doanh, Lực chiến theo nơi dùng | C4.2, C4.4–C4.7 | có thể (doanh trại) |
 | 9 | Tướng ngoài chương ra trận ở thử thách, đồn; đồn quân Hán bậc 5 | C4.3, C4.8 | có (đồn bậc 5) |

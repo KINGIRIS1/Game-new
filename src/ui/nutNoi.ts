@@ -32,6 +32,9 @@ export type NutNoi =
   | 'ghep'
   | 'dao'
   | 'cat'
+  // Thẻ của bảng Tướng (`ui/bangTuong.ts`).
+  | 'sucManh'
+  | 'truyen'
   // Thẻ của bảng bản đồ Việt Nam (`ui/vietNam.ts`).
   | 'bia'
   | 'an'
@@ -233,6 +236,19 @@ const HINH: Record<NutNoi, () => string> = {
     `<path d="M40 92 L40 70 A10 10 0 0 1 60 70 L60 92Z" fill="${E}"/>` +
     khac('M30 50 L70 50', 2.2) +
     khac('M10 66 L28 66 M72 66 L90 66', 2),
+  // Sức mạnh: cánh tay gồng, bắp tay nổi, nắm đấm giơ lên, cổ tay đeo vòng đồng.
+  sucManh: () =>
+    `<g fill="${F}"><path d="M4 60 Q20 34 44 44 Q52 48 56 52 L54 32 Q50 12 66 8 Q84 4 88 20 Q91 33 80 38 L84 70 Q84 88 66 90 L8 90 Q2 76 4 60Z"/></g>` +
+    khac('M14 62 Q28 48 46 56', 2.6) +
+    khac('M62 18 Q72 13 82 19 M60 27 Q70 22 82 28', 2.2) +
+    khac('M55 42 L81 44 M56 49 L82 51', 2.6) +
+    khac('M60 80 Q72 78 76 68', 2),
+  // Truyện: thẻ tre ghi truyện, buộc hai sợi dây, đầu cuộn tròn bên phải.
+  truyen: () =>
+    `<g fill="${F}">${[6, 19, 32, 45, 58].map((x) => `<rect x="${x}" y="14" width="11" height="72" rx="3"/>`).join('')}<ellipse cx="80" cy="50" rx="14" ry="38"/></g>` +
+    khac('M4 32 L74 32 M4 68 L74 68', 2.2) +
+    khac('M11.5 40 L11.5 62 M24.5 40 L24.5 56 M37.5 40 L37.5 62 M50.5 40 L50.5 52 M63.5 40 L63.5 60', 2) +
+    khac('M80 16 Q90 50 80 84', 2.2),
   // Thẻ tỉnh: bia đá đầu tròn trên bệ, sao trống đồng trên trán bia, dòng chữ khắc.
   bia: () =>
     `<g fill="${F}"><path d="M24 84 L24 30 Q24 8 50 8 Q76 8 76 30 L76 84Z"/><rect x="12" y="82" width="76" height="12" rx="3"/></g>` +
