@@ -223,6 +223,23 @@ export interface GiacKetQua {
 
 export const giacXong = (tran: string, bam: unknown[]) => goi<GiacKetQua>({ hanh: 'giacXong', tran, bam }, true);
 
+/** Trừ yêu: bắt đầu trận với quân, hàng và bản chụp kinh đô lúc này. */
+export const yeuDanh = (quan: Record<string, number>, hang: Record<string, string>, banChup: string) =>
+  goi<{ tran: string; seed: number; loai: string; he: number; quan: QuanGiac; tranNay: number }>({ hanh: 'yeuDanh', quan, hang, banChup }, true);
+
+/** Kết quả trận Trừ yêu máy chủ đánh lại: phần máu yêu đã hạ, sát thương (cũng là điểm tỉnh mình), máu chung còn. */
+export interface YeuKetQua {
+  pha: number;
+  sat: number;
+  thang: boolean;
+  diem: number;
+  tinh: string;
+  con: number;
+  diet: boolean;
+}
+
+export const yeuXong = (tran: string, bam: unknown[]) => goi<YeuKetQua>({ hanh: 'yeuXong', tran, bam }, true);
+
 // ---------- PR 6: Google ----------
 
 /** Địa chỉ trang game để Supabase Auth trả người chơi về (phải nằm trong Redirect URLs của dự án Supabase). */

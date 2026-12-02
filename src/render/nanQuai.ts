@@ -143,9 +143,16 @@ function crocPieces(detail: number): Piece[] {
 
 // ---------- Thuồng luồng ----------
 
+/** Màu thân, màu bụng của mình rắn nặn theo khúc (thuồng luồng xanh rêu đậm, chằn tinh xanh lá úa). */
+export interface MauRan {
+  than: number;
+  bung: number;
+}
+const MAU_THUONG_LUONG: MauRan = { than: C.serpent, bung: C.serpentBelly };
+
 /** Các khúc mình rắn từ đuôi lên cổ: x, y, z, bán kính (như monsters.ts). */
-function serpentPieces(body: readonly (readonly [number, number, number, number])[], detail: number): Piece[] {
-  const clay = new Clay(C.serpent);
+function serpentPieces(body: readonly (readonly [number, number, number, number])[], detail: number, mau: MauRan = MAU_THUONG_LUONG): Piece[] {
+  const clay = new Clay(mau.than);
   const pts = body.map(([x, y, z]) => [x, y, z] as V3);
   const rs = body.map((b) => b[3]);
   // Đuôi thuôn ra sau từ khúc đầu.
@@ -162,8 +169,8 @@ function serpentPieces(body: readonly (readonly [number, number, number, number]
   for (const s of [-1, 1]) clay.add('head', ellipsoid(add3(h, [s * 0.11, 0.09, 0.14]), [0.06, 0.035, 0.06]), { k: 0.03 });
   const f = clay.dist;
   const paints: Paint[] = [];
-  body.forEach(([x, y, z, rr], i) => paints.push(clay.layer(`s${i}`, ellipsoid([x, y - rr * 0.15, z + rr * 0.5], [rr * 0.72, rr * 0.75, rr * 0.5]), C.serpentBelly)));
-  paints.push(clay.layer('head', ellipsoid(add3(h, [0, -0.11, 0.14]), [0.13, 0.055, 0.17]), C.serpentBelly));
+  body.forEach(([x, y, z, rr], i) => paints.push(clay.layer(`s${i}`, ellipsoid([x, y - rr * 0.15, z + rr * 0.5], [rr * 0.72, rr * 0.75, rr * 0.5]), mau.bung)));
+  paints.push(clay.layer('head', ellipsoid(add3(h, [0, -0.11, 0.14]), [0.13, 0.055, 0.17]), mau.bung));
   for (const s of [-1, 1]) paints.push(...eye(clay, 'head', f, add3(h, [s * 0.12, 0.07, 0.17]), [s * 0.5, 0.3, 0.8], 0.04, C.ember));
   return [build(clay, [-0.42, -0.01, -1.55], [0.6, 1.68, 0.78], 0.016, 2200, detail, paints)];
 }
@@ -526,8 +533,8 @@ export function monsterBody(r: Rig, kind: keyof typeof MAKERS): void {
   figure(r as unknown as HumanRig, `quai:${kind}`, MAKERS[kind]);
 }
 
-export function serpentBody(r: Rig, body: readonly (readonly [number, number, number, number])[]): void {
-  figure(r as unknown as HumanRig, 'quai:thuongLuong', (d) => serpentPieces(body, d));
+export function serpentBody(r: Rig, body: readonly (readonly [number, number, number, number])[], key = 'quai:thuongLuong', mau: MauRan = MAU_THUONG_LUONG): void {
+  figure(r as unknown as HumanRig, key, (d) => serpentPieces(body, d, mau));
 }
 
 // ---------- Rắn hổ mang chúa ----------
@@ -656,4 +663,80 @@ function crabPieces(detail: number): Piece[] {
 
 export function crabBody(r: Rig): void {
   figure(r as unknown as HumanRig, 'quai:cuaDa', crabPieces);
+}
+
+// ---------- Mộc tinh (Trừ yêu) ----------
+
+/**
+ * Mộc tinh: cây chiên đàn nghìn năm thành tinh. Thân gỗ phình gốc có mặt khắc (hốc mắt, miệng toác), ba rễ to làm chân,
+ * hai cành làm tay xòe móng que, tán lá rậm trên đầu. Nặn theo khung `CAY` (monsters.ts); mắt hổ phách tự sáng vẽ
+ * riêng ở monsters.ts.
+ */
+function cayPieces(detail: number): Piece[] {
+  const clay = new Clay(C.mocTinh);
+  clay.add('than', cone([0, 0.22, 0], [0, 1.5, 0.02], 0.27, 0.15), { k: 0 });
+  clay.add('than', ellipsoid([0, 0.5, 0], [0.3, 0.3, 0.27]), { k: 0.08 });
+  // Bướu gỗ trên thân.
+  clay.add('than', ellipsoid([0.15, 0.78, 0.13], [0.07, 0.09, 0.06]), { k: 0.04 });
+  clay.add('than', ellipsoid([-0.13, 1.25, -0.1], [0.06, 0.08, 0.06]), { k: 0.04 });
+  // Ba rễ to làm chân, mỗi rễ chẻ hai ngón bám đất.
+  for (const [b, dx, dz] of [
+    ['reL', -1, 0.55],
+    ['reR', 1, 0.55],
+    ['reB', 0, -1],
+  ] as [string, number, number][]) {
+    const goc: V3 = [dx * 0.14, 0.4, dz * 0.12];
+    const khuyu: V3 = [dx * 0.34, 0.2, dz * 0.3];
+    clay.add(b, cone(goc, khuyu, 0.12, 0.08), { k: 0.05 });
+    for (const t of [-1, 1]) {
+      const ngon: V3 = [dx * 0.5 + (dx === 0 ? t * 0.12 : t * 0.04), 0.02, dz * 0.46 + (dx === 0 ? 0 : t * 0.1)];
+      clay.add(b, cone(khuyu, ngon, 0.075, 0.025), { k: 0.03 });
+    }
+  }
+  // Hai cành làm tay: cành khuỳnh ra, gập xuống, ba móng que.
+  for (const [b, s] of [
+    ['canhL', -1],
+    ['canhR', 1],
+  ] as [string, number][]) {
+    const vai: V3 = [s * 0.12, 1.2, 0];
+    const khuyu: V3 = [s * 0.58, 1.12, 0.12];
+    const co: V3 = [s * 0.72, 0.82, 0.24];
+    clay.add(b, cone(vai, khuyu, 0.1, 0.065), { k: 0.05 });
+    clay.add(b, cone(khuyu, co, 0.065, 0.045), { k: 0.03 });
+    for (const t of [-1, 0, 1]) clay.add(b, cone(co, [co[0] + s * 0.05 + t * 0.05, co[1] - 0.22, co[2] + 0.06 + t * 0.03], 0.03, 0.006), { k: 0.015 });
+    // Chồi lá non trên cành.
+    clay.add(b, ellipsoid([s * 0.4, 1.24, 0.06], [0.09, 0.07, 0.08]), { k: 0.03 });
+  }
+  // Tán lá rậm: các chùm lá tròn quanh ngọn.
+  const la: [V3, V3][] = [
+    [[0, 1.75, 0], [0.42, 0.3, 0.4]],
+    [[-0.34, 1.62, 0.06], [0.26, 0.22, 0.26]],
+    [[0.34, 1.64, -0.04], [0.27, 0.22, 0.26]],
+    [[0.05, 1.66, -0.3], [0.28, 0.22, 0.24]],
+    [[-0.06, 1.98, 0.02], [0.26, 0.2, 0.25]],
+    [[0.12, 1.62, 0.28], [0.22, 0.18, 0.18]],
+  ];
+  for (const [c, rr] of la) clay.add('tan', ellipsoid(c, rr), { k: 0.06 });
+  const f = clay.dist;
+  const paints: Paint[] = [];
+  paints.push(clay.layer('tan', (x, y, z) => Math.min(...la.map(([c, rr]) => Math.hypot((x - c[0]) / rr[0], (y - c[1]) / rr[1], (z - c[2]) / rr[2]) - 1.12)) * 0.2, C.mocTinhLa));
+  for (const b of ['canhL', 'canhR']) {
+    const s = b === 'canhL' ? -1 : 1;
+    paints.push(clay.layer(b, ellipsoid([s * 0.4, 1.24, 0.06], [0.1, 0.08, 0.09]), C.mocTinhLa));
+  }
+  // Vân vỏ cây: các vệt sẫm chạy dọc thân.
+  for (let i = 0; i < 7; i++) {
+    const a = (i / 7) * Math.PI * 2 + 0.3;
+    paints.push(clay.layer('than', ellipsoid([Math.sin(a) * 0.22, 0.75, Math.cos(a) * 0.2], [0.02, 0.45, 0.02], [0, a, 0]), C.mocTinhToi));
+  }
+  // Mặt khắc: hốc mắt sâu, miệng toác.
+  for (const s of [-1, 1]) paints.push(clay.layer('than', ellipsoid([s * 0.09, 0.98, 0.21], [0.07, 0.05, 0.06], [0, 0, s * 0.35]), C.ink));
+  paints.push(clay.layer('than', ellipsoid([0, 0.76, 0.24], [0.12, 0.06, 0.08]), C.ink));
+  for (const b of ['reL', 'reR', 'reB']) paints.push(clay.layer(b, (_x, y) => y - 0.08, C.mocTinhToi));
+  void f;
+  return [build(clay, [-0.9, -0.01, -0.7], [0.9, 2.3, 0.75], 0.016, 3600, detail, paints)];
+}
+
+export function cayBody(r: Rig): void {
+  figure(r as unknown as HumanRig, 'quai:mocTinh', cayPieces);
 }

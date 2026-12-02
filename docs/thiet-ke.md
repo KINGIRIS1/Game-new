@@ -4502,6 +4502,107 @@ Chủ dự án nêu ý: map tổng thể Việt Nam, 34 map theo 34 tỉnh, hìn
 
 Sau bốn PR: map 3D từng tỉnh (dựng theo kiểu map dã ngoại, viền theo hình tỉnh) là kế hoạch riêng.
 
+## Kế hoạch: Trừ yêu, công trình tỉnh, kiểu đánh giặc chung mới (chủ dự án đã duyệt, đang làm: xong Trừ yêu 1, 2, 3)
+
+Chủ dự án yêu cầu: thêm cơ chế, kiểu đánh giặc chung, nâng cấp công trình chung, đánh boss yêu quái theo truyện cổ tích (chằn tinh, hồ ly tinh…). Hiện tầng Việt Nam chỉ có một kiểu đánh (giặc chung thứ Sáu–Chủ nhật), từ thứ Hai tới thứ Năm chỉ góp của, và không có gì để cả tỉnh cùng xây. Như các kế hoạch trước, mọi con số được chỉnh ±20% theo test; làm xong phần nào thì ghi số cuối cùng của phần ấy.
+
+### Đã chốt (chủ dự án chọn)
+
+- Thứ tự làm: **A. Trừ yêu → B. Công trình tỉnh → C. Kiểu đánh mới**.
+- Trừ yêu: **cả nước chung một thanh máu, thứ Ba–thứ Năm** (không trùng giặc chung cuối tuần).
+- Công trình tỉnh: **cộng nhỏ, trần chung với phúc lành tỉnh +15%**; không vào Đấu thành, không vào người chơi mô phỏng.
+- Kiểu đánh mới: **làm cả bốn** (Tướng giặc kéo tới, Giữ ải, Đại chiến cuối mùa, Hộ tống thuyền lương).
+
+### A. Trừ yêu: boss yêu quái cổ tích
+
+- **Lịch**: 0 giờ thứ Ba tới hết thứ Năm giờ Việt Nam. Mỗi tuần một yêu quái, tính thuần từ số tuần (như `daoTuan`), máy khách và máy chủ ra y hệt. Thứ Hai bảng báo trước yêu quái sắp hiện.
+- **Máu chung cả nước** = số người đã góp hay đánh tuần trước (cả nước, ít nhất 30) × hệ số. Sát thương ai đánh thì điểm về tỉnh người ấy (cột `danh` của `tinh_diem`, chung trần 3 trận mỗi ngày với giặc chung hay trần riêng: đo ở PR).
+- **Trận**: trận ngoài bãi 90 giây, tất định, máy chủ đánh lại như giặc chung (dùng lại `GiacRun`, `setupGiac`, `danhGiac`). Boss đứng giữa bãi, có **ba pha** theo máu (75%, 50%, 25%): gọi quái con, đòn vùng báo trước bằng vòng đỏ (như Lệnh nỏ của Mã Viện), nổi giận (như trùm Lôi đài). Khai báo chung `BossDef` ở `defs.ts` (máu, sức, pha, chiêu, quái con) để thêm yêu quái mới chỉ cần khai báo.
+- **Năm yêu quái** (nơi gắn với truyện ghi "theo truyền thuyết" như tên vùng xưa; không gắn yêu quái vào văn hóa Chăm, Khmer, Tây Nguyên):
+
+| Yêu quái | Truyện | Nơi theo truyền thuyết | Dáng | Chiêu riêng |
+|---|---|---|---|---|
+| Chằn tinh (trăn tinh) | Thạch Sanh | không ghi nơi | `serpentBody` (trăn gấm, thuồng luồng) phóng to | quấn siết một tướng, quẫy đuôi quét |
+| Đại bàng tinh | Thạch Sanh | không ghi nơi | `lacBody` (chim Lạc) đổi màu sẫm | bay lên (chỉ quân bắn xa trúng), sà xuống cắp lính |
+| Hồ tinh chín đuôi | Lĩnh Nam chích quái, Truyện Hồ tinh | Hồ Tây (Hà Nội) | nặn mới (cáo chín đuôi) | hóa nhiều bóng, mê hoặc lính quay đánh nhau |
+| Ngư tinh | Lĩnh Nam chích quái, Truyện Ngư tinh | biển Đông, Bạch Long Vĩ (Hải Phòng) | `makeWhale` phóng to | sóng dữ đẩy lùi, nuốt lính |
+| Mộc tinh | Lĩnh Nam chích quái, Truyện Mộc tinh | Phong Châu (Phú Thọ) | nặn mới (cây chiên đàn) | rễ mọc trói chân, mọc lại máu |
+
+- **Tướng hợp truyện**: Thạch Sanh vào trận chằn tinh, đại bàng tinh; Lạc Long Quân vào trận hồ tinh, ngư tinh, mộc tinh thì đánh thêm (số đo ở PR). Hai người đã có ở `tuongTt.ts`, nhưng bản chụp giặc chung chỉ mang tướng truyện: phải cho trận Trừ yêu nhận tướng truyền thuyết (máy chủ kiểm như `BO_TT_CHUONG`).
+- **Thưởng**: hạ được yêu quái thì ai đã đánh có huân công và một món đồ (nơi rơi như dẹp đồn); người đánh nhiều nhất mỗi tỉnh có danh hiệu "Trừ yêu" tuần ấy (chỉ để nhìn, như Lạc tướng). Thua (hết thứ Năm còn máu) thì không có thưởng hạ, vẫn có điểm tỉnh.
+
+**PR Trừ yêu 1 đã làm** (luật, máy chủ, yêu quái đầu tiên Chằn tinh; số cuối cùng ở `TRU_YEU`, `YEU_QUAI` của `defs.ts`, luật ở `truYeu.ts`, `stepYeu` ở `battle.ts`):
+
+- Lịch: thứ Ba tới hết thứ Năm (`tuNgay` 1, `denNgay` 4), thứ Hai bảng báo trước; yêu quái theo lượt tuần (`yeuTuan`, PR 1 chỉ có chằn tinh).
+- Máu chung = số người có điểm tỉnh (góp của hay đánh trận) ở mọi tỉnh tuần trước, ít nhất 30, × 300 (`mauYeu`). Máy chủ tạo dòng `yeu_quai` khi có người xem hay đánh lúc yêu quái đang hiện.
+- Trận ngoài bãi 90 giây dựng như giặc chung (`setupYeu`: quân mang đi, hai tướng đầu của bản chụp kèm đồ, Đền, binh khí, huân công), chạy bằng bộ chạy trận giặc chung (`beginGiac`, `simulateGiac`), máy chủ đánh lại (`danhYeu`). Nền rừng, bố cục `baiOf('rung', chương)`. Chằn tinh (máu 2600, sức 34, tầm 1,6 ô, thân to 0,8 ô) đứng hàng hậu với 4 trăn gấm hộ; máu nhân hệ số theo chương `he` (1,5; 2,5; 2,7; 3,8; 5). Chằn tinh chết là thắng.
+- Ba pha: còn 75% máu gọi 3 trăn gấm; còn 50% mở quấn siết (cứ 12 giây quấn người máu nhiều nhất trong 4 ô: 45 sát thương, đứng yên 2 giây); còn 25% nổi giận (sức đánh ×1,3, quẫy đuôi nhanh gấp 1/0,7) và gọi thêm 3 trăn gấm. Từ đầu trận: quẫy đuôi lần đầu sau 7 giây rồi cứ 11 giây, báo trước vòng đỏ 2,2 ô quanh mình, 1 giây sau quét: 32 sát thương, hất ra 1 ô.
+- Sát thương = phần trăm máu chính con yêu đã hạ (không tính trăn con, `phanYeu`) × 100, Bồ chính quân ×1,5 (`heYeu`); điểm về tỉnh người đánh (cột `danh`, kèm kết giao). Phải đã chọn tỉnh. Mỗi ngày 3 trận (bảng `yeu_tran` riêng); gửi quá 60 phút thì như rút quân.
+- Độ khó đo theo chuẩn test cân bằng (`truYeu.test.ts`): đủ quân mẫu bấm thường hạ 70–82% máu yêu ở chương 2–5, không bấm 34–60%, nửa quân 26–40%.
+- Hạ được yêu quái: ai đã đánh (sát thương > 0) được 5 huân công và một món đồ (nơi rơi như dẹp đồn), máy khách nhận mỗi tuần một lần (`VietNamState.nhanYeu`); trận chưa gửi được giữ ở `choYeu`; còn trận chờ thì gửi trước rồi mới mở trận mới, gửi chưa được thì không mở (trận chờ không bị ghi đè; giặc chung cũng vậy với `cho`).
+- Bảng Việt Nam thêm thẻ Trừ yêu (biểu tượng trăn tinh và rìu, chấm đỏ khi yêu quái đang hiện): lời truyện, thanh máu cả nước, giờ lui, trận còn, nút xuất quân; dải trận ghi phần trăm máu yêu đã hạ; bảng kết quả riêng.
+- Hình: chằn tinh dùng khung, tư thế thuồng luồng, thân xanh lá úa, bụng vàng rêu, gai lưng sẫm, không sừng râu, phóng 1,9 lần; hiệu ứng vòng đỏ báo trước, đuôi quét (vệt chém, sóng đất, bụi), quấn siết (vòng xanh rêu, sao choáng), qua pha (lóe sáng; nổi giận lóe đỏ), trăn con trồi lên giữa bụi. Nặn sẵn từ chương 2.
+- Để PR Trừ yêu 2: bốn yêu quái kia, tướng hợp truyện, danh hiệu "Trừ yêu".
+
+**PR Trừ yêu 2 đã làm** (chia đôi phần bốn yêu quái: PR này đại bàng tinh, ngư tinh dùng lại dáng sẵn có; hồ tinh, mộc tinh nặn mới ở PR Trừ yêu 3):
+
+- `BossDef` thành khai báo chiêu tùy chọn (`quet`, `siet`, `bay`, `song`, `nuot`), thêm tướng hợp truyện `khac` và hệ số máu riêng theo chương `he`; `stepYeu` gọi chiêu nào có. Lượt tuần: chằn tinh, đại bàng tinh, ngư tinh (`YEU_IDS`). Máy chủ đánh theo loại đã ghi ở dòng `yeu_quai` của tuần.
+- **Đại bàng tinh** (máu 2200, sức 36, nền núi, 4 quỷ núi hộ; chương 2 máu ×0,65 vì quân ta còn ít cung, chương 5 ×0,6 vì Hai Bà đánh gần): đứng đất 6 giây rồi bay 7 giây, lượn trên chỗ quân ta đông nhất, không chen người dưới đất; đang bay chỉ cung thủ, lính nỏ, Cao Lỗ, An Dương Vương và Thạch Sanh đánh tới (`reaches`). Hết lượt bay thì vòng đỏ 2 ô báo trước 1,2 giây rồi sà xuống: 40 sát thương, cắp đi lính máu nhiều nhất (lính ấy ngã), đứng đất 8 giây, vỗ cánh hất người quanh mình (22 sát thương, hất 1,5 ô). Pha: 75% gọi 3 quỷ núi, 50% mỗi lần cắp hai lính, 25% gọi thêm 3 quỷ núi và nổi giận (bay ngắn hơn, sức ×1,3).
+- **Ngư tinh** (máu 2300, sức 40, tầm 2,2 ô, không đi; nền cửa sông, nằm hàng hậu; 4 tôm binh, 2 cá phun nước hộ): dải đỏ dài 7 ô, rộng 2,4 ô báo trước 1,2 giây về phía quân ta đông nhất, rồi sóng dữ: 28 sát thương, đẩy lùi 1,5 ô, chậm 3 giây; lần đầu khi quân ta tới gần, rồi cứ 10 giây. Còn 50% máu thì cứ 9 giây nuốt lính gần nhất trong 3,2 ô (không nuốt tướng): đánh nó mất thêm 6% máu hay sang pha mới thì nhả ra (choáng 1 giây), quá 8 giây thì lính ấy ngã; người trong bụng không tính là còn quân. Pha: 75% gọi 3 cá phun nước, 25% gọi 3 tôm binh và nổi giận.
+- **Tướng hợp truyện**: bản chụp kinh đô mang tướng truyền thuyết đã về (`Snapshot.tt`, chỉ trận Trừ yêu đọc; máy chủ kiểm mã, không trùng, chương ≥ `BO_TT_CHUONG`, nhận đồ của họ). Tướng khắc yêu quái của tuần (Thạch Sanh: chằn tinh, đại bàng tinh; Lạc Long Quân: ngư tinh, và hồ tinh, mộc tinh ở PR 3) đã về thì theo trận làm tướng thứ ba (`FieldSetup.heroThem`), có nút kỹ năng, đánh vào con yêu ×1,5 (`TRU_YEU.khacHe`). Bảng ghi tướng theo trận, hay tầng Thử tài phải qua. Máy chủ không kiểm được người chơi đã có tướng truyền thuyết chưa (tướng về qua Lôi đài, chỉ chạy ở máy khách), nên nhận `Snapshot.tt` như nhận đồ: chỉ kiểm hợp luật. Chấp nhận vì sửa tay chỉ được thêm một tướng thứ ba trong trận Trừ yêu.
+- **Danh hiệu "Trừ yêu"** (chỉ để nhìn): máy chủ cộng sát thương các trận đã xong theo tỉnh, tuần (`yeuTrum` ở `xuLy.ts`, bằng nhau lấy người có trận sớm hơn); `bangTinh.yeu.trum` trả người giữ danh hiệu tỉnh mình tuần này và tuần trước. Thẻ Trừ yêu ghi tên (chưa đặt tên Đấu thành thì "một người chưa đặt tên"), thẻ Bệ hạ ghi khi chính mình giữ. Không thêm bảng.
+- Độ khó đo theo chuẩn test cân bằng (`truYeu.test.ts`, mỗi yêu quái chương 2–5; đo lại sau khi yêu quái lách vật cản theo thân to nhất của lưới tìm đường, xem PR Trừ yêu 3): đại bàng tinh đủ quân 67–81%, không bấm 34–65%, nửa quân 28–46% (đo lại khi đại bàng đang bay thôi chen người, xem lần duyệt thứ hai ở PR Trừ yêu 3); ngư tinh (chương 4 máu ×0,95) đủ quân 59–76%, không bấm 35–50%, nửa quân 37–42%; có tướng hợp truyện thì hạ nhiều hơn (tới hạ hẳn).
+- Hình: đại bàng tinh nặn từ đất nặn chim Lạc (`lacBody` nhận màu: lông nâu đen, ức nâu gỉ, đầu trắng ngà, mỏ quặp, móng vuốt, không mào), bay cao theo luật, đứng đất thì cánh khép; ngư tinh nặn từ đất nặn cá voi (`whaleBody` nhận màu: lưng xanh đen, bụng xám bạc, răng nanh, gai lưng đỏ sẫm), há đớp, đập đuôi. Hiệu ứng: bụi lúc cất cánh, vòng đỏ báo sà, sóng gió và lông vũ lúc cắp; dải đỏ báo sóng, sóng nước, bọt dọc dải; bọt chỗ bị nuốt, nhả. Chằn tinh gai lưng to, hai hàng so le, nanh dài hơn.
+
+**PR Trừ yêu 3 đã làm** (hai yêu quái nặn mới; lượt tuần thành chằn tinh, đại bàng tinh, ngư tinh, hồ ly chín đuôi, mộc tinh):
+
+- Chiêu mới khai báo ở `BossDef`: mê hoặc `me` (mở ở pha có `me`), rễ trói `re`, mọc lại máu `hoi`. Người bị mê (`Fighter.me`) đánh người phe mình gần nhất, không đổi phe nên đếm quân, quân ngã vẫn đúng; người bị trói (`Fighter.troi`) không đi được, ai tới tầm thì vẫn đánh.
+- **Hồ ly chín đuôi** (`hoLy`; máu 2500, sức 30, nhanh 1,6, nền rừng, 3 bóng hồ ly hộ; khắc: Lạc Long Quân; chương 2 máu ×1,1): quẫy chín đuôi quét vòng 2 ô (lần đầu 5 giây, rồi cứ 9 giây; 24 sát thương, hất 1,2 ô). Pha: 75% hóa 4 bóng hồ ly (`bongHo`: máu 70, cắn 15, nhanh 2, hàng tiền), 50% mở mê hoặc (cứ 10 giây, 2 lính gần nhất trong 4 ô, không mê tướng, bị mê 4 giây), 25% hóa thêm 4 bóng và nổi giận (chiêu nhanh hơn, sức ×1,3). Lời truyện: Hồ Tây (Hà Nội).
+- **Mộc tinh** (`mocTinh`; máu 2300, sức 38, tầm 2 ô, đi rất chậm 0,5, nền rừng, 4 ma trơi hộ; khắc: Lạc Long Quân; chương 3 máu ×1,1, chương 4 ×0,9, chương 5 ×0,95): mỗi giây mọc lại 0,25% máu (nổi giận ×1,5). Rễ trói: vòng đỏ 2 ô báo trước 1,2 giây ở chỗ quân ta đông nhất (lần đầu 4 giây, rồi cứ 9 giây), rễ trồi lên: 18 sát thương, trói 3 giây. Pha: 75%, 50% gọi 3 ma trơi, 25% nổi giận. Lời truyện: đất Phong Châu (Phú Thọ).
+- Độ khó (chuẩn như PR 2, chương 2–5): hồ ly đủ quân 75–80%, không bấm 37–55%, nửa quân 30–40%; mộc tinh đủ quân 62–67%, không bấm 24–32%, nửa quân 26–37%; có Lạc Long Quân thì hạ nhiều hơn (82–100%). Chằn tinh sau khi sửa lách vật cản: đủ quân 71–83%.
+- Yêu quái to (thân 0,8 ô, chen người ra theo thân ấy) nhưng lách vật cản theo thân to nhất của lưới tìm đường `THAN_TO` (`canR` ở `battle.ts`), để khỏi kẹt ở khe 1,6 ô của bãi rừng; test canh yêu không lọt vào vật cản mà vẫn tới quân ta.
+- Sửa theo duyệt gộp: máy chủ đã mở trận giặc chung, Trừ yêu mà máy khách không vào được (kinh đô vừa bận, kể cả quân đang hành quân; game cũ không biết loại yêu) thì ghi trận chờ gửi kiểu rút lui ngay bước đầu cho máy chủ đóng trận và báo người chơi (`boLuot` ở `main.ts`); nặn sẵn hình yêu quái khi bản đồ Việt Nam mở (`prewarmJobs(..., vn)`, Điện 5, có thể còn chương 1); thưởng Trừ yêu ghi tên yêu quái theo từng tuần (`yeuTuan`); hộp chờ kết quả Trừ yêu ghi tên yêu quái; máu chung về 0 thì hiện lời thắng.
+- Sửa theo duyệt gộp lần hai:
+  - Người còn trong bụng ngư tinh lúc trận tới hồi kết (`xongBung` ở `battle.ts`): con yêu bị hạ thì được nhả ra, còn sống; thua, hết giờ, rút quân thì người ấy mất, vào `battle.lost`, nên máy chủ (`danhYeu`, `mat`) và `truQuanNga` trừ đúng.
+  - Đại bàng tinh đang bay không chen người dưới đất (`separate`).
+  - Người bị mê tìm đường như mọi người (`walkField`, bản đồ phe mình; người đang bị mê không làm đích của bản đồ phe ta), đi vòng vật cản tới người phe mình, không đi xuyên. Test canh cả quân ta trong mọi trận Trừ yêu không lọt vào vật cản.
+  - Điểm Trừ yêu chỉ tính phần máu yêu quái còn lại (`yeuXong` ở `xuLy.ts`): trận gửi sau khi người khác đã hạ yêu quái vẫn hiện sát thương nhưng không có điểm tỉnh, kết giao, thưởng hay danh hiệu. Giặc chung (`giacXong`) cùng kiểu, để PR riêng.
+  - Nặn sẵn tướng hợp truyện (Thạch Sanh, Lạc Long Quân) khi bản đồ Việt Nam mở.
+- Hình: hồ ly nặn mới (`foxBody` ở `nanThu.ts`, khung `FOX`: mình thon, mõm nhọn, tai to, chín đuôi xòe quạt, chóp đuôi và vệt mắt đỏ son, mắt tím sáng); bóng hồ ly cùng dáng màu tím sương. Mộc tinh nặn mới (`cayBody` ở `nanQuai.ts`, khung `CAY`: thân gỗ có mặt khắc, mắt hổ phách sáng, ba rễ làm chân, hai cành làm tay, tán lá); lê rễ, quật cành. Hiệu ứng: lóe tím và sợi tím tới người bị mê, vòng tím xoay trên đầu người đang bị mê; vòng đỏ báo rễ, đất tung, que rễ tóe lên, vòng rễ nâu có cọc rễ quặp chân người bị trói; hạt xanh lá quanh mộc tinh khi đang mọc lại máu.
+
+### B. Công trình chung của tỉnh
+
+- Mỗi tỉnh **năm công trình chung**, mỗi cái **5 cấp**, giữ mãi qua các mùa. Lúc góp của như hiện nay thì chọn thêm công trình nhận; **điểm thi đua không bị trừ**. Đúng chức thì góp vào công trình ×1,5.
+
+| Công trình | Chức hợp | Hiệu ứng mỗi cấp cho người trong tỉnh |
+|---|---|---|
+| Kho lương tỉnh | nông | gạo +1% |
+| Đê tỉnh | thủy | lũ ở kinh đô làm hư ít hơn 4% |
+| Chợ liên tỉnh | thương | thuyền buôn tới thêm, giá tốt hơn 2% |
+| Ải biên | biên | đạo giặc chung ở tỉnh này máu −4% |
+| Đền Trấn yêu | quân, hải | sát thương vào yêu quái +4% |
+
+- **Trần**: cộng với phúc lành tỉnh không quá +15% sản lượng (`phucTinhBonus` hiện trần 10%). Không vào bản chụp Đấu thành, người chơi mô phỏng không có.
+- Mốc điểm mỗi cấp đề xuất theo cỡ tỉnh 30 người như kết giao: 3 000, 8 000, 15 000, 25 000, 40 000 điểm (đo lại ở PR).
+- Máy chủ: bảng `tinh_cong_trinh` (tỉnh, loại, điểm tích), lệnh `gop` nhận thêm công trình; `bangTinh` trả cấp công trình. Giao diện: biểu tượng công trình trên thẻ tỉnh và bản đồ SVG, dòng hiệu ứng đang có ở bảng Việt Nam.
+
+### C. Kiểu đánh giặc chung mới
+
+1. **Tướng giặc kéo tới**: đạo giặc ở một tỉnh còn dưới 30% máu thì tướng giặc hiện ra trong trận (dùng lại tướng giặc dã ngoại: Lục Dận, Trần Bá Tiên, Dương Tư Húc, Lưu Hoằng Tháo, Quách Quỳ theo chương), hạ tướng được thêm huân công.
+2. **Giữ ải** (tỉnh biên giới): trận cầm cự 90 giây trước các đợt giặc, dùng lại màn cầm cự (`StageDef.waves`, `holdS`); điểm theo giặc hạ và số giây giữ.
+3. **Đại chiến cuối mùa** (tuần thứ 4 của mùa): cả nước đánh một đạo giặc lớn, máu chung, thưởng gấp đôi.
+4. **Hộ tống thuyền lương** (tỉnh giáp biển): thuyền lương đi dọc bãi, giặc đổ bộ chặn; điểm theo số thuyền về tới. Cần chế độ trận mới ở `battle.ts`, nặng nhất nên làm cuối.
+
+### Thứ tự làm
+
+1. PR Trừ yêu 1: `BossDef`, pha boss trong `battle.ts`, `src/game/truYeu.ts`, máy chủ (bảng `yeu_quai`, `yeu_tran`; lệnh `yeuDanh`, `yeuXong`; test Deno), yêu quái đầu tiên chằn tinh (dáng có sẵn), test độ khó như `giacChung.test.ts`, bảng Việt Nam thêm phần Trừ yêu.
+2. PR Trừ yêu 2: đại bàng tinh, ngư tinh (dáng sẵn có), tướng hợp truyện, danh hiệu "Trừ yêu".
+2b. PR Trừ yêu 3 (đã làm): hồ tinh chín đuôi (nặn cáo chín đuôi; hóa bóng, mê hoặc lính đánh nhau), mộc tinh (nặn cây chiên đàn; rễ trói chân, mọc lại máu).
+3. PR Công trình tỉnh.
+4. PR kiểu đánh 1: Tướng giặc kéo tới, Giữ ải.
+5. PR kiểu đánh 2: Đại chiến cuối mùa.
+6. PR kiểu đánh 3: Hộ tống thuyền lương.
+
 ## Kế hoạch: liên kết tướng, kiểu trận Lôi đài, tướng truyền thuyết (chủ dự án duyệt, làm một lượt)
 
 Chủ dự án yêu cầu: lên kế hoạch thêm tướng và hệ thống liên kết giữa các tướng, cho thêm hiệu quả trong trận, trong phó bản, trong tháp (Lôi đài Phong Châu); thêm kiểu trận trong tháp. Như các kế hoạch trước, mọi con số được chỉnh ±20% theo test; làm xong phần nào thì ghi số cuối cùng của phần ấy.

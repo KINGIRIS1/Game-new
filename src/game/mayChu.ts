@@ -5,7 +5,7 @@
 // Máy khách cũng dùng được (kiểm tên trước khi gửi, dựng trận từ quân máy chủ trả về).
 
 import { type HeroKind, type PvpAttack } from './battle';
-import { DAU_THANH, FIELD_CAP, GIAC_CHUNG, MUA_TINH, RESOURCE_IDS, SKILL_IDS, UNIT_TYPES, VIET_NAM, type ResourceId, type Resources, type UnitType } from './defs';
+import { DAU_THANH, FIELD_CAP, GIAC_CHUNG, MUA_TINH, TRU_YEU, RESOURCE_IDS, SKILL_IDS, UNIT_TYPES, VIET_NAM, type ResourceId, type Resources, type UnitType } from './defs';
 import { armySpace, type Army } from './doanhTrai';
 import {
   botSnapshot,
@@ -49,6 +49,7 @@ import {
   type NhomGiac,
   type QuanGiac,
 } from './giacChung';
+import { heYeu, laYeu, mauYeu, phanYeu, setupYeu, yeuDangDanh, yeuTuan } from './truYeu';
 
 /** Số liệu máy chủ dùng (khóa, khiên, giới hạn lượt gọi, ghép trận, giữ dữ liệu). */
 export const CAU_HINH = {
@@ -77,6 +78,10 @@ export const CAU_HINH = {
   giacPerH: GIAC_CHUNG.danhPerH,
   giacTranNgay: GIAC_CHUNG.tranNgay,
   giacXongMs: GIAC_CHUNG.xongMs,
+  // Trừ yêu.
+  yeuPerH: TRU_YEU.danhPerH,
+  yeuTranNgay: TRU_YEU.tranNgay,
+  yeuXongMs: TRU_YEU.xongMs,
   giuNgay: VIET_NAM.giuNgay,
   // PR 4: mùa, quy về.
   ketGiao: MUA_TINH.ketGiao,
@@ -486,6 +491,29 @@ export function banChupGiac(dien: number): { ma: string; troops: Record<UnitType
 }
 
 export { chiaDiem, daoTuan, giacDangDanh, giacRutLuc, giacToiLuc, heChuc, laTinhGiac, mauDao, ngayTuan, noiDanh, thuCua };
+
+// ---------- Trừ yêu ----------
+
+/**
+ * Đánh lại trận Trừ yêu: cùng bản chụp, quân, loại yêu quái, hạt giống như lúc bắt đầu, các lần bấm máy khách gửi
+ * lên. Trả phần máu chính con yêu đã hạ, sát thương (đã nhân hệ số chức `he`), số bước, số lần bấm nhận, quân ngã.
+ * Loại yêu quái lạ thì không đánh (sát thương 0).
+ */
+export function danhYeu(
+  ma: string,
+  quan: QuanGiac,
+  loai: unknown,
+  seed: number,
+  inputs: unknown,
+  he: number,
+): { pha: number; sat: number; buoc: number; bam: number; thang: boolean; mat: Record<UnitType, number> } {
+  if (!laYeu(loai)) return { pha: 0, sat: 0, buoc: 0, bam: 0, thang: false, mat: { giao: 0, cung: 0, voi: 0, no: 0 } };
+  const run = simulateGiac(setupYeu(docMa(ma), quan, loai, seed), inputs);
+  const pha = phanYeu(run.battle);
+  return { pha, sat: satThuong(pha, he), buoc: run.step, bam: run.inputs.length, thang: run.battle.outcome === 'win', mat: { ...run.battle.lost } };
+}
+
+export { heYeu, mauYeu, yeuDangDanh, yeuTuan };
 
 /** Số tuần (từ 0 giờ thứ Hai giờ Việt Nam) của `now`. */
 export const tuanTinh = (now: number): number => tuanCua(now);

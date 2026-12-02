@@ -28,6 +28,9 @@ export declare const CAU_HINH: {
   readonly giacPerH: number;
   readonly giacTranNgay: number;
   readonly giacXongMs: number;
+  readonly yeuPerH: number;
+  readonly yeuTranNgay: number;
+  readonly yeuXongMs: number;
   readonly giuNgay: number;
   readonly ketGiao: number;
   readonly muaTuan: number;
@@ -130,6 +133,20 @@ export declare function ngayTuan(tuan: number): { tu: number; den: number };
 export declare function noiDanh(ta: string, tinhGiac: readonly string[]): string[];
 export declare function thuCua(now: number): number;
 export declare function tuanTinh(now: number): number;
+
+// ---------- Trừ yêu ----------
+export declare function danhYeu(
+  ma: string,
+  quan: QuanGiac,
+  loai: unknown,
+  seed: number,
+  inputs: unknown,
+  he: number,
+): { pha: number; sat: number; buoc: number; bam: number; thang: boolean; mat: Record<UnitType, number> };
+export declare function heYeu(chuc: ChucId | null): number;
+export declare function mauYeu(nguoi: number): number;
+export declare function yeuDangDanh(now: number): number | null;
+export declare function yeuTuan(tuan: number): string;
 
 // ---------- Mùa, Lạc tướng và Lạc hầu, quy về (PR 4) ----------
 export declare const datVanLang: readonly string[];

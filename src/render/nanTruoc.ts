@@ -2,7 +2,7 @@
 // đứng lại. Lúc mở game, một worker nặn sẵn các nhân vật của chương đang chơi, gửi về cho nanNguoi.ts dùng lại.
 
 import type { FighterKind } from '../game/battle';
-import { NU_TUONG, STAGES, UNITS, stageEnemies, type NuTuongId, type ThanThuId, type UnitType } from '../game/defs';
+import { NU_TUONG, STAGES, UNITS, YEU_QUAI, stageEnemies, type NuTuongId, type ThanThuId, type UnitType } from '../game/defs';
 import { demViec, ghiViec, luuSau, viecCan } from './nanKho';
 import { addFigures, hasFigure } from './nanNguoi';
 import type { CanhId, Job, JobDone } from './nanSan';
@@ -23,9 +23,10 @@ const HOLD_SCENES: Record<number, CanhId[]> = { 4: ['moDa'], 5: ['camKhe'] };
  * Việc nặn sẵn theo thứ tự cần trước: thần thú đã về (`thu`, đi lại trong kinh đô), quân ta (đúng bậc binh khí), giặc (cả các đợt kéo tới sau) và tướng của chương
  * đang chơi, nhân vật cảnh mọi bãi chiến (người đánh trống, người lái đò), cảnh màn cầm cự của chương, rồi giặc, tướng
  * và cảnh màn cầm cự các chương trước (vẫn đánh kinh đô: lũ, đêm yêu tinh, quân Triệu; phó bản cũ đánh lại được), cá
- * ngoài biển khi Điện đã ra tới biển.
+ * ngoài biển khi Điện đã ra tới biển, yêu quái Trừ yêu khi bản đồ Việt Nam đã mở (`vn`, `vietNamMo`: chỉ cần Điện 5, có
+ * thể còn ở chương 1).
  */
-export function prewarmJobs(chapter: number, arms: Record<UnitType, number>, sea: boolean, thu: readonly ThanThuId[] = []): Job[] {
+export function prewarmJobs(chapter: number, arms: Record<UnitType, number>, sea: boolean, thu: readonly ThanThuId[] = [], vn = false): Job[] {
   const jobs: Job[] = [];
   const seen = new Set<string>();
   const add = (j: Job) => {
@@ -46,6 +47,15 @@ export function prewarmJobs(chapter: number, arms: Record<UnitType, number>, sea
     }
     if (ch === chapter) add(['canh', 'baiChien']);
     for (const c of HOLD_SCENES[ch] ?? []) add(['canh', c]);
+  }
+  // Trừ yêu (bản đồ Việt Nam, mở từ Điện 5): yêu quái, quái hộ, quái con nó gọi ra và tướng hợp truyện theo trận.
+  if (vn) {
+    for (const [y, def] of Object.entries(YEU_QUAI)) {
+      add(['danh', y as FighterKind, 0]);
+      add(['danh', def.khac, 0]);
+      for (const k of Object.keys(def.ho)) add(['danh', k as FighterKind, 0]);
+      for (const p of def.pha) for (const k of Object.keys(p.goi ?? {})) add(['danh', k as FighterKind, 0]);
+    }
   }
   if (sea) {
     add(['ca', 'whale']);

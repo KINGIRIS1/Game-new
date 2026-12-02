@@ -19,6 +19,7 @@ import { TUAN_MS, tuanCon, tuanCua } from './loiDai';
 import { LANG_GIENG_HINH } from './vietNamHinh';
 import { snapCap, type PvpInput } from './dauThanh';
 import type { GiacBang } from './giacChung';
+import type { YeuBang } from './truYeu';
 import type { DanhHieu, DauTinh, MuaDong, MuaToi, PhucTinh } from './muaTinh';
 
 const ok = <T>(value: T): Result<T> => ({ ok: true, value });
@@ -80,6 +81,10 @@ export interface VietNamState {
   nhan?: string[];
   /** PR 3: trận giặc chung đã đánh xong mà chưa gửi được kết quả lên máy chủ (gửi lại lần sau mở bảng). */
   cho?: { tran: string; bam: PvpInput[] };
+  /** Trừ yêu: các tuần yêu quái bị hạ đã nhận thưởng, giữ vài tuần gần nhất. */
+  nhanYeu?: number[];
+  /** Trừ yêu: trận đã đánh xong mà chưa gửi được kết quả lên máy chủ (gửi lại lần sau mở bảng). */
+  choYeu?: { tran: string; bam: PvpInput[] };
   /** PR 4: tỉnh đã quy về máy chủ báo lần gần nhất (ngoài đất Văn Lang), để tô bản đồ và biết tỉnh nào vừa quy về. */
   quy?: TinhId[];
   /** PR 4: phúc lành tỉnh của mùa đang chơi (`nhanMua`), hết mùa thì bỏ (`capNhatMua`). */
@@ -165,6 +170,11 @@ export function isVietNamState(v: unknown): v is VietNamState {
   if (t.nhan !== undefined && (!Array.isArray(t.nhan) || t.nhan.some((k) => typeof k !== 'string'))) return false;
   if (t.cho !== undefined) {
     const c = t.cho as Record<string, unknown> | null;
+    if (!c || typeof c !== 'object' || typeof c.tran !== 'string' || !Array.isArray(c.bam)) return false;
+  }
+  if (t.nhanYeu !== undefined && (!Array.isArray(t.nhanYeu) || !t.nhanYeu.every(laSo))) return false;
+  if (t.choYeu !== undefined) {
+    const c = t.choYeu as Record<string, unknown> | null;
     if (!c || typeof c !== 'object' || typeof c.tran !== 'string' || !Array.isArray(c.bam)) return false;
   }
   if (!kiemMuaLuu(t)) return false;
@@ -254,6 +264,8 @@ export interface BangTinh {
   bang: TinhDong[];
   /** PR 3: giặc chung tuần này (máy chủ cũ chưa có thì không có). */
   giac?: GiacBang;
+  /** Trừ yêu: yêu quái tuần này (máy chủ cũ chưa có thì không có). */
+  yeu?: YeuBang;
   /** PR 4: tỉnh đã quy về (ngoài đất Văn Lang). */
   quy?: TinhId[];
   /** PR 4: Lạc tướng, Lạc hầu tuần này của các tỉnh. */

@@ -131,6 +131,8 @@ import { loiDaiHtml, loiDaiMapHtml } from './loiDai';
 import { loiDaiMo } from '../game/loiDai';
 import { BanDoVN, quyVeHtml, tinhCoGiac, vietNamHtml, type VnMay, type VnTab } from './vietNam';
 import { phanHa } from '../game/giacChung';
+import { phanYeu } from '../game/truYeu';
+import type { YeuId } from '../game/defs';
 import { vietNamMo } from '../game/vietNam';
 import type { ThanThuId } from '../game/defs';
 import type { ODo } from '../game/defs';
@@ -221,6 +223,8 @@ export type HudAction =
   | { kind: 'vnTai' }
   /** PR 3: xuất quân đánh giặc chung ở tỉnh `tinh`. */
   | { kind: 'vnGiac'; tinh: string }
+  /** Trừ yêu: xuất quân đánh yêu quái tuần này. */
+  | { kind: 'vnYeu' }
   /** Lôi đài (`ui/loiDai.ts`): lên đài đánh tầng (đội và thần thú chọn trên sân, `ui/loiDaiTran.ts`). */
   | { kind: 'loiVao'; tang: number }
   | { kind: 'chooseBuild'; type: BuildingType }
@@ -468,6 +472,8 @@ export interface HudGiac {
   battle: Battle;
   tinh: string;
   he: number;
+  /** Trận Trừ yêu: yêu quái của trận (thanh trận ghi phần trăm máu yêu đã hạ). */
+  yeu?: YeuId;
 }
 
 /** Đang xem lại trận giặc đánh đảo (trận dựng lại từ trận đã ghi, không nằm trong state): quần đảo, đợt, tốc độ xem. */
@@ -950,6 +956,8 @@ export class Hud {
         return this.onAction({ kind: 'vnTai' });
       case 'vnGiac':
         return this.onAction({ kind: 'vnGiac', tinh: el.dataset.tinh ?? '' });
+      case 'vnYeu':
+        return this.onAction({ kind: 'vnYeu' });
       case 'vnGiacDong':
         this.closeDauResult();
         return;
@@ -2709,8 +2717,14 @@ export class Hud {
     } else if (giac) {
       // Giặc chung của tỉnh: tên tỉnh; phần trăm máu giặc đã hạ, quân còn, giây còn lại.
       const secs = Math.max(0, Math.ceil(FIELD.maxS - b.t));
-      this.fieldTop.querySelector('b')!.textContent = vi.vietNam.giacBanner(vi.vietNam.tinh[giac.tinh] ?? giac.tinh);
-      this.fieldTop.querySelector('span')!.textContent = vi.vietNam.giacStatus(Math.round(phanHa(b) * 100), alliesLeft(b), secs, giac.he > 1);
+      if (giac.yeu) {
+        // Trừ yêu: tên yêu quái; phần trăm máu chính con yêu đã hạ.
+        this.fieldTop.querySelector('b')!.textContent = vi.vietNam.yeuBanner(vi.enemies[giac.yeu], vi.enemyIcons[giac.yeu]);
+        this.fieldTop.querySelector('span')!.textContent = vi.vietNam.yeuStatus(Math.round(phanYeu(b) * 100), alliesLeft(b), secs, giac.he > 1);
+      } else {
+        this.fieldTop.querySelector('b')!.textContent = vi.vietNam.giacBanner(vi.vietNam.tinh[giac.tinh] ?? giac.tinh);
+        this.fieldTop.querySelector('span')!.textContent = vi.vietNam.giacStatus(Math.round(phanHa(b) * 100), alliesLeft(b), secs, giac.he > 1);
+      }
       bar.hidden = true;
     } else if (this.pvp) {
       // Đấu thành: tên kinh đô bị đánh; phần trăm phá, sao, giây còn lại.

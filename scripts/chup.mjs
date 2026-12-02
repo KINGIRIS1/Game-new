@@ -754,6 +754,56 @@ s.truyenThuyet = { ve: ['thachSanh', 'coTam', 'chuDongTu', 'lieuHanh', 'lacLongQ
     truoc: KINH_DO,
     sau: `d.giacKq(true);`,
   },
+  'viet-nam-yeu': {
+    mo: 'Máy chủ tỉnh (giả), thẻ Trừ yêu: chằn tinh đang hiện, máu chung cả nước còn 62%, Bồ chính quân ở Phú Thọ, còn 2/3 trận, nút Xuất quân; chấm đỏ trên thẻ',
+    truoc: `${KINH_DO}\ns.hinted.push('hd:vietNam');`,
+    sau: `const g = d.giacNay(); d.vietNam('12'); d.vnMay({ mua: 4, ngay: 0, toi: { tinh: '12', chuc: 'quan', mua: 4, chucLuc: Date.now() - 3600000, diemMua: 140, diemNgay: 0 }, bang: [{ tinh: '12', diem: 1875, nguoi: 22, gop: 19 }], giac: { tuan: g.tuan, nhom: g.nhom, dao: [], tranNay: 0, thuong: [] }, yeu: { tuan: g.tuan, loai: 'chanTinh', mau: 48000, con: 29760, diet: null, tranNay: 1, thuong: [], trum: { nay: { ten: 'Lang Liêu', sat: 812, toi: false }, truoc: { ten: null, sat: 300, toi: true } } } }); document.querySelector('[data-act=vnTab][data-tab=yeu]').click();`,
+  },
+  'viet-nam-yeu-khac': {
+    mo: 'Như viet-nam-yeu, tuần ngư tinh, đã có Lạc Long Quân (theo trận, đánh mạnh gấp 1,5), bệ hạ giữ danh hiệu Trừ yêu tỉnh',
+    truoc: `${KINH_DO}\ns.hinted.push('hd:vietNam');\ns.truyenThuyet = { ve: ['thachSanh', 'lacLongQuan'] };`,
+    sau: `const g = d.giacNay(); d.vietNam('04'); d.vnMay({ mua: 4, ngay: 0, toi: { tinh: '04', chuc: 'hai', mua: 4, chucLuc: Date.now() - 3600000, diemMua: 140, diemNgay: 0 }, bang: [{ tinh: '04', diem: 1875, nguoi: 22, gop: 19 }], giac: { tuan: g.tuan, nhom: g.nhom, dao: [], tranNay: 0, thuong: [] }, yeu: { tuan: g.tuan, loai: 'nguTinh', mau: 48000, con: 12000, diet: null, tranNay: 2, thuong: [], trum: { nay: { ten: 'Vua Biển', sat: 912, toi: true }, truoc: null } } }); document.querySelector('[data-act=vnTab][data-tab=yeu]').click();`,
+  },
+  'viet-nam-yeu-sap': {
+    mo: 'Như viet-nam-yeu, trước thứ Ba: báo chằn tinh sắp hiện, còn mấy giờ',
+    truoc: `${KINH_DO}\ns.hinted.push('hd:vietNam');`,
+    sau: `const g = d.giacNay(); d.vietNam('12'); d.vnMay({ mua: 4, ngay: 0, toi: { tinh: '12', chuc: 'nong', mua: 4, chucLuc: Date.now() - 3600000, diemMua: 40, diemNgay: 0 }, bang: [], yeu: { tuan: g.tuan + 1, loai: 'chanTinh', mau: null, con: null, diet: null, tranNay: 0, thuong: [] } }); document.querySelector('[data-act=vnTab][data-tab=yeu]').click();`,
+  },
+  'yeu-tran': {
+    mo: 'Chương 5: đánh thử Trừ yêu (không qua máy chủ), chằn tinh khổng lồ trên nền rừng, trăn gấm hộ, Hai Bà và quân trong trại, chụp sau 9 giây (vừa quẫy đuôi): thanh trận ghi phần trăm máu yêu đã hạ',
+    truoc: CHUONG5(35),
+    sau: `d.yeuThu('chanTinh');`,
+    doi: 9000,
+  },
+  'yeu-dai-bang': {
+    mo: 'Chương 5, có Thạch Sanh: đánh thử đại bàng tinh trên nền núi, chụp lúc đại bàng bay trên đầu quân ta và vòng đỏ báo sà xuống',
+    truoc: `${CHUONG5(35)}\ns.truyenThuyet = { ve: ['thachSanh'] };`,
+    sau: `d.yeuThu('daiBang', 12.6);`,
+    doi: 1500,
+  },
+  'yeu-ngu-tinh': {
+    mo: 'Chương 5: đánh thử ngư tinh nằm ở bờ nước (nền cửa sông), tôm binh, cá phun nước hộ; chụp lúc dải đỏ báo sóng dữ (sóng đầu tiên khi quân ta tới gần, chừng giây 12)',
+    truoc: CHUONG5(35),
+    sau: `d.yeuThu('nguTinh', 12.5);`,
+    doi: 200,
+  },
+  'yeu-ho-ly': {
+    mo: 'Chương 5: đánh thử hồ ly chín đuôi trên nền rừng, bóng hồ ly hộ; máu hồ ly hạ còn nửa nên mê hoặc lính đứng gần (vòng tím trên đầu)',
+    truoc: CHUONG5(35),
+    sau: `d.yeuThu('hoLy', 13.4, 0.49);`,
+    doi: 200,
+  },
+  'yeu-moc-tinh': {
+    mo: 'Chương 5: đánh thử mộc tinh trên nền rừng, ma trơi hộ; chụp lúc rễ vừa trồi lên vòng đã báo, người trong vòng bị trói (vòng rễ nâu dưới chân)',
+    truoc: CHUONG5(35),
+    sau: `d.yeuThu('mocTinh', 5.6);`,
+    doi: 200,
+  },
+  'yeu-kq': {
+    mo: 'Bảng kết quả trận Trừ yêu (mẫu): phần trăm máu yêu đã hạ, sát thương, điểm tỉnh, máu chung còn, quân ngã',
+    truoc: KINH_DO,
+    sau: `d.yeuKq();`,
+  },
   'loi-dai': {
     mo: 'Chương 5 (đã thắng màn 35), đã qua 23 tầng lôi đài: bảng Lôi đài (lưới 50 tầng xếp 1 tới 50, đội giữ đài, thưởng, nút Lên đài)',
     truoc: LOI_DAI_23,

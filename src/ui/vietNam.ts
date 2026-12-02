@@ -17,7 +17,9 @@ import { vi } from '../text/vi';
 import { VIET_NAM } from '../game/defs';
 import { CHUC_GOP, TINH_IDS, soMua, capGop, diemToiDa, hangTinh, luongGop, type BangTinh } from '../game/vietNam';
 import { daoTuan, giacRutLuc, giacToiLuc, heChuc, noiDanh, type GiacBang } from '../game/giacChung';
-import { GIAC_CHUNG, UNIT_TYPES, type UnitType } from '../game/defs';
+import { GIAC_CHUNG, TRU_YEU, TT_TANG, UNIT_TYPES, YEU_QUAI, type UnitType, type YeuId } from '../game/defs';
+import { ttVe } from '../game/tuongTt';
+import { heYeu, laYeu, yeuRutLuc, yeuToiLuc, type YeuBang } from '../game/truYeu';
 import { armySpace, fieldCap, fitArmy } from '../game/doanhTrai';
 import { dauError } from './dauThanh';
 import { daQuy, phanKet, quyCua, type MuaDong } from '../game/muaTinh';
@@ -487,12 +489,12 @@ export function vnLoi(loi: { ma: string; chiTiet?: string }): string {
 }
 
 /** Thẻ của bảng bên: tỉnh đang xem, của bệ hạ (tỉnh, chức, góp), giặc chung, thi đua các tỉnh. */
-export type VnTab = 'tinh' | 'ta' | 'giac' | 'dua';
-const THE_HINH: Record<VnTab, NutNoi> = { tinh: 'bia', ta: 'an', giac: 'quan', dua: 'bucThi' };
+export type VnTab = 'tinh' | 'ta' | 'giac' | 'yeu' | 'dua';
+const THE_HINH: Record<VnTab, NutNoi> = { tinh: 'bia', ta: 'an', giac: 'quan', yeu: 'yeu', dua: 'bucThi' };
 
 /** Các thẻ có lúc này: giặc chung, thi đua chỉ khi máy chủ đã trả bảng. */
 export function vnTheCo(may: VnMay): VnTab[] {
-  return ['tinh', 'ta', ...(may.bang?.giac ? (['giac'] as const) : []), ...(may.bang ? (['dua'] as const) : [])];
+  return ['tinh', 'ta', ...(may.bang?.giac ? (['giac'] as const) : []), ...(may.bang?.yeu ? (['yeu'] as const) : []), ...(may.bang ? (['dua'] as const) : [])];
 }
 
 /**
@@ -503,10 +505,11 @@ export function vietNamHtml(state: GameState, chon: string | null, now: number, 
   const co = vnTheCo(may);
   const t = co.includes(tab) ? tab : 'tinh';
   const giacDang = !!may.bang?.giac?.dao.some((d) => d.con > 0);
+  const yeuDang = (may.bang?.yeu?.con ?? 0) > 0;
   const nut = co
     .map(
       (k) => `<button class="bdv-tab ${k === t ? 'on' : ''}" data-act="vnTab" data-tab="${k}" role="tab" aria-selected="${k === t}" aria-label="${T.the[k]}">
-        ${nutNoi(THE_HINH[k])}<span class="lb">${T.the[k]}</span>${k === 'giac' && giacDang ? `<i class="bdv-cham-do" title="${T.theGiacDang}"></i>` : ''}</button>`,
+        ${nutNoi(THE_HINH[k])}<span class="lb">${T.the[k]}</span>${(k === 'giac' && giacDang) || (k === 'yeu' && yeuDang) ? `<i class="bdv-cham-do" title="${k === 'yeu' ? T.theYeuDang : T.theGiacDang}"></i>` : ''}</button>`,
     )
     .join('');
   const tabs = `<nav class="bdv-tabs" role="tablist">${nut}<button class="bdv-tab bdv-luat-nut ${luat ? 'on' : ''}" data-act="vnLuat" aria-pressed="${luat}" title="${T.luatTitle}">
@@ -518,6 +521,7 @@ export function vietNamHtml(state: GameState, chon: string | null, now: number, 
     body = (xem ? theTinh(state, xem, now, may) : `<p>${T.chuaChon}</p>`) + mayTrangThai(may);
   } else if (t === 'ta') body = taHtml(state, now, may);
   else if (t === 'giac') body = mayTrangThai(may) + giacHtml(state, may.bang!.giac!, now, !!may.dangDanh);
+  else if (t === 'yeu') body = mayTrangThai(may) + yeuHtml(state, may.bang!.yeu!, now, !!may.dangDanh);
   else body = duaHtml(state, may, now);
   return `<div class="bdv-khung" data-tab="${t}">${tabs}<div class="bdv-noi ${luat ? 'luat' : ''}">${body}</div></div>`;
 }
@@ -530,6 +534,7 @@ function taHtml(state: GameState, now: number, may: VnMay): string {
   let html = `<p class="muted ${ta ? 'bdv-luat' : ''}">${T.intro}</p>`;
   html += `<p class="bdv-ta">${ta ? `🏯 ${T.tinhCuaTa(`<b>${ten(ta)}</b>`)}${v?.chuc ? ` · ${T.chuc[v.chuc].icon} ${T.chuc[v.chuc].ten}` : ''}` : T.chuaChon}</p>`;
   if (v?.danhHieu) html += `<p class="bdv-dh">${T.toiDau(T.danhHieu(v.danhHieu.loai, ten(v.danhHieu.tinh)))}</p>`;
+  if (may.bang?.yeu?.trum?.nay?.toi) html += `<p class="bdv-dh">${T.yeuTrumToi}</p>`;
   if (v?.phuc && v.phuc.pct > 0) html += `<p class="bdv-phuc">${T.phucNay(v.phuc.pct, ten(v.phuc.tinh))}</p>`;
   html += mayTrangThai(may) + gopHtml(state, may, now);
   if (ta) html += chucHtml(state, ta, now);
@@ -726,6 +731,74 @@ function giacHtml(state: GameState, g: GiacBang, now: number, dangDanh: boolean)
   return `${html}<p class="muted bdv-luat"><small>${T.giacLuat}</small></p></div>`;
 }
 
+/** Tên yêu quái (máy chủ mới hơn có thể trả loại máy này chưa biết). */
+const tenYeu = (loai: string): string => (laYeu(loai) ? vi.enemies[loai] : loai);
+
+/**
+ * Phần Trừ yêu: yêu quái tuần này và lời truyện; thứ Hai là lời báo sắp hiện; khi đang hiện thì thanh máu chung cả
+ * nước, giờ lui, số trận còn hôm nay, nút xuất quân.
+ */
+function yeuHtml(state: GameState, y: YeuBang, now: number, dangDanh: boolean): string {
+  const ten = tenYeu(y.loai);
+  const truyen = laYeu(y.loai) ? T.yeuTruyen[y.loai] : '';
+  const icon = laYeu(y.loai) ? vi.enemyIcons[y.loai] : '⚔️';
+  let html = `<div class="bdv-giac bdv-yeu"><h4>${T.yeuTitle(ten, icon)}</h4><p class="bdv-yeu-truyen">${truyen}</p>`;
+  if (laYeu(y.loai)) {
+    // Tướng hợp truyện: đã về thì theo trận, chưa thì chỉ chỗ mở.
+    const k = YEU_QUAI[y.loai].khac;
+    const tuong = `${vi.lienKet.ttIcon[k]} ${vi.lienKet.ttTen[k]}`;
+    html += `<p class="bdv-yeu-khac">${ttVe(state, k) ? T.yeuKhac(tuong, ten) : `<span class="muted">${T.yeuKhacMo(tuong, TT_TANG[k], ten)}</span>`}</p>`;
+  }
+  if (y.trum?.nay) html += `<p class="bdv-dh">${T.yeuTrum(y.trum.nay.ten, y.trum.nay.sat, y.trum.nay.toi)}${y.trum.truoc ? ` <small class="muted">· ${T.yeuTrumTruoc(y.trum.truoc.ten, y.trum.truoc.toi)}</small>` : ''}</p>`;
+  else if (y.trum?.truoc) html += `<p class="bdv-dh"><small class="muted">🏅 ${T.yeuTrumTruoc(y.trum.truoc.ten, y.trum.truoc.toi)}</small></p>`;
+  if (y.mau === null || y.con === null) {
+    const toi = yeuToiLuc(y.tuan);
+    html += `<p>${now < toi ? T.yeuSap(ten, Math.max(0, Math.ceil((toi - now) / 3_600_000))) : T.yeuDaLui(ten)}</p>`;
+  } else {
+    const pct = y.mau > 0 ? Math.round((100 * y.con) / y.mau) : 0;
+    html += `<p>${y.con > 0 ? T.yeuDang(ten, Math.max(0, Math.ceil((yeuRutLuc(y.tuan) - now) / 3_600_000))) : T.yeuDiet(ten)}</p>`;
+    html += `<div class="bdv-yeu-mau"><span class="bdv-giac-mau"><i style="width:${pct}%"></i></span><small>${y.con > 0 ? T.giacMau(y.con, y.mau) : T.giacDiet}</small></div>`;
+    const ta = state.vietNam?.tinh ?? null;
+    if (!ta) html += `<p class="muted">${T.yeuChuaTinh}</p>`;
+    else if (y.con > 0) {
+      const con = Math.max(0, TRU_YEU.tranNgay - y.tranNay);
+      const coQuan = armySpace(fitArmy(state.troops, fieldCap(state))) > 0;
+      const he = heYeu(state.vietNam?.chuc ?? null) > 1 ? ` <span class="bdv-tag">${T.heChuc}</span>` : '';
+      html += `<p class="bdv-giac-so">${con ? T.tranNay(con, TRU_YEU.tranNgay) : T.hetTran} ${T.yeuDiemVe(T.tinh[ta] ?? ta)}${he}</p>`;
+      html += `<div class="bdv-giac-nut"><button class="btn bronze" data-act="vnYeu" ${con && coQuan && !dangDanh ? '' : 'disabled'}>${T.yeuDanh}</button></div>`;
+      if (!coQuan) html += `<p class="muted">${T.khongQuan}</p>`;
+    }
+  }
+  const chieu = laYeu(y.loai) ? ` ${T.yeuChieu[y.loai]}` : '';
+  return `${html}<p class="muted bdv-luat"><small>${T.yeuLuat}${chieu}</small></p></div>`;
+}
+
+/** Bảng kết quả trận Trừ yêu (máy chủ đã đánh lại; `kq` null là chưa gửi được). */
+export function yeuKetQuaHtml(
+  loai: YeuId,
+  pha: number,
+  lost: Partial<Record<UnitType, number>>,
+  kq: { sat: number; diem: number; tinh: string; con: number; diet: boolean } | null,
+  he: number,
+  thang: boolean,
+): string {
+  const ten = tenYeu(loai);
+  const mat = UNIT_TYPES.filter((k) => (lost[k] ?? 0) > 0)
+    .map((k) => `${vi.units[k].icon} ${lost[k]}`)
+    .join(' · ');
+  const rows = [`<div>${thang ? T.yeuKqHa(ten) : T.yeuKqPha(Math.round(pha * 100), ten)}</div>`];
+  if (kq) {
+    rows.push(`<div>${T.yeuKqSat(kq.sat, he > 1)}</div>`);
+    if (kq.diem > 0) rows.push(`<div>${T.kqDiem(kq.diem, T.tinh[kq.tinh] ?? kq.tinh)}</div>`);
+    rows.push(`<div>${kq.diet || kq.con === 0 ? T.yeuKqDiet(ten) : T.yeuKqCon(kq.con)}</div>`);
+  }
+  rows.push(`<div>${mat ? T.kqMat(mat) : T.kqKhongMat}</div>`);
+  return `<div class="modal dau-result"><h2>${T.yeuTitle(ten, vi.enemyIcons[loai])}</h2>
+    <div class="result-rows">${rows.join('')}</div>
+    ${kq ? '' : `<p class="why">${T.kqChuaGui}</p>`}
+    <div class="actions"><button class="btn bronze" data-act="vnGiacDong">${T.kqDong}</button></div></div>`;
+}
+
 /** Bảng kết quả trận giặc chung (máy chủ đã đánh lại; `kq` null là chưa gửi được). */
 export function giacKetQuaHtml(
   tinh: string,
@@ -744,7 +817,7 @@ export function giacKetQuaHtml(
     rows.push(`<div>${T.kqSat(kq.sat, he > 1)}</div>`);
     if (kq.diemTa > 0) rows.push(`<div>${T.kqDiem(kq.diemTa, ten(ta))}</div>`);
     if (kq.diemGiup > 0) rows.push(`<div>${T.kqGiup(kq.diemGiup, ten(tinh))}</div>`);
-    rows.push(`<div>${kq.diet ? T.kqDiet : T.kqCon(kq.con)}</div>`);
+    rows.push(`<div>${kq.diet || kq.con === 0 ? T.kqDiet : T.kqCon(kq.con)}</div>`);
   }
   rows.push(`<div>${mat ? T.kqMat(mat) : T.kqKhongMat}</div>`);
   return `<div class="modal dau-result"><h2>${T.kqTitle(ten(tinh))}</h2>
@@ -753,9 +826,9 @@ export function giacKetQuaHtml(
     <div class="actions"><button class="btn bronze" data-act="vnGiacDong">${T.kqDong}</button></div></div>`;
 }
 
-/** Bảng chờ máy chủ đánh lại trận giặc chung. */
-export const giacChoHtml = (tinh: string): string =>
-  `<div class="modal dau-result"><h2>${T.kqTitle(T.tinh[tinh] ?? tinh)}</h2><p class="muted">⏳ ${T.dangGui}</p></div>`;
+/** Bảng chờ máy chủ đánh lại trận giặc chung (hay trận Trừ yêu khi có `yeu`). */
+export const giacChoHtml = (tinh: string, yeu?: YeuId): string =>
+  `<div class="modal dau-result"><h2>${yeu ? T.yeuTitle(vi.enemies[yeu], vi.enemyIcons[yeu]) : T.kqTitle(T.tinh[tinh] ?? tinh)}</h2><p class="muted">⏳ ${T.dangGui}</p></div>`;
 
 /** Số của tỉnh mùa này trên thẻ: điểm (tỉnh chưa quy về: điểm kết giao), số người chọn, số người đã góp. */
 function soTinh(id: TinhId, may: VnMay, quy: readonly string[]): string {
