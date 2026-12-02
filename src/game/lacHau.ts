@@ -64,9 +64,9 @@ export function loiKe(s: GameState): Loi | null {
   return null;
 }
 
-/** Ghi lời là đã nói (kể cả khóa kèm). */
+/** Ghi lời là đã nói (kể cả khóa kèm). Khóa kèm ghi trước, để lời nói thật đứng trên cùng Sổ (sổ đọc từ cuối lên). */
 export function ghiLoi(s: GameState, loi: Loi): void {
-  const moi = [loi.khoa, ...(loi.kem ?? [])].filter((k) => !co(s, k));
+  const moi = [...(loi.kem ?? []), loi.khoa].filter((k) => !co(s, k));
   if (moi.length) s.hinted = [...s.hinted, ...moi];
 }
 

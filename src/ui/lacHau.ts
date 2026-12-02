@@ -64,6 +64,11 @@ export class HangLoi {
   private con = 0;
   /** Số lời đã hiện trong lượt này (lượt hết khi hàng trống). */
   private daHien = 0;
+  /**
+   * Gọi đúng lúc một lời bắt đầu hiện: `main.ts` mới ghi lời ấy vào `hinted` lúc này, để tải lại game khi lời còn chờ
+   * thì lời vẫn được nói lần sau.
+   */
+  hien: ((khoa: string) => void) | null = null;
 
   /** Thêm lời vào hàng; khóa không có chữ (không phải lời Lạc hầu) thì bỏ qua, khỏi hiện khung trống. */
   them(khoa: string): void {
@@ -92,6 +97,7 @@ export class HangLoi {
       this.dang = k;
       this.daHien++;
       this.con = docMs(gonLoi(loiLacHau(k) ?? ''));
+      this.hien?.(k);
     }
     return { khoa: this.dang, thu: this.daHien, tong: this.daHien + this.hang.length };
   }
@@ -99,6 +105,14 @@ export class HangLoi {
   /** Chạm Đã rõ: thôi lời đang hiện, lần `buoc` sau tới lời kế. */
   xong(): void {
     this.dang = null;
+    if (!this.hang.length) this.daHien = 0;
+  }
+
+  /** Bỏ cả hàng (thay bản lưu: lời chờ là của bản cũ). */
+  bo(): void {
+    this.hang = [];
+    this.dang = null;
+    this.daHien = 0;
   }
 }
 
@@ -116,7 +130,7 @@ export function loiTheHtml(l: LoiDang): string {
 
 /** Nút mở Sổ Lạc hầu ở thẻ Lạc hầu (ô bật trên Dock); sổ trống, chưa có hướng dẫn nào thì không hiện. */
 export function soNutHtml(s: GameState): string {
-  const n = soLoi(s).length;
+  const n = soLoi(s).filter((k) => loiLacHau(k)).length;
   if (!n && !huongDanDaMo(s).length) return '';
   return `<div class="so-hd"><button class="btn small ghost" data-act="openSoLacHau">📖 ${vi.lacHau.soNut(n)}</button></div>`;
 }

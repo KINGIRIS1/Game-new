@@ -32,7 +32,8 @@ import { HinhTuong, veBanNguoi, type MacTuong } from './render/hinhTuong';
 import { monTen, preloadMon } from './ui/trangBi';
 import { armySpace, autoGuard, fieldCap, fitArmy, setGuard } from './game/doanhTrai';
 import { nuTuongList } from './game/nuTuong';
-import { ghiLoi, imLang, loiKe } from './game/lacHau';
+import { ghiLoi, imLang, loiKe, type Loi } from './game/lacHau';
+import { loiLacHau } from './ui/lacHau';
 import { forgeNoThan, inChapter3, wallRings } from './game/coLoa';
 import { offer, tetOpen } from './game/tet';
 import { ganhPreview, giapDuong, vungGanh } from './game/vanChuyen';
@@ -429,15 +430,48 @@ async function start(): Promise<void> {
   };
 
   /**
-   * Lời Lạc hầu nói một lần (`lacHau.ts`): ghi sổ rồi vào hàng đợi, khung lời hiện từng lời; lời đã có chỉ tay nói thay
-   * (bật chỉ tay, hay mục chỉ tay ấy đã chỉ) thì chỉ ghi sổ.
+   * Lời đã vào hàng đợi mà chưa hiện, theo khóa. Lời chỉ ghi vào `hinted` (sổ, bản lưu) lúc thật sự hiện (`HangLoi.hien`):
+   * tải lại game khi lời còn chờ thì lần sau lời ấy vẫn được nói.
    */
-  const nhacLacHau = () => {
-    // Mỗi vòng ghi một khóa nên vòng nào cũng tiến; chặn trên phòng lỗi nguồn trả mãi một lời.
-    for (let n = 0, loi = loiKe(state); loi && n < 100; n++, loi = loiKe(state)) {
-      ghiLoi(state, loi);
-      if (!imLang(state, loi, huongDanBat())) hud.nhacLacHau(loi.khoa);
+  const choLoi = new Map<string, Loi>();
+  hud.hangLoi.hien = (khoa) => {
+    const loi = choLoi.get(khoa);
+    if (!loi) return;
+    choLoi.delete(khoa);
+    ghiLoi(state, loi);
+    save();
+  };
+  /** Thay bản lưu: lời đang chờ là của bản cũ. */
+  const quenLoi = () => {
+    choLoi.clear();
+    hud.hangLoi.bo();
+  };
+
+  /**
+   * Lời Lạc hầu nói một lần (`lacHau.ts`): vào hàng đợi, khung lời hiện từng lời, hiện rồi mới ghi sổ; lời đã có chỉ
+   * tay nói thay (bật chỉ tay, hay mục chỉ tay ấy đã chỉ) và lời không có chữ thì ghi sổ ngay. Trả `true` khi đã ghi
+   * gì vào `hinted` (phải lưu).
+   */
+  const nhacLacHau = (): boolean => {
+    const goc = state.hinted;
+    const ghiNgay: Loi[] = [];
+    // Tạm coi lời đang chờ là đã nói, để `loiKe` đi tới lời sau; xong thì trả `hinted` về như cũ.
+    state.hinted = [...goc, ...[...choLoi.values()].flatMap((l) => [...(l.kem ?? []), l.khoa])];
+    try {
+      // Mỗi vòng ghi tạm một khóa nên vòng nào cũng tiến; chặn trên phòng lỗi nguồn trả mãi một lời.
+      for (let n = 0, loi = loiKe(state); loi && n < 100; n++, loi = loiKe(state)) {
+        ghiLoi(state, loi);
+        if (imLang(state, loi, huongDanBat()) || !loiLacHau(loi.khoa)) ghiNgay.push(loi);
+        else {
+          choLoi.set(loi.khoa, loi);
+          hud.nhacLacHau(loi.khoa);
+        }
+      }
+    } finally {
+      state.hinted = goc;
     }
+    for (const loi of ghiNgay) ghiLoi(state, loi);
+    return ghiNgay.length > 0;
   };
 
   /** Trận ngoài bãi đầu tiên có vật cản: thẻ màn, thẻ đồn thôi kèm lời Lạc hầu nhắc về vật cản. */
@@ -1591,6 +1625,7 @@ async function start(): Promise<void> {
   function applyLoaded(loaded: GameState, toast: string, tuMay = false): void {
     state = loaded;
     state.lastSeen = Date.now();
+    quenLoi();
     if (!tuMay) quenMay();
     showRelaid();
     setMuted(state.settings.muted);
@@ -2321,6 +2356,7 @@ async function start(): Promise<void> {
       case 'reset':
         if (!window.confirm(vi.ui.resetConfirm)) return;
         state = createInitialState(Date.now());
+        quenLoi();
         quenMay();
         setMuted(false);
         world.resetAll();
@@ -3441,7 +3477,7 @@ async function start(): Promise<void> {
       if (cayKey !== lastCayKey) {
         lastCayKey = cayKey;
         world.sync(scene());
-        nhacLacHau();
+        if (nhacLacHau()) save();
       }
       // Tết mở, đóng: cảnh Tết trước Điện và việc của người bếp (đội mâm bánh lên Điện) đổi ngay, không chờ thao tác sau.
       if (tetOpen(state) !== lastTet) {

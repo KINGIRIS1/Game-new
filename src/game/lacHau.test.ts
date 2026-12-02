@@ -73,7 +73,8 @@ describe('Sổ Lạc hầu', () => {
     expect(l.kem).toEqual(['daNgoai6', 'daNgoai7']);
     ghiLoi(s, l);
     expect(loiKe(s)).toBeNull();
-    expect(soLoi(s).slice(0, 3)).toEqual(['daNgoai7', 'daNgoai6', 'daNgoai8']);
+    // Lời nói thật (map cao nhất) đứng trên cùng Sổ, khóa kèm xếp sau.
+    expect(soLoi(s).slice(0, 3)).toEqual(['daNgoai8', 'daNgoai7', 'daNgoai6']);
   });
 
   it('mọi lời có chữ; khóa chỉ tay, khóa khác không phải lời Lạc hầu', () => {
@@ -129,5 +130,33 @@ describe('Sổ Lạc hầu', () => {
     // Lượt mới đếm lại từ 1.
     h.them('lienKet');
     expect(h.buoc(16, true)).toEqual({ khoa: 'lienKet', thu: 1, tong: 1 });
+  });
+
+  it('hàng đợi báo đúng lúc lời bắt đầu hiện (lúc ấy mới ghi sổ), mỗi lời một lần; chạm Đã rõ lúc hết hàng thì lượt sau đếm lại', () => {
+    const h = new HangLoi();
+    const hien: string[] = [];
+    h.hien = (k) => hien.push(k);
+    h.them('cayDa');
+    h.them('trangBi');
+    // Chưa rảnh: còn chờ, chưa hiện, chưa báo (tải lại game lúc này thì lời vẫn chưa ghi sổ).
+    h.buoc(16, false);
+    expect(hien).toEqual([]);
+    h.buoc(16, true);
+    h.buoc(16, true);
+    expect(hien).toEqual(['cayDa']);
+    h.xong();
+    h.buoc(16, true);
+    expect(hien).toEqual(['cayDa', 'trangBi']);
+    // Chạm Đã rõ rồi mở bảng ngay (không rảnh): lời sau vẫn là 1/1.
+    h.xong();
+    h.buoc(16, false);
+    h.them('lienKet');
+    expect(h.buoc(16, true)).toEqual({ khoa: 'lienKet', thu: 1, tong: 1 });
+    // Thay bản lưu: bỏ cả hàng, không báo gì thêm.
+    h.them('loiDai');
+    h.bo();
+    expect(h.conLai).toBe(0);
+    expect(h.buoc(16, true)).toBeNull();
+    expect(hien).toEqual(['cayDa', 'trangBi', 'lienKet']);
   });
 });

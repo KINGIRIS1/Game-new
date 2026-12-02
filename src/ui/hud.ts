@@ -1537,11 +1537,14 @@ export class Hud {
   }
 
   /**
-   * Khung lời Lạc hầu mỗi khung: rảnh mới nói (không bảng, ô bật lên, đang đặt công trình, truyện, hộp thoại); `ban`
+   * Khung lời Lạc hầu mỗi khung: rảnh mới nói (không bảng, ô bật lên, vòng nút, đang đặt công trình, truyện, hộp thoại); `ban`
    * là lúc cảnh kinh đô không để xem (bãi chiến, có trận, đang chỉ tay, giao diện che kín). `dt` tính bằng giây.
    */
   updateLacHau(dt: number, ban: boolean): void {
-    const ranh = !ban && !this.sheet && this.camp === null && this.mode === 'view' && (this.pop === null || this.pop === 'res') && !this.storyOpen && !this.modalOpen;
+    // Hàng trống và khung đã tắt: khỏi xét lúc rảnh (`modalOpen` dò DOM) mỗi khung.
+    if (!this.hangLoi.conLai && !this.lhHtml) return;
+    const ranh =
+      !ban && !this.sheet && this.camp === null && this.mode === 'view' && (this.pop === null || this.pop === 'res') && this.vong.id === null && !this.storyOpen && !this.modalOpen;
     const l = this.hangLoi.buoc(dt * 1000, ranh);
     const html = l ? loiTheHtml(l) : '';
     if (html !== this.lhHtml) {
