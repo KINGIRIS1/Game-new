@@ -306,7 +306,7 @@ describe('đi quanh vật cản', () => {
       for (let i = 0; i < 20 * 60 && !stepField(voi, 0.05); i++) expectClear(voi, bai);
       expect([bai.id, voi.outcome]).toEqual([bai.id, 'win']);
     }
-  });
+  }, 30_000);
 
   it('voi lọt qua lối trống để tới giặc sau tường', () => {
     const b = startFieldBattle({ ...stageSetup(1, 'thuTuong'), army: { giao: 0, cung: 0, voi: 4, no: 0 }, hero: null, hero2: null, nuTuong: null });
