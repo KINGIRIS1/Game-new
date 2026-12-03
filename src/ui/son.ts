@@ -5,6 +5,7 @@ import { heroSkills } from '../game/battle';
 import { GIFTS, GIFT_IDS } from '../game/defs';
 import type { GameState } from '../game/game';
 import { canOffer, giftCount, sonJoined, sonLook, sonResting, sonSetup } from '../game/son';
+import { tetNeed } from '../game/tet';
 import { vi } from '../text/vi';
 import { costHtml, esc, skillIconImg } from './format';
 
@@ -28,15 +29,19 @@ export function sonHtml(state: GameState): string {
   const gifts = GIFT_IDS.map((id) => {
     const def = GIFTS[id];
     let action: string;
+    let nhac = '';
     if (state.son.gifts[id]) action = `<b class="done">✓</b>`;
     else if (def.banh) {
       // Bánh chưng: dâng bánh trên gác bếp của Hội Tết (đợt 8 của bản rà soát), ghi số đang có trên số cần.
       const co = Math.floor(state.tet.banh.chung);
       action = `<button class="btn small" data-act="offerGift" data-gift="${id}" ${canOffer(state, id).ok ? '' : 'disabled'}>${vi.ui.offer}<br><span class="cost"><span class="${co < def.banh ? 'lack' : ''}">${vi.ui.giftBanh(co, def.banh)}</span></span></button>`;
+      // Bánh lễ vật lấy chung gác bếp với bánh dâng Tết: dâng xong mà không còn đủ cho Tết (chưa dâng) thì nhắc.
+      const can = tetNeed(state);
+      if (co >= def.banh && !state.tet.offered.chung && co - def.banh < can) nhac = `<p class="why warn">${vi.ui.giftBanhTet(co - def.banh, can)}</p>`;
     } else if (def.cost) action = `<button class="btn small" data-act="offerGift" data-gift="${id}" ${canOffer(state, id).ok ? '' : 'disabled'}>${vi.ui.offer}<br>${costHtml(state, def.cost)}</button>`;
     else action = `<small class="muted">${vi.ui.giftFromStage(def.stage!)}</small>`;
     return `<div class="unit-row"><span class="unit-icon">${vi.gifts[id].icon}</span>
-      <span class="unit-info"><b>${esc(vi.gifts[id].name)}</b></span>${action}</div>`;
+      <span class="unit-info"><b>${esc(vi.gifts[id].name)}</b></span>${action}</div>${nhac}`;
   }).join('');
   return `<div class="info giong">${head}<p class="muted">${status}</p>
     <h3>💍 ${vi.ui.giftsTitle}</h3>

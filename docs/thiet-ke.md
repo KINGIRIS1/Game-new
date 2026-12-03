@@ -138,7 +138,7 @@ Tài liệu này ghi lại các quyết định đã chốt với chủ dự án
 | **Tướng truyện**, **tướng dã ngoại**, **tướng truyền thuyết** | Tướng về theo truyện năm chương; năm tướng về ở map dã ngoại 6–10; sáu tướng về ở tầng Thử tài Lôi đài. Hai loại sau ghi "Đánh ở dã ngoại và Lôi đài" | |
 | **Tỉnh ta** | Thẻ bảng Việt Nam về tỉnh mình đã chọn | "Bệ hạ" làm tên thẻ |
 | **Bồ chính** | Chức người chơi giữ ở tỉnh (quân, nông, thủy, thương, biên, hải) | |
-| **Huân công** | Điểm có từ thử thách, giặc chung, cuối kỳ thi đua; mua bậc thêm máu, sức đánh ở phó bản, giữ kinh đô, Đấu thành (không ở dã ngoại, Lôi đài) | |
+| **Huân công** | Điểm có từ thử thách, giặc chung, cuối kỳ thi đua; mua bậc thêm máu, sức đánh ở phó bản, thử thách, đánh đồn, giữ kinh đô, Đấu thành, giặc chung, Trừ yêu (không ở dã ngoại, Lôi đài, trận đảo) | |
 | **Lực chiến** | Một con số tóm tắt sức tướng, chỉ để xem: chỉ tính chỉ số gốc và đồ, nên đúng ở mọi nơi tướng đánh (đợt 8). Đền, phúc lành Trời, huân công ghi ở dòng phụ kèm nơi có tác dụng | |
 | **Chiến công** | Điểm xếp hạng Đấu thật, thắng thua mới đổi | |
 | **Cấp chung** | Cấp của đội dã ngoại, chỉ cộng khi đánh trên map | "cấp tướng" |
@@ -664,7 +664,7 @@ Vòng khắc chế của quân ta giữ nguyên: giáo binh thắng quân nặng
   | Lễ vật | Lấy ở đâu |
   |---|---|
   | Trăm ván cơm nếp | dâng 900 gạo |
-  | Trăm nệp bánh chưng | dâng 12 bánh chưng trên gác bếp (bếp gói bánh của Hội Tết, mở khi hết chương 1; đợt 8 của bản rà soát, trước là 700 gạo, 400 vỏ ốc) |
+  | Trăm nệp bánh chưng | dâng 12 bánh chưng trên gác bếp (bếp gói bánh của Hội Tết, mở khi hết chương 1; đợt 8 của bản rà soát, trước là 700 gạo, 400 vỏ ốc; bánh lấy chung gác bếp với bánh dâng Tết, nên dâng xong mà không còn đủ bánh cho Tết chưa dâng thì bảng lễ vật nhắc, `giftBanhTet`) |
   | Gà chín cựa | thắng màn 9 lần đầu |
   | Ngựa chín hồng mao | thắng màn 10 lần đầu |
   | Voi chín ngà | thắng màn 11 lần đầu |
@@ -3840,7 +3840,7 @@ Người chơi thường (bấm chậm, không Đền, quân mẫu 38 chỗ, tư
 - **Uy lực kỹ năng**: đòn kỹ năng nhân hệ số của chính tướng làm kỹ năng: (1 + Đền và phúc lành + huân công tướng + phần đồ). Hai Bà mỗi bà một hệ số.
 - **Giáp**: sát thương nhận × (1 − Giáp), nhân cùng khiên Rùa Vàng.
 - **Hồi kỹ năng**: thời gian hồi × (1 − Hồi).
-- **Lực chiến**: một con số tóm tắt, chỉ để xem, luật không đọc; công thức chốt ở PR 1. Đợt 8 của bản rà soát (C4.7, chủ dự án chọn "chỉ tướng và đồ"): Lực chiến và sáu chỉ số ở bảng tướng chỉ tính chỉ số gốc và đồ (đi theo người tới mọi trận); Đền Phù Đổng, phúc lành Trời, huân công nhánh Tướng chỉ cộng ở phó bản, giữ kinh đô, Đấu thành nên ghi ở dòng phụ kèm nơi có tác dụng (`ChiSoTuong.den`, `huan`), tướng dã ngoại, tướng truyền thuyết không có dòng ấy.
+- **Lực chiến**: một con số tóm tắt, chỉ để xem, luật không đọc; công thức chốt ở PR 1. Đợt 8 của bản rà soát (C4.7, chủ dự án chọn "chỉ tướng và đồ"): Lực chiến và sáu chỉ số ở bảng tướng chỉ tính chỉ số gốc và đồ (đi theo người tới mọi trận); Đền Phù Đổng, phúc lành Trời, huân công nhánh Tướng chỉ cộng ở trận ngoài dã ngoại, Lôi đài (phó bản, thử thách, đánh đồn, giữ kinh đô, Đấu thành, giặc chung, Trừ yêu) nên ghi ở dòng phụ kèm nơi có tác dụng (`ChiSoTuong.den`, `huan`), tướng dã ngoại, tướng truyền thuyết không có dòng ấy.
 - Tầm và tốc chạy không đổi. Ngoài bãi vẫn nhân `FIELD.hpMul`. Thử thách Không tướng thì đồ không có tác dụng. Tướng hiển linh vẫn mang đồ.
 
 ### Hiệu ứng bộ (chỉ khi đúng tướng của bộ mặc)
@@ -3868,7 +3868,7 @@ Kỹ năng chưa mở (Nhổ tre trước màn 6, Hiệu triệu trước màn 3
   - Bốn ô đồ: ô có đồ hiện ảnh món trong khung màu phẩm kèm +cường hóa; ô trống vẽ hình bóng nét mực (gươm, áo giáp, miện lá, ngọc), không dùng biểu tượng chữ. Chạm một ô thì túi lọc theo ô ấy và chọn sẵn món đang mặc; chạm lần nữa thì bỏ lọc.
   - Túi đồ: số món trên trần, chip lọc (Tất cả và bốn ô, vẽ hình bóng), lưới ô đồ nền tối chia trang (15 món một trang), mỗi ô một ảnh món, viền và nền theo phẩm, +cường hóa, dấu tướng đang mặc, khóa. Lọc một ô thì xếp theo Lực chiến khi mặc (món đang mặc đứng đầu); Tất cả thì theo phẩm, chương, cường hóa.
   - **Phẩm**: Thường viền xám, Tốt viền xanh lá có quầng nhạt, Quý viền tím có quầng tím, Huyền thoại viền vàng có quầng vàng và vệt sáng lướt qua (tắt khi máy đặt giảm chuyển động).
-  - Thẻ **Chỉ số**: sáu chỉ số kèm phần gốc và đồ, Lực chiến, dòng phụ phần Đền, phúc lành, huân công ở phó bản, giữ kinh đô, Đấu thành, kỹ năng kèm số của kỹ năng.
+  - Thẻ **Chỉ số**: sáu chỉ số kèm phần gốc và đồ, Lực chiến, dòng phụ phần Đền, phúc lành, huân công ở mọi trận trừ dã ngoại, Lôi đài, kỹ năng kèm số của kỹ năng.
 - **Ảnh món** (`render/doTuong.ts`, `render/anhDo.ts`): 24 món dựng bằng code theo nét Đông Sơn, phần lớn bằng chính hàm vẽ đồ của tướng mang bộ ấy, nên món trong túi giống đúng đồ tướng mang ra trận. Dựng mới: sừng tê bảy tấc (ngà sẫm dần ra ngọn, bịt vàng, dây thao đỏ), ấn Trưng Vương (ấn vàng hai tầng hoa văn trống đồng, núm chim Lạc, dây thao đỏ), áo giáp vàng (giáp vảy vàng viền đỏ), áo choàng lá rừng (áo choàng màu rừng già phủ lá ở vai, lưng). Giáp, áo choàng treo trên giá gỗ; miện vàng đặt trên gối đỏ; voi trận không lọng cho thấy đệm. Ảnh vuông 256 điểm, nền trong, vẽ sẵn ra `public/anh-do/` bằng `node scripts/anh-do.mjs`; phẩm không vẽ vào ảnh mà do khung.
 - **Hình tướng mặc đồ** (`render/hinhTuong.ts`): chỉ để nhìn trong bảng, ra trận tướng vẫn dáng cũ.
   - Món cầm tay, giáp, đồ trên đầu, đồ sau lưng thay phần cùng chỗ của tướng (`ThayDo` ở `heroes.ts`: vũ khí, giáp, mũ miện hay búp lá, áo choàng hay bao tên); thú cưỡi đứng sau lưng chếch sang phải, nhỏ hơn thật cho tướng vẫn là chính; bảo vật lơ lửng bên vai trái trong quầng sáng vàng; cờ chim Lạc, khóm tre đằng ngà cắm đất sau bên trái.

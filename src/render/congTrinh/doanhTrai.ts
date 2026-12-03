@@ -25,12 +25,12 @@ export const DOANH_TRAI_LOT = new Lot(8, [
   '#JJ.DDDDDDDD.LL#',
   'CC.....,,.....CC',
   'CC..s.s,,s.s..CC',
-  '#KK....,,...oMM#',
-  '#KK.s.s,,s.soMM#',
-  '#KK....,,...oMM#',
+  '#KK....,,....MM#',
+  '#KK.s.s,,s.s.MM#',
+  '#KK....,,....MM#',
   '#KK.s.s,,s.s.MM#',
   '#TT....,,...b.b#',
-  '#TTggf.CC......#',
+  '#TTggf.CC.o.o.o#',
   '#######CC#######',
 ]);
 
@@ -312,7 +312,7 @@ export function makeDoanhTrai(level: number, opts: LotOpts = {}): THREE.Group {
     parasol(m, d.x + 0.02, d.z - d.d / 2 + 0.14, 2.4);
   }
   if (level >= 3) {
-    // Sân tập bên phải: ba cọc rơm tập đâm, hai bia rơm.
+    // Góc trước bên phải: hai bia rơm, ba cọc rơm tập đâm ở hàng sát tường trước, xa lính tập.
     for (const o of L.cells('o')) cocRom(p, o.x, o.z);
     for (const b of L.cells('b')) archeryTarget(m, b.x, b.z, 0.3);
   }

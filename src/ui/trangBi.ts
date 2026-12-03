@@ -311,8 +311,8 @@ function cardHtml(s: GameState, ui: TuongUi, anh: AnhTuong | null): string {
 }
 
 /**
- * Dòng phụ: phần cộng của Đền, phúc lành, huân công nhánh Tướng chỉ có ở phó bản, giữ kinh đô, Đấu thành nên không vào
- * chỉ số và Lực chiến (đợt 8 của bản rà soát, C4.7). Tướng dã ngoại, tướng truyền thuyết không đánh ở đó nên không ghi.
+ * Dòng phụ: phần cộng của Đền, phúc lành, huân công nhánh Tướng chỉ có ở trận ngoài dã ngoại, Lôi đài (phó bản, thử
+ * thách, đánh đồn, giữ kinh đô, Đấu thành, giặc chung, Trừ yêu) nên không vào chỉ số và Lực chiến (đợt 8 của bản rà soát, C4.7). Tướng dã ngoại, tướng truyền thuyết không đánh ở đó nên không ghi.
  */
 function themHtml(c: ChiSoTuong, kind: HeroKind, gon: boolean): string {
   if (laTuongDa(kind) || laTuongTt(kind)) return '';
