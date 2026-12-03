@@ -311,8 +311,8 @@ function cardHtml(s: GameState, ui: TuongUi, anh: AnhTuong | null): string {
 }
 
 /**
- * Dòng phụ: phần cộng của Đền, phúc lành, huân công nhánh Tướng chỉ có ở phó bản, giữ kinh đô, Đấu thành nên không vào
- * chỉ số và Lực chiến (đợt 8 của bản rà soát, C4.7). Tướng dã ngoại, tướng truyền thuyết không đánh ở đó nên không ghi.
+ * Dòng phụ: phần cộng của Đền, phúc lành, huân công nhánh Tướng chỉ có ở trận ngoài dã ngoại, Lôi đài (phó bản, thử
+ * thách, đánh đồn, giữ kinh đô, Đấu thành, giặc chung, Trừ yêu) nên không vào chỉ số và Lực chiến (đợt 8 của bản rà soát, C4.7). Tướng dã ngoại, tướng truyền thuyết không đánh ở đó nên không ghi.
  */
 function themHtml(c: ChiSoTuong, kind: HeroKind, gon: boolean): string {
   if (laTuongDa(kind) || laTuongTt(kind)) return '';
@@ -340,7 +340,9 @@ function sideHtml(s: GameState, ui: TuongUi): string {
   const sk = HERO_SKILLS[ui.hero].map((k) => `<span class="tg-sk">${skillIconImg(k)}<small>${vi.skills[k].name}</small></span>`).join('');
   const cs = ui.tab === 'chiSo';
   // Tướng dã ngoại, tướng truyền thuyết không ra phó bản, giữ kinh đô, Đấu thành: ghi rõ chỗ đánh (chủ dự án chọn).
-  const noi = laTuongDa(ui.hero) || laTuongTt(ui.hero) ? `<p class="tg-noi">${t.chiDaLoi}</p>` : themHtml(c, ui.hero, true);
+  // Chỗ đứng chầu ở kinh đô (đợt 10 rà soát): tướng truyền thuyết chỉ có chỗ khi Đền Rồng Tiên đã dựng.
+  const chau = laTuongTt(ui.hero) ? (s.buildings.some((b) => b.type === 'denRongTien') ? t.chauDen : t.chauChoDen) : t.chauDa;
+  const noi = laTuongDa(ui.hero) || laTuongTt(ui.hero) ? `<p class="tg-noi">${t.chiDaLoi}<br>${chau}</p>` : themHtml(c, ui.hero, true);
   return `<div class="tg-side">
     <div class="tg-stats">${rows}</div>
     <div class="tg-sks">${sk}</div>${noi}

@@ -23,8 +23,8 @@ const HOLD_SCENES: Record<number, CanhId[]> = { 4: ['moDa'], 5: ['camKhe'] };
  * Việc nặn sẵn theo thứ tự cần trước: thần thú đã về (`thu`, đi lại trong kinh đô), quân ta (đúng bậc binh khí), giặc (cả các đợt kéo tới sau) và tướng của chương
  * đang chơi, nhân vật cảnh mọi bãi chiến (người đánh trống, người lái đò), cảnh màn cầm cự của chương, rồi giặc, tướng
  * và cảnh màn cầm cự các chương trước (vẫn đánh kinh đô: lũ, đêm yêu tinh, quân Triệu; phó bản cũ đánh lại được), cá
- * ngoài biển khi Điện đã ra tới biển, yêu quái Trừ yêu khi bản đồ Việt Nam đã mở (`vn`, `vietNamMo`: chỉ cần Điện 5, có
- * thể còn ở chương 1).
+ * ngoài biển khi Điện đã ra tới biển, yêu quái Trừ yêu khi bản đồ Việt Nam đã mở (`vn`, `vietNamMo`: chương 3, Điện 5;
+ * bản lưu đã mở theo mốc cũ Điện 5 thì giữ, nên có thể còn ở chương 1).
  */
 export function prewarmJobs(chapter: number, arms: Record<UnitType, number>, sea: boolean, thu: readonly ThanThuId[] = [], vn = false): Job[] {
   const jobs: Job[] = [];
@@ -48,7 +48,7 @@ export function prewarmJobs(chapter: number, arms: Record<UnitType, number>, sea
     if (ch === chapter) add(['canh', 'baiChien']);
     for (const c of HOLD_SCENES[ch] ?? []) add(['canh', c]);
   }
-  // Trừ yêu (bản đồ Việt Nam, mở từ Điện 5): yêu quái, quái hộ, quái con nó gọi ra và tướng hợp truyện theo trận.
+  // Trừ yêu (bản đồ Việt Nam, mở từ chương 3, Điện 5): yêu quái, quái hộ, quái con nó gọi ra và tướng hợp truyện theo trận.
   if (vn) {
     for (const [y, def] of Object.entries(YEU_QUAI)) {
       add(['danh', y as FighterKind, 0]);

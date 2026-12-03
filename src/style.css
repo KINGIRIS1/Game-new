@@ -4213,6 +4213,11 @@ body.man-vao-on #hud > * {
 .thu-big b {
   font-size: 18px;
 }
+/* Gốc tích thú (thú nuôi khác nhân vật truyện cùng loài), dưới vai trò trong thẻ thú. */
+.thu-card .thu-goc {
+  font-style: italic;
+  color: var(--ink-soft);
+}
 
 /* ==========================================================================
    MÀN HÌNH VÀO GAME (BẢN 1: BÌNH PHONG CHIẾU THƯ SƠN MÀI BÊN TRÁI)
@@ -5378,6 +5383,10 @@ body.man-vao-on #hud > * {
 }
 .sm-tuong small { color: var(--ink-soft); }
 .tr-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+/* Thẻ Lịch của Sổ Lạc hầu (`lichHtml` ở `ui/lacHau.ts`): số đếm ngược điền tại chỗ. */
+.lich-dong b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lich-vang { margin: 0; padding-left: 18px; font-size: 13px; color: var(--ink-soft); }
+.lich-vang li { margin: 2px 0; }
 .tr-chip {
   display: flex;
   align-items: center;

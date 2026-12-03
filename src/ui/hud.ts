@@ -155,7 +155,7 @@ import type { MauId } from '../game/mau';
 import type { HuongDanId } from '../game/huongDan';
 import { huongDanBat } from './huongDan';
 import { LoiDan, loiDanBat, type DanNguon } from './loiDan';
-import { HangLoi, loiTheHtml, soLacHauHtml, soNutHtml } from './lacHau';
+import { HangLoi, fillLich, loiTheHtml, soLacHauHtml, soNutHtml, type SoThe } from './lacHau';
 import { khungDo, xetRongDau } from './khungDong';
 
 /** Dòng báo thường hiện chừng này mili giây. */
@@ -795,6 +795,11 @@ export class Hud {
         return this.onAction({ kind: 'openTho' });
       case 'lacHauXong':
         return this.hangLoi.xong();
+      case 'soThe':
+        this.soThe = el.dataset.the === 'lich' ? 'lich' : 'loi';
+        this.refreshSheet(this.getState());
+        this.sheetEl.querySelector('.sheet-body')?.scrollTo(0, 0);
+        return;
       case 'openSoLacHau':
         // Mở sổ từ khung lời thì lời đang hiện coi như đã đọc.
         if (el.closest('.lac-hau-loi')) this.hangLoi.xong();
@@ -1525,7 +1530,8 @@ export class Hud {
   }
 
   /** Sổ Lạc hầu: xem lại hướng dẫn chỉ tay và các lời Lạc hầu đã tâu. */
-  showSoLacHau(state: GameState): void {
+  showSoLacHau(state: GameState, the?: SoThe): void {
+    if (the) this.soThe = the;
     this.setPop(null);
     this.sheet = { kind: 'soLacHau' };
     this.refreshSheet(state);
@@ -1620,6 +1626,8 @@ export class Hud {
   private cuonToi: string | null = null;
   /** Chỗ đang xem trong bảng tướng. */
   private tuongUi: TuongUi = newTuongUi('giong');
+  /** Thẻ đang xem của Sổ Lạc hầu (Lời tâu, Lịch). */
+  private soThe: SoThe = 'loi';
   /** Ảnh tướng vẽ lúc chơi cho bảng tướng (main.ts gắn vào khi đã có cảnh 3D). */
   anhTuong: AnhTuong | null = null;
 
@@ -1832,7 +1840,7 @@ export class Hud {
       body = thoHtml(state, this.cancelArmed);
     } else if (this.sheet.kind === 'soLacHau') {
       title = `${icDong('lacHau')}${vi.lacHau.title}`;
-      body = soLacHauHtml(state);
+      body = soLacHauHtml(state, this.soThe);
     } else if (this.sheet.kind === 'merchant') {
       if (!state.merchant.visit) return this.closeSheet();
       title = `${icDong('thuyen')}${vi.ui.merchantTitle}`;
@@ -1884,6 +1892,7 @@ export class Hud {
     fillXay(this.sheetEl, state);
     fillDao(this.sheetEl, state);
     fillThuoc(this.sheetEl, state);
+    fillLich(this.sheetEl, state);
     if (this.cuonToi && this.sheet.kind === 'building') {
       const el = this.sheetEl.querySelector(this.cuonToi)?.closest('.unit-row');
       el?.scrollIntoView({ block: 'center' });

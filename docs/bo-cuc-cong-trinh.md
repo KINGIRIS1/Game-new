@@ -229,12 +229,12 @@ Từ bản lưu 26 chỉ còn một doanh trại (đại doanh), móng 8×8 (ch�
 # J J . D D D D D D D D . L L #
 C C . . . . . , , . . . . . C C
 C C . . s . s , , s . s . . C C
-# K K . . . . , , . . . o M M #
-# K K . s . s , , s . s o M M #
-# K K . . . . , , . . . o M M #
+# K K . . . . , , . . . . M M #
+# K K . s . s , , s . s . M M #
+# K K . . . . , , . . . . M M #
 # K K . s . s , , s . s . M M #
 # T T . . . . , , . . . b . b #
-# T T g g f . C C . . . . . . #
+# T T g g f . C C . o . o . o #
 # # # # # # # C C # # # # # # #
 ```
 
@@ -245,7 +245,7 @@ C C . . s . s , , s . s . . C C
 - `s` cấp 1, lính tập: cấp 1 bốn người hàng giữa, mỗi cấp thêm hai, cấp 5 mười hai. Theo tỉ lệ binh chủng đã luyện, đổi hai tư thế theo nhịp.
 - `,` cấp 1, lối từ cổng sau tới nhà dài và từ cổng trước tới bậc đài (cấp 4 lát đá có mạch). Sân tập đất nện sẫm hơn sân, cấp 4 kẻ ô vạch vôi.
 - `g` cấp 1, giá giáo đồng (chương 4 thêm giá nỏ). `f` cấp 4, cột cờ lớn chân kè đá, cờ đỏ viền vàng.
-- `o` cấp 3, ba cọc rơm tập đâm. `b` cấp 3, hai bia rơm tròn.
+- `o` cấp 3, ba cọc rơm tập đâm ở góc trước bên phải, cạnh bia rơm, cách xa lính tập (sau duyệt đợt 8: nhà `M` của Hai Bà đẩy cọc rơm sát lính tập nên dời ra đây). `b` cấp 3, hai bia rơm tròn.
 - `T` cấp 5, chòi trống trận: chân cột cao, sàn lan can đỏ, trống đồng, mái tranh nhọn, thang tre quay ra sân.
 - Lính gác: cấp 1 một người trong cổng tre; có lầu cổng thì mỗi lầu một người đứng trên sàn lầu.
 

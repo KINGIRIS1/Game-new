@@ -111,6 +111,7 @@ function giacHtml(state: GameState, id: QuanDaoId): string {
   const d = state.dao[id];
   const out = [`<h3>⚔️ ${vi.bien.giacTitle}</h3>`];
   if (!maVienCame(state)) return out.concat(`<p class="muted">${vi.bien.giacYen}</p>`).join('');
+  out.push(`<p class="muted small">${vi.bien.giacLuat}</p>`);
   if (d.hu) {
     const cost = suaDonCost(state, id);
     out.push(`<p class="why">${vi.bien.huNote}</p>`);

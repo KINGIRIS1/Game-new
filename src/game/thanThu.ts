@@ -1,5 +1,6 @@
-// Thần thú (docs/thiet-ke.md mục Kế hoạch: nuôi thần thú): năm thú trong truyện (chim Lạc, ngựa sắt, gà chín cựa,
-// Rùa Vàng, rồng), chỉ đánh ở dã ngoại, mỗi lần một con đi theo đội. Chim Lạc có ngay khi dã ngoại mở; các con sau về
+// Thần thú (docs/thiet-ke.md mục Kế hoạch: nuôi thần thú): năm thú trong truyện (chim Lạc, ngựa sắt con, gà chín cựa,
+// rùa con Kim Quy, rồng; thú nuôi khác nhân vật truyện cùng loài, gốc tích ở `vi.thanThu.goc`), đánh ở dã ngoại và đứng
+// ngoài sân Lôi đài (`LOI_THU`), mỗi lần một con đi theo đội. Chim Lạc có ngay khi dã ngoại mở; các con sau về
 // khi hạ boss map 1–4 lần đầu (xét như tướng dã ngoại: giờ boss mọc lại đã hẹn, không lưu thêm). Nuôi bằng cho ăn:
 // mỗi bữa trả món ăn ưa theo cấp, bữa hồi theo giờ (cả lúc vắng), đủ bữa thì lên cấp; lên cấp thì mạnh thêm, đổi dáng
 // ở cấp 10, 30. Ở kinh đô thú đi lại, bay trong thành chỉ để nhìn (`render/thanThu.ts`).

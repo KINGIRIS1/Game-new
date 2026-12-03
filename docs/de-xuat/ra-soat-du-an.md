@@ -115,7 +115,7 @@ Mức nặng: 🔴 người chơi thấy ngay, mâu thuẫn rõ; 🟠 lộn xộ
    - (B) vào chương 5 ngay khi xem Hết truyện chương 4 (phương án C chủ dự án đã cân nhắc ở chương 5): phải chèn nhiệm vụ, nâng bản lưu.
 4. **Dời "Lông ngỗng"** (🟠 6): `LONG_NGONG_AT` từ 31 xuống 30 (`src/game/caoLo.ts:18`), sửa lời màn 29 bớt câu "Triệu Đà kéo đại quân sang" (để đoạn truyện nói). Test `caoLo.test.ts` canh thứ tự truyện cần sửa theo.
 5. **Lời mở Con Rồng cháu Tiên, sửa Lang Liêu, thẻ "Anh linh các đời"** (🟠 5, 8, 🔴 1): chỉ thêm, sửa chữ ở `vi.stories` và `STORY_ORDER`. Người chơi cũ đã xem `mo` thì không kể lại lời mở (như cách bản lưu 5 bỏ qua đoạn mở đầu).
-6. **Thần thú** (🟠 7): đổi tên cho khỏi trùng mà không đổi dáng: "Ngựa sắt con" (đúc theo mẫu ngựa Gióng), "Rùa con Kim Quy", giữ gà chín cựa, chim Lạc, rồng. Lời giới thiệu mỗi thú nói rõ quan hệ với nhân vật truyện.
+6. **Thần thú** (🟠 7; đã làm ở đợt 10): đổi tên cho khỏi trùng mà không đổi dáng: "Ngựa sắt con" (đúc theo mẫu ngựa Gióng), "Rùa con Kim Quy", giữ gà chín cựa, chim Lạc, rồng. Lời giới thiệu mỗi thú nói rõ quan hệ với nhân vật truyện.
 7. **Chữ** (🟢 10): thống nhất Mị/Mỵ, "bệ hạ" viết thường, sửa câu Lạc tướng ở `kenRe`.
 
 ---
@@ -265,7 +265,7 @@ PB = phó bản, thử thách, đồn; KĐ = giữ kinh đô; ĐT = Đấu thàn
 6. **Lễ vật bánh chưng lấy từ bếp** (bánh chưng đã gói), cơm nếp lấy từ ruộng nếp: Hội Tết có thêm việc ở chương 2, đúng truyện.
 7. **Doanh trại**: Lạc tướng không chiếm doanh, hoặc nâng `DOANH_MAX` lên 7; sửa CLAUDE.md cho khớp.
 8. **Đồn quân Hán bậc 5** cho chương 5 (nền `luyLau` có sẵn), để Hai Bà có việc ở bên kia sông.
-9. **Sửa tài liệu cho khớp code** (chạy skill `doi-chieu-thiet-ke`).
+9. **Sửa tài liệu cho khớp code** (chạy skill `doi-chieu-thiet-ke`; đã làm ở đợt 10 cho các chỗ ở C3 🟢 12).
 
 ---
 
@@ -284,6 +284,7 @@ Mỗi đợt là một PR, chạy được, có test; xong đợt này mới san
 | 7 | **đã làm**: đầu bảng, nút mở bảng, chip huân công, chip thợ dùng biểu tượng đồng (thêm bảy hình: thợ, thuyền buôn, khoảnh rừng, bên kia sông, xoay công trình, đồn đảo, huân công); đầu bảng công trình là ảnh công trình; đội Dã ngoại là ảnh tướng; hết hình trùng nghĩa (🏯, 🐉, 📜, 🥁, `xoay`, `phoBan`); bảng Điện gộp bốn nút tướng thành một nút Tướng; bảng thuật ngữ và biểu tượng (`docs/thiet-ke.md` mục Thuật ngữ và biểu tượng) | B3.5 | không |
 | 8 | **đã làm**: bản đồ Việt Nam, giặc chung mở từ chương 3, nút Đấu thành từ Điện 5, ai đã mở thì giữ (`moCu.ts`); đổi tên trùng: kỳ thi đua, lộc tỉnh, danh hiệu Quan lang, Bồ chính đầu; lễ vật bánh chưng là 12 bánh trên gác bếp; doanh trại 7 doanh (Hai Bà chung một nhà dài, hai cờ); Lực chiến chỉ tính chỉ số gốc và đồ, Đền, huân công ghi ở dòng phụ; thưởng giặc chung, cuối kỳ vào `src/game/thuongTinh.ts` | C4.2, C4.4–C4.7 | không (khóa `mo:` trong `hinted`; luật máy chủ đổi vì sức chứa doanh trại trong bản chụp) |
 | 9 | **đã làm**: thử thách, đánh đồn cho chọn tướng truyện đời tới chương của trận (Hai Bà là một lựa chọn; thử thách 36, 39 nâng máu theo tướng mạnh nhất); đồn quân Hán bậc 5 ở chỗ đồn bậc 4 cũ mỗi bờ, mở chương 5, dẹp một lần, không giữ vùng, chỉ Hai Bà cầm quân, nền đồn chừa sẵn từ khi dẹp đồn bậc 4 (`docs/thiet-ke.md` mục Đồn quân Hán bậc 5 và mục thử thách: Chọn tướng) | C4.3, C4.8 | có (trường tùy chọn `benKia.han`, không lên phiên bản) |
+| 10 | **đã làm**: mục còn sót. Thần thú đổi tên Ngựa sắt con, Rùa con Kim Quy, thẻ thú ghi gốc tích; Lôi đài ghi là chốn ngoài năm tháng; Hoàng Sa, Trường Sa ghi "tên đời sau", bảng Việt Nam ghi "non sông đời nay"; bảng tướng ghi chỗ đứng chầu của tướng truyền thuyết (chờ Đền Rồng Tiên) và tướng dã ngoại; bảng quần đảo ghi trận đảo khác trận thường ở đâu (giữ luật); thẻ Lịch trong Sổ Lạc hầu gom mọi đồng hồ (`game/lich.ts`); sáu việc nhỏ phiên duyệt ghi khi gộp đợt 8 (chữ mốc mở Việt Nam, tên thẻ Tỉnh ta, chú thích nặn sẵn, nơi Đền và huân công có tác dụng, nhắc thiếu bánh Tết khi dâng lễ vật bánh chưng, cọc rơm doanh trại dời xa lính tập); sửa tài liệu, lời truyện cho khớp code (tướng dã ngoại, thần thú đánh cả ở Lôi đài; câu "không dùng năm hay mùa") | A2.9, A2.11, A4.6, C3.8, C3.10–C3.12, C4.9 | không |
 
 ### Cần chủ dự án chọn
 

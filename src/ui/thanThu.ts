@@ -26,7 +26,7 @@ export function thuAnh(id: ThanThuId, dung = false): string {
 function theThu(s: GameState, id: ThanThuId, theo: ThanThuId | null): string {
   const T = t();
   if (!thuVe(s, id)) {
-    return `<div class="thu-card khoa">${thuAnh(id, true)}<div><b>${T.ten[id]}</b><small>${T.khoa(THAN_THU[id].ve)}</small></div></div>`;
+    return `<div class="thu-card khoa">${thuAnh(id, true)}<div><b>${T.ten[id]}</b><small>${T.khoa(THAN_THU[id].ve)}</small><small class="thu-goc">${T.goc[id]}</small></div></div>`;
   }
   const cap = capThu(s, id);
   const tran = cap >= THAN_THU_NUOI.tran;
@@ -42,6 +42,7 @@ function theThu(s: GameState, id: ThanThuId, theo: ThanThuId | null): string {
   return `<div class="thu-card ${id === theo ? 'on' : ''}">${thuAnh(id)}<div>
     <b>${T.ten[id]} <small>· ${T.cap(cap)} · ${T.dang[dangThu(cap)]}</small></b>
     <small>${T.vai[id]} · ${T.suc(Math.round((heThu(cap) - 1) * 100))}</small>
+    <small class="thu-goc">${T.goc[id]}</small>
     <span class="da-exp"><i style="width:${pct.toFixed(1)}%"></i></span><small>${tran ? T.tran : T.buaLen(da, can)}</small>
     <div class="thu-btns">${an}${mang}</div></div></div>`;
 }

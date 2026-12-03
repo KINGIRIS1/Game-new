@@ -147,7 +147,7 @@ Sau khi rà quy định phát hành game ở Việt Nam (Nghị định 147/2024
 | **Tướng truyện**, **tướng dã ngoại**, **tướng truyền thuyết** | Tướng về theo truyện năm chương; năm tướng về ở map dã ngoại 6–10; sáu tướng về ở tầng Thử tài Lôi đài. Hai loại sau ghi "Đánh ở dã ngoại và Lôi đài" | |
 | **Tỉnh ta** | Thẻ bảng Việt Nam về tỉnh mình đã chọn | "Bệ hạ" làm tên thẻ |
 | **Bồ chính** | Chức người chơi giữ ở tỉnh (quân, nông, thủy, thương, biên, hải) | |
-| **Huân công** | Điểm có từ thử thách, giặc chung, cuối kỳ thi đua; mua bậc thêm máu, sức đánh ở phó bản, giữ kinh đô, Đấu thành (không ở dã ngoại, Lôi đài) | |
+| **Huân công** | Điểm có từ thử thách, giặc chung, cuối kỳ thi đua; mua bậc thêm máu, sức đánh ở phó bản, thử thách, đánh đồn, giữ kinh đô, Đấu thành, giặc chung, Trừ yêu (không ở dã ngoại, Lôi đài, trận đảo) | |
 | **Lực chiến** | Một con số tóm tắt sức tướng, chỉ để xem: chỉ tính chỉ số gốc và đồ, nên đúng ở mọi nơi tướng đánh (đợt 8). Đền, phúc lành Trời, huân công ghi ở dòng phụ kèm nơi có tác dụng | |
 | **Chiến công** | Điểm xếp hạng Đấu thật, thắng thua mới đổi | |
 | **Cấp chung** | Cấp của đội dã ngoại, chỉ cộng khi đánh trên map | "cấp tướng" |
@@ -673,7 +673,7 @@ Vòng khắc chế của quân ta giữ nguyên: giáo binh thắng quân nặng
   | Lễ vật | Lấy ở đâu |
   |---|---|
   | Trăm ván cơm nếp | dâng 900 gạo |
-  | Trăm nệp bánh chưng | dâng 12 bánh chưng trên gác bếp (bếp gói bánh của Hội Tết, mở khi hết chương 1; đợt 8 của bản rà soát, trước là 700 gạo, 400 vỏ ốc) |
+  | Trăm nệp bánh chưng | dâng 12 bánh chưng trên gác bếp (bếp gói bánh của Hội Tết, mở khi hết chương 1; đợt 8 của bản rà soát, trước là 700 gạo, 400 vỏ ốc; bánh lấy chung gác bếp với bánh dâng Tết, nên dâng xong mà không còn đủ bánh cho Tết chưa dâng thì bảng lễ vật nhắc, `giftBanhTet`) |
   | Gà chín cựa | thắng màn 9 lần đầu |
   | Ngựa chín hồng mao | thắng màn 10 lần đầu |
   | Voi chín ngà | thắng màn 11 lần đầu |
@@ -2033,6 +2033,11 @@ Móng 1×1, 3 cấp, cần Điện 5, có từ chương 3 (cùng thành Cổ Loa
   - Hàng đợi (`HangLoi` ở `ui/lacHau.ts`): mỗi lúc một khung lời cạnh cột Dock, ngay trên dòng tin: tên Lạc hầu, "2/3" khi còn lời chờ, nút Sổ và nút Tiếp hay Đã rõ. Khung tự sang lời kế sau thời gian đọc (7 giây cộng theo độ dài câu, tối đa 16 giây). Chưa rảnh thì lời chờ, đồng hồ đọc đứng lại: đang đánh, bãi chiến, map dã ngoại, Lôi đài, Đấu thành, đang chỉ tay, có truyện, hộp thoại, bảng, ô bật lên, vòng nút công trình, đang đặt công trình, chưa vào game.
   - Lời chỉ ghi vào `hinted` (sổ, bản lưu) lúc thật sự hiện (`HangLoi.hien`, `choLoi` ở `main.ts`): tải lại hay đóng game khi lời còn chờ (ví dụ đồ rơi lần đầu giữa trận) thì lần sau lời ấy vẫn được nói. Lời chỉ ghi sổ (chỉ tay nói thay) ghi ngay. Lời map dã ngoại ghi khóa kèm trước, lời nói thật đứng trên cùng Sổ.
   - Sổ Lạc hầu (bảng mở bằng nút Sổ ở khung lời hay nút "Sổ Lạc hầu (n lời)" ở thẻ Lạc hầu): các lời đã tâu (số trên nút đếm đúng số dòng trong sổ), mới nhất trước, suy từ thứ tự khóa trong `hinted` (`soLoi`), kể cả lời chỉ ghi sổ và lời trận có vật cản; dưới cùng là Sổ hướng dẫn (các mục chỉ tay đã mở, chạm để xem lại), trước đây nằm trong thẻ Lạc hầu. Bản lưu cũ thấy ngay các lời đã nghe. Khung lời và sổ bỏ lời dẫn "📜 Lạc hầu:" ở đầu câu (`gonLoi`).
+- **Lịch** (bản rà soát mục C3 🟢 11, đợt 10, chủ dự án chọn thẻ Lịch trong Sổ Lạc hầu, không đổi luật): Sổ Lạc hầu có hai thẻ chip, **Lời tâu** (như trên) và **Lịch**. Lịch gom mọi đồng hồ đang chạy (`lichCua` ở `game/lich.ts`, chỉ đọc state):
+  - Đồng hồ chơi (chỉ chạy lúc đang chơi): trinh sát báo đợt giặc sau, giặc sắp tới hay đang đánh kinh đô (tên giặc theo đợt), thuyền buôn cập bến hay rời bến (có bến mới hiện), Hội Tết mở hay đóng (lùi lại khi đang có trận), bữa thần thú sau (đầy thì ghi "đã đầy"), boss map dã ngoại đang đứng mọc lại, giặc tới mỗi đồn đảo.
+  - Giờ thật (giờ Việt Nam, chạy cả lúc tắt máy): Lôi đài làm mới 0 giờ thứ Hai, giặc chung tới thứ Sáu hay đang đánh tới hết Chủ nhật, yêu quái hiện thứ Ba hay đang hiện tới hết thứ Năm, hết kỳ thi đua (đổi được tỉnh), chờ đổi chức Bồ chính. Chỉ hiện việc đã mở (dã ngoại, Lôi đài, bản đồ Việt Nam).
+  - Khi bệ hạ vắng: làm ra 50% sản lượng tối đa 8 giờ, giặc chờ bệ hạ về; thợ xây đủ tốc không giới hạn; treo dã ngoại tối đa 8 giờ; bữa thú hồi, nhà thuốc chữa tiếp (số lấy từ `OFFLINE_RATE`, `OFFLINE_CAP_MS`, `DA_TREO.tran`).
+  - Số đếm ngược điền tại chỗ (`fillLich` ở `ui/lacHau.ts`), bảng chỉ dựng lại khi chữ một dòng đổi (ví dụ Tết mở). Giờ thật trên một ngày ghi "n ngày m giờ". `lich.test.ts` canh; `window.__debug.soLacHau('lich')`.
 - **Bản lưu phiên bản 16** (đã làm): bản lưu cũ có 0 gỗ, chưa gợi ý gì; trận đang dở hay vừa xong chưa bị cướp gỗ. Chương 4 phần 3 và phần 4 gộp trước, lấy phiên bản 14, 15, nên gỗ lấy 16.
 
 ### Thứ tự làm
@@ -2622,6 +2627,7 @@ Như các kế hoạch trước, chỉ học cơ chế của game cùng thể lo
 - **Trận** là trận ngoài bãi trên nền mới `dao`, dạng cầm cự **60 giây** như màn 32, 40 (`waves`, `holdS`). Giặc Hán đổ bộ từ phía biển thành hai, ba lớp: lính kích, giáp sĩ, từ đợt sau có nỏ thủ. Quân ta là lính đóng đảo, xếp hàng như phó bản theo binh chủng, không có tướng. Lính được cộng theo cấp đồn và Lê Chân, không được cộng huân công.
 - **Tự đánh**: trận chạy trọn ngay khi giặc tới (tất định). Người chơi không phải bấm gì, vì trận không có tướng nên không có kỹ năng. Kết quả hiện ở dòng tin. Bảng quần đảo có nút **Xem lại trận**: trận dựng lại từ hạt giống trên bãi chiến, xem như trận phó bản.
 - **Thắng**: lính còn sống ở lại đảo, lính tử trận mất hẳn. Được chiến lợi phẩm trên thuyền giặc (gỗ, sắt, tăng theo đợt).
+- **Ghi rõ ở bảng quần đảo** (bản rà soát C3 🟢 10, đợt 10: chủ dự án chọn giữ luật, ghi rõ): phần Giặc đánh đảo có câu `vi.bien.giacLuat`: trận đảo không tướng, không tính Đền, huân công, liên kết; Lê Chân (nếu đã về) cộng sức lính nỏ; lính mạnh thêm theo cấp đồn và binh khí; ngoài đảo không có nhà thuốc nên lính ngã là mất hẳn, thua thì lính đóng đảo ngã hết, đồn hư.
 - **Thua** (lính đóng chết hết trước khi hết giờ): đồn hư, sửa tốn 30% giá như mọi công trình. Đồn hư thì đảo không có lợi ích, và không có đợt giặc nào tới đảo ấy cho tới khi đồn được sửa và có quân đóng lại. Không mất đảo.
 - **Quân giặc** tính theo số đợt đã tới đảo ấy (`daoForces(n)`, máu `daoHpScale(n)`), có trần như mọi đợt giặc. Chuẩn đo bằng test (hạt giống 1, 2, 3):
   - đồn cấp 1 đủ 12 lính quân mẫu chương 5 thì thắng đợt 1–3, có 6 lính thì thua đợt 3;
@@ -3843,7 +3849,7 @@ Người chơi thường (bấm chậm, không Đền, quân mẫu 38 chỗ, tư
 - **Uy lực kỹ năng**: đòn kỹ năng nhân hệ số của chính tướng làm kỹ năng: (1 + Đền và phúc lành + huân công tướng + phần đồ). Hai Bà mỗi bà một hệ số.
 - **Giáp**: sát thương nhận × (1 − Giáp), nhân cùng khiên Rùa Vàng.
 - **Hồi kỹ năng**: thời gian hồi × (1 − Hồi).
-- **Lực chiến**: một con số tóm tắt, chỉ để xem, luật không đọc; công thức chốt ở PR 1. Đợt 8 của bản rà soát (C4.7, chủ dự án chọn "chỉ tướng và đồ"): Lực chiến và sáu chỉ số ở bảng tướng chỉ tính chỉ số gốc và đồ (đi theo người tới mọi trận); Đền Phù Đổng, phúc lành Trời, huân công nhánh Tướng chỉ cộng ở phó bản, giữ kinh đô, Đấu thành nên ghi ở dòng phụ kèm nơi có tác dụng (`ChiSoTuong.den`, `huan`), tướng dã ngoại, tướng truyền thuyết không có dòng ấy.
+- **Lực chiến**: một con số tóm tắt, chỉ để xem, luật không đọc; công thức chốt ở PR 1. Đợt 8 của bản rà soát (C4.7, chủ dự án chọn "chỉ tướng và đồ"): Lực chiến và sáu chỉ số ở bảng tướng chỉ tính chỉ số gốc và đồ (đi theo người tới mọi trận); Đền Phù Đổng, phúc lành Trời, huân công nhánh Tướng chỉ cộng ở trận ngoài dã ngoại, Lôi đài (phó bản, thử thách, đánh đồn, giữ kinh đô, Đấu thành, giặc chung, Trừ yêu) nên ghi ở dòng phụ kèm nơi có tác dụng (`ChiSoTuong.den`, `huan`), tướng dã ngoại, tướng truyền thuyết không có dòng ấy.
 - Tầm và tốc chạy không đổi. Ngoài bãi vẫn nhân `FIELD.hpMul`. Thử thách Không tướng thì đồ không có tác dụng. Tướng hiển linh vẫn mang đồ.
 
 ### Hiệu ứng bộ (chỉ khi đúng tướng của bộ mặc)
@@ -3871,7 +3877,7 @@ Kỹ năng chưa mở (Nhổ tre trước màn 6, Hiệu triệu trước màn 3
   - Bốn ô đồ: ô có đồ hiện ảnh món trong khung màu phẩm kèm +cường hóa; ô trống vẽ hình bóng nét mực (gươm, áo giáp, miện lá, ngọc), không dùng biểu tượng chữ. Chạm một ô thì túi lọc theo ô ấy và chọn sẵn món đang mặc; chạm lần nữa thì bỏ lọc.
   - Túi đồ: số món trên trần, chip lọc (Tất cả và bốn ô, vẽ hình bóng), lưới ô đồ nền tối chia trang (15 món một trang), mỗi ô một ảnh món, viền và nền theo phẩm, +cường hóa, dấu tướng đang mặc, khóa. Lọc một ô thì xếp theo Lực chiến khi mặc (món đang mặc đứng đầu); Tất cả thì theo phẩm, chương, cường hóa.
   - **Phẩm**: Thường viền xám, Tốt viền xanh lá có quầng nhạt, Quý viền tím có quầng tím, Huyền thoại viền vàng có quầng vàng và vệt sáng lướt qua (tắt khi máy đặt giảm chuyển động).
-  - Thẻ **Chỉ số**: sáu chỉ số kèm phần gốc và đồ, Lực chiến, dòng phụ phần Đền, phúc lành, huân công ở phó bản, giữ kinh đô, Đấu thành, kỹ năng kèm số của kỹ năng.
+  - Thẻ **Chỉ số**: sáu chỉ số kèm phần gốc và đồ, Lực chiến, dòng phụ phần Đền, phúc lành, huân công ở mọi trận trừ dã ngoại, Lôi đài, kỹ năng kèm số của kỹ năng.
 - **Ảnh món** (`render/doTuong.ts`, `render/anhDo.ts`): 24 món dựng bằng code theo nét Đông Sơn, phần lớn bằng chính hàm vẽ đồ của tướng mang bộ ấy, nên món trong túi giống đúng đồ tướng mang ra trận. Dựng mới: sừng tê bảy tấc (ngà sẫm dần ra ngọn, bịt vàng, dây thao đỏ), ấn Trưng Vương (ấn vàng hai tầng hoa văn trống đồng, núm chim Lạc, dây thao đỏ), áo giáp vàng (giáp vảy vàng viền đỏ), áo choàng lá rừng (áo choàng màu rừng già phủ lá ở vai, lưng). Giáp, áo choàng treo trên giá gỗ; miện vàng đặt trên gối đỏ; voi trận không lọng cho thấy đệm. Ảnh vuông 256 điểm, nền trong, vẽ sẵn ra `public/anh-do/` bằng `node scripts/anh-do.mjs`; phẩm không vẽ vào ảnh mà do khung.
 - **Hình tướng mặc đồ** (`render/hinhTuong.ts`): chỉ để nhìn trong bảng, ra trận tướng vẫn dáng cũ.
   - Món cầm tay, giáp, đồ trên đầu, đồ sau lưng thay phần cùng chỗ của tướng (`ThayDo` ở `heroes.ts`: vũ khí, giáp, mũ miện hay búp lá, áo choàng hay bao tên); thú cưỡi đứng sau lưng chếch sang phải, nhỏ hơn thật cho tướng vẫn là chính; bảo vật lơ lửng bên vai trái trong quầng sáng vàng; cờ chim Lạc, khóm tre đằng ngà cắm đất sau bên trái.
@@ -4208,7 +4214,7 @@ Kỹ năng (dự kiến):
 ### Đã chốt (chủ dự án duyệt nguyên đề xuất)
 
 1. Năm người như bảng; Dạ Trạch: Triệu Quang Phục là tướng, Lý Nam Đế có mặt trong đoạn truyện.
-2. Tướng mới chỉ đánh ở dã ngoại.
+2. Tướng mới chỉ đánh ở dã ngoại. (Lôi đài làm sau cũng nhận năm tướng này; đợt 10 rà soát sửa lời truyện, chú thích cho khớp: đánh ở dã ngoại và Lôi đài.)
 3. Về khi hạ boss map lần đầu.
 4. Năm kỹ năng, chỉ số, năm bộ đồ và tên món như trên.
 5. Làm mỗi tướng một PR, Bà Triệu trước.
@@ -4224,7 +4230,8 @@ Chủ dự án yêu cầu: lên kế hoạch nuôi thần thú. Như các kế h
 ### Đã chốt (chủ dự án chọn)
 
 - Thần thú là **thú trong truyện**.
-- **Chỉ đánh ở dã ngoại**: phó bản, thử thách, đồn, giữ kinh đô, Đấu thành không đổi, nên chuẩn cân bằng và máy chủ giữ nguyên.
+- **Tên cho khỏi trùng nhân vật truyện** (đợt 10 rà soát, A4.6): **Ngựa sắt con** (thợ rèn đúc theo mẫu ngựa Gióng; ngựa Gióng vẫn theo Gióng), **Rùa con Kim Quy** (con của thần Kim Quy; Rùa Vàng trong truyện vẫn ở Hồ Kim Quy, truyện An Dương Vương), giữ Chim Lạc, Gà chín cựa (nở từ đàn gà sính lễ Sơn Tinh), Rồng (rồng con dòng Lạc Long Quân). Mã thú giữ nguyên (`thuNgua`, `thuRua`). Gốc tích mỗi thú (`vi.thanThu.goc`) hiện dưới thú đang theo đội và khi giữ ngón trên thẻ thú; lời Lạc hầu báo thú về kể đúng gốc tích ấy.
+- **Chỉ đánh ở dã ngoại**: phó bản, thử thách, đồn, giữ kinh đô, Đấu thành không đổi, nên chuẩn cân bằng và máy chủ giữ nguyên. (Lôi đài làm sau cho thú đứng ngoài sân tự ra chiêu, `LOI_THU`.)
 - Nuôi bằng **cho ăn**; thần thú **đi lại, bay trong kinh đô** (chỉ để nhìn).
 - **Mở khi dã ngoại mở** (từ đợt 1 của bản rà soát: chương 2, xem mục dã ngoại: Mở theo truyện).
 
@@ -4928,6 +4935,7 @@ Tầng thứ i trong 10 tầng của mỗi chương:
 - **Thử tài**: đội Thử tài nhớ riêng (`LoiDaiState.doiThu`, `datDoiThu`), lần đầu lấy người đầu đội thường cho đủ n người; người chơi đổi ở bước xếp đội. Chuẩn: người mạnh nhất (tầng 49: hai người mạnh nhất) của đội chuẩn chương ấy mặc đồ vừa thắng ở mức (62 + 3,7 × 9)% ngưỡng thua. Đánh lại trong tuần không có thưởng, như mọi tầng; tướng chỉ về một lần.
 - **Mỗi tướng làm đủ như tướng dã ngoại** (danh sách việc theo PR Lý Thường Kiệt): chỉ số, kỹ năng, `SKILLS`, bộ đồ bốn món rơi ở Lôi đài khi tướng đã về (`BO_TT`, `BO_HAI`, `BO_BON`); `HeroKind`, `HERO_KINDS`, `statsOf`, `heroSkills`, `allSkillsOf`, nhánh `useSkill`; `HERO_STATS` ở `trangBi.ts`; `tuongGoc`; `TAM_KY`; `CHIEU_TUONG`; đoạn truyện; dáng có xương ở `heroes.ts` (Lạc Long Quân, Âu Cơ dựng từ `drawLacLongQuan`, `drawAuCo` của tượng Đền Rồng Tiên), kỹ năng ở `battleView.ts`, nặn sẵn, hình tướng, ảnh món, ảnh kỹ năng; `kiemMon` nhận bộ mới nên đóng gói lại `luat.js`. Đầu: Mẫu Liễu Hạnh đội khăn chầu, Cô Tấm vấn khăn mỏ quạ (không đội búp lá như nữ tướng).
 - **Đứng ở Đền Rồng Tiên (chủ dự án chọn)**: cả sáu tướng truyền thuyết đứng ở Đền Rồng Tiên, không đứng ở sân Điện; sân Điện giữ nguyên 18 chỗ.
+- **Trước khi có Đền Rồng Tiên** (đợt 10 rà soát, C3 🟠 8; chủ dự án chọn ghi rõ, không đổi hình): tướng về từ chương 2 mà đền chỉ có ở Điện 10, chương 5, nên thẻ Trang bị của bảng tướng ghi dưới dòng "Đánh ở dã ngoại và Lôi đài": chưa có đền thì "Ở kinh đô: chờ dựng Đền Rồng Tiên (Điện 10) mới có chỗ đứng chầu", có đền thì "đứng chầu sân Đền Rồng Tiên" (`chauChoDen`, `chauDen` ở `vi.trangBi`); tướng dã ngoại ghi "đứng chầu sân Điện". Ở Lôi đài, tướng không lên đài vẫn đứng chầu hai bên thềm.
   - Hai hàng ba người hai bên lối giữa, trên sân lát đá từ bệ tượng tới bọc trăm trứng. Bên hồ (trái, phía tượng Lạc Long Quân): Lạc Long Quân đứng gần tượng mình nhất, rồi Chử Đồng Tử, Thạch Sanh. Bên núi (phải, phía tượng Âu Cơ): Âu Cơ đứng gần tượng mình nhất, rồi Mẫu Liễu Hạnh, Cô Tấm.
   - Hai tượng giữ nguyên (đền vẫn thờ); Lạc Long Quân, Âu Cơ về thì đứng trước bệ tượng của mình.
   - Thêm ô con `t` vào `DEN_RONG_TIEN_LOT`, né chỗ thầy cúng bên lư hương và người dâng lễ bên bọc trứng; ô con chính xác chọn khi chụp thử ở PR 4 rồi sửa bản vẽ ở `docs/bo-cuc-cong-trinh.md`. `denSlot` ở `denRongTien.ts` như `courtSlot`; World `denSpot` như `courtSpot`, xoay theo hướng đền, đưa vào `syncCourt`. Tướng đứng không cưỡi thú.
@@ -5029,7 +5037,7 @@ Chủ dự án muốn dân trong kinh đô (nông dân, thợ rèn…) có lời
 
 - Nhịp chơi lai: mỗi lần mở game là một phiên ra quyết định ngắn.
 - Khi tắt máy, kinh đô sản xuất với **50% tốc độ**, cộng dồn tối đa **8 giờ**. Giặc chờ đến khi người chơi mở game mới tấn công.
-- Game không dùng năm hay mùa. Nhịp được tạo bởi các đợt giặc. Kinh đô có ngày đêm 12 phút chơi một vòng, chỉ để nhìn, không đổi luật (xem mục Ngày đêm).
+- Game không dùng năm. Nhịp ở kinh đô do các đợt giặc, mùa lũ, Hội Tết tạo nên theo đồng hồ chơi; kinh đô có ngày đêm 12 phút chơi một vòng, chỉ để nhìn, không đổi luật (xem mục Ngày đêm). Lôi đài làm mới theo tuần, bản đồ Việt Nam có giặc chung, Trừ yêu theo tuần và kỳ thi đua 4 tuần, đều theo giờ thật. Mọi đồng hồ đang chạy xem ở thẻ Lịch của Sổ Lạc hầu (xem mục Lạc hầu và bản lưu: Lịch).
 - Tự lưu sau mọi thao tác vào `localStorage`. Có nút **Xuất mã lưu** và **Nhập mã lưu** để sao lưu hoặc chuyển máy.
 
 ## Hướng dẫn của Lạc hầu
