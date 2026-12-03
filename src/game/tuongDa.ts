@@ -1,5 +1,5 @@
 // Tướng của dã ngoại (`docs/thiet-ke.md` mục Kế hoạch: năm tướng mới): mỗi map 6–10 một tướng, về khi hạ boss map ấy
-// lần đầu, chỉ đánh ở dã ngoại.
+// lần đầu, chỉ đánh ở dã ngoại và Lôi đài.
 
 import { TUONG_DA_IDS, TUONG_DA_MAP, type TuongDaId } from './defs';
 import type { GameState } from './game';

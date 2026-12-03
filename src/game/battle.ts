@@ -160,14 +160,14 @@ export type HeroKind =
   | 'thachSanh' | 'coTam' | 'chuDongTu' | 'lieuHanh' | 'lacLongQuan' | 'auCo';
 /** Lính thường, giặc, tướng, hoặc nghĩa binh (Hiệu triệu của Trưng Nhị gọi ra). */
 export type FighterKind = UnitType | EnemyType | HeroKind | 'nghiaBinh' | ThanThuId;
-/** Thần thú (chỉ ở dã ngoại, `thanThu.ts`): ngã thì nằm chờ như tướng, không chết. */
+/** Thần thú (trận dã ngoại; Lôi đài có luật riêng ở `loiDai.ts`; `thanThu.ts`): ngã thì nằm chờ như tướng, không chết. */
 export const isThanThu = (k: FighterKind): k is ThanThuId => k in THAN_THU;
 export const HERO_KINDS: HeroKind[] = [
   'giong', 'sonTinh', 'anDuong', 'caoLo', 'trungTrac', 'trungNhi',
   'baTrieu', 'trieuQuangPhuc', 'maiThucLoan', 'ngoQuyen', 'lyThuongKiet',
   'thachSanh', 'coTam', 'chuDongTu', 'lieuHanh', 'lacLongQuan', 'auCo',
 ];
-/** Tướng của truyện: ra phó bản, giữ kinh đô, giữ thành trong Đấu thành (tướng dã ngoại chỉ đánh ở dã ngoại). */
+/** Tướng của truyện: ra phó bản, giữ kinh đô, giữ thành trong Đấu thành (tướng dã ngoại, tướng truyền thuyết chỉ đánh ở dã ngoại và Lôi đài). */
 export const HERO_TRUYEN: HeroKind[] = ['giong', 'sonTinh', 'anDuong', 'caoLo', 'trungTrac', 'trungNhi'];
 export const isHero = (k: FighterKind): k is HeroKind => (HERO_KINDS as FighterKind[]).includes(k);
 /** Hai Bà Trưng: hai tướng cùng ra một trận. */

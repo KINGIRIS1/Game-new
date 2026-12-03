@@ -340,7 +340,9 @@ function sideHtml(s: GameState, ui: TuongUi): string {
   const sk = HERO_SKILLS[ui.hero].map((k) => `<span class="tg-sk">${skillIconImg(k)}<small>${vi.skills[k].name}</small></span>`).join('');
   const cs = ui.tab === 'chiSo';
   // Tướng dã ngoại, tướng truyền thuyết không ra phó bản, giữ kinh đô, Đấu thành: ghi rõ chỗ đánh (chủ dự án chọn).
-  const noi = laTuongDa(ui.hero) || laTuongTt(ui.hero) ? `<p class="tg-noi">${t.chiDaLoi}</p>` : themHtml(c, ui.hero, true);
+  // Chỗ đứng chầu ở kinh đô (đợt 10 rà soát): tướng truyền thuyết chỉ có chỗ khi Đền Rồng Tiên đã dựng.
+  const chau = laTuongTt(ui.hero) ? (s.buildings.some((b) => b.type === 'denRongTien') ? t.chauDen : t.chauChoDen) : t.chauDa;
+  const noi = laTuongDa(ui.hero) || laTuongTt(ui.hero) ? `<p class="tg-noi">${t.chiDaLoi}<br>${chau}</p>` : themHtml(c, ui.hero, true);
   return `<div class="tg-side">
     <div class="tg-stats">${rows}</div>
     <div class="tg-sks">${sk}</div>${noi}

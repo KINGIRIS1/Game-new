@@ -3637,7 +3637,7 @@ async function start(): Promise<void> {
       for (const k of khoa) hud.nhacLacHau(k);
     },
     /** Mở Sổ Lạc hầu. */
-    soLacHau: () => hud.showSoLacHau(state),
+    soLacHau: (the?: 'loi' | 'lich') => hud.showSoLacHau(state, the),
     /** Bấm qua màn hình vào game, như người chơi bấm Chơi tiếp. */
     enter: () => enter(),
     /** Hiện bảng chào lúc vào lại game với phần thưởng dã ngoại `da` (để chụp thử). */

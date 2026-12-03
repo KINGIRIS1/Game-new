@@ -2012,7 +2012,7 @@ export const CHIM_VANG_ANH = { tam: 5, dmg: 70, t: 3 };
 export const CHU_DONG_TU: FighterStats = { hp: 580, dmg: 16, range: 1.2, speed: 1.8, cooldown: 1.05 };
 /**
  * Gậy thần (Chử Đồng Tử): người ít máu nhất của đội ta hồi `hoi` phần máu; tướng, thần thú đã ngã thì đứng dậy với `day`
- * phần máu (chỉ ở dã ngoại, nơi tướng truyền thuyết ra trận).
+ * phần máu (trận dã ngoại; Lôi đài có Gậy thần riêng, việc `dung` ở `loiDai.ts`).
  */
 export const GAY_THAN = { hoi: 0.4, day: 0.3 };
 /** Mẫu Liễu Hạnh cầm quạt tiên, đánh xa bằng phép. */
@@ -2030,7 +2030,7 @@ export const TRAM_TRUNG = { tam: 6, hoi: 0.25, n: 4 };
 
 // ---------- Thần thú (docs/thiet-ke.md mục Kế hoạch: nuôi thần thú) ----------
 
-/** Năm thần thú trong truyện: chỉ đánh ở dã ngoại, mỗi lần một con đi theo đội. */
+/** Năm thần thú trong truyện: đánh ở dã ngoại và đứng ngoài sân Lôi đài (`LOI_THU`), mỗi lần một con đi theo đội. */
 export const THAN_THU_IDS = ['thuLac', 'thuNgua', 'thuGa', 'thuRua', 'thuRong'] as const;
 export type ThanThuId = (typeof THAN_THU_IDS)[number];
 

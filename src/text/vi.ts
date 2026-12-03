@@ -313,7 +313,7 @@ export const vi = {
     benKhoi: {
       name: 'Bến thuyền khơi',
       icon: '⛵',
-      desc: 'Đóng thuyền đánh cá lớn có buồm, xuôi sông ra biển Đông đánh cá quanh quần đảo Hoàng Sa, Trường Sa. Thuyền về mang cá biển cho dân và lính ăn thay gạo, cùng vỏ ốc biển làm tiền. Phải dựng sát bờ sông. Cần người làm.',
+      desc: 'Đóng thuyền đánh cá lớn có buồm, xuôi sông ra biển Đông đánh cá quanh quần đảo Hoàng Sa, Trường Sa (tên đời sau). Thuyền về mang cá biển cho dân và lính ăn thay gạo, cùng vỏ ốc biển làm tiền. Phải dựng sát bờ sông. Cần người làm.',
     },
     thoHo: {
       name: 'Nhà thợ hồ',
@@ -1186,7 +1186,7 @@ export const vi = {
         { who: 'baTrieu', text: 'Tôi muốn cưỡi cơn gió mạnh, đạp luồng sóng dữ, chém cá kình ở biển Đông, đánh đuổi quân Ngô, giành lại giang sơn, cởi ách nô lệ, chứ không chịu khom lưng làm tì thiếp cho người!' },
         { who: 'ke', text: 'Bà mặc áo giáp vàng, đi guốc ngà, cài trâm vàng, cưỡi voi trắng một ngà ra trận. Quân Ngô khiếp sợ.' },
         { who: 'ke', text: 'Quân Ngô truyền nhau: "Hoành qua đương hổ dị, đối diện Bà vương nan", múa giáo đánh hổ còn dễ, đối mặt Bà vương mới khó.' },
-        { who: 'lacHau', text: 'Tâu bệ hạ, Bà Triệu về theo đội dã ngoại. Bà có Chém cá kình: voi lao tới kẻ nhiều máu nhất, Bà chém một nhát thật mạnh. Bà chỉ đánh ở dã ngoại.' },
+        { who: 'lacHau', text: 'Tâu bệ hạ, Bà Triệu về theo đội dã ngoại. Bà có Chém cá kình: voi lao tới kẻ nhiều máu nhất, Bà chém một nhát thật mạnh. Bà đánh ở dã ngoại và Lôi đài.' },
       ],
     },
     trieuQuangPhuc: {
@@ -1197,7 +1197,7 @@ export const vi = {
         { who: 'lyNamDe', text: 'Ta nay ốm yếu, không cầm quân được nữa. Tướng quân nhận lấy binh quyền, giữ cho được nước Vạn Xuân.' },
         { who: 'trieuQuangPhuc', text: 'Đầm Dạ Trạch lau sậy mênh mông, giặc vào thì lạc lối. Quân ta ngày ẩn đêm ra, đánh cho giặc không biết đâu mà đỡ.' },
         { who: 'ke', text: 'Tương truyền Chử Đồng Tử cưỡi rồng hiện về, trao cho ông một móng rồng cài lên miện. Năm 550, ông phá tan quân Lương, xưng Triệu Việt Vương.' },
-        { who: 'lacHau', text: 'Tâu bệ hạ, Triệu Quang Phục về theo đội dã ngoại. Ông có Ngày ẩn đêm ra: cả đội lặn vào đầm, giặc mất dấu; ra khỏi đầm thì đòn đầu mạnh gấp bội. Ông chỉ đánh ở dã ngoại.' },
+        { who: 'lacHau', text: 'Tâu bệ hạ, Triệu Quang Phục về theo đội dã ngoại. Ông có Ngày ẩn đêm ra: cả đội lặn vào đầm, giặc mất dấu; ra khỏi đầm thì đòn đầu mạnh gấp bội. Ông đánh ở dã ngoại và Lôi đài.' },
       ],
     },
     maiThucLoan: {
@@ -1207,7 +1207,7 @@ export const vi = {
         { who: 'ke', text: 'Có người tên Mai Thúc Loan, da đen sạm, sức khỏe hơn người, thuở nhỏ chăn trâu, lớn lên làm phu gánh vải.' },
         { who: 'maiThucLoan', text: 'Anh em phu gánh vải ơi! Gánh cống cho giặc thì chết dọc đường, chi bằng ta quăng gánh đứng dậy đánh giặc!' },
         { who: 'ke', text: 'Năm 713, ông dấy binh, xưng Hoàng đế, dân gọi là Mai Hắc Đế, đắp thành Vạn An dưới chân núi Vệ. Nhà Đường sai Dương Tư Húc đem quân sang đánh.' },
-        { who: 'lacHau', text: 'Tâu bệ hạ, Mai Thúc Loan về theo đội dã ngoại. Ông có Hắc Đế dấy binh: cả đội đánh mạnh hơn một lúc, giặc quanh ông xúm vào đánh ông. Ông chỉ đánh ở dã ngoại.' },
+        { who: 'lacHau', text: 'Tâu bệ hạ, Mai Thúc Loan về theo đội dã ngoại. Ông có Hắc Đế dấy binh: cả đội đánh mạnh hơn một lúc, giặc quanh ông xúm vào đánh ông. Ông đánh ở dã ngoại và Lôi đài.' },
       ],
     },
     ngoQuyen: {
@@ -1218,7 +1218,7 @@ export const vi = {
         { who: 'ngoQuyen', text: 'Hoằng Tháo đem quân từ xa đến, quân lính còn mỏi mệt. Bọn chúng có lợi ở thuyền; ta đóng cọc lớn vạt nhọn đầu bịt sắt ngầm ở cửa biển, thuyền giặc theo nước triều lên vào trong hàng cọc thì không chiếc nào ra thoát.' },
         { who: 'ke', text: 'Nước triều lên, quân ta ra khiêu chiến rồi giả thua chạy. Giặc đuổi vào sông Bạch Đằng. Nước triều rút, thuyền giặc mắc cọc vỡ tan, Hoằng Tháo tử trận.' },
         { who: 'ke', text: 'Năm 939, Ngô Quyền xưng vương, đóng đô ở Cổ Loa, mở đầu thời độc lập lâu dài.' },
-        { who: 'lacHau', text: 'Tâu bệ hạ, Ngô Quyền về theo đội dã ngoại. Ông có Cọc Bạch Đằng: cắm bãi cọc ở chỗ giặc đông nhất, giặc trong bãi đi chậm và mất máu; thuyền mất gấp đôi. Ông chỉ đánh ở dã ngoại.' },
+        { who: 'lacHau', text: 'Tâu bệ hạ, Ngô Quyền về theo đội dã ngoại. Ông có Cọc Bạch Đằng: cắm bãi cọc ở chỗ giặc đông nhất, giặc trong bãi đi chậm và mất máu; thuyền mất gấp đôi. Ông đánh ở dã ngoại và Lôi đài.' },
       ],
     },
     lyThuongKiet: {
@@ -1229,7 +1229,7 @@ export const vi = {
         { who: 'ke', text: 'Đêm đêm, từ đền thờ bên sông vang lên tiếng ngâm thơ:' },
         { who: 'lyThuongKiet', text: 'Sông núi nước Nam vua Nam ở. Rành rành định phận tại sách trời. Cớ sao lũ giặc sang xâm phạm? Chúng mày nhất định phải tan vỡ!' },
         { who: 'ke', text: 'Quân ta nghe thơ thì hăng hái, quân giặc nghe thơ thì nao núng. Quân Tống thua to, Quách Quỳ phải rút quân về nước.' },
-        { who: 'lacHau', text: 'Tâu bệ hạ, Lý Thường Kiệt về theo đội dã ngoại. Ông có Nam quốc sơn hà: ngâm thơ thần, quân ta quanh ông hồi máu, giặc quanh ông đánh yếu đi. Ông chỉ đánh ở dã ngoại.' },
+        { who: 'lacHau', text: 'Tâu bệ hạ, Lý Thường Kiệt về theo đội dã ngoại. Ông có Nam quốc sơn hà: ngâm thơ thần, quân ta quanh ông hồi máu, giặc quanh ông đánh yếu đi. Ông đánh ở dã ngoại và Lôi đài.' },
       ],
     },
     thachSanh: {
@@ -1392,6 +1392,10 @@ export const vi = {
     chiTiet: '📊 Chi tiết chỉ số',
     /** Tướng dã ngoại, tướng truyền thuyết: chỉ đánh ở hai nơi này. */
     chiDaLoi: '⚔️ Đánh ở dã ngoại và Lôi đài',
+    /** Chỗ đứng chầu: tướng dã ngoại ở sân Điện; tướng truyền thuyết ở sân Đền Rồng Tiên (chưa dựng thì chỉ ở Lôi đài). */
+    chauDa: 'Ở kinh đô: đứng chầu sân Điện.',
+    chauDen: 'Ở kinh đô: đứng chầu sân Đền Rồng Tiên.',
+    chauChoDen: 'Ở kinh đô: chờ dựng Đền Rồng Tiên (Điện 10) mới có chỗ đứng chầu.',
     veTui: '🎒 Về túi đồ',
     lucChien: 'Lực chiến',
     goc: 'gốc',
@@ -1588,11 +1592,11 @@ export const vi = {
     quanDao: {
       hoangSa: {
         name: 'Quần đảo Hoàng Sa',
-        desc: 'Đảo chính rộng, bãi cát trắng, dừa và phong ba, quanh là những đảo cát nhỏ, rạn san hô giữa biển Đông, ngoài khơi phía đông nam. Nước trong, cá chuồn, cá ngừ nhiều; chim biển làm tổ trên đảo.',
+        desc: 'Tên đời sau, sử cũ còn gọi Bãi Cát Vàng. Đảo chính rộng, bãi cát trắng, dừa và phong ba, quanh là những đảo cát nhỏ, rạn san hô giữa biển Đông, ngoài khơi phía đông nam. Nước trong, cá chuồn, cá ngừ nhiều; chim biển làm tổ trên đảo.',
       },
       truongSa: {
         name: 'Quần đảo Trường Sa',
-        desc: 'Đảo chính rộng có đồi cỏ, quanh là nhiều đảo nhỏ, bãi cạn rải rộng giữa biển Đông, xa hơn Hoàng Sa về phía nam. Rạn san hô nhiều ốc, nhiều cá.',
+        desc: 'Tên đời sau, sử cũ còn gọi Vạn Lý Trường Sa. Đảo chính rộng có đồi cỏ, quanh là nhiều đảo nhỏ, bãi cạn rải rộng giữa biển Đông, xa hơn Hoàng Sa về phía nam. Rạn san hô nhiều ốc, nhiều cá.',
       },
     } satisfies Record<QuanDaoId, { name: string; desc: string }>,
     icon: '🏝️',
@@ -1649,7 +1653,9 @@ export const vi = {
     /** Thanh trên bãi khi xem lại trận đảo. */
     holdBannerDao: (left: number, ours: number, s: number) => `Giữ đồn thêm ${s} giây · còn ${left} giặc · quân ta ${ours}`,
     giacDot: (n: number) => `Đã gặp ${n} đợt giặc`,
-    giacHint: (s: number) => `Trận tự đánh khi giặc tới: lính đóng đảo cầm cự ${s} giây, không có tướng. Thua thì đồn hư.`,
+    giacHint: (s: number) => `Trận tự đánh khi giặc tới: lính đóng đảo cầm cự ${s} giây.`,
+    /** Trận đảo khác trận thường ở đâu (đợt 10 rà soát: giữ luật, ghi rõ). */
+    giacLuat: 'Trận đảo khác trận thường: không tướng, không tính Đền, huân công, liên kết. Lê Chân (nếu đã về) cộng sức lính nỏ; lính mạnh thêm theo cấp đồn và binh khí đã rèn. Ngoài đảo không có nhà thuốc: lính ngã là mất hẳn, thua thì lính đóng đảo ngã hết và đồn hư.',
     huNote: 'Đồn đã hư: không giữ biển, không chở thêm lính ra, giặc không tới cho tới khi sửa.',
     suaBtn: 'Sửa đồn',
     suaDone: (name: string) => `Đã sửa xong ${name}`,
@@ -1683,6 +1689,45 @@ export const vi = {
     soTrong: 'Lạc hầu chưa tâu lời nào.',
     tiep: 'Tiếp ›',
     daRo: 'Đã rõ',
+    /** Hai thẻ của Sổ: lời đã tâu và Lịch (đợt 10 của bản rà soát). */
+    theLoi: 'Lời tâu',
+    theLich: 'Lịch',
+    /** Lịch: mọi đồng hồ đang chạy (`game/lich.ts`). */
+    lich: {
+      mo: 'Đồng hồ chơi chỉ chạy lúc bệ hạ đang chơi. Giờ thật theo giờ Việt Nam, chạy cả lúc tắt máy.',
+      choi: 'Đồng hồ chơi',
+      that: 'Giờ thật',
+      trong: 'Chưa có đồng hồ nào đang chạy.',
+      foe: { an: 'Giặc Ân', thuy: 'Mùa lũ', yeu: 'Yêu tinh', trieu: 'Quân Triệu', thuyBinh: 'Thủy binh Triệu', han: 'Quân Hán', thuyHan: 'Thủy quân Hán' } as Record<string, string>,
+      giac: 'Trinh sát báo đợt giặc sau',
+      giacSap: (ten: string) => `${ten} sắp tới kinh đô`,
+      giacDang: (ten: string) => `${ten} đang đánh kinh đô`,
+      dangDanh: 'đang đánh',
+      thuyen: 'Thuyền buôn cập bến',
+      thuyenDang: 'Thuyền buôn đang đậu, rời bến sau',
+      tet: 'Hội Tết mở (lùi lại khi đang có trận)',
+      tetDang: 'Hội Tết đang mở, đóng sau',
+      bua: 'Bữa thần thú sau',
+      buaDay: 'Bữa thần thú',
+      day: 'đã đầy',
+      boss: (map: number) => `Boss map ${map} dã ngoại mọc lại`,
+      bossCo: (map: number) => `Boss map ${map} dã ngoại`,
+      coSan: 'đang chờ',
+      dao: (ten: string) => `Giặc tới ${ten}`,
+      loi: 'Lôi đài làm mới (0 giờ thứ Hai)',
+      giacChung: 'Giặc chung kéo tới (thứ Sáu)',
+      giacChungDang: 'Giặc chung đang đánh, rút sau',
+      yeu: 'Yêu quái hiện ra (thứ Ba)',
+      yeuDang: 'Yêu quái đang hiện, lui sau',
+      ky: 'Hết kỳ thi đua, đổi được tỉnh',
+      chuc: 'Đổi được chức Bồ chính',
+      vang: 'Khi bệ hạ vắng',
+      vangLam: (pct: number, gio: number) => `Kinh đô làm ra ${pct}% sản lượng, cộng dồn tối đa ${gio} giờ. Giặc chờ bệ hạ về mới đánh.`,
+      vangXay: 'Thợ xây làm tiếp đủ tốc độ, không giới hạn giờ.',
+      vangTreo: (gio: number) => `Đội dã ngoại treo máy tối đa ${gio} giờ.`,
+      vangKhac: 'Bữa thần thú vẫn hồi, nhà thuốc vẫn chữa thương binh.',
+      ngay: (d: number, h: number) => (h ? `${d} ngày ${h} giờ` : `${d} ngày`),
+    },
   },
 
   /**
@@ -1759,8 +1804,16 @@ export const vi = {
     title: 'Thần thú',
     locked: 'Vào chương 2 thì chim Lạc bay về kinh đô; thần thú theo đội ra dã ngoại.',
     intro: 'Thú thần trong truyện theo bệ hạ: mỗi lần một con đi cùng đội dã ngoại. Cho ăn đủ bữa thì lớn lên, mạnh thêm; ở kinh đô thú đi lại, bay lượn quanh Điện.',
-    note: 'Thần thú chỉ ra trận ở dã ngoại; bật Tự đánh thì thú tự dùng kỹ năng. Bữa hồi cả lúc bệ hạ vắng.',
-    ten: { thuLac: 'Chim Lạc', thuNgua: 'Ngựa sắt', thuGa: 'Gà chín cựa', thuRua: 'Rùa Vàng', thuRong: 'Rồng' } as Record<string, string>,
+    note: 'Thần thú ra trận ở dã ngoại (bật Tự đánh thì thú tự dùng kỹ năng) và đứng ngoài sân Lôi đài tự ra chiêu. Bữa hồi cả lúc bệ hạ vắng.',
+    ten: { thuLac: 'Chim Lạc', thuNgua: 'Ngựa sắt con', thuGa: 'Gà chín cựa', thuRua: 'Rùa con Kim Quy', thuRong: 'Rồng' } as Record<string, string>,
+    /** Gốc tích mỗi thú: thú nuôi khác nhân vật truyện cùng loài (ngựa Gióng, thần Kim Quy vẫn ở trong truyện). */
+    goc: {
+      thuLac: 'Chim Lạc trên mặt trống đồng, vật tổ của người Lạc Việt, hiện thành chim thật bay về kinh đô.',
+      thuNgua: 'Thợ rèn kinh đô đúc theo mẫu ngựa sắt của Gióng; ngựa Gióng vẫn theo Gióng ra trận. Ngựa con cũng biết phun lửa.',
+      thuGa: 'Nở từ đàn gà chín cựa Sơn Tinh dâng làm sính lễ cầu hôn Mị Nương.',
+      thuRua: 'Con của thần Kim Quy, rùa vàng đã giúp An Dương Vương xây thành và đưa vua xuống biển.',
+      thuRong: 'Rồng con dòng Lạc Long Quân, tổ của người Lạc Việt, từ biển bay về lượn quanh Điện.',
+    } as Record<string, string>,
     vai: { thuLac: 'Bay, bắn xa', thuNgua: 'Đánh gần', thuGa: 'Nhanh, đánh liên hồi', thuRua: 'Đỡ đòn, che đội', thuRong: 'Bay, đánh vùng' } as Record<string, string>,
     ky: {
       thuLac: 'Lượn trống đồng: bổ nhào xuống quái, quật cả quái quanh đó.',
@@ -1785,17 +1838,17 @@ export const vi = {
     an: (ten: string) => `${ten} ăn ngon lành`,
     hint: 'Lạc hầu tâu: chim Lạc trên mặt trống đồng đã bay về kinh đô! Chim theo đội ra dã ngoại; cho ăn ở thẻ Thần thú của bảng Tướng để chim lớn lên.',
     hintVe: {
-      thuNgua: 'Lạc hầu tâu: đánh tan đại tướng Ân, ngựa sắt của Gióng đã tìm về, yên vẫn để trống chờ chủ!',
-      thuGa: 'Lạc hầu tâu: Thủy Tinh rút đi, gà chín cựa trong lễ vật Sơn Tinh đã về kinh đô!',
-      thuRua: 'Lạc hầu tâu: gà trắng nghìn năm đã bị hạ, Rùa Vàng lên bờ theo bệ hạ!',
-      thuRong: 'Lạc hầu tâu: Triệu Đà thua chạy, một con rồng giống Lạc Long Quân bay về lượn quanh Điện!',
+      thuNgua: 'Lạc hầu tâu: đánh tan đại tướng Ân, thợ rèn đúc thêm một ngựa sắt con theo mẫu ngựa Gióng. Ngựa con biết phun lửa, theo bệ hạ!',
+      thuGa: 'Lạc hầu tâu: Thủy Tinh rút đi, đàn gà chín cựa trong sính lễ Sơn Tinh nở được một con, theo bệ hạ!',
+      thuRua: 'Lạc hầu tâu: gà trắng nghìn năm đã bị hạ, một rùa con của thần Kim Quy lên bờ theo bệ hạ!',
+      thuRong: 'Lạc hầu tâu: Triệu Đà thua chạy, một rồng con dòng Lạc Long Quân từ biển bay về lượn quanh Điện!',
     } as Record<string, string>,
   },
   vietNam: {
     title: 'Bản đồ Việt Nam',
     nut: 'Việt Nam',
-    locked: 'Nâng Điện lên cấp 5 thì mở bản đồ Việt Nam: chọn một tỉnh, giữ một chức Bồ chính.',
-    intro: 'Ba mươi tư tỉnh, thành ghép thành nước. Bệ hạ vẫn là vua ở kinh đô mình, đồng thời chọn một tỉnh và giữ một chức Bồ chính ở đó. Chạm vào tỉnh để xem; kéo, phóng bằng hai ngón.',
+    locked: 'Vào chương 3 và nâng Điện lên cấp 5 thì mở bản đồ Việt Nam: chọn một tỉnh, giữ một chức Bồ chính.',
+    intro: 'Non sông đời nay: ba mươi tư tỉnh, thành ghép thành nước, vẽ theo địa giới bây giờ, có tên vùng xưa đi kèm. Bệ hạ vẫn là vua ở kinh đô mình, đồng thời chọn một tỉnh và giữ một chức Bồ chính ở đó. Chạm vào tỉnh để xem; kéo, phóng bằng hai ngón.',
     chuThich: { vanLang: 'Đất Văn Lang, đã quy về', chuaVe: 'Chưa quy về', cuaTa: 'Tỉnh của bệ hạ' },
     /** Thẻ của bảng bên (`VnTab`). */
     the: { tinh: 'Tỉnh', ta: 'Tỉnh ta', giac: 'Giặc', yeu: 'Trừ yêu', dua: 'Thi đua' },
@@ -2065,7 +2118,7 @@ export const vi = {
     title: 'Lôi đài',
     ten: 'Lôi đài Phong Châu',
     locked: 'Đủ ba tướng về với kinh đô thì Vua Hùng mở hội tỉ võ trước sân chầu.',
-    intro: 'Vua Hùng mở hội tỉ võ trước sân chầu. Ba tướng lên đài đấu theo lượt với đội giữ đài; mỗi mười tầng có bóng tướng giặc xưa hiện về thử sức.',
+    intro: 'Vua Hùng mở hội tỉ võ trước sân chầu. Lôi đài là chốn ngoài năm tháng: anh linh các đời, đời trước đời sau và các vị trong truyện cổ tích, cùng về đây thử sức. Ba tướng lên đài đấu theo lượt với đội giữ đài; mỗi mười tầng có bóng tướng giặc xưa hiện về thử sức.',
     note: 'Trên đài chỉ tính chỉ số gốc và đồ đang mặc, không tính cấp chung dã ngoại. Tướng lên đài không kiệt sức, thua không mất gì.',
     tuanNote: (he: number, sat: number, max: number) =>
       `Mỗi thứ Hai lôi đài mở lại từ tầng 1, qua tầng nào nhận thưởng lại tầng ấy. Tuần nào qua hết 50 tầng thì tuần sau lên một bậc khó: đội giữ đài mạnh thêm ${he}%, sắt thưởng thêm ${sat}% (tối đa ${max} bậc).`,
