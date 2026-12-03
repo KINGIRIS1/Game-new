@@ -1280,8 +1280,11 @@ export const TUONG_DA_IDS: TuongDaId[] = ['baTrieu', 'trieuQuangPhuc', 'maiThucL
 export const TUONG_DA_MAP: Record<TuongDaId, number> = { baTrieu: 6, trieuQuangPhuc: 7, maiThucLoan: 8, ngoQuyen: 9, lyThuongKiet: 10 };
 /** Các tướng của truyện (mỗi tướng một doanh trong doanh trại); tướng dã ngoại ở `TUONG_DA_IDS`. */
 export const TUONG_IDS: TuongId[] = ['lacTuong', 'giong', 'sonTinh', 'anDuong', 'caoLo', 'trungTrac', 'trungNhi'];
-/** Số doanh tối đa trong doanh trại (bằng năm trại của thời mỗi tướng một trại): chỗ quân không quá 5 × 38. */
-export const DOANH_MAX = 5;
+/**
+ * Số doanh tối đa trong doanh trại: mỗi tướng truyện một doanh, kể cả Hai Bà (đợt 8 của bản rà soát; trước là 5, Hai Bà
+ * về không thêm chỗ quân). Chỗ quân không quá 7 × 38.
+ */
+export const DOANH_MAX = TUONG_IDS.length;
 
 /**
  * Bốn nữ tướng của Hai Bà Trưng (chương 5 PR 4), theo về khi thắng màn `stage` lần đầu, mỗi người lo một binh chủng
@@ -1902,10 +1905,13 @@ export const ROCKS = { dmg: 30, radius: 4, stun: 3 };
 export type GiftId = 'comNep' | 'banhChung' | 'voi9Nga' | 'ga9Cua' | 'ngua9HongMao';
 /** Lễ vật thách cưới, theo thứ tự trong truyện. */
 export const GIFT_IDS: GiftId[] = ['comNep', 'banhChung', 'voi9Nga', 'ga9Cua', 'ngua9HongMao'];
-/** Lễ vật làm ở kinh đô (có giá), hoặc giành được khi thắng lần đầu một màn phó bản chương 2. */
-export const GIFTS: Record<GiftId, { cost?: Cost; stage?: number }> = {
+/**
+ * Lễ vật làm ở kinh đô: dâng của (`cost`), hay dâng `banh` bánh chưng trên gác bếp của Hội Tết (đợt 8 của bản rà soát;
+ * trước mua bằng 700 gạo, 400 vỏ ốc); hoặc giành được khi thắng lần đầu một màn phó bản chương 2 (`stage`).
+ */
+export const GIFTS: Record<GiftId, { cost?: Cost; banh?: number; stage?: number }> = {
   comNep: { cost: { gao: 900 } },
-  banhChung: { cost: { gao: 700, voOc: 400 } },
+  banhChung: { banh: 12 },
   voi9Nga: { stage: 11 },
   ga9Cua: { stage: 9 },
   ngua9HongMao: { stage: 10 },
@@ -3397,7 +3403,7 @@ export const LOI_HE: number[] = [
 ];
 
 /**
- * Bản đồ Việt Nam (docs/thiet-ke.md mục Kế hoạch: bản đồ Việt Nam, 34 tỉnh, chức Bồ chính): mở từ Điện `dien`;
+ * Bản đồ Việt Nam (docs/thiet-ke.md mục Kế hoạch: bản đồ Việt Nam, 34 tỉnh, chức Bồ chính): mở từ chương 3, Điện `dien`;
  * mùa dài `muaTuan` tuần (bắt đầu 0 giờ thứ Hai giờ Việt Nam như tuần Lôi đài), đổi tỉnh mỗi mùa một lần; đổi chức
  * chờ `doiChucMs` kể từ lần chọn chức trước.
  * PR 2 (máy chủ điểm tỉnh): góp của được 1 điểm cho mỗi 1% sức chứa kho lúc góp, mỗi người mỗi ngày (giờ Việt Nam)

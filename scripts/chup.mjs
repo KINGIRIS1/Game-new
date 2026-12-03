@@ -674,7 +674,7 @@ s.truyenThuyet = { ve: ['thachSanh', 'coTam', 'chuDongTu', 'lieuHanh', 'lacLongQ
     sau: `d.vietNam('23');`,
   },
   'viet-nam-gop': {
-    mo: 'Như viet-nam-chon, máy chủ tỉnh (giả) trả bảng mùa này, thẻ Bệ hạ: Phú Thọ Bồ chính nông, phần góp gạo (còn 64/100 điểm hôm nay), số của tỉnh, bảng thi đua',
+    mo: 'Như viet-nam-chon, máy chủ tỉnh (giả) trả bảng kỳ thi đua này, thẻ Tỉnh ta: Phú Thọ Bồ chính nông, phần góp gạo (còn 64/100 điểm hôm nay), số của tỉnh, bảng thi đua',
     truoc: `${KINH_DO}\ns.hinted.push('hd:vietNam'); s.resources.gao = 9000; s.vietNam = { tinh: '12', mua: 0, chuc: 'nong', chucLuc: Date.now() - 3600000 };`,
     sau: `d.vietNam('12'); d.vnMay({ mua: 4, ngay: 0, toi: { tinh: '12', chuc: 'nong', mua: 4, chucLuc: Date.now() - 3600000, diemMua: 212, diemNgay: 36 }, bang: [{ tinh: '01', diem: 4210, nguoi: 41, gop: 33 }, { tinh: '12', diem: 2875, nguoi: 22, gop: 19 }, { tinh: '04', diem: 1960, nguoi: 15, gop: 12 }, { tinh: '17', diem: 860, nguoi: 9, gop: 6 }, { tinh: '23', diem: 340, nguoi: 4, gop: 3 }] }); document.querySelector('[data-act=vnTab][data-tab=ta]').click();`,
   },
@@ -689,17 +689,17 @@ s.truyenThuyet = { ve: ['thachSanh', 'coTam', 'chuDongTu', 'lieuHanh', 'lacLongQ
     sau: `const g = d.giacNay(); const ta = g.tinh[0]; d.vietNam(ta); d.vnMay({ mua: 4, ngay: 0, toi: { tinh: ta, chuc: 'nong', mua: 4, chucLuc: Date.now() - 3600000, diemMua: 40, diemNgay: 0 }, bang: [], giac: { tuan: g.tuan, nhom: g.nhom, dao: [], tranNay: 0, thuong: [] } }); document.querySelector('[data-act=vnTab][data-tab=giac]').click();`,
   },
   'viet-nam-mua': {
-    mo: 'Bản đồ Việt Nam PR 4: Phú Thọ Bồ chính nông, Lạc hầu tỉnh tuần này, phúc lành +10%; Đà Nẵng đã quy về (tô như đất Văn Lang); thẻ Phú Thọ có Lạc tướng, Lạc hầu; bảng mùa vừa qua',
+    mo: 'Bản đồ Việt Nam PR 4: Phú Thọ Bồ chính nông, Bồ chính đầu tỉnh tuần này, lộc tỉnh +10%; Đà Nẵng đã quy về (tô như đất Văn Lang); thẻ Phú Thọ có Quan lang, Bồ chính đầu; bảng kỳ thi đua vừa qua',
     truoc: `${KINH_DO}\n${VN_MUA}`,
     sau: `d.vietNam('12'); d.vnMay(${VN_BANG});`,
   },
   'viet-nam-ta': {
-    mo: 'Như viet-nam-mua, thẻ Bệ hạ: tỉnh, chức, danh hiệu, phúc lành, phần góp, chức Bồ chính',
+    mo: 'Như viet-nam-mua, thẻ Tỉnh ta: tỉnh, chức, danh hiệu, lộc tỉnh, phần góp, chức Bồ chính',
     truoc: `${KINH_DO}\n${VN_MUA}`,
     sau: `d.vietNam('12'); d.vnMay(${VN_BANG}); document.querySelector('[data-act=vnTab][data-tab=ta]').click();`,
   },
   'viet-nam-dua': {
-    mo: 'Như viet-nam-mua, thẻ Thi đua: bảng tỉnh mùa này, mùa vừa qua',
+    mo: 'Như viet-nam-mua, thẻ Thi đua: bảng tỉnh kỳ này, kỳ vừa qua',
     truoc: `${KINH_DO}\n${VN_MUA}`,
     sau: `d.vietNam('12'); d.vnMay(${VN_BANG}); document.querySelector('[data-act=vnTab][data-tab=dua]').click();`,
   },
@@ -729,17 +729,17 @@ s.truyenThuyet = { ve: ['thachSanh', 'coTam', 'chuDongTu', 'lieuHanh', 'lacLongQ
     sau: `d.vietNam('21', 2.2); d.vnMay(${VN_BANG}); d.vnThe(['21']);`,
   },
   'viet-nam-het-mua': {
-    mo: 'Như viet-nam-mua, vừa sang mùa mới: bảng hết mùa (Phú Thọ hạng 2, phúc lành +10%, thưởng 10 huân công, 2 món đồ)',
+    mo: 'Như viet-nam-mua, vừa sang kỳ thi đua mới: bảng hết kỳ (Phú Thọ hạng 2, lộc tỉnh +10%, thưởng 10 huân công, 2 món đồ)',
     truoc: `${KINH_DO}\n${VN_MUA}`,
     sau: `d.vietNam('12'); d.vnMay(${VN_BANG}); d.vnThe(null, { tinh: '12', hang: 2, pct: 10, huan: 10, mon: 2 });`,
   },
   'co-tinh': {
-    mo: 'Kinh đô Điện cấp 5, bệ hạ là Lạc tướng tỉnh Phú Thọ tuần này: cờ tỉnh đỏ son cắm bên phải lối giữa sân chầu',
+    mo: 'Kinh đô Điện cấp 5, bệ hạ là Quan lang tỉnh Phú Thọ tuần này: cờ tỉnh đỏ son cắm bên phải lối giữa sân chầu',
     truoc: `${KINH_DO}\n${VN_MUA.replace("'lacHau'", "'lacTuong'")}`,
     truocKhiChup: `const b = s.buildings.find((b) => b.type === 'dien'); d.camera(b.x + 6, b.z + 8, 2.4);`,
   },
   'co-tinh-hau': {
-    mo: 'Như co-tinh, Lạc hầu: cờ chàm viền ngà',
+    mo: 'Như co-tinh, Bồ chính đầu: cờ chàm viền ngà',
     truoc: `${KINH_DO}\n${VN_MUA}`,
     truocKhiChup: `const b = s.buildings.find((b) => b.type === 'dien'); d.camera(b.x + 6, b.z + 8, 2.4);`,
   },

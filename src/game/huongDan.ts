@@ -5,7 +5,8 @@
 import { benKiaOpen } from './benKia';
 import { DAO_IDS, daoMo } from './dao';
 import { daMo } from './daNgoai';
-import { BUILDINGS } from './defs';
+import { dauThanhMo } from './dauThanh';
+import { BUILDINGS, DAU_THANH } from './defs';
 import { countOf, dienLevel, unlocked, type GameState } from './game';
 import { tetOpen } from './tet';
 import { thuCo } from './thanThu';
@@ -44,8 +45,9 @@ export const HUONG_DAN: { id: HuongDanId; khi: (s: GameState) => boolean }[] = [
   { id: 'daNgoai', khi: daMo },
   { id: 'thanThu', khi: (s) => thuCo(s).length > 0 },
   { id: 'loiDai', khi: loiDaiMo },
-  // Chip Đấu thành lúc nào cũng hiện; chỉ khi đã quen đánh trận (hết chương 1).
-  { id: 'dauThanh', khi: (s) => unlocked(s, 'ketChuong1') },
+  // Nút Đấu thành hiện từ Điện 5 (`dauThanhMo`): chỉ ngay lúc ấy. Bản lưu giữ nút theo mốc cũ thì chờ tới Điện 5, lúc
+  // đánh được.
+  { id: 'dauThanh', khi: (s) => dauThanhMo(s) && dienLevel(s) >= DAU_THANH.unlockDien },
   { id: 'mauKinhDo', khi: (s) => dienLevel(s) >= MAU_DIEN },
   { id: 'benKia', khi: benKiaOpen },
   { id: 'congDe', khi: (s) => unlocked(s, BUILDINGS.congDe.unlock) && dienLevel(s) >= BUILDINGS.congDe.minDien },

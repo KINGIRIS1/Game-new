@@ -5,7 +5,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { dienTich, giaiTopo, trongVong, type Topo } from './banDo';
-import { VIET_NAM } from './defs';
+import { CH3_QUEST_START, VIET_NAM } from './defs';
 import { createInitialState, type GameState } from './game';
 import { deserialize, serialize } from './save';
 import { setDien } from './testmap';
@@ -28,9 +28,11 @@ const hinhCua = (id: string) => hinh.find((h) => h.id === id)!;
 const T0 = Date.UTC(2026, 10, 23, 5);
 const GIO = 3_600_000;
 
+/** Kinh đô ở chương 3 (bản đồ Việt Nam mở từ chương 3, Điện 5), Điện cấp `dien`. */
 function base(dien = 5): GameState {
   const s = createInitialState(0);
   setDien(s, dien);
+  s.questIndex = CH3_QUEST_START;
   return s;
 }
 
@@ -136,12 +138,16 @@ describe('chức Bồ chính', () => {
     expect(chonChuc(s, 'hai', T0).ok).toBe(true);
   });
 
-  it('mở từ Điện 5; chưa chọn tỉnh thì chưa nhận chức', () => {
+  it('mở từ chương 3, Điện 5; chưa chọn tỉnh thì chưa nhận chức', () => {
     const s = base(4);
     expect(vietNamMo(s)).toBe(false);
     expect(chonTinh(s, '12', T0)).toEqual({ ok: false, reason: 'vnChuaMo' });
     setDien(s, VIET_NAM.dien);
     expect(vietNamMo(s)).toBe(true);
+    // Chương 1, 2 thì chưa mở, dù Điện đã đủ cấp (đợt 8 của bản rà soát).
+    s.questIndex = CH3_QUEST_START - 1;
+    expect(vietNamMo(s)).toBe(false);
+    s.questIndex = CH3_QUEST_START;
     expect(chonChuc(s, 'quan', T0)).toEqual({ ok: false, reason: 'vnChuaChonTinh' });
     expect(chonTinh(s, 'xx', T0)).toEqual({ ok: false, reason: 'vnKhongCoTinh' });
     expect(chonTinh(s, '12', T0).ok).toBe(true);

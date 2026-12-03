@@ -25,6 +25,7 @@ import {
   monO,
   phuOf,
   satPhanGiai,
+  type ChiSoTuong,
   type Mon,
 } from '../game/trangBi';
 import { ANH_DO_DAU } from '../render/anhDoDau';
@@ -309,6 +310,18 @@ function cardHtml(s: GameState, ui: TuongUi, anh: AnhTuong | null): string {
   return `<div class="tg-card">${MAT_TROI}${fig}<div class="tg-ten"><b>${vi.ui.heroNames[ui.hero]}</b><small>${t.lucChien} <span>${chiSoTuong(s, ui.hero).lucChien}</span></small></div></div>`;
 }
 
+/**
+ * Dòng phụ: phần cộng của Đền, phúc lành, huân công nhánh Tướng chỉ có ở phó bản, giữ kinh đô, Đấu thành nên không vào
+ * chỉ số và Lực chiến (đợt 8 của bản rà soát, C4.7). Tướng dã ngoại, tướng truyền thuyết không đánh ở đó nên không ghi.
+ */
+function themHtml(c: ChiSoTuong, kind: HeroKind, gon: boolean): string {
+  if (laTuongDa(kind) || laTuongTt(kind)) return '';
+  const t = vi.trangBi;
+  const phan = [c.den > 0 ? `${t.den} ${pct(c.den)}` : '', c.huan > 0 ? `${t.huan} ${pct(c.huan)}` : ''].filter(Boolean).join(' · ');
+  if (!phan) return '';
+  return gon ? `<p class="tg-noi">${t.themGon(phan)}</p>` : `<p class="muted">${t.themTran(phan)}</p>`;
+}
+
 /** Cạnh thẻ tướng: sáu chỉ số gọn, kỹ năng, nút xem chi tiết chỉ số (hay quay về túi đồ). */
 function sideHtml(s: GameState, ui: TuongUi): string {
   const t = vi.trangBi;
@@ -327,7 +340,7 @@ function sideHtml(s: GameState, ui: TuongUi): string {
   const sk = HERO_SKILLS[ui.hero].map((k) => `<span class="tg-sk">${skillIconImg(k)}<small>${vi.skills[k].name}</small></span>`).join('');
   const cs = ui.tab === 'chiSo';
   // Tướng dã ngoại, tướng truyền thuyết không ra phó bản, giữ kinh đô, Đấu thành: ghi rõ chỗ đánh (chủ dự án chọn).
-  const noi = laTuongDa(ui.hero) || laTuongTt(ui.hero) ? `<p class="tg-noi">${t.chiDaLoi}</p>` : '';
+  const noi = laTuongDa(ui.hero) || laTuongTt(ui.hero) ? `<p class="tg-noi">${t.chiDaLoi}</p>` : themHtml(c, ui.hero, true);
   return `<div class="tg-side">
     <div class="tg-stats">${rows}</div>
     <div class="tg-sks">${sk}</div>${noi}
@@ -419,8 +432,7 @@ function chiSoTab(s: GameState, kind: HeroKind): string {
   const t = vi.trangBi;
   const c = chiSoTuong(s, kind);
   const st = HERO_STATS[kind];
-  const src = (goc: number, d: number) =>
-    `<small>${t.goc} ${so(goc)} · ${t.den} ${pct(c.den)} · ${t.huan} ${pct(c.huan)} · ${t.do} ${pct(d)}</small>`;
+  const src = (goc: number, d: number) => `<small>${t.goc} ${so(goc)} · ${t.do} ${pct(d)}</small>`;
   const row = (k: ChiSo, value: string, note: string) =>
     `<div class="unit-row"><span class="unit-icon">${t.chiSo[k].icon}</span><span class="unit-info"><b>${t.chiSo[k].name}: ${value}</b>${note}</span></div>`;
   const rows = [
@@ -442,7 +454,7 @@ function chiSoTab(s: GameState, kind: HeroKind): string {
     })
     .join('');
   return `<div class="do-lc">${t.lucChien} <b>${c.lucChien}</b></div>
-    <div class="units">${rows}</div>
+    <div class="units">${rows}</div>${themHtml(c, kind, false)}
     <p class="muted">${t.tam}: ${t.o_(c.tam)} · ${t.chay}: ${t.oGiay(c.chay)}</p>
     <h4>${t.kyNang}</h4>
     <div class="units">${skills}</div>

@@ -13,12 +13,13 @@ import { canLen, capNhatDa, chonMap, datDoi, doiNay, moMap, quaCong, tichTreo, v
 import { khoaTen } from './ui/daNgoai';
 import { choAn, chonThu, thuCo } from './game/thanThu';
 import { capGop, chonChuc, chonTinh, luongGop, muaCua, theoMay, vietNamMo, type BangTinh, type TinhToi } from './game/vietNam';
-import { NEN_GIAC, beginGiac, daoTuan, khoaThuong, phanHa, pushGiac, setupGiac, stepGiac, type GiacBang, type GiacRun, type NhomGiac } from './game/giacChung';
+import { NEN_GIAC, beginGiac, daoTuan, phanHa, pushGiac, setupGiac, stepGiac, type GiacBang, type GiacRun, type NhomGiac } from './game/giacChung';
 import { nhanGiac } from './game/mayChu';
 import type { GiacKetQua, YeuKetQua } from './mang/mayChu';
-import { laYeu, phanYeu, setupYeu, yeuTuan, type YeuBang } from './game/truYeu';
+import { laYeu, phanYeu, setupYeu, type YeuBang } from './game/truYeu';
 import { giacChoHtml, giacKetQuaHtml, ketMuaHtml, quyVeHtml, vnLoi, yeuKetQuaHtml } from './ui/vietNam';
-import { capNhatMua, nhanMua, nhanQuy, type MuaToi } from './game/muaTinh';
+import { capNhatMua, nhanQuy, type MuaToi } from './game/muaTinh';
+import { nhanThuongGiac, nhanThuongMua, nhanThuongYeu } from './game/thuongTinh';
 import { chamMap, datTuDanh, stepDa, tuongDau } from './game/daNgoaiTran';
 import { boCuc } from './game/daNgoaiMap';
 import { attackFrom, beginPvp, canPractice, decodeSnapshot, encodeSnapshot, lootPvp, makeSnapshot, pushInput, scorePvp, stepPvp, validateArmy, type PvpRun } from './game/dauThanh';
@@ -27,13 +28,14 @@ import { kiemTen } from './game/mayChu';
 import { coMayChu, ghiMayBiet, mayBiet, nhanGoogle, taiKhoanMay, uidMay, type GoogleVe } from './mang/cauHinh';
 import { leaveBattlefield, markBaiHinted, needsBaiHint, retreat, startStage, unitAllowed } from './game/campaign';
 import { forgeArms } from './game/binhKhi';
-import { chiSoTuong, cuongHoa, khoaDo, macDo, macManhNhat, monO, phanGiai, phanGiaiNhieu, roiDo, thaoDo } from './game/trangBi';
+import { chiSoTuong, cuongHoa, khoaDo, macDo, macManhNhat, monO, phanGiai, phanGiaiNhieu, thaoDo } from './game/trangBi';
 import { truQuanNga } from './game/nhaThuoc';
 import { HinhTuong, veBanNguoi, type MacTuong } from './render/hinhTuong';
 import { monTen, preloadMon } from './ui/trangBi';
 import { armySpace, autoGuard, fieldCap, fitArmy, setGuard } from './game/doanhTrai';
 import { nuTuongList } from './game/nuTuong';
 import { ghiLoi, imLang, loiKe, type Loi } from './game/lacHau';
+import { giuMoCu } from './game/moCu';
 import { loiLacHau } from './ui/lacHau';
 import { forgeNoThan, inChapter3, wallRings } from './game/coLoa';
 import { offer, tetOpen } from './game/tet';
@@ -336,6 +338,8 @@ async function start(): Promise<void> {
 
   moSanWorker();
   let state: GameState = loadFromStorage(localStorage) ?? createInitialState(Date.now());
+  // Mốc mở dời ra sau ở đợt 8 của bản rà soát: bản lưu cũ đã mở thì giữ (`moCu.ts`).
+  giuMoCu(state);
   setMuted(state.settings.muted);
   // Worker nặn sẵn nhân vật của chương đang chơi, song song với việc dựng cảnh, để quân mới ra trận khỏi khựng hình.
   // Sang chương mới, rèn binh khí bậc mới, Điện ra tới biển thì nặn thêm (`prewarm` ở vòng lặp). Gọi sau khi mở kho
@@ -732,9 +736,9 @@ async function start(): Promise<void> {
       if (bang.toi) theoMay(state, bang.toi);
       may.bang = bang;
       may.loi = null;
-      nhanThuongGiac(bang.giac);
-      nhanThuongYeu(bang.yeu);
-      nhanThuongMua(bang.toi?.truoc);
+      baoThuongGiac(bang.giac);
+      baoThuongYeu(bang.yeu);
+      baoThuongMua(bang.toi?.truoc);
       const moi = bang.quy && vietNamMo(state) ? nhanQuy(state, bang.quy) : [];
       if (moi.length) {
         play('claim');
@@ -772,21 +776,12 @@ async function start(): Promise<void> {
     }
   };
 
-  /** Đạo giặc đã diệt mà mình có đánh: mỗi đạo nhận một lần huân công và một món đồ. */
-  const nhanThuongGiac = (g: GiacBang | undefined) => {
-    const v = state.vietNam;
-    if (!g?.thuong.length || !v) return;
-    const nhan = v.nhan ?? [];
-    for (const t of g.thuong) {
-      const k = khoaThuong(t);
-      if (nhan.includes(k)) continue;
-      nhan.push(k);
-      state.thuThach.huan += GIAC_CHUNG.huan;
-      const r = roiDo(state, 'don', chapterOf(state));
+  /** Đạo giặc đã diệt mà mình có đánh: mỗi đạo nhận một lần huân công và một món đồ (`nhanThuongGiac`), báo từng đạo. */
+  const baoThuongGiac = (g: GiacBang | undefined) => {
+    for (const t of nhanThuongGiac(state, g)) {
       play('claim');
-      hud.toast(vi.vietNam.thuong(vi.vietNam.tinh[t.tinh] ?? t.tinh, GIAC_CHUNG.huan, !!r));
+      hud.toast(vi.vietNam.thuong(vi.vietNam.tinh[t.tinh] ?? t.tinh, GIAC_CHUNG.huan, t.mon));
     }
-    v.nhan = nhan.slice(-20);
   };
 
   /** Gửi kết quả trận Trừ yêu còn chờ (`VietNamState.choYeu`), như `guiGiac`. */
@@ -824,28 +819,18 @@ async function start(): Promise<void> {
       .then(() => taiTinh());
   };
 
-  /** Yêu quái bị hạ mà mình có đánh: mỗi tuần nhận một lần huân công và một món đồ. */
-  const nhanThuongYeu = (y: YeuBang | undefined) => {
-    const v = state.vietNam;
-    if (!y?.thuong.length || !v) return;
-    const nhan = v.nhanYeu ?? [];
-    for (const tuan of y.thuong) {
-      if (nhan.includes(tuan)) continue;
-      nhan.push(tuan);
-      state.thuThach.huan += TRU_YEU.huan;
-      const r = roiDo(state, 'don', chapterOf(state));
+  /** Yêu quái bị hạ mà mình có đánh: mỗi tuần nhận một lần huân công và một món đồ (`nhanThuongYeu`), báo từng con. */
+  const baoThuongYeu = (y: YeuBang | undefined) => {
+    for (const t of nhanThuongYeu(state, y)) {
       play('claim');
-      hud.toast(vi.vietNam.yeuThuong(vi.enemies[yeuTuan(tuan)], TRU_YEU.huan, !!r));
+      hud.toast(vi.vietNam.yeuThuong(vi.enemies[t.loai], TRU_YEU.huan, t.mon));
     }
-    v.nhanYeu = nhan.slice(-10);
   };
 
-  /** Hết mùa: mỗi mùa một lần ghi phúc lành tỉnh cả mùa này, trao thưởng (huân công, đồ), báo bảng hết mùa. */
-  const nhanThuongMua = (t: MuaToi | null | undefined) => {
-    const r = nhanMua(state, t, Date.now());
+  /** Hết kỳ thi đua: mỗi kỳ một lần ghi lộc tỉnh cả kỳ này, trao thưởng (`nhanThuongMua`), báo bảng hết kỳ. */
+  const baoThuongMua = (t: MuaToi | null | undefined) => {
+    const r = nhanThuongMua(state, t, Date.now());
     if (!r) return;
-    state.thuThach.huan += r.huan;
-    for (let i = 0; i < r.mon; i++) roiDo(state, 'don', chapterOf(state));
     play('claim');
     hud.showVnThe(ketMuaHtml(r));
   };
@@ -1698,6 +1683,7 @@ async function start(): Promise<void> {
     state = loaded;
     state.lastSeen = Date.now();
     quenLoi();
+    giuMoCu(state);
     if (!tuMay) quenMay();
     showRelaid();
     setMuted(state.settings.muted);
@@ -2408,6 +2394,7 @@ async function start(): Promise<void> {
         if (!window.confirm(vi.ui.resetConfirm)) return;
         state = createInitialState(Date.now());
         quenLoi();
+        giuMoCu(state);
         quenMay();
         setMuted(false);
         world.resetAll();

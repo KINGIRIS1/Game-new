@@ -131,21 +131,24 @@ Tài liệu này ghi lại các quyết định đã chốt với chủ dự án
 | **Dã ngoại** | Mười map mở, đội tướng đi đánh quái | "phiêu lưu" |
 | **Lôi đài** | Lôi đài Phong Châu, 50 tầng đấu theo lượt | |
 | **Đấu thành** | Đánh kinh đô người khác. Hai thẻ: **Đấu thật** (qua máy chủ, tính chiến công) và **Đánh thử** | "PvP" trong chữ hiển thị |
-| **Lạc hầu** | Chỉ là người: quan văn khuyên bệ hạ, giao nhiệm vụ (thẻ Lạc hầu ở dock là chỗ ông nói), ghi Sổ Lạc hầu; người phải che chở ở tầng Hộ giá Lôi đài | Danh hiệu tỉnh "Lạc hầu", "Lạc tướng" (`muaTinh.ts`) trùng tên: đợt 8 đổi |
-| **Lạc tướng** | Tướng giữ kinh đô từ đầu game, đánh trống trận | |
+| **Lạc hầu** | Chỉ là người: quan văn khuyên bệ hạ, giao nhiệm vụ (thẻ Lạc hầu ở dock là chỗ ông nói), ghi Sổ Lạc hầu; người phải che chở ở tầng Hộ giá Lôi đài | Danh hiệu tỉnh (đã đổi ở đợt 8 thành Bồ chính đầu, Quan lang) |
+| **Lạc tướng** | Tướng giữ kinh đô từ đầu game, đánh trống trận | Danh hiệu tỉnh |
+| **Quan lang**, **Bồ chính đầu** | Hai danh hiệu tuần của tỉnh dẫn đầu (`DanhHieu` ở `muaTinh.ts`, mã vẫn `lacTuong`, `lacHau`): người góp nhiều nhất bên võ (Bồ chính quân, biên, hải) là Quan lang, bên văn (Bồ chính nông, thủy, thương) là Bồ chính đầu. Quan lang, Bồ chính là danh xưng có trong sử; "Bồ chính + việc", "Bồ chính đầu" là tên đặt cho game | "Lạc tướng", "Lạc hầu" cho danh hiệu |
 | **Tướng** | Tên đầy đủ một bộ (`vi.ui.heroNames`): Thánh Gióng, Sơn Tinh, An Dương Vương, Cao Lỗ, Trưng Trắc, Trưng Nhị, Bà Triệu, Triệu Quang Phục, Mai Thúc Loan, Ngô Quyền, Lý Thường Kiệt, Thạch Sanh, Cô Tấm, Chử Đồng Tử, Mẫu Liễu Hạnh, Lạc Long Quân, Âu Cơ. Nhãn dưới nút vòng nút chật chỗ thì được ghi gọn (Gióng) | Tên gọi tắt ở bảng, lời ("An Dương", "Gióng" ngoài nhãn vòng nút). Tên bộ đồ (bộ Liễu Hạnh, bộ Phù Đổng) là tên bộ, không phải tên tướng |
 | **Tướng truyện**, **tướng dã ngoại**, **tướng truyền thuyết** | Tướng về theo truyện năm chương; năm tướng về ở map dã ngoại 6–10; sáu tướng về ở tầng Thử tài Lôi đài. Hai loại sau ghi "Đánh ở dã ngoại và Lôi đài" | |
 | **Tỉnh ta** | Thẻ bảng Việt Nam về tỉnh mình đã chọn | "Bệ hạ" làm tên thẻ |
 | **Bồ chính** | Chức người chơi giữ ở tỉnh (quân, nông, thủy, thương, biên, hải) | |
-| **Huân công** | Điểm có từ thử thách, giặc chung, cuối mùa tỉnh; mua bậc thêm máu, sức đánh cho quân ở mọi trận | |
-| **Lực chiến** | Một con số tóm tắt sức tướng mặc đồ, chỉ để xem | |
+| **Huân công** | Điểm có từ thử thách, giặc chung, cuối kỳ thi đua; mua bậc thêm máu, sức đánh ở phó bản, giữ kinh đô, Đấu thành (không ở dã ngoại, Lôi đài) | |
+| **Lực chiến** | Một con số tóm tắt sức tướng, chỉ để xem: chỉ tính chỉ số gốc và đồ, nên đúng ở mọi nơi tướng đánh (đợt 8). Đền, phúc lành Trời, huân công ghi ở dòng phụ kèm nơi có tác dụng | |
 | **Chiến công** | Điểm xếp hạng Đấu thật, thắng thua mới đổi | |
 | **Cấp chung** | Cấp của đội dã ngoại, chỉ cộng khi đánh trên map | "cấp tướng" |
 | **Thân**, **liên kết** | Liên kết: cặp, nhóm tướng có duyên với nhau. Thân: tích lũy khi thắng trận cùng nhau (dã ngoại tính theo quái, boss); đủ thân thì liên kết lên cấp | |
 | **Bậc binh khí** | Bậc rèn ở lò rèn cho từng binh chủng | |
 | **Cường hóa** | Nâng món trang bị, làm ở thẻ Trang bị của bảng Tướng | "cường hóa ở lò rèn" |
-| **Phúc lành** | Hai nguồn trùng tên: phúc lành Đất và Trời của Hội Tết (theo phút) và phúc lành tỉnh (theo mùa tỉnh). Ghi rõ "phúc lành Tết", "phúc lành tỉnh" khi đứng cạnh nhau | Đợt 8 đổi tên một trong hai |
-| **Mùa lũ**, **mùa tỉnh** | Mùa lũ ở kinh đô; mùa tỉnh 4 tuần của bản đồ Việt Nam. Luôn ghi kèm "lũ" hay "tỉnh", không ghi trơn "mùa" | Đợt 8 xét đổi tên |
+| **Phúc lành** | Phúc lành Đất và Trời của Hội Tết | "Phúc lành tỉnh" |
+| **Lộc tỉnh** | Phần cộng làm ra cả kỳ thi đua sau, theo hạng tỉnh kỳ trước (`phucMua` ở `muaTinh.ts`, mã vẫn `phuc`; đợt 8 đổi tên cho khỏi trùng phúc lành Tết) | "Phúc lành tỉnh" |
+| **Mùa lũ** | Mùa lũ ở kinh đô | Ghi trơn "mùa" |
+| **Kỳ thi đua** | 4 tuần của bản đồ Việt Nam: đổi tỉnh, xếp hạng tỉnh, lộc tỉnh, thưởng cuối kỳ (mã vẫn `mua`, `muaCua`; đợt 8 đổi tên cho khỏi trùng mùa lũ) | "Mùa tỉnh" |
 
 ### Biểu tượng
 
@@ -282,7 +285,7 @@ Lúc đầu mỗi cấp Điện chỉ cho phát tới một số khoảnh (lư�
 | Làng chài | 3×3 | Ra cá cho dân và lính ăn thay gạo. Phải sát bờ sông, cần Điện cấp 3 |
 | Bến thuyền khơi | 3×3 | Thuyền đánh cá lớn ra biển Đông: cá biển (ăn thay gạo) và vỏ ốc. Phải sát bờ sông, cần Điện cấp 8 (xem mục Kế hoạch: biển Đông, bến thuyền khơi) |
 | Kho thóc | 3×3 | Tăng sức chứa tài nguyên, cũng là mục tiêu của giặc |
-| Doanh trại | 8×8 | Đại doanh của cả kinh đô (chỉ một trại): các tướng ở, lính tập, quân và tướng giữ kinh đô ra từ cổng gần giặc. Mỗi tướng đã về một doanh, chỗ quân theo cấp trại nhân số doanh, tối đa 5 doanh (xem mục Kế hoạch: một doanh trại lớn). Cấp 1 cho dựng trại giáo, cấp 2 trại cung, cấp 3 chuồng voi |
+| Doanh trại | 8×8 | Đại doanh của cả kinh đô (chỉ một trại): các tướng ở, lính tập, quân và tướng giữ kinh đô ra từ cổng gần giặc. Mỗi tướng đã về một doanh, chỗ quân theo cấp trại nhân số doanh, tối đa 7 doanh, mỗi tướng truyện một doanh kể cả Hai Bà (`DOANH_MAX`; đợt 8 của bản rà soát, trước là 5; xem mục Kế hoạch: một doanh trại lớn). Cấp 1 cho dựng trại giáo, cấp 2 trại cung, cấp 3 chuồng voi |
 | Trại giáo, trại cung, chuồng voi, trại nỏ | 4×4 | Nơi ở riêng của giáo binh, cung thủ, voi chiến, lính nỏ (trại nỏ từ chương 4). Có nơi ở mới luyện được binh chủng ấy; bấm Luyện ở nơi ở hay ngay trong doanh trại (xem mục Doanh trại và nơi ở riêng) |
 | Lũy tre → Thành đất | 1×1 | Tường. Lũy tre rẻ, có từ đầu. Thành đất chắc hơn, tốn đất đá, mở khóa khi Điện lên cấp |
 | Chòi canh | 1×1 | Cung thủ tự bắn giặc |
@@ -661,7 +664,7 @@ Vòng khắc chế của quân ta giữ nguyên: giáo binh thắng quân nặng
   | Lễ vật | Lấy ở đâu |
   |---|---|
   | Trăm ván cơm nếp | dâng 900 gạo |
-  | Trăm nệp bánh chưng | dâng 700 gạo, 400 vỏ ốc |
+  | Trăm nệp bánh chưng | dâng 12 bánh chưng trên gác bếp (bếp gói bánh của Hội Tết, mở khi hết chương 1; đợt 8 của bản rà soát, trước là 700 gạo, 400 vỏ ốc) |
   | Gà chín cựa | thắng màn 9 lần đầu |
   | Ngựa chín hồng mao | thắng màn 10 lần đầu |
   | Voi chín ngà | thắng màn 11 lần đầu |
@@ -2010,7 +2013,7 @@ Móng 1×1, 3 cấp, cần Điện 5, có từ chương 3 (cùng thành Cổ Loa
   - Bản lưu có trước khi có hướng dẫn: lần xét đầu (khóa `hd:init`) đánh dấu im lặng mọi mục đã mở sẵn, khỏi dội nhiều mục một lúc.
   - Sổ hướng dẫn (nay ở cuối Sổ Lạc hầu, mở từ ô Lạc hầu): các mục đã mở, chạm để xem lại. Cài đặt có nút bật tắt Hướng dẫn chỉ tay, lưu từng máy; tắt thì Dã ngoại lại báo dòng như cũ.
   - Đợt 1: Phó bản (có doanh trại), Trang bị tướng, Dã ngoại.
-  - Đợt 2 (đã làm): Thử thách (thắng màn 1), Thần thú (thú đầu tiên về), Đấu thành (hết chương 1: chip Đấu thành vốn luôn hiện, nên chọn mốc người chơi đã quen đánh trận), Mẫu kinh đô (Điện 5), Bên kia sông (Điện 4), Cống đê (chương 2), Hội Tết (khi Tết mở), Rèn binh khí (lò rèn cấp 6), Đóng đảo (bến thuyền khơi ra được quần đảo). Thứ tự chỉ theo nhịp chơi ở `HUONG_DAN`.
+  - Đợt 2 (đã làm): Thử thách (thắng màn 1), Thần thú (thú đầu tiên về), Đấu thành (hết chương 1: chip Đấu thành vốn luôn hiện, nên chọn mốc người chơi đã quen đánh trận; từ đợt 8 của bản rà soát nút chỉ hiện từ Điện 5, hướng dẫn cũng chờ tới Điện 5), Mẫu kinh đô (Điện 5), Bên kia sông (Điện 4), Cống đê (chương 2), Hội Tết (khi Tết mở), Rèn binh khí (lò rèn cấp 6), Đóng đảo (bến thuyền khơi ra được quần đảo). Thứ tự chỉ theo nhịp chơi ở `HUONG_DAN`.
   - Ba kiểu bước thêm ở đợt 2: tự mở bảng công trình (`chon`, vì công trình trên cảnh 3D không khoanh được; kinh đô chưa có thì bỏ bước), bước chỉ có lời (khung nói giữa màn hình, bấm Tiếp), bước có thể không có nút (`coThe`, vd. bản game chưa nối máy chủ thì không có thẻ Đánh thử: bỏ qua sau 1,2 giây).
   - Hộp thoại (vắng mặt, kết quả trận, truyện) bật lên giữa lúc chỉ thì lớp chỉ tay tạm ẩn, cho chạm qua; đóng hộp thoại thì chỉ tiếp.
   - Bật chỉ tay thì bỏ dòng báo trùng: Dã ngoại mở, chim Lạc về, đảo mở (`dao:mo`). Tắt thì các dòng ấy hiện như cũ.
@@ -3133,7 +3136,7 @@ Chủ dự án yêu cầu lập phương án PvP giữa các người chơi: **c
    - Đang đánh thử thì đồng hồ giặc đứng lại (`tick(state, ms, busy)`), như khi đang đánh phó bản.
    - **Bậc lên thành** (có sau khi làm PR 1–3): kinh đô bị đánh có bậc lên thành thì cung thủ, lính nỏ giữ thành cũng lên mặt thành bắn xuống như khi giữ kinh đô, mỗi người một ô; Trống trận của người đánh không làm họ leo nhanh. Quân đánh thành không lên mặt thành. Kinh đô máy theo mẫu kinh đô nên chưa có bậc.
 4. **PR 3: đánh thử ngoài mạng** (đã làm):
-   - Nút **Đấu thành** ở cột nút bên phải màn hình chính (dưới dải tài nguyên, cột ra trận cùng Phó bản, Dã ngoại, Lôi đài, Việt Nam) mở thẳng bảng Đấu thành: bản đồ thu nhỏ kinh đô chọn đánh (bên trái hay trên), chọn kinh đô (của mình, hay kinh đô máy kém một cấp, cùng cấp, hơn một cấp Điện, từ Điện 5), của cướp được nhiều nhất, luật ba sao, hướng tràn vào (bắc, tây); bước sau chọn quân (không quá số chỗ một trận phó bản), ghi tướng đi cùng. Chưa đủ Điện 5, chưa có doanh trại, đang có giặc thì ghi lý do.
+   - Nút **Đấu thành** ở cột nút bên phải màn hình chính (dưới dải tài nguyên, cột ra trận cùng Phó bản, Dã ngoại, Lôi đài, Việt Nam; hiện từ Điện 5 khi có doanh trại, `dauThanhMo`: đợt 8 của bản rà soát, trước hiện ngay khi có doanh trại, bản lưu đã có nút thì giữ, `moCu.ts`) mở thẳng bảng Đấu thành: bản đồ thu nhỏ kinh đô chọn đánh (bên trái hay trên), chọn kinh đô (của mình, hay kinh đô máy kém một cấp, cùng cấp, hơn một cấp Điện, từ Điện 5), của cướp được nhiều nhất, luật ba sao, hướng tràn vào (bắc, tây); bước sau chọn quân (không quá số chỗ một trận phó bản), ghi tướng đi cùng. Chưa đủ Điện 5, chưa có doanh trại, đang có giặc thì ghi lý do.
    - Bấm Đánh: cảnh đổi sang kinh đô bị đánh (dựng từ bản chụp), camera lướt tới bìa rừng phía tràn vào. Thanh trận như ngoài bãi: tên kinh đô, phần trăm phá, sao, giây còn lại, nút kỹ năng, Trống trận, Rút quân. Lần bấm ghi theo bước, áp ở đầu bước trận kế tiếp.
    - Vòng màu dưới chân để biết phe (hai bên cùng là lính ta): đồng nhạt cho quân đánh thành, đỏ son cho quân giữ thành.
    - Bảng kết quả: sao, phần trăm phá, phá được Điện chưa, quân ngã, của cướp được nếu đánh thật; nút Đánh lại, Về kinh đô. Đánh thử nên **quân ngã không mất, kho không thêm gì, không tính chiến công** (đề xuất 1 "lính tử trận mất thật" áp khi đánh thật ở PR 5). Về kinh đô thì cảnh và camera về như trước trận.
@@ -3153,7 +3156,7 @@ Chủ dự án yêu cầu lập phương án PvP giữa các người chơi: **c
    - **Test**: `supabase/thu/dauThanh_test.ts` (Deno) chạy migration trên Postgres thường (giả phần Supabase có sẵn ở `giaSupabase.sql`) rồi đi hết các lệnh: tên, bản chụp sai, ghép trận, khóa, khiên, không đánh lại, trận bỏ dở, giới hạn lượt, kinh đô máy, RLS, rời.
    - **Triển khai** (`.github/workflows/deploy.yml`): job `build` chạy thêm đối chiếu Node và Deno, kiểm kiểu và test Edge Function trên Postgres 17; job `server` (đẩy lên `main`, hay bấm Run workflow) dùng Supabase CLI 2.122.0 đẩy migration, triển khai Edge Function rồi thử máy chủ thật (`node scripts/thu-may-chu.mjs`: ping đúng mã luật, đăng nhập ẩn danh, đánh hai trận nặng với kinh đô máy, so kết quả với tự đánh lại, rời). Job đăng GitHub Pages giờ chỉ chạy ở `main`. `.github/workflows/giu-may-chu.yml` gọi máy chủ 3 ngày một lần.
 6. **PR 5: nối mạng** (đã làm). Chỗ đổi so với kế hoạch và số cuối cùng:
-   - **Bảng Đấu thành hai thẻ**: ⚔️ Đấu thật (có máy chủ) và 🎯 Đánh thử (như PR 3). Bản game dựng không có biến máy chủ (`VITE_SUPABASE_URL`, `VITE_SUPABASE_KEY`; `deploy.yml` lấy từ Variables `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`) thì chỉ có Đánh thử, ghi một dòng.
+   - **Bảng Đấu thành hai thẻ**: ⚔️ Đấu thật (có máy chủ) và 🧪 Đánh thử (như PR 3). Bản game dựng không có biến máy chủ (`VITE_SUPABASE_URL`, `VITE_SUPABASE_KEY`; `deploy.yml` lấy từ Variables `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`) thì chỉ có Đánh thử, ghi một dòng.
    - **Tham gia**: gõ tên (kiểm ngay ở máy bằng `kiemTen`, máy chủ kiểm lại), đăng nhập ẩn danh, tải bản chụp kinh đô. Cần Điện 5. Vừa tham gia thì mọi trận máy chủ đã có của người dùng ấy coi như đã áp (đăng nhập lại người dùng cũ sau khi bấm Chơi lại thì không áp trận của kinh đô cũ vào kinh đô mới).
    - **Hồ sơ** (thẻ Đấu thật sau khi tham gia): tên, chiến công, khiên còn bao lâu, nút Tìm đối thủ, 6 trận gần đây (mình đánh, mình bị đánh: sao, phần trăm, chiến công), nút Rời Đấu thành (bấm hai lần; máy chủ xóa tên, chiến công, bản chụp; bản lưu bỏ phần Đấu thành).
    - **Tìm đối thủ**: thẻ đối thủ (tên hay "Kinh đô máy Điện N", chiến công, số lính giữ thành, tháp), bản đồ thu nhỏ bên trái, của cướp được nhiều nhất, hướng tràn vào; Tìm khác (máy chủ bỏ qua người vừa gặp), Chọn quân rồi Đánh. Đang có giặc, đang đánh phó bản, chưa có doanh trại thì không tìm, không đánh được (như đánh thử).
@@ -3501,7 +3504,7 @@ Chủ dự án chốt cả sáu điều theo đề xuất (A). Các phương án
 
 - **Một doanh trại**: `limit` của doanh trại là 1 ở mọi cấp từ Điện 2. Bỏ `needsGeneral` và lời "Mỗi doanh trại cần một tướng chỉ huy".
 - **Chỗ quân**: `troopCap` = sức chứa theo cấp × min(số tướng, 5).
-- **`doanhTrai.ts`**: bỏ `commanders`, `canAssign`, `assignCommander`, `postOf`. `barracksOf` trả trại duy nhất, `doanhCount` số doanh (số tướng đã về, tối đa `DOANH_MAX` = 5), `capOf` chỗ quân của trại. `heroPost` trả trại ấy. Bố trí giữ kinh đô vẫn ở `Building.guard` của trại ấy, còn một danh sách: `guardPlan` (không quá `GUARD_CAP`, thiếu lính thì ra số còn), `reserve`, `setGuard`, `autoGuard`.
+- **`doanhTrai.ts`**: bỏ `commanders`, `canAssign`, `assignCommander`, `postOf`. `barracksOf` trả trại duy nhất, `doanhCount` số doanh (số tướng đã về, tối đa `DOANH_MAX` = 5; đợt 8 của bản rà soát nâng lên 7), `capOf` chỗ quân của trại. `heroPost` trả trại ấy. Bố trí giữ kinh đô vẫn ở `Building.guard` của trại ấy, còn một danh sách: `guardPlan` (không quá `GUARD_CAP`, thiếu lính thì ra số còn), `reserve`, `setGuard`, `autoGuard`.
 - **Nữ tướng**: mọi nữ tướng đã về đều ở trại (`nuAtCamp`); `nuForUnit` cho nữ tướng lo binh chủng ấy; mọi lính giữ kinh đô ra từ trại, đúng binh chủng, được cộng. `nuPosts`, `assignNu` và trường `Building.nuTuong` bỏ. Lính đóng đồn biên không được cộng.
 - **Cổng**: `gates(trại)` cho chỗ các cổng theo cấp và hướng xoay: cấp 1–2 cổng trước, từ cấp 3 (`GATES_LEVEL`) thêm cổng sau, trái, phải. Chỗ cổng lùi vào trong mép móng 0,4 ô (`GATE_IN`) cho khỏi rơi xuống sông hay vào công trình bên cạnh khi trại sát sông, sát nhà khác. `gateToward(trại, điểm)` chọn cổng gần điểm ấy nhất. `startBattle` lấy điểm giữa mọi giặc lúc trận mở (trên bộ, thủy quái, thuyền, bờ bên kia đều tính) rồi cho lính dàn hàng từ cổng gần đó vào trong sân; tướng đứng ngay cổng, hai tướng (Hai Bà) đứng hai bên cổng. Lính đóng đồn biên vẫn ra từ đồn. `startMarch` đi từ cổng gần đầu cầu.
 - **Mẫu kinh đô**: bốn mẫu có một chỗ cho doanh trại từ Điện 2, bốn nơi ở quanh đó (mẫu tự xếp theo móng mới); bỏ `MAU_BARRACKS`. Mẫu Cổ Loa xếp ruộng nếp trước các đền cho Điện 5 vẫn đủ hai ruộng nếp.
@@ -3542,7 +3545,7 @@ C C . . s . s , , s . s . . C C
 
 - `#` tường bao: cấp 1–2 rào cọc tre vót nhọn; từ cấp 3 tường đất nện thấp chân kè đá, đỉnh tường có mái tranh nhỏ hai mái.
 - `C` cổng: cấp 1 chỉ cổng trước, cổng tre có vải đỏ; cấp 2 cổng trước thành lầu cổng (bốn cột chân, sàn lầu lan can đỏ, chòi mái tranh cong, cờ đuôi nheo đỏ); cấp 3 thêm lầu cổng sau, trái, phải. Mỗi lầu cổng một lính gác đứng trên sàn lầu nhìn ra ngoài; cấp 1 lính gác đứng trong cổng tre.
-- `H I J K L` nhà dài để trống không vách của năm doanh, theo thứ tự doanh (tướng thứ nhất `H`, thứ hai `I`...). Mỗi nhà hiện khi có tướng thứ ấy, không theo cấp; góc nhà nhìn ra sân cắm cờ hiệu màu tướng: Lạc tướng đỏ, Gióng chàm, Sơn Tinh xanh núi, An Dương Vương vàng, Cao Lỗ đồng đỏ, Trưng Trắc đỏ thắm, Trưng Nhị vàng nghệ.
+- `H I J K L` nhà dài để trống không vách của năm doanh, theo thứ tự doanh (tướng thứ nhất `H`, thứ hai `I`...); đợt 8 của bản rà soát thêm nhà `M` trước bên phải cho Hai Bà ở chung (doanh thứ sáu, thứ bảy), mỗi bà một cờ ở hai đầu nhà (`docs/bo-cuc-cong-trinh.md`). Mỗi nhà hiện khi có tướng thứ ấy, không theo cấp; góc nhà nhìn ra sân cắm cờ hiệu màu tướng: Lạc tướng đỏ, Gióng chàm, Sơn Tinh xanh núi, An Dương Vương vàng, Cao Lỗ đồng đỏ, Trưng Trắc đỏ thắm, Trưng Nhị vàng nghệ.
 - `D` cấp 2, đài tướng 4 × 2 ô: nền đất đắp kè đá, sàn ván có mạch, chiếu cói viền đỏ mỗi chỗ tướng, lan can đỏ phía sau và hai đầu, bậc đá giữa xuống lối sân, một lọng đỏ giữa mép sau. Tướng đứng thành hàng trên đài nhìn ra sân: Trưng Trắc cưỡi voi đầu trái, Gióng cưỡi ngựa sắt, Sơn Tinh, Trưng Nhị cưỡi voi đầu phải (`doanhTraiHeroSpot`). Cấp 1 chưa có đài thì tướng đứng ở chỗ ấy trên sân.
 - `s` lính tập, ba hàng bốn người hai bên lối giữa: cấp 1 bốn người (hàng giữa), mỗi cấp thêm hai (hàng sau rồi hàng trước, người trong trước), cấp 5 mười hai người. Theo tỉ lệ giáo binh, cung thủ, lính nỏ đã luyện (voi chiến ở chuồng voi), không quá số lính đang có, cầm binh khí đúng bậc đã rèn. Hai tư thế đổi nhau theo nhịp: giáo binh thế thủ rồi đâm, cung thủ giương rồi buông, lính nỏ lên dây rồi bắn.
 - `o` cấp 3, ba cọc rơm tập đâm. `b` cấp 3, hai bia rơm tròn.
@@ -3817,7 +3820,7 @@ Người chơi thường (bấm chậm, không Đền, quân mẫu 38 chỗ, tư
 - **Uy lực kỹ năng**: đòn kỹ năng nhân hệ số của chính tướng làm kỹ năng: (1 + Đền và phúc lành + huân công tướng + phần đồ). Hai Bà mỗi bà một hệ số.
 - **Giáp**: sát thương nhận × (1 − Giáp), nhân cùng khiên Rùa Vàng.
 - **Hồi kỹ năng**: thời gian hồi × (1 − Hồi).
-- **Lực chiến**: một con số tóm tắt, chỉ để xem, luật không đọc; công thức chốt ở PR 1.
+- **Lực chiến**: một con số tóm tắt, chỉ để xem, luật không đọc; công thức chốt ở PR 1. Đợt 8 của bản rà soát (C4.7, chủ dự án chọn "chỉ tướng và đồ"): Lực chiến và sáu chỉ số ở bảng tướng chỉ tính chỉ số gốc và đồ (đi theo người tới mọi trận); Đền Phù Đổng, phúc lành Trời, huân công nhánh Tướng chỉ cộng ở phó bản, giữ kinh đô, Đấu thành nên ghi ở dòng phụ kèm nơi có tác dụng (`ChiSoTuong.den`, `huan`), tướng dã ngoại, tướng truyền thuyết không có dòng ấy.
 - Tầm và tốc chạy không đổi. Ngoài bãi vẫn nhân `FIELD.hpMul`. Thử thách Không tướng thì đồ không có tác dụng. Tướng hiển linh vẫn mang đồ.
 
 ### Hiệu ứng bộ (chỉ khi đúng tướng của bộ mặc)
@@ -3845,7 +3848,7 @@ Kỹ năng chưa mở (Nhổ tre trước màn 6, Hiệu triệu trước màn 3
   - Bốn ô đồ: ô có đồ hiện ảnh món trong khung màu phẩm kèm +cường hóa; ô trống vẽ hình bóng nét mực (gươm, áo giáp, miện lá, ngọc), không dùng biểu tượng chữ. Chạm một ô thì túi lọc theo ô ấy và chọn sẵn món đang mặc; chạm lần nữa thì bỏ lọc.
   - Túi đồ: số món trên trần, chip lọc (Tất cả và bốn ô, vẽ hình bóng), lưới ô đồ nền tối chia trang (15 món một trang), mỗi ô một ảnh món, viền và nền theo phẩm, +cường hóa, dấu tướng đang mặc, khóa. Lọc một ô thì xếp theo Lực chiến khi mặc (món đang mặc đứng đầu); Tất cả thì theo phẩm, chương, cường hóa.
   - **Phẩm**: Thường viền xám, Tốt viền xanh lá có quầng nhạt, Quý viền tím có quầng tím, Huyền thoại viền vàng có quầng vàng và vệt sáng lướt qua (tắt khi máy đặt giảm chuyển động).
-  - Thẻ **Chỉ số**: sáu chỉ số kèm phần của từng nguồn, Lực chiến, kỹ năng kèm số của kỹ năng.
+  - Thẻ **Chỉ số**: sáu chỉ số kèm phần gốc và đồ, Lực chiến, dòng phụ phần Đền, phúc lành, huân công ở phó bản, giữ kinh đô, Đấu thành, kỹ năng kèm số của kỹ năng.
 - **Ảnh món** (`render/doTuong.ts`, `render/anhDo.ts`): 24 món dựng bằng code theo nét Đông Sơn, phần lớn bằng chính hàm vẽ đồ của tướng mang bộ ấy, nên món trong túi giống đúng đồ tướng mang ra trận. Dựng mới: sừng tê bảy tấc (ngà sẫm dần ra ngọn, bịt vàng, dây thao đỏ), ấn Trưng Vương (ấn vàng hai tầng hoa văn trống đồng, núm chim Lạc, dây thao đỏ), áo giáp vàng (giáp vảy vàng viền đỏ), áo choàng lá rừng (áo choàng màu rừng già phủ lá ở vai, lưng). Giáp, áo choàng treo trên giá gỗ; miện vàng đặt trên gối đỏ; voi trận không lọng cho thấy đệm. Ảnh vuông 256 điểm, nền trong, vẽ sẵn ra `public/anh-do/` bằng `node scripts/anh-do.mjs`; phẩm không vẽ vào ảnh mà do khung.
 - **Hình tướng mặc đồ** (`render/hinhTuong.ts`): chỉ để nhìn trong bảng, ra trận tướng vẫn dáng cũ.
   - Món cầm tay, giáp, đồ trên đầu, đồ sau lưng thay phần cùng chỗ của tướng (`ThayDo` ở `heroes.ts`: vũ khí, giáp, mũ miện hay búp lá, áo choàng hay bao tên); thú cưỡi đứng sau lưng chếch sang phải, nhỏ hơn thật cho tướng vẫn là chính; bảo vật lơ lửng bên vai trái trong quầng sáng vàng; cờ chim Lạc, khóm tre đằng ngà cắm đất sau bên trái.
@@ -4092,7 +4095,7 @@ Chủ dự án yêu cầu: lên kế hoạch làm năm tướng mới. Đề xu�
 - Sáu tướng đánh trên bãi (`HeroKind` ở `battle.ts`), bảy tướng trong `TuongId` (`defs.ts`, kể cả Lạc tướng). Tướng ra trận theo chương (`heroFor`, `heroesFor` ở `son.ts`); chuẩn độ khó mọi màn, thử thách đo với đúng tướng của chương.
 - Dã ngoại chọn đội tối đa 3 tướng đã về (`datDoi`); cấp chung chỉ cộng trên map. Map 6–10 có boss (Lục Dận, Trần Bá Tiên, Dương Tư Húc, Lưu Hoằng Tháo, Quách Quỳ), đồ rơi cấp đồ 5; giờ boss mọc lại ở `daNgoai.boss`.
 - Trang bị: sáu bộ, mỗi bộ bốn món (`BO_CUA`, `BO_CHUONG`, `BO_HAI`, `BO_BON`); 24 ảnh món, hình tướng mặc đồ, vũ khí ánh lên. Máy chủ Đấu thành kiểm bộ theo chương (`kiemMon`).
-- Doanh trại đã đủ `DOANH_MAX` = 5 doanh ở chương 5, nên tướng mới không thêm chỗ quân.
+- Doanh trại đã đủ `DOANH_MAX` = 5 doanh ở chương 5, nên tướng mới không thêm chỗ quân. (Đợt 8 của bản rà soát nâng lên 7 doanh cho bảy tướng truyện, kể cả Hai Bà; tướng dã ngoại vẫn không có doanh.)
 - Sân chầu Điện có 14 chỗ đứng (`COURT_SLOT` ở `congTrinh/dien.ts`), đã dùng 11 (bảy tướng, bốn nữ tướng), còn 3 chỗ.
 
 ### Năm tướng (đề xuất)
@@ -4507,8 +4510,8 @@ Chủ dự án nêu ý: map tổng thể Việt Nam, 34 map theo 34 tỉnh, hìn
 - **Tầng chơi chung gắn trên game hiện có**, không thay lối chơi: kinh đô, tướng, trang bị, Đấu thành giữ nguyên. Đây cũng là phần "bản đồ thế giới" game còn thiếu (`docs/nghien-cuu/map-game-tuong-tu.md`).
 - **Hình 34 tỉnh, thành hiện nay** (Nghị quyết 202/2025/QH15), mỗi tỉnh kèm tên vùng đất xưa. Bản đồ luôn có **Hoàng Sa** (đặc khu thuộc Đà Nẵng) và **Trường Sa** (đặc khu thuộc Khánh Hòa); không dùng tên gọi của nước khác, không vẽ "đường chín đoạn" (Luật Đo đạc và bản đồ 2018, Nghị định 18/2020/NĐ-CP).
 - **Nhiều người chơi thật, không cùng lúc** (như Đấu thành): mỗi người góp phần vào tỉnh mình, máy chủ Supabase cộng dồn. Cần mạng để góp; không mạng thì vẫn xem bản đồ, kinh đô chơi bình thường.
-- **Mở từ Điện 5**, nút mới ở cột bên phải (cùng Dã ngoại, Thần thú, Đấu thành).
-- **Tự chọn tỉnh nào cũng được**; đổi tỉnh mỗi mùa một lần.
+- **Mở từ Điện 5**, nút mới ở cột bên phải (cùng Dã ngoại, Thần thú, Đấu thành). Đợt 8 của bản rà soát dời sang **chương 3** (vẫn cần Điện 5; `vietNamMo`): ai đã mở theo mốc cũ thì giữ (`moCu.ts`).
+- **Tự chọn tỉnh nào cũng được**; đổi tỉnh mỗi kỳ thi đua một lần.
 - **18 tỉnh từ Hà Tĩnh trở ra** là đất Văn Lang từ đầu: Hà Nội, Hải Phòng, Cao Bằng, Điện Biên, Lai Châu, Sơn La, Lạng Sơn, Quảng Ninh, Tuyên Quang, Lào Cai, Thái Nguyên, Phú Thọ, Bắc Ninh, Hưng Yên, Ninh Bình, Thanh Hóa, Nghệ An, Hà Tĩnh. **16 tỉnh, thành từ Quảng Trị trở vào** bắt đầu "chưa quy về"; chọn được ngay từ đầu.
 - **Quy về bằng kết giao**: giao thương, kết nghĩa với bản làng, cùng chống giặc biển. Không có nhiệm vụ đánh chiếm; lời trong game trân trọng văn hóa Chăm, Khmer, các dân tộc Tây Nguyên. Tỉnh đã quy về thì giữ mãi.
 - **Các tỉnh cùng chống giặc ngoại xâm và thi đua**, tỉnh không đánh tỉnh.
@@ -4522,14 +4525,14 @@ Chủ dự án nêu ý: map tổng thể Việt Nam, 34 map theo 34 tỉnh, hìn
 | Bồ chính thương | Thuyền buôn, chở hàng giữa các tỉnh | Bến, thuyền buôn |
 | Bồ chính biên | Trinh sát, đồn ải biên | Bên kia sông, đồn giặc |
 | Bồ chính hải | Giữ biển đảo (chỉ tỉnh giáp biển) | Bến thuyền khơi, đồn đảo |
-| **Lạc tướng** (đứng đầu, võ) | Người góp nhiều nhất bên võ (quân, biên, hải) | |
-| **Lạc hầu** (đứng đầu, văn) | Người góp nhiều nhất bên văn (nông, thủy, thương) | |
+| **Quan lang** (đứng đầu, võ) | Người góp nhiều nhất bên võ (quân, biên, hải) | |
+| **Bồ chính đầu** (đứng đầu, văn) | Người góp nhiều nhất bên văn (nông, thủy, thương) | |
 
-  Lạc hầu, Lạc tướng, Bồ chính là danh xưng có trong sử (Giao Châu ngoại vực ký qua Thủy kinh chú, Lĩnh Nam chích quái, Đại Việt sử ký toàn thư: "tướng văn gọi là Lạc hầu, tướng võ gọi là Lạc tướng... quan hữu ty gọi là Bồ chính"). Sử không có chức riêng cho ruộng, đê, buôn, biên, biển: ghép "Bồ chính + việc" là tên đặt cho game, ghi rõ ở bảng chức. Viết "Bồ chính" theo Toàn thư, không viết "Bố chính" (chức đời Lê, Nguyễn).
+  Lạc hầu, Lạc tướng, Bồ chính là danh xưng có trong sử (Giao Châu ngoại vực ký qua Thủy kinh chú, Lĩnh Nam chích quái, Đại Việt sử ký toàn thư: "tướng văn gọi là Lạc hầu, tướng võ gọi là Lạc tướng... quan hữu ty gọi là Bồ chính"). Sử không có chức riêng cho ruộng, đê, buôn, biên, biển: ghép "Bồ chính + việc" là tên đặt cho game, ghi rõ ở bảng chức. Viết "Bồ chính" theo Toàn thư, không viết "Bố chính" (chức đời Lê, Nguyễn). Hai chức đứng đầu ban đầu gọi Lạc tướng, Lạc hầu; đợt 8 của bản rà soát đổi thành **Quan lang** (danh xưng có trong sử) và **Bồ chính đầu** (tên đặt cho game) cho khỏi trùng Lạc tướng giữ kinh đô và Lạc hầu khuyên bệ hạ (mã vẫn `lacTuong`, `lacHau`).
 - **Nhiệm vụ của chức làm ngay trong kinh đô mình** (bước đầu); map 3D từng tỉnh để bước sau.
 - **Chống gian lận**: điểm tỉnh chỉ tính từ thứ máy chủ kiểm được (trận máy chủ đánh lại như Đấu thành, của góp kèm bản chụp hợp luật), có trần mỗi ngày.
 - **Bảng xếp hạng tỉnh** cộng điểm của **30 người góp nhiều nhất** mỗi tỉnh.
-- **Mùa 4 tuần**: hết mùa điểm tính lại; thưởng đồ, huân công và **phúc lành tỉnh** (tối đa +10% cho kinh đô, không tính trong Đấu thành).
+- **Kỳ thi đua 4 tuần** (ban đầu gọi "mùa", đợt 8 đổi tên cho khỏi trùng mùa lũ; mã vẫn `mua`): hết kỳ điểm tính lại; thưởng đồ, huân công và **lộc tỉnh** (ban đầu gọi "phúc lành tỉnh", đợt 8 đổi tên cho khỏi trùng phúc lành Tết; tối đa +10% cho kinh đô, không tính trong Đấu thành).
 
 ### Con số ban đầu (chủ dự án đã duyệt)
 
@@ -4540,9 +4543,9 @@ Chủ dự án nêu ý: map tổng thể Việt Nam, 34 map theo 34 tỉnh, hìn
   - Trần mỗi người mỗi ngày: góp của tối đa **100 điểm** (1 điểm cho 1% sức chứa kho lúc góp, để Điện thấp, Điện cao góp ngang nhau); trận giặc chung tính điểm tối đa **3 trận**.
 - **Giặc chung**: mỗi tuần một đạo vào 3–5 tỉnh (biên giới phía bắc, phía tây hay giáp biển, theo lượt), đánh trong **3 ngày**. Máu chung = số người đã góp ở tỉnh ấy tuần trước × hệ số (tối thiểu như 10 người). Mỗi trận là trận ngoài bãi 90 giây như phó bản, quân giặc theo chương cao nhất người đánh đã qua, máy chủ đánh lại tính sát thương. Tỉnh không bị đánh thì **gửi quân sang tỉnh láng giềng** (láng giềng tính từ hình tỉnh chung cạnh), điểm chia đôi cho hai tỉnh. Điểm chỉ tính phần máu đạo giặc còn lại: trận gửi kết quả sau khi đạo đã bị diệt vẫn hiện sát thương nhưng không có điểm, kết giao hay thưởng (`giacXong` ở `xuLy.ts`). Diệt hết đạo giặc thì mọi người đã đánh được đồ và huân công.
 - **Quy về**: tỉnh chưa quy về có thanh **Kết giao 0 → 100%**, mọi điểm góp ở tỉnh ấy đổ vào thanh (không đổ vào bảng xếp hạng tới khi quy về). Mức cần đề xuất bằng 30 người × 7 ngày × 100 điểm. Đủ thì cả tỉnh quy về với mọi người chơi trên máy chủ, có đoạn truyện ngắn của tỉnh ấy.
-- **Đổi tỉnh**: chỉ khi mùa mới bắt đầu (hay người mới chọn lần đầu). **Đổi chức**: chờ 24 giờ.
-- **Lạc tướng, Lạc hầu**: chọn lại mỗi tuần; được danh hiệu ("Lạc tướng tỉnh Phú Thọ"), viền tên vàng ở bảng xếp hạng, cờ tỉnh cắm trước Điện. Chỉ để nhìn, không thêm sức mạnh.
-- **Phúc lành tỉnh** cả mùa sau: hạng 1–3 **+10%** sản lượng kinh đô, hạng 4–10 **+6%**, tỉnh còn lại đã diệt được ít nhất một đạo giặc **+3%**. Người chơi mô phỏng không có phúc lành tỉnh nên nhịp cân bằng không đổi.
+- **Đổi tỉnh**: chỉ khi kỳ thi đua mới bắt đầu (hay người mới chọn lần đầu). **Đổi chức**: chờ 24 giờ.
+- **Quan lang, Bồ chính đầu**: chọn lại mỗi tuần; được danh hiệu ("Quan lang tỉnh Phú Thọ"), viền tên vàng ở bảng xếp hạng, cờ tỉnh cắm trước Điện. Chỉ để nhìn, không thêm sức mạnh.
+- **Lộc tỉnh** cả kỳ sau: hạng 1–3 **+10%** sản lượng kinh đô, hạng 4–10 **+6%**, tỉnh còn lại đã diệt được ít nhất một đạo giặc **+3%**. Người chơi mô phỏng không có lộc tỉnh nên nhịp cân bằng không đổi.
 - **Tên vùng xưa**: đất Văn Lang dùng tên 15 bộ theo Toàn thư (Văn Lang, Giao Chỉ, Chu Diên, Vũ Ninh, Phúc Lộc, Việt Thường, Ninh Hải, Dương Tuyền, Lục Hải, Vũ Định, Hoài Hoan, Cửu Chân, Bình Văn, Tân Hưng, Cửu Đức) cùng địa danh truyện (Phong Châu, Cổ Loa, Mê Linh, Dạ Trạch); phía Nam dùng tên vùng Chăm Pa, Phù Nam (như Amaravati, Vijaya, Kauthara, Panduranga, Óc Eo). Gán tỉnh nào tên nào phải tra nguồn ở PR 1; vị trí 15 bộ chỉ là phỏng đoán của sử gia đời sau, chỗ nào không chắc thì ghi "theo truyền thuyết" hay chỉ ghi tên tỉnh.
 
 ### Cách làm (bốn PR)
@@ -4592,6 +4595,8 @@ Chủ dự án nêu ý: map tổng thể Việt Nam, 34 map theo 34 tỉnh, hìn
 - Bảng Việt Nam thêm phần Mùa vừa qua (ba tỉnh đứng đầu, kết quả của mình, luật phúc lành), dòng phúc lành đang có, dòng danh hiệu; bảng Hết mùa khi nhận thưởng.
 
 Sau bốn PR: map 3D từng tỉnh (dựng theo kiểu map dã ngoại, viền theo hình tỉnh) là kế hoạch riêng.
+
+**Đợt 8 của bản rà soát** (`docs/de-xuat/ra-soat-du-an.md` C4.2, C4.4, C4.5): bản đồ Việt Nam và giặc chung mở từ chương 3 (vẫn cần Điện 5), ai đã mở theo mốc cũ thì giữ (`moCu.ts`). Đổi tên chữ hiển thị cho khỏi trùng: mùa → **kỳ thi đua**, phúc lành tỉnh → **lộc tỉnh**, Lạc tướng, Lạc hầu (danh hiệu) → **Quan lang**, **Bồ chính đầu**; mã, bảng máy chủ giữ tên cũ (`mua`, `phuc`, `lacTuong`, `lacHau`). Thưởng diệt đạo giặc, trừ được yêu quái và cuối kỳ (huân công, đồ) trao ở `thuongTinh.ts` (`nhanThuongGiac`, `nhanThuongYeu`, `nhanThuongMua`; trước nằm trong `main.ts`), `thuongTinh.test.ts` canh.
 
 ## Kế hoạch: Trừ yêu, công trình tỉnh, kiểu đánh giặc chung mới (chủ dự án đã duyệt, đang làm: xong Trừ yêu 1, 2, 3)
 

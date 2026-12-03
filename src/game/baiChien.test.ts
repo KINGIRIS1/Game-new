@@ -306,7 +306,8 @@ describe('đi quanh vật cản', () => {
       for (let i = 0; i < 20 * 60 && !stepField(voi, 0.05); i++) expectClear(voi, bai);
       expect([bai.id, voi.outcome]).toEqual([bai.id, 'win']);
     }
-  });
+    // Đánh trọn hai trận cho mỗi bố cục: chừng 3,5 giây trên máy GitHub, máy chậm thì quá 5 giây mặc định.
+  }, 30_000);
 
   it('voi lọt qua lối trống để tới giặc sau tường', () => {
     const b = startFieldBattle({ ...stageSetup(1, 'thuTuong'), army: { giao: 0, cung: 0, voi: 4, no: 0 }, hero: null, hero2: null, nuTuong: null });

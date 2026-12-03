@@ -13,8 +13,9 @@
 // Phần lưu `GameState.vietNam` là trường tùy chọn (như `dauThanh`), không lên phiên bản lưu: chưa có là chưa chọn
 // tỉnh; sai dạng thì bỏ riêng phần ấy (`isVietNamState` ở `save.ts`).
 
-import { VIET_NAM, type ResourceId } from './defs';
+import { CH3_QUEST_START, VIET_NAM, type ResourceId } from './defs';
 import { dienLevel, type FailReason, type GameState, type Result } from './game';
+import { moCu } from './moCu';
 import { TUAN_MS, tuanCon, tuanCua } from './loiDai';
 import { LANG_GIENG_HINH } from './vietNamHinh';
 import { snapCap, type PvpInput } from './dauThanh';
@@ -103,8 +104,12 @@ export const MUA_DAU = muaCua(Date.UTC(2026, 10, 22, 17));
 /** Số mùa người chơi thấy (từ 1). */
 export const soMua = (mua: number): number => Math.max(1, mua - MUA_DAU + 1);
 
-/** Mở từ Điện cấp 5. */
-export const vietNamMo = (s: GameState): boolean => dienLevel(s) >= VIET_NAM.dien;
+/**
+ * Mở từ chương 3, Điện cấp 5 (đợt 8 của bản rà soát; trước mở ngay ở Điện 5). Đã mở theo mốc cũ (`moCu`) hay đã chọn
+ * tỉnh thì giữ.
+ */
+export const vietNamMo = (s: GameState): boolean =>
+  (s.questIndex >= CH3_QUEST_START && dienLevel(s) >= VIET_NAM.dien) || moCu(s, 'vietNam') || !!s.vietNam?.tinh;
 
 /** Phần lưu, chưa có thì tạo (chưa chọn tỉnh, chưa nhận chức). */
 export function vnNay(s: GameState): VietNamState {

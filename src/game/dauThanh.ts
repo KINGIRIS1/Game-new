@@ -69,6 +69,7 @@ import {
   type GameState,
 } from './game';
 import { chapterOf } from './manVao';
+import { moCu } from './moCu';
 import { GRID, baseHeights, farBankOf, inGrid } from './map';
 import { kinhDoMayCoDinh, khoanhTu } from './kinhDoMay';
 import { nuForUnit } from './nuTuong';
@@ -649,6 +650,12 @@ export function trophyDelta(atk: number, def: number, stars: number): { atk: num
 // ---------- Điều kiện ----------
 
 export type PvpFail = 'canDien5' | 'canDoanhTrai' | 'dangCoGiac' | 'dangDanhPhoBan' | 'khongCoQuan' | 'quaQuan';
+
+/**
+ * Nút Đấu thành hiện chưa: từ Điện 5 khi đã có doanh trại, lúc đánh được (đợt 8 của bản rà soát; trước hiện ngay khi có
+ * doanh trại). Đã hiện theo mốc cũ (`moCu`) thì giữ.
+ */
+export const dauThanhMo = (s: GameState): boolean => (dienLevel(s) >= DAU_THANH.unlockDien && !!barracksOf(s)) || moCu(s, 'dauThanh');
 
 /** Đánh thử Đấu thành được không: từ Điện 5, có doanh trại, không có giặc tới hay đang đánh phó bản. */
 export function canPractice(state: GameState): PvpFail | null {

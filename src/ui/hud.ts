@@ -47,7 +47,7 @@ import {
 } from '../game/defs';
 import { armySpace, canGuard, capOf, doanhCount, guardCap, guardManual, guardPlan, guardTargets, reserve } from '../game/doanhTrai';
 import { nuForUnit } from '../game/nuTuong';
-import { scorePvp } from '../game/dauThanh';
+import { dauThanhMo, scorePvp } from '../game/dauThanh';
 import { cloudSettingsHtml, dauHtml, dauMapHtml, newDauView, pickTarget, stepDauArmy, type DauTarget, type DauView, type TkHoi } from './dauThanh';
 import {
   barracksLevel,
@@ -1347,7 +1347,7 @@ export class Hud {
       (daMo(state) ? tab({ act: 'goDaNgoai', icon: nutNoi('daNgoai'), label: vi.daNgoai.title, on: step === 'daNgoai' }) : '') +
       (loiDaiMo(state) ? tab({ act: 'goLoiDai', icon: nutNoi('loiDai'), label: vi.loiDai.title, on: step === 'loiDai' }) : '') +
       (vietNamMo(state) ? tab({ act: 'goVietNam', icon: nutNoi('vietNam'), label: vi.vietNam.nut, on: step === 'vietNam', title: vi.vietNam.title }) : '') +
-      (countOf(state, 'doanhTrai') > 0 ? tab({ act: 'goDau', icon: nutNoi('dauThanh'), label: vi.dauThanh.title, on: step === 'dau' }) : '');
+      (dauThanhMo(state) ? tab({ act: 'goDau', icon: nutNoi('dauThanh'), label: vi.dauThanh.title, on: step === 'dau' }) : '');
     if (rail !== this.railHtml) {
       this.railHtml = rail;
       this.rail.innerHTML = rail;
