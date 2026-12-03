@@ -157,7 +157,6 @@ const HD_HINH: Record<HuongDanId, NutNoi> = {
   vietNam: 'vietNam',
 };
 
-/** Bảng Sổ Lạc hầu: các lời đã tâu, mới nhất trước, rồi các mục hướng dẫn chỉ tay xem lại được. */
 /** Thẻ của Sổ Lạc hầu. */
 export type SoThe = 'loi' | 'lich';
 
