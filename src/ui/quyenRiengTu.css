@@ -1,0 +1,124 @@
+/* Chính sách quyền riêng tư và nhãn độ tuổi (ui/quyenRiengTu.ts): dùng chung cho bảng trong game và trang riêng
+   quyen-rieng-tu.html. Màu lấy biến của style.css; trang riêng tự khai báo các biến ấy. */
+
+.qrt h3 {
+  margin: 14px 0 4px;
+  font-size: 14px;
+  color: var(--red-dark);
+}
+
+.qrt p,
+.qrt li {
+  font-size: 13px;
+  line-height: 1.45;
+  margin: 4px 0;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.qrt ul {
+  margin: 4px 0;
+  padding-left: 20px;
+}
+
+.qrt a,
+.dong-y a {
+  color: var(--red-dark);
+  font-weight: 700;
+}
+
+.qrt-ngay {
+  color: var(--ink-soft);
+  font-style: italic;
+}
+
+/* Ô nhãn độ tuổi: số trên nền đỏ son viền đồng, như nhãn trên bìa game. */
+.nhan-tuoi {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  min-width: 38px;
+  height: 38px;
+  padding: 0 4px;
+  border-radius: 8px;
+  border: 2px solid #e0ad49;
+  background: var(--red-dark);
+  color: #fff3d6;
+  font-weight: 900;
+  font-size: 16px;
+  letter-spacing: -0.02em;
+}
+
+.tuoi-khoi {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0 4px;
+  padding: 8px 10px;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  background: rgba(255, 250, 240, 0.6);
+}
+
+.tuoi-khoi > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+}
+
+.tuoi-khoi small {
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+.tuoi-gon {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tuoi-gon .nhan-tuoi {
+  min-width: 30px;
+  height: 30px;
+  font-size: 13px;
+}
+
+/* Màn hình vào game: nhãn độ tuổi, khuyến cáo, lối tới chính sách ở góc trên bên phải, cạnh nút tiếng. */
+.mv-phap {
+  position: absolute;
+  top: calc(10px + var(--safe-top));
+  right: 62px;
+  max-width: min(330px, 40vw);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 10px 5px 5px;
+  border: 1.5px solid #e0ad49;
+  border-radius: 12px;
+  background: rgba(24, 15, 10, 0.88);
+  color: #d6c09d;
+  z-index: 3;
+}
+
+.mv-phap small {
+  font-size: 11px;
+  line-height: 1.25;
+}
+
+.mv-phap a {
+  flex: none;
+  color: #ffe49c;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.man-vao .dong-y {
+  color: #c7b08c;
+  font-size: 11px;
+  margin: 2px 0 0;
+}
+
+.man-vao .dong-y a {
+  color: #ffe49c;
+}

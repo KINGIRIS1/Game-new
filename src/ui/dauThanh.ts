@@ -18,6 +18,7 @@ import { vi } from '../text/vi';
 import { esc, fmt } from './format';
 import { capitalMiniMap } from './mau';
 import { khiengHtml } from './nhaThuoc';
+import { dongYHtml } from './quyenRiengTu';
 
 /** Kinh đô để đánh thử: 0 là kinh đô của mình, số khác là kinh đô máy ở cấp Điện ấy. */
 export type DauTarget = number;
@@ -259,7 +260,7 @@ function taiKhoanBody(state: GameState, act: 'dau' | 'may', hoi: TkHoi, off: str
     // Tài khoản Google ấy đã có kinh đô khác: cho đăng nhập thẳng vào đó.
     const khac = a.loiGoogle === 'identity_already_exists' ? `<button class="btn small ghost" data-act="${act}GoogleIn" ${off}>${d.googleOther}</button>` : '';
     return `<p class="muted">${dauJoined(state) ? d.googleIntro : d.googleIntroNew}</p>${loi}
-      <div class="actions"><button class="btn small" data-act="${act}Google" ${off}>${d.googleLink}</button>${khac}</div>`;
+      <div class="actions"><button class="btn small" data-act="${act}Google" ${off}>${d.googleLink}</button>${khac}</div>${dongYHtml()}`;
   }
   const linked = `<p class="muted">${esc(d.googleLinked(tk.email))}</p>`;
   if (!a.lech) {
@@ -334,6 +335,7 @@ function thatHtml(state: GameState, view: DauView): string {
       </label>
       ${why ? `<p class="why">${why}</p>` : ''}
       <div class="actions"><button class="btn" data-act="dauJoin" ${off || (why ? 'disabled' : '')}>${vi.dauThanh.join}</button></div>
+      ${dongYHtml()}
       ${accountHtml(state, t, off)}`;
   }
   const d = state.dauThanh!;

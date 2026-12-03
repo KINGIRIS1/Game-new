@@ -48,6 +48,7 @@ import {
 import { armySpace, canGuard, capOf, doanhCount, guardCap, guardManual, guardPlan, guardTargets, reserve } from '../game/doanhTrai';
 import { nuForUnit } from '../game/nuTuong';
 import { dauThanhMo, scorePvp } from '../game/dauThanh';
+import { nhanTuoiHtml, quyenRiengTuHtml, TRANG_QRT } from './quyenRiengTu';
 import { cloudSettingsHtml, dauHtml, dauMapHtml, newDauView, pickTarget, stepDauArmy, type DauTarget, type DauView, type TkHoi } from './dauThanh';
 import {
   barracksLevel,
@@ -396,6 +397,7 @@ type Sheet =
   | { kind: 'quanDao'; id: QuanDaoId }
   | { kind: 'tho' }
   | { kind: 'soLacHau' }
+  | { kind: 'quyenRiengTu' }
   | null;
 
 /** Máy có gửi được tệp qua bảng chia sẻ của hệ điều hành (Zalo, Messenger, Drive...) không. Hỏi một lần. */
@@ -1091,6 +1093,11 @@ export class Hud {
         input.value = '';
         return input.click();
       }
+      case 'openPrivacy':
+        this.sheet = { kind: 'quyenRiengTu' };
+        this.refreshSheet(this.getState(), true);
+        this.sheetEl.querySelector('.sheet-body')?.scrollTo(0, 0);
+        return;
       case 'importCode': {
         const box = this.sheetEl.querySelector<HTMLTextAreaElement>('#import-box');
         return this.onAction({ kind: 'importCode', code: box?.value ?? '' });
@@ -1844,6 +1851,12 @@ export class Hud {
     } else if (this.sheet.kind === 'tet') {
       title = `${icDong('tet')}${vi.ui.tet}`;
       body = tetHtml(state);
+    } else if (this.sheet.kind === 'quyenRiengTu') {
+      const q = vi.quyenRiengTu;
+      title = `${icDong('caiDat')}${q.title}`;
+      body = `${quyenRiengTuHtml()}
+        <div class="actions"><button class="btn small ghost" data-act="openSettings">${q.back}</button>
+        <a class="btn small ghost" href="${TRANG_QRT}" target="_blank" rel="noopener">${q.trangRieng}</a></div>`;
     } else {
       title = `${icDong('caiDat')}${vi.ui.settings}`;
       body = this.settingsHtml(state, this.sheet);
@@ -2504,6 +2517,10 @@ export class Hud {
       <textarea id="import-box" placeholder="TDVL2:..."></textarea>
       <button class="btn small ghost" data-act="importCode">📥 ${vi.ui.importSave}</button>
       <div class="actions"><button class="btn ghost danger-ghost" data-act="reset">🔄 ${vi.ui.reset}</button></div>
+      <h3 class="setting-title">${vi.quyenRiengTu.open}</h3>
+      <div class="setting-row"><span>${vi.quyenRiengTu.title}</span>
+        <button class="btn small ghost" data-act="openPrivacy">${vi.quyenRiengTu.openBtn}</button></div>
+      ${nhanTuoiHtml()}
       <p class="muted" style="text-align:center;margin-top:14px">${vi.gameTitle} · bản thử 0.5</p>
       <p class="muted" style="text-align:center"><small>${vi.vietNam.nguonTitle}: ${vi.vietNam.nguon}</small></p>`;
   }

@@ -3394,6 +3394,111 @@ export const vi = {
     offerToast: (name: string) => `Đã dâng bánh. Được ${name}!`,
     tetEndedLost: 'Hết Tết mà chưa dâng bánh: phúc lành đã hết.',
   },
+
+  /**
+   * Chính sách quyền riêng tư và nhãn độ tuổi (`ui/quyenRiengTu.ts`). Số ngày giữ dữ liệu lấy từ `GIU` (canh khớp
+   * migration ở `quyenRiengTu.test.ts`). Sửa luật thu, giữ dữ liệu trên máy chủ thì sửa cả chữ ở đây và ngày cập nhật.
+   */
+  quyenRiengTu: {
+    title: 'Chính sách quyền riêng tư',
+    open: 'Quyền riêng tư',
+    openBtn: 'Xem',
+    capNhat: 'Cập nhật ngày 3/12/2026',
+    mo:
+      'Thời đại Văn Lang là game làm theo sở thích cá nhân, không thu tiền, không quảng cáo. Trang này kể game giữ gì về bạn, giữ ở đâu, bao lâu, và cách bạn xem, xóa. Chính sách theo Luật Bảo vệ dữ liệu cá nhân (Luật số 91/2025/QH15) và Nghị định 356/2025/NĐ-CP.',
+    back: '← Cài đặt',
+    trangRieng: 'Mở trang riêng',
+    lienHeUrl: 'https://github.com/kingiris1/Game-new/issues',
+    lienHeTen: 'github.com/kingiris1/Game-new/issues',
+    /** Lời đồng ý đặt cạnh nút dùng tính năng trên mạng; chữ của nút mở chính sách là `title`. */
+    dongY: 'Dùng tính năng trên mạng là bạn đồng ý với',
+    muc: (giu: { tran: number; banChup: number; giac: number; diemTinh: number; luot: number }) => [
+      {
+        h: 'Chơi một mình: không gửi gì đi',
+        p: [
+          'Không cần tài khoản để chơi. Kinh đô, bản lưu, cài đặt nằm trong bộ nhớ trình duyệt của máy bạn, không gửi lên đâu. Bộ nhớ ấy còn giữ hình nhân vật đã dựng sẵn để lần sau mở game nhanh hơn.',
+        ],
+      },
+      {
+        h: 'Khi bạn dùng tính năng trên mạng',
+        p: [
+          'Chỉ khi bạn tự dùng tính năng trên mạng thì game mới gửi dữ liệu lên máy chủ: tham gia Đấu thành; chọn tỉnh, góp điểm, đánh giặc chung, trừ yêu trên bản đồ Việt Nam; gắn tài khoản Google. Lúc ấy máy chủ cấp cho máy bạn một mã người chơi ẩn danh, và nhận:',
+        ],
+        ds: [
+          'Tên bạn tự đặt (2–16 chữ). Người chơi khác thấy tên này ở bảng xếp hạng, trận đánh, bảng thi đua tỉnh. Đừng dùng họ tên thật.',
+          'Bản chụp kinh đô (công trình, quân, tướng, đồ, của trong kho), để người khác đánh và để máy chủ kiểm luật.',
+          'Trận đã đánh: quân mang đi, các lần bấm, kết quả, chiến công.',
+          'Tỉnh, chức Bồ chính đã chọn, điểm đã góp, trận giặc chung, trận trừ yêu.',
+          'Số lần gọi máy chủ, để chặn gọi dồn dập.',
+        ],
+      },
+      {
+        h: 'Tài khoản Google',
+        p: [
+          'Khi bạn bấm đăng nhập hay gắn Google, Google gửi cho máy chủ địa chỉ email và mã tài khoản Google của bạn. Game chỉ dùng chúng để đăng nhập và lưu kinh đô lên mây, cho bạn chơi tiếp ở máy khác. Email chỉ hiện cho chính bạn, người chơi khác không thấy.',
+          'Đã gắn Google thì bản lưu game được gửi lên mây lúc vào game và mười phút một lần.',
+        ],
+      },
+      {
+        h: 'Game không thu',
+        ds: [
+          'Họ tên thật, ngày sinh, số điện thoại, giấy tờ, địa chỉ nhà.',
+          'Vị trí, danh bạ, ảnh, micro, camera.',
+          'Công cụ quảng cáo hay công cụ đo lường theo dõi người chơi.',
+          'Tiền: game không bán gì, không có thanh toán.',
+        ],
+        chot: 'Game không bán, không cho ai thuê dữ liệu của bạn.',
+      },
+      {
+        h: 'Giữ ở đâu',
+        p: [
+          'Máy chủ game chạy trên Supabase, dữ liệu đặt ở nước ngoài (khu vực Singapore). Trang game đặt trên GitHub Pages. Như mọi trang web, GitHub, Supabase và Google có thể ghi nhật ký kỹ thuật (địa chỉ IP, loại trình duyệt) theo chính sách của họ; game không dùng nhật ký ấy để nhận ra bạn.',
+        ],
+      },
+      {
+        h: 'Giữ bao lâu',
+        ds: [
+          `Trận Đấu thành: tự xóa sau ${giu.tran} ngày. Bản chụp kinh đô: tự xóa ${giu.banChup} ngày sau lần gửi gần nhất.`,
+          `Trận giặc chung, trận trừ yêu: ${giu.giac} ngày.`,
+          `Điểm góp tỉnh: ${giu.diemTinh} ngày.`,
+          `Số lần gọi máy chủ: ${giu.luot} ngày.`,
+          'Tên, chiến công, tỉnh đã chọn, bản lưu trên mây, tài khoản: tới khi bạn rời hay xin xóa.',
+        ],
+      },
+      {
+        h: 'Quyền của bạn',
+        ds: [
+          'Xem: dữ liệu của bạn hiện ngay trong game (hồ sơ Đấu thành, bảng tỉnh, bản lưu).',
+          'Xóa ở máy: Cài đặt, Chơi lại từ đầu; hay xóa dữ liệu trang web trong cài đặt trình duyệt.',
+          `Rời Đấu thành (thẻ Đấu thật): xóa ngay tên, chiến công, bản chụp kinh đô trên máy chủ. Trận cũ còn ghi tên tới khi tự xóa sau ${giu.tran} ngày.`,
+          'Xóa hết (bản lưu trên mây, tài khoản, điểm tỉnh) hay rút lại đồng ý: gửi yêu cầu theo mục Liên hệ, ghi tên trong game của bạn. Game xóa rồi báo lại cho bạn.',
+        ],
+      },
+      {
+        h: 'Trẻ em',
+        p: [
+          'Game gắn nhãn 12+. Người chơi dưới 16 tuổi hỏi cha mẹ hay người giám hộ trước khi dùng tính năng trên mạng hay gắn Google. Cha mẹ có thể xin xóa dữ liệu của con theo mục Liên hệ.',
+        ],
+      },
+      {
+        h: 'Liên hệ',
+        p: [
+          'Gửi câu hỏi, yêu cầu xem hay xóa dữ liệu ở mục Issues của dự án trên GitHub. Mục ấy ai cũng đọc được: đừng ghi email hay thông tin riêng vào đó.',
+        ],
+        lienHe: true,
+      },
+      {
+        h: 'Khi chính sách đổi',
+        p: ['Chính sách đổi thì ngày cập nhật ở đầu trang đổi theo.'],
+      },
+    ],
+    tuoi: {
+      nhan: '12+',
+      ten: 'Dành cho người từ 12 tuổi trở lên',
+      ly: 'Đánh trận kiểu hoạt hình, không máu me. Không cờ bạc, không mua bán bằng tiền thật.',
+      khuyen: 'Chơi quá 180 phút một ngày sẽ ảnh hưởng xấu đến sức khỏe.',
+    },
+  },
 };
 
 /** Đếm ngược: 0:15, 12:34, 1:05:20 (làm tròn lên giây). */
