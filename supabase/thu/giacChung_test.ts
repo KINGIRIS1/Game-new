@@ -167,9 +167,16 @@ Deno.test({
       now += NGAY;
       await sql`update public.giac_chung set con = 1 where tuan = ${tuan} and tinh = ${T}`;
       const d5 = await danh(A, T);
+      // B mở trận cùng lúc, gửi kết quả sau khi A đã diệt đạo.
+      const d6 = await danh(B, T);
+      const diemB = (await goi(B, { hanh: 'bangTinh' })).toi.diemMua;
       const x5 = await goi(A, { hanh: 'giacXong', tran: d5.tran, bam: [] });
-      eq([x5.con, x5.diet], [0, true]);
+      eq([x5.con, x5.diet, x5.diemTa, x5.diemGiup], [0, true, 1, 0], 'chỉ tính phần máu còn lại');
       eq((await danh(A, T)).loi, 'daDiet');
+      const x6 = await goi(B, { hanh: 'giacXong', tran: d6.tran, bam: [] });
+      ok(x6.sat > 0, 'trận của B vẫn đánh ra sát thương');
+      eq([x6.diemTa, x6.diemGiup, x6.con, x6.diet], [0, 0, 0, false], 'đạo đã bị diệt thì không có điểm');
+      eq((await goi(B, { hanh: 'bangTinh' })).toi.diemMua, diemB, 'điểm mùa của B không đổi');
       eq((await goi(A, { hanh: 'bangTinh' })).giac.thuong, [{ tuan, tinh: T }]);
       eq((await goi(B, { hanh: 'bangTinh' })).giac.thuong, [{ tuan, tinh: T }], 'B có đánh nên cũng có thưởng');
       eq((await goi(C, { hanh: 'bangTinh' })).giac.thuong, [], 'C không đánh');

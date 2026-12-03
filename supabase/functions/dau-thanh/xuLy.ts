@@ -818,7 +818,6 @@ export function taoXuLy(env: MoiTruong): (req: Request) => Promise<Response> {
     // Gửi quá giờ: như rút quân ở bước đầu (khỏi để dành trận thử lần bấm).
     const bam = now - t.bat_dau.getTime() > CAU_HINH.giacXongMs ? [{ s: 0, k: 'rut' }] : body.bam;
     const kq = danhGiac(t.ban_chup, t.quan, daoTuan(t.tuan).nhom, Number(t.seed), bam, t.he);
-    const chia = chiaDiem(kq.sat, t.tinh_ta, t.tinh);
     const ngay = ngayTinh(now);
     const mua = muaTinh(now);
     const quyVe: string[] = [];
@@ -826,8 +825,12 @@ export function taoXuLy(env: MoiTruong): (req: Request) => Promise<Response> {
       const [lai] = await tx<{ xong: boolean; ket_qua: Record<string, unknown> | null }[]>`select xong, ket_qua from public.giac_tran where id = ${id} for update`;
       if (lai.xong) return lai.ket_qua ?? {};
       const [d] = await tx<{ con: number; diet: Date | null }[]>`select con, diet from public.giac_chung where tuan = ${t.tuan} and tinh = ${t.tinh} for update`;
-      const con = Math.max(0, (d?.con ?? 0) - kq.sat);
-      const diet = d && d.con > 0 && con === 0;
+      // Chỉ tính phần máu đạo giặc còn lại: trận gửi sau khi đạo đã bị diệt thì không có điểm, không có thưởng.
+      const truoc = Math.max(0, d?.con ?? 0);
+      const sat = Math.min(kq.sat, truoc);
+      const con = truoc - sat;
+      const diet = d && truoc > 0 && con === 0;
+      const chia = chiaDiem(sat, t.tinh_ta, t.tinh);
       if (d) await tx`update public.giac_chung set con = ${con}, diet = ${diet ? luc(now) : d.diet} where tuan = ${t.tuan} and tinh = ${t.tinh}`;
       for (const [tinh, diem] of [
         [t.tinh_ta, chia.ta],
@@ -840,7 +843,7 @@ export function taoXuLy(env: MoiTruong): (req: Request) => Promise<Response> {
         if (await ketGiao(tx, tinh, diem, now)) quyVe.push(tinh);
       }
       const ket = { pha: kq.pha, sat: kq.sat, thang: kq.thang, mat: kq.mat, buoc: kq.buoc, diemTa: chia.ta, diemGiup: chia.giup, tinh: t.tinh, con, diet: !!diet, quyVe };
-      await tx`update public.giac_tran set xong = true, sat = ${kq.sat}, ket_qua = ${tx.json(ket as never)}, ban_chup = '' where id = ${id}`;
+      await tx`update public.giac_tran set xong = true, sat = ${sat}, ket_qua = ${tx.json(ket as never)}, ban_chup = '' where id = ${id}`;
       return ket;
     });
     return { ok: true, ...ket };
