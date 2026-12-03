@@ -89,10 +89,11 @@ function stageSetup(n: number, army: Army, id: number, hero: HeroSetup | null = 
 
 function tieuChi(cac: string[]): TieuChi[] {
   const out: TieuChi[] = [];
-  // `c1`…`c5`: mọi màn, thử thách, đồn của chương ấy (đồn bậc 1, 2, 4 tính vào chương 1, bậc 3 vào chương 3).
+  // `c1`…`c5`: mọi màn, thử thách, đồn của chương ấy (đồn bậc 1, 2, 4 tính vào chương 1, bậc 3 vào chương 3, bậc 5
+  // vào chương 5: theo bố cục bãi của nền đồn).
   const chuong = (k: string) => {
     const n = Number(k.slice(1));
-    if (k[0] === 'd') return n === 3 ? 3 : 1;
+    if (k[0] === 'd') return n === 3 ? 3 : n === 5 ? 5 : 1;
     return STAGES[n - 1]?.chapter ?? 0;
   };
   const want = (k: string) => !cac.length || cac.includes(k) || cac.includes(`c${chuong(k)}`);
@@ -148,24 +149,27 @@ function tieuChi(cac: string[]): TieuChi[] {
     out.push({ tran: ten, ten: 'nửa quân, chơi giỏi thua', muon: 'lose', danh: (id) => fightStage(n, HALF_ARMY4, h, 'gioi', id, undefined, on) });
     if ([28, 32, 36, 39, 40].includes(n)) out.push({ tran: ten, ten: 'không bấm kỹ năng thua', muon: 'lose', danh: (id) => fightStage(n, SAMPLE_ARMY4, h, 'khongBam', id, undefined, on) });
   }
-  const camp = (tier: 1 | 2 | 3 | 4, army: Army, hero: HeroSetup | null, play: 'thuong' | 'gioi', id: number) => {
+  const camp = (tier: 1 | 2 | 3 | 4 | 5, army: Army, heroes: HeroSetup | HeroSetup[] | null, play: 'thuong' | 'gioi', id: number) => {
     const def = CAMPS[tier];
-    const b = startFieldBattle({ id, stage: 0, enemies: def.enemies, hpScale: def.hpScale, army, rows: DEFAULT_ROWS, hero, bonus: play === 'thuong' ? 0 : TEMPLE_BONUS, bai: baiOf(def.terrain, def.chapter) });
+    const [hero = null, hero2 = null] = Array.isArray(heroes) ? heroes : [heroes];
+    const b = startFieldBattle({ id, stage: 0, enemies: def.enemies, hpScale: def.hpScale, army, rows: DEFAULT_ROWS, hero, hero2, bonus: play === 'thuong' ? 0 : TEMPLE_BONUS, bai: baiOf(def.terrain, def.chapter) });
     return playOut(b, play, on);
   };
   if (want('d1')) {
     out.push({ tran: 'đồn 1', ten: 'quân mẫu thắng', muon: 'win', danh: (id) => camp(1, CAMP1_ARMY, null, 'thuong', id) });
     out.push({ tran: 'đồn 1', ten: 'nửa quân, chơi giỏi thua', muon: 'lose', danh: (id) => camp(1, { giao: 5, cung: 3, voi: 1, no: 0 }, null, 'gioi', id) });
   }
-  const HEROES: [2 | 3 | 4, HeroSetup][] = [
+  const HEROES: [2 | 3 | 4 | 5, HeroSetup | HeroSetup[]][] = [
     [2, GIONG],
     [3, SON],
     [4, { kind: 'anDuong', bamboo: false, glow: false, non: false, kimQuy: true }],
+    // Đồn quân Hán: Hai Bà chưa hiển linh, chưa có Hiệu triệu (đồn mở ngay khi vào chương 5).
+    [5, haiBa(33).map((h) => ({ ...h, hieuTrieu: false }))],
   ];
   for (const [tier, hero] of HEROES) {
     if (!want(`d${tier}`)) continue;
-    const army = tier === 4 ? SAMPLE_ARMY4 : SAMPLE_ARMY;
-    const halfA = tier === 4 ? HALF_ARMY4 : HALF_ARMY;
+    const army = tier >= 4 ? SAMPLE_ARMY4 : SAMPLE_ARMY;
+    const halfA = tier >= 4 ? HALF_ARMY4 : HALF_ARMY;
     out.push({ tran: `đồn ${tier}`, ten: 'có tướng, chơi thường thắng', muon: 'win', danh: (id) => camp(tier, army, hero, 'thuong', id) });
     out.push({ tran: `đồn ${tier}`, ten: 'không tướng, chơi giỏi thua', muon: 'lose', danh: (id) => camp(tier, army, null, 'gioi', id) });
     out.push({ tran: `đồn ${tier}`, ten: 'nửa quân, chơi giỏi thua', muon: 'lose', danh: (id) => camp(tier, halfA, hero, 'gioi', id) });
@@ -190,7 +194,7 @@ function tieuChi(cac: string[]): TieuChi[] {
 }
 
 /**
- * Đo các tiêu chí `cac` (rỗng là tất cả: `m1`…`m40` màn, `d1`…`d4` đồn, `t1`…`t40` thử thách, `c1`…`c5` cả chương)
+ * Đo các tiêu chí `cac` (rỗng là tất cả: `m1`…`m40` màn, `d1`…`d5` đồn, `t1`…`t40` thử thách, `c1`…`c5` cả chương)
  * với `seeds` hạt giống. `phang`: bỏ mọi bố cục, đo trên bãi phẳng để có mức gốc.
  */
 export function doBai(opts: { cac?: string[]; seeds?: number; phang?: boolean }): Dong[] {

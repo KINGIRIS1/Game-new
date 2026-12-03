@@ -6,7 +6,7 @@ import type { DaoHint } from '../game/dao';
 import type { BuildingType, DaMapId, NuTuongId, ThanThuId } from '../game/defs';
 import type { GameState } from '../game/game';
 import { huongDanDaMo, type HuongDanId } from '../game/huongDan';
-import { soLoi } from '../game/lacHau';
+import { DON_HAN_HINT, soLoi } from '../game/lacHau';
 import { GANH_HINT } from '../game/vanChuyen';
 import { vi } from '../text/vi';
 import { esc } from './format';
@@ -22,6 +22,7 @@ export function loiLacHau(khoa: string): string | null {
     loiDai: vi.loiDai.hint,
     [GANH_HINT]: vi.ui.ganhHint,
     [BAI_HINT]: vi.ui.baiChien.hint,
+    [DON_HAN_HINT]: vi.benKia.hanHint,
   };
   if (le[khoa]) return le[khoa];
   if (khoa.startsWith('nu:')) return vi.nuTuong.hint[khoa.slice(3) as NuTuongId] ?? null;

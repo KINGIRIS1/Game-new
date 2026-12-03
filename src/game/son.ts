@@ -95,6 +95,73 @@ function soloHero(s: GameState, chapter: Chapter, stage?: number, pick?: HeroKin
 }
 
 /**
+ * Chương truyện của từng tướng truyện, cho thử thách và đánh đồn: trận chương N chọn được tướng có chương ≤ N (tướng
+ * đời sau không đánh trận của đời trước). Hai Bà là một lựa chọn, đứng tên Trưng Trắc, chọn thì cả hai cùng ra.
+ * Tướng dã ngoại, tướng truyền thuyết không có ở đây: họ chỉ đánh ở dã ngoại, Lôi đài.
+ */
+export const TUONG_CHUONG: Partial<Record<HeroKind, Chapter>> = { trungTrac: 5, caoLo: 4, anDuong: 3, sonTinh: 2, giong: 1 };
+
+/** Thứ tự tướng chọn được, tướng đời gần nhất trước (cùng thứ tự với tướng chọn sẵn của chương). */
+const TUONG_THU_TU = Object.keys(TUONG_CHUONG) as HeroKind[];
+
+/** Tướng truyện `kind` đã về với kinh đô (chưa xét kiệt sức). Hai Bà: lựa chọn đứng tên `trungTrac`. */
+function tuongVe(s: GameState, kind: HeroKind): boolean {
+  if (kind === 'giong') return giongReady(s);
+  if (kind === 'sonTinh') return sonJoined(s);
+  if (kind === 'anDuong') return advJoined(s);
+  if (kind === 'caoLo') return caoLoJoined(s);
+  return isHaiBa(kind) && haiBaJoined(s);
+}
+
+/**
+ * Tướng người chơi chọn được ở trận chương `chapter` (thử thách, đánh đồn): tướng truyện đã về, chương ≤ `chapter`,
+ * kể cả tướng đang kiệt sức (thẻ mờ). Hai Bà đứng tên `trungTrac`.
+ */
+export function tuongChonDuoc(s: GameState, chapter: Chapter): HeroKind[] {
+  return TUONG_THU_TU.filter((k) => TUONG_CHUONG[k]! <= chapter && tuongVe(s, k));
+}
+
+/** Tướng `kind` ra trận chương `chapter` được không: đúng đời, đã về, không kiệt sức (Hai Bà: còn ít nhất một bà khỏe). */
+export function tuongChonCheck(s: GameState, kind: HeroKind, chapter: Chapter): Result {
+  const c = TUONG_CHUONG[isHaiBa(kind) ? 'trungTrac' : kind];
+  if (c === undefined) return fail('khongTimThay');
+  if (c > chapter) return fail('tuongDoiSau');
+  if (!tuongVe(s, kind)) return fail('tuongChuaVe');
+  return tuongRa(s, kind).length ? ok(undefined) : fail(KIET_SUC[isHaiBa(kind) ? 'trungTrac' : kind]!);
+}
+
+const KIET_SUC: Partial<Record<HeroKind, FailReason>> = {
+  giong: 'giongKietSuc',
+  sonTinh: 'sonKietSuc',
+  anDuong: 'advKietSuc',
+  caoLo: 'caoLoKietSuc',
+  trungTrac: 'haiBaKietSuc',
+};
+
+/**
+ * Tướng ra trận khi người chơi chọn `kind` (thử thách, đánh đồn): như khi tướng ấy ra trận của chương mình (Hai Bà:
+ * bà nào khỏe thì ra), mang chỉ số đồ (`ganDo`). Chưa về hay đang kiệt sức thì rỗng.
+ */
+export function tuongRa(s: GameState, kind: HeroKind): HeroSetup[] {
+  const ra = isHaiBa(kind)
+    ? haiBaSetups(s)
+    : [kind === 'giong' ? heroSetup(s) : kind === 'sonTinh' ? sonSetup(s) : kind === 'anDuong' ? advSetup(s) : kind === 'caoLo' ? caoLoSetup(s) : null];
+  return ra.filter((h): h is HeroSetup => !!h).map((h) => ganDo(s, h));
+}
+
+/**
+ * Tướng ra trận thử thách, đánh đồn chương `chapter` khi người chơi chưa chọn (hay chọn tướng không ra được): tướng
+ * chọn sẵn của chương (`heroesFor`); chuỗi chọn sẵn đều kiệt sức thì tướng khỏe đầu tiên trong `roster` (danh sách chọn
+ * được, như `tuongChonDuoc`), để trận không đánh mà không có tướng khi còn tướng chọn được (`tuongRa`).
+ */
+export function tuongMacDinh(s: GameState, chapter: Chapter, roster: readonly HeroKind[], stage?: number): HeroSetup[] {
+  const san = heroesFor(s, chapter, stage);
+  if (san.length) return san;
+  const khoe = roster.find((k) => tuongChonCheck(s, k, chapter).ok);
+  return khoe ? tuongRa(s, khoe) : [];
+}
+
+/**
  * Tướng lẽ ra cùng ra trận chương này mà đang kiệt sức: ai, còn nghỉ bao nhiêu giây.
  * Null khi tướng đứng đầu đang khỏe, hay chưa có tướng nào. Để giao diện báo trước khi xuất quân.
  */

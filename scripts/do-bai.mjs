@@ -12,7 +12,7 @@ theo đúng tiêu chí các test cân bằng, mỗi tiêu chí nhiều hạt gi�
 
   c1 … c5     Đo cả chương này (mặc định: cả năm chương)
   m1…m40      Chỉ đo màn này
-  d1…d4       Chỉ đo đồn bậc này
+  d1…d5       Chỉ đo đồn bậc này (d5: đồn quân Hán)
   t1…t40      Chỉ đo thử thách màn này
   --hat <số>  Số hạt giống mỗi tiêu chí (mặc định 10)
   --phang     Đo trên bãi phẳng (bỏ mọi bố cục) để có mức gốc

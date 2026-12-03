@@ -1,6 +1,6 @@
 // Đánh thử một màn phó bản cho các test cân bằng chương 2, 3, 4 và thử thách, theo cách chơi chuẩn đã chốt với chủ dự án.
 
-import { skillReady, startFieldBattle, stepField, useSkill, type Battle, type HeroSetup } from './battle';
+import { skillReady, startFieldBattle, stepField, useSkill, type Battle, type HeroKind, type HeroSetup } from './battle';
 import { baiOf, stageBai } from './baiChien';
 import { DEFAULT_ROWS, SKILL_IDS, STAGES, TEMPLE_BONUS, UNITS, type Chapter, type EnemyType, type SkillId, type Terrain, type UnitType } from './defs';
 import { challengeField, challengeOf } from './thuThach';
@@ -51,13 +51,14 @@ export function fightStage(
 export function fightField(
   foe: { enemies: Partial<Record<EnemyType, number>>; hpScale: number; terrain?: Terrain; chapter?: Chapter },
   army: Army,
-  hero: HeroSetup | null,
+  heroes: HeroSetup | HeroSetup[] | null,
   play: Play,
   id = 1,
 ): Battle {
   const bonus = play === 'thuong' ? 0 : TEMPLE_BONUS;
   const bai = foe.terrain && foe.chapter ? baiOf(foe.terrain, foe.chapter) : null;
-  const b = startFieldBattle({ id, stage: 0, enemies: foe.enemies, hpScale: foe.hpScale, army, rows: DEFAULT_ROWS, hero, bonus, bai });
+  const [hero = null, hero2 = null] = Array.isArray(heroes) ? heroes : [heroes];
+  const b = startFieldBattle({ id, stage: 0, enemies: foe.enemies, hpScale: foe.hpScale, army, rows: DEFAULT_ROWS, hero, hero2, bonus, bai });
   return playOut(b, play);
 }
 
@@ -103,6 +104,19 @@ export function lateHeroes(n: number): HeroSetup[] {
 export const lateHero = (n: number): HeroSetup => lateHeroes(n)[0];
 
 /**
+ * Tướng `kind` khi đã hết truyện, như người chơi chọn ở thử thách, đánh đồn (`tuongChonDuoc`): Gióng hiển linh nhổ tre,
+ * Sơn Tinh có Dời non, An Dương Vương có Rùa Vàng, Cao Lỗ hiển linh có Lệnh bắn (đã vào chương 5 thì hiển linh,
+ * `caoLoHienLinh`, dù trận thuộc chương nào), Hai Bà như `lateHeroes` chương 5.
+ */
+export function lateTuong(kind: HeroKind): HeroSetup[] {
+  if (kind === 'giong') return [{ kind, bamboo: true, glow: true, non: false }];
+  if (kind === 'sonTinh') return [{ kind, bamboo: false, glow: true, non: true }];
+  if (kind === 'anDuong') return [{ kind, bamboo: false, glow: true, non: false, kimQuy: true }];
+  if (kind === 'caoLo') return [{ kind, bamboo: false, glow: true, non: false, lenhBan: true }];
+  return lateHeroes(STAGES.findIndex((d) => d.chapter === 5) + 1);
+}
+
+/**
  * Quân mẫu của thử thách màn `n`, 38 chỗ: quân mẫu chương (chương 4, 5 có lính nỏ). Thử thách Hai binh chủng thì chia
  * đôi số chỗ cho hai binh chủng được mang, phần lẻ cho binh chủng nhẹ hơn.
  */
@@ -125,9 +139,16 @@ export const FULL_ARMS: Army = { giao: 2, cung: 2, voi: 2, no: 2 };
  * - `thuong`: như người chơi thường của màn thường (bấm chậm, không Đền, chưa rèn).
  * Quân mẫu 38 chỗ (`challengeArmy`), tướng khi đã hết truyện (`lateHeroes`), trừ thử thách Không tướng.
  */
-export function fightChallenge(n: number, play: 'thuong' | 'gioi', id = 1, army = challengeArmy(n), onStep?: (b: Battle) => void): Battle {
+export function fightChallenge(
+  n: number,
+  play: 'thuong' | 'gioi',
+  id = 1,
+  army = challengeArmy(n),
+  onStep?: (b: Battle) => void,
+  heroes: HeroSetup[] = lateHeroes(n),
+): Battle {
   const def = STAGES[n - 1];
-  const [hero = null, hero2 = null] = challengeOf(n)!.kind === 'khongTuong' ? [] : lateHeroes(n);
+  const [hero = null, hero2 = null] = challengeOf(n)!.kind === 'khongTuong' ? [] : heroes;
   const gioi = play === 'gioi';
   const b = startFieldBattle({
     id,

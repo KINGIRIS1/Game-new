@@ -3,11 +3,12 @@
 // Hud lo việc gắn vào trang và bắt sự kiện.
 
 import { baiById, baiOf } from '../game/baiChien';
-import { CAMPS, campHero, campOf, campTier, canJoinVillage, canScout, canStartCamp, hasCamp, plotHeld, plotOf, poiAt, regionOf, treasureReward, villageOutput, type Poi, type Tier } from '../game/benKia';
+import { CAMPS, campHeroList, campHeroes, campOf, canJoinVillage, canScout, canStartCamp, donBac, hanDaDep, hasCamp, plotHeld, plotOf, poiAt, regionOf, treasureReward, villageOutput, type Poi, type Tier } from '../game/benKia';
 import { SCOUT_COST, SCOUT_MS, VILLAGE_GIFT } from '../game/defs';
 import type { GameState } from '../game/game';
 import { vi } from '../text/vi';
-import { armyHtml, baiHintHtml, baiHtml, enemyList, heroNote, warningsFor, type ArmyPick } from './campaign';
+import { armyHtml, baiHintHtml, baiHtml, enemyList, heroNote, type ArmyPick } from './campaign';
+import { warningsFor } from './canhBao';
 import { costHtml, esc } from './format';
 
 /** Tên và biểu tượng của một điểm lạ. */
@@ -18,7 +19,10 @@ export function poiLabel(poi: Poi): { name: string; icon: string } {
   return vi.benKia.cua;
 }
 
-/** Phần đồn giặc chưa dẹp: quân giặc, thưởng, vùng sẽ về tay ta, tướng, lời báo, nút Điều quân. */
+/**
+ * Phần đồn còn đứng: quân giặc, thưởng, vùng sẽ về tay ta (đồn quân Hán không giữ vùng), tướng chọn sẵn, lời báo, nút
+ * Điều quân. Tướng chọn lại được ở bảng chọn quân.
+ */
 function campHtml(state: GameState, id: number, tier: Tier): string {
   const def = CAMPS[tier];
   const check = canStartCamp(state, id);
@@ -26,9 +30,9 @@ function campHtml(state: GameState, id: number, tier: Tier): string {
     ${baiHtml(baiById(baiOf(def.terrain, def.chapter)))}
     ${baiHintHtml(state, baiById(baiOf(def.terrain, def.chapter)))}
     <div class="stat"><span>${vi.benKia.campReward}</span><span>${costHtml(null, def.reward)}</span></div>
-    <p class="muted">${vi.benKia.campRegion(regionOf(id).length)}</p>
-    ${heroNote(campHero(state, id))}
-    ${warningsFor(state, def.chapter)}
+    ${tier === 5 ? '' : `<p class="muted">${vi.benKia.campRegion(regionOf(id).length)}</p>`}
+    ${heroNote(campHeroList(state, id))}
+    ${warningsFor(state, def.chapter, undefined, false, campHeroes(state, id).length > 1 ? campHeroList(state, id) : undefined)}
     <div class="actions">
       <button class="btn" data-act="donPrepare" data-id="${id}" ${check.ok ? '' : 'disabled'}>⚔️ ${vi.benKia.campPrepare}</button>
       ${check.ok ? '' : `<div class="why">${esc(vi.reasons[check.reason])}</div>`}
@@ -49,8 +53,7 @@ function villageHtml(state: GameState, id: number): string {
 
 /** Bảng một khoảnh bên kia sông; đang chọn quân đánh đồn ở khoảnh này thì hiện bảng chọn quân. */
 export function benKiaHtml(state: GameState, id: number, pick: ArmyPick | null = null): string {
-  const tier = campTier(id);
-  if (pick && pick.don === id && tier && hasCamp(state, id)) return armyHtml(state, pick, 0);
+  if (pick && pick.don === id && donBac(state, id)) return armyHtml(state, pick, 0);
   const k = state.benKia;
   const { bank, i, j } = plotOf(id);
   const known = k.known.includes(id);
@@ -63,8 +66,13 @@ export function benKiaHtml(state: GameState, id: number, pick: ArmyPick | null =
       const { name, icon } = poiLabel(poi);
       rows.push(`<div class="stat"><span>${icon} ${name}</span><span></span></div>`);
       if (poi.kind === 'don') {
-        if (!hasCamp(state, id)) rows.push(`<p class="done">✓ ${vi.benKia.donCleared}</p>`);
-        else rows.push(`<p class="muted">${vi.benKia.donDesc(regionOf(id).length)} ${vi.benKia.donNeed[poi.tier]}.</p>${campHtml(state, id, poi.tier)}`);
+        if (hasCamp(state, id)) rows.push(`<p class="muted">${vi.benKia.donDesc(regionOf(id).length)} ${vi.benKia.donNeed[poi.tier]}.</p>${campHtml(state, id, poi.tier)}`);
+        else rows.push(`<p class="done">✓ ${vi.benKia.donCleared}</p>`);
+        // Chương 5: quân Hán đóng lại chỗ trại quân Triệu cũ (`hasHan`), không giữ vùng.
+        if (donBac(state, id) === 5) {
+          const han = vi.benKia.don[5];
+          rows.push(`<div class="stat"><span>${han.icon} ${han.name}</span><span></span></div><p class="muted">${vi.benKia.hanDesc} ${vi.benKia.donNeed[5]}.</p>${campHtml(state, id, 5)}`);
+        } else if (hanDaDep(state, id)) rows.push(`<p class="done">✓ ${vi.benKia.hanCleared}</p>`);
       } else if (poi.kind === 'lang') rows.push(villageHtml(state, id));
       else if (poi.kind === 'dacSan') rows.push(`<p class="muted">${vi.benKia.dacSan[poi.dat].desc}</p>`);
       else if (k.dug.includes(id)) rows.push(`<p class="done">✓ ${vi.benKia.cuaDug}</p>`);

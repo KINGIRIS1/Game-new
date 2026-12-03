@@ -504,6 +504,8 @@ export interface Battle {
   /** Trận thử thách phó bản: kiểu thử thách. */
   /** Trận ngoài bãi đánh đồn giặc bên kia sông (khoảnh có đồn) thay cho một màn phó bản; `wave` khi ấy là 0. */
   camp?: number;
+  /** Bậc đồn của trận đánh đồn (1–4 đồn giặc, 5 đồn quân Hán ở chỗ đồn bậc 4 cũ: `benKia.ts` `donBac`). */
+  donBac?: number;
   /** Trận giặc Hán đánh đồn đảo của quần đảo này (`dao.ts`, tự đánh, xem lại được); `wave` khi ấy là 0. */
   dao?: QuanDaoId;
   challenge?: ChallengeKind;

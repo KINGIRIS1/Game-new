@@ -212,8 +212,8 @@ PB = phó bản, thử thách, đồn; KĐ = giữ kinh đô; ĐT = Đấu thàn
 
 | Ai | PB | KĐ | ĐT | DN | LĐ | Doanh | Đồ | Đứng ở kinh đô |
 |---|---|---|---|---|---|---|---|---|
-| Gióng, Sơn Tinh, An Dương Vương, Cao Lỗ | theo chương của trận (chỉ chương 2 được chọn tay) | theo loại giặc | theo chương | ✓ | ✓ | ✓ | ✓ | sân Điện |
-| Hai Bà | chương 5, không có đồn nào | quân Hán | chương 5 | ✓ | ✓ | ✓ (không thêm chỗ quân) | ✓ | sân Điện, đài trại |
+| Gióng, Sơn Tinh, An Dương Vương, Cao Lỗ | theo chương của trận (chỉ chương 2 được chọn tay; từ đợt 9 thử thách, đồn chọn được tướng đời tới chương) | theo loại giặc | theo chương | ✓ | ✓ | ✓ | ✓ | sân Điện |
+| Hai Bà | chương 5 (đợt 9: thêm đồn quân Hán bậc 5) | quân Hán | chương 5 | ✓ | ✓ | ✓ (không thêm chỗ quân) | ✓ | sân Điện, đài trại |
 | 4 nữ tướng | 1 phó tướng | cả 4 | chỉ bên giữ | ✗ | ✗ | ở trại | ✗ | sân Điện |
 | 5 tướng dã ngoại | ✗ (chỉ góp liên kết) | ✗ | ✗ | ✓ | ✓ | ✗ | ✓ | sân Điện |
 | 6 tướng truyền thuyết | ✗ (chỉ góp liên kết) | ✗ | ✗ | ✓ | ✓ | ✗ | ✓ | chỉ ở Đền Rồng Tiên |
@@ -283,7 +283,7 @@ Mỗi đợt là một PR, chạy được, có test; xong đợt này mới san
 | 6 | **đã làm**: cột phải thành cột ra trận (Phó bản sang phải, bỏ nút Thần thú; bảng Dã ngoại chọn thú đi theo); bảng Tướng bốn thẻ Trang bị, Sức mạnh, Truyện, Thần thú (cột thẻ đồng như bảng Việt Nam); vòng Điện một nút Tướng; nút chính bám đáy (`docs/thiet-ke.md` mục Khung giao diện ở kinh đô) | B3.1–B3.3 | không |
 | 7 | **đã làm**: đầu bảng, nút mở bảng, chip huân công, chip thợ dùng biểu tượng đồng (thêm bảy hình: thợ, thuyền buôn, khoảnh rừng, bên kia sông, xoay công trình, đồn đảo, huân công); đầu bảng công trình là ảnh công trình; đội Dã ngoại là ảnh tướng; hết hình trùng nghĩa (🏯, 🐉, 📜, 🥁, `xoay`, `phoBan`); bảng Điện gộp bốn nút tướng thành một nút Tướng; bảng thuật ngữ và biểu tượng (`docs/thiet-ke.md` mục Thuật ngữ và biểu tượng) | B3.5 | không |
 | 8 | **đã làm**: bản đồ Việt Nam, giặc chung mở từ chương 3, nút Đấu thành từ Điện 5, ai đã mở thì giữ (`moCu.ts`); đổi tên trùng: kỳ thi đua, lộc tỉnh, danh hiệu Quan lang, Bồ chính đầu; lễ vật bánh chưng là 12 bánh trên gác bếp; doanh trại 7 doanh (Hai Bà chung một nhà dài, hai cờ); Lực chiến chỉ tính chỉ số gốc và đồ, Đền, huân công ghi ở dòng phụ; thưởng giặc chung, cuối kỳ vào `src/game/thuongTinh.ts` | C4.2, C4.4–C4.7 | không (khóa `mo:` trong `hinted`; luật máy chủ đổi vì sức chứa doanh trại trong bản chụp) |
-| 9 | Tướng ngoài chương ra trận ở thử thách, đồn; đồn quân Hán bậc 5 | C4.3, C4.8 | có (đồn bậc 5) |
+| 9 | **đã làm**: thử thách, đánh đồn cho chọn tướng truyện đời tới chương của trận (Hai Bà là một lựa chọn; thử thách 36, 39 nâng máu theo tướng mạnh nhất); đồn quân Hán bậc 5 ở chỗ đồn bậc 4 cũ mỗi bờ, mở chương 5, dẹp một lần, không giữ vùng, chỉ Hai Bà cầm quân, nền đồn chừa sẵn từ khi dẹp đồn bậc 4 (`docs/thiet-ke.md` mục Đồn quân Hán bậc 5 và mục thử thách: Chọn tướng) | C4.3, C4.8 | có (trường tùy chọn `benKia.han`, không lên phiên bản) |
 
 ### Cần chủ dự án chọn
 
