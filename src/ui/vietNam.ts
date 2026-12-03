@@ -26,6 +26,7 @@ import { daQuy, phanKet, quyCua, type MuaDong } from '../game/muaTinh';
 import { MUA_TINH } from '../game/defs';
 import { esc, fmt } from './format';
 import { icDong, nutNoi, type NutNoi } from './nutNoi';
+import { dongYHtml } from './quyenRiengTu';
 
 const T = vi.vietNam;
 const NS = 'http://www.w3.org/2000/svg';
@@ -654,7 +655,8 @@ function theTinh(state: GameState, id: TinhId, now: number, may: VnMay): string 
   const qd = id === QUAN_DAO_TINH.hoangSa ? T.hoangSaThuoc : id === QUAN_DAO_TINH.truongSa ? T.truongSaThuoc : '';
   let nut: string;
   if (v?.tinh === id) nut = `<p class="bdv-dang">${T.dangO}</p>`;
-  else if (doiTinhDuoc(state, now)) nut = `<button class="btn bronze" data-act="vnChonTinh" data-tinh="${id}">${T.chon}</button>`;
+  // Chọn tỉnh lần đầu là lần đầu gửi dữ liệu lên máy chủ: kèm lời đồng ý chính sách quyền riêng tư.
+  else if (doiTinhDuoc(state, now)) nut = `<button class="btn bronze" data-act="vnChonTinh" data-tinh="${id}">${T.chon}</button>${v?.tinh ? '' : dongYHtml()}`;
   else nut = `<p class="muted">${T.doiTinhSau(Math.ceil(muaCon(now) / 86_400_000))}</p>`;
   return `<div class="bdv-the ${daQuy(id, quy) ? 'van-lang' : 'chua-ve'}">
     <h3>${T.tinh[id]}</h3>

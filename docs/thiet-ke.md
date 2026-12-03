@@ -114,6 +114,15 @@ Tài liệu này ghi lại các quyết định đã chốt với chủ dự án
 - Hiệu ứng âm thanh ngắn tạo bằng code (Web Audio), có nút tắt tiếng. Nhạc nền để bản sau.
 - TypeScript + Vite. Phần tính toán (`src/game/`) không phụ thuộc DOM hay Three.js và có test tự động bằng Vitest. GitHub Actions build, chạy test rồi đăng lên GitHub Pages.
 
+## Quyền riêng tư và nhãn độ tuổi (chủ dự án yêu cầu, đã làm)
+
+Sau khi rà quy định phát hành game ở Việt Nam (Nghị định 147/2024/NĐ-CP; Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15, Nghị định 356/2025/NĐ-CP), chủ dự án cho làm trang chính sách quyền riêng tư và nhãn độ tuổi. Chưa đổi luật chơi, chưa làm giới hạn giờ chơi hay xác thực tài khoản (thủ tục giấy phép G1 là việc của doanh nghiệp phát hành, ngoài game).
+
+- **Nhãn 12+**: đánh trận kiểu hoạt hình, không máu me; không cờ bạc, không mua bán bằng tiền thật. Kèm khuyến cáo "Chơi quá 180 phút một ngày sẽ ảnh hưởng xấu đến sức khỏe". Hiện ở góc trên màn hình vào game (cạnh nút tiếng, kèm lối tới chính sách) và cuối bảng Cài đặt.
+- **Chính sách**: một nguồn chữ (`vi.quyenRiengTu`, dựng ở `ui/quyenRiengTu.ts`) cho hai chỗ: bảng trong game (Cài đặt, dòng Chính sách quyền riêng tư) và trang riêng `quyen-rieng-tu.html` (trang thứ hai của Vite, có địa chỉ để dán vào màn hình xin quyền của Google). Kể: chơi một mình không gửi gì đi; tính năng trên mạng gửi gì (mã ẩn danh, tên tự đặt, bản chụp kinh đô, trận, tỉnh, lượt gọi); Google gửi email và mã tài khoản; game không thu gì (họ tên thật, ngày sinh, vị trí, quảng cáo, đo lường, tiền); máy chủ Supabase ở nước ngoài; giữ bao lâu (số ngày `GIU` khớp hàm dọn ở migration); quyền xem, xóa; trẻ em dưới 16 tuổi hỏi cha mẹ; liên hệ qua mục Issues của repo (không ghi email riêng).
+- **Lời đồng ý** ("Dùng tính năng trên mạng là bạn đồng ý với Chính sách quyền riêng tư", `dongYHtml`, mở trang riêng ở thẻ mới) dưới mọi nút lần đầu gửi dữ liệu lên máy chủ: Tham gia Đấu thành, Gắn hay Đăng nhập Google (màn hình vào game, Cài đặt, thẻ Đấu thật), chọn tỉnh lần đầu ở bảng Việt Nam.
+- Đổi cách thu, giữ dữ liệu trên máy chủ thì sửa chữ chính sách và ngày cập nhật cùng lúc; `quyenRiengTu.test.ts` canh số ngày khớp migration.
+
 ## Thuật ngữ và biểu tượng
 
 Đợt 7 của bản rà soát (`docs/de-xuat/ra-soat-du-an.md` B3.5). Chữ hiển thị (`src/text/vi.ts`) và hình trên nút theo bảng này. Thêm tính năng thì dùng đúng từ, đúng hình ở đây; từ hay hình mới thì thêm dòng.

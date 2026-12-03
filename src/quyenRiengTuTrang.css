@@ -1,0 +1,56 @@
+/* Trang riêng chính sách quyền riêng tư: trang đọc thường, không phải màn chơi, nên đọc được cả khi cầm dọc. */
+
+:root {
+  --paper: #f7ecd4;
+  --ink: #3a2a1a;
+  --ink-soft: #6b5440;
+  --red-dark: #8c2a1f;
+  --line: #c9a875;
+  color-scheme: light;
+}
+
+body {
+  margin: 0;
+  background: #e9d9b4;
+  color: var(--ink);
+  font: 15px/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+main {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 20px 16px 40px;
+  background: var(--paper);
+  min-height: 100vh;
+  box-sizing: border-box;
+  border-left: 3px solid #e0ad49;
+  border-right: 3px solid #e0ad49;
+}
+
+h1 {
+  margin: 0 0 6px;
+  font-size: 24px;
+  color: var(--red-dark);
+}
+
+h1 small {
+  display: block;
+  font-size: 13px;
+  letter-spacing: 0.2em;
+  color: #8a6420;
+  text-transform: uppercase;
+}
+
+main .qrt p,
+main .qrt li {
+  font-size: 15px;
+}
+
+main .qrt h3 {
+  font-size: 17px;
+}
+
+.qrt-ve a {
+  color: var(--red-dark);
+  font-weight: 700;
+}

@@ -7,6 +7,7 @@ import { NU_TUONG_IDS, THAN_THU_IDS } from '../game/defs';
 import type { TomTat } from '../game/manVao';
 import { vi } from '../text/vi';
 import { esc, fmt } from './format';
+import { dongYHtml, nhanTuoiHtml, TRANG_QRT } from './quyenRiengTu';
 
 const MUC = '#5a3b14';
 const SANG = '#f7ecd4';
@@ -164,7 +165,7 @@ export function tkHtml(t: TomTat, tk: ManVaoTk, armed: boolean): string {
     const khac = tk.khac ? `<button class="btn ghost mv-google" data-act="googleIn" ${off}>${esc(m.googleOther)}</button>` : '';
     return `<div class="mv-tk">${loi}
       <button class="btn ghost mv-google" data-act="google" ${off}>${esc(tk.ban === 'google' ? m.googleOpening : m.googleIn)}</button>${khac}
-      <p class="mv-note">${esc(t.moi ? m.googleNoteNew : m.googleNote)}</p></div>`;
+      <p class="mv-note">${esc(t.moi ? m.googleNoteNew : m.googleNote)}</p>${dongYHtml()}</div>`;
   }
   const lech = tk.lech
     ? `<p class="mv-note">${esc(m.cloudDiff(tk.lech.dien, tk.lech.luc))}</p>${armed ? `<p class="mv-why">${esc(m.cloudLoadConfirm)}</p>` : ''}
@@ -192,6 +193,7 @@ export function manVaoHtml(t: TomTat | null, muted: boolean): string {
       </div>
       <div class="mv-ornament">❖ ══════ ❖ ══════ ❖</div>
     </div>
+    <div class="mv-phap">${nhanTuoiHtml(true)}<a href="${TRANG_QRT}" target="_blank" rel="noopener">${esc(vi.quyenRiengTu.open)}</a></div>
     <button class="mv-sound" data-act="mute" aria-label="${esc(muted ? m.soundOff : m.soundOn)}">${soundIcon(muted)}</button>
     <div class="mv-showcase" aria-hidden="true">
       <div class="mv-feature">

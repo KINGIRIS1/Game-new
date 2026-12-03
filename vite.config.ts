@@ -6,6 +6,11 @@ import { dongGoiLuat } from './scripts/luat.mjs';
 // bản game và máy chủ dựng từ cùng một commit thì cùng mã. Chạy test thì không đóng gói (mã 'thu').
 export default defineConfig(async ({ mode }) => ({
   base: './',
-  build: { target: 'es2022', chunkSizeWarningLimit: 800 },
+  // Hai trang: game (index.html) và trang chính sách quyền riêng tư (quyen-rieng-tu.html, có địa chỉ riêng).
+  build: {
+    target: 'es2022',
+    chunkSizeWarningLimit: 800,
+    rollupOptions: { input: { main: 'index.html', quyenRiengTu: 'quyen-rieng-tu.html' } },
+  },
   define: { __LUAT_MA__: JSON.stringify(mode === 'test' ? 'thu' : (await dongGoiLuat()).ma) },
 }));
