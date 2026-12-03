@@ -6,6 +6,7 @@ import type { GameState, StoryId } from '../game/game';
 import { canFeed, canForge, giongLook, giongReady, giongResting, nextFeedCost } from '../game/giong';
 import { vi } from '../text/vi';
 import { costHtml, esc, skillIconImg } from './format';
+import { icDong } from './nutNoi';
 
 function skillsHtml(state: GameState): string {
   if (!giongReady(state)) return '';
@@ -57,7 +58,7 @@ export function endingHtml(id: EndingId = 'hetTruyen'): string {
     .map((l, i) => (i < last ? `<li>${esc(l.text)}</li>` : ''))
     .join('');
   return `<div class="modal story ending">
-    <div class="story-title">🥁 ${esc(story.title)}</div>
+    <div class="story-title">${icDong('truyen')}${esc(story.title)}</div>
     <ol class="ending-list">${rows}</ol>
     <p class="line ending-next">${esc(story.lines[last].text)}</p>
     <div class="story-foot"><span></span><button class="btn bronze" data-act="storyNext">${vi.ui.endingPlay}</button></div>

@@ -114,6 +114,97 @@ Tài liệu này ghi lại các quyết định đã chốt với chủ dự án
 - Hiệu ứng âm thanh ngắn tạo bằng code (Web Audio), có nút tắt tiếng. Nhạc nền để bản sau.
 - TypeScript + Vite. Phần tính toán (`src/game/`) không phụ thuộc DOM hay Three.js và có test tự động bằng Vitest. GitHub Actions build, chạy test rồi đăng lên GitHub Pages.
 
+## Thuật ngữ và biểu tượng
+
+Đợt 7 của bản rà soát (`docs/de-xuat/ra-soat-du-an.md` B3.5). Chữ hiển thị (`src/text/vi.ts`) và hình trên nút theo bảng này. Thêm tính năng thì dùng đúng từ, đúng hình ở đây; từ hay hình mới thì thêm dòng.
+
+### Thuật ngữ
+
+| Dùng | Nghĩa | Không dùng |
+|---|---|---|
+| **Giữ kinh đô** | Giặc đánh vào kinh đô (lũ, yêu tinh, quân Triệu, quân Hán) và việc bố trí lính chờ sẵn (thẻ Giữ kinh đô của doanh trại, nút Giữ kinh đô ở vòng nút) | "Giữ thành", "thủ thành" cho việc này. "Giữ thành" chỉ còn trong lời truyện (giữ thành Cổ Loa) và ở Đấu thành (quân giữ thành là phe bị đánh) |
+| **Kinh đô** | Đất bên này sông quanh Điện. Tên theo đời: Phong Châu, Cổ Loa, Mê Linh (mục Kinh đô theo đời) | |
+| **Điện** | Công trình chính. Tên đầy đủ theo kinh đô (Điện Vua Hùng…, `buildingName`); nút, dải tài nguyên ghi gọn "Điện cấp n" | |
+| **Phó bản** | Các màn truyện đánh ngoài bãi, năm chương | |
+| **Thử thách** | Ba kiểu đánh lại màn đã thắng (Giặc dữ, Không tướng, Hai binh chủng), thắng lần đầu được huân công | |
+| **Đánh đồn** | Trận ở đồn giặc bên kia sông | "đánh trại" |
+| **Dã ngoại** | Mười map mở, đội tướng đi đánh quái | "phiêu lưu" |
+| **Lôi đài** | Lôi đài Phong Châu, 50 tầng đấu theo lượt | |
+| **Đấu thành** | Đánh kinh đô người khác. Hai thẻ: **Đấu thật** (qua máy chủ, tính chiến công) và **Đánh thử** | "PvP" trong chữ hiển thị |
+| **Lạc hầu** | Chỉ là người: quan văn khuyên bệ hạ, giao nhiệm vụ (thẻ Lạc hầu ở dock là chỗ ông nói), ghi Sổ Lạc hầu; người phải che chở ở tầng Hộ giá Lôi đài | Danh hiệu tỉnh "Lạc hầu", "Lạc tướng" (`muaTinh.ts`) trùng tên: đợt 8 đổi |
+| **Lạc tướng** | Tướng giữ kinh đô từ đầu game, đánh trống trận | |
+| **Tướng** | Tên đầy đủ một bộ (`vi.ui.heroNames`): Thánh Gióng, Sơn Tinh, An Dương Vương, Cao Lỗ, Trưng Trắc, Trưng Nhị, Bà Triệu, Triệu Quang Phục, Mai Thúc Loan, Ngô Quyền, Lý Thường Kiệt, Thạch Sanh, Cô Tấm, Chử Đồng Tử, Mẫu Liễu Hạnh, Lạc Long Quân, Âu Cơ. Nhãn dưới nút vòng nút chật chỗ thì được ghi gọn (Gióng) | Tên gọi tắt ở bảng, lời ("An Dương", "Gióng" ngoài nhãn vòng nút). Tên bộ đồ (bộ Liễu Hạnh, bộ Phù Đổng) là tên bộ, không phải tên tướng |
+| **Tướng truyện**, **tướng dã ngoại**, **tướng truyền thuyết** | Tướng về theo truyện năm chương; năm tướng về ở map dã ngoại 6–10; sáu tướng về ở tầng Thử tài Lôi đài. Hai loại sau ghi "Đánh ở dã ngoại và Lôi đài" | |
+| **Tỉnh ta** | Thẻ bảng Việt Nam về tỉnh mình đã chọn | "Bệ hạ" làm tên thẻ |
+| **Bồ chính** | Chức người chơi giữ ở tỉnh (quân, nông, thủy, thương, biên, hải) | |
+| **Huân công** | Điểm có từ thử thách, giặc chung, cuối mùa tỉnh; mua bậc thêm máu, sức đánh cho quân ở mọi trận | |
+| **Lực chiến** | Một con số tóm tắt sức tướng mặc đồ, chỉ để xem | |
+| **Chiến công** | Điểm xếp hạng Đấu thật, thắng thua mới đổi | |
+| **Cấp chung** | Cấp của đội dã ngoại, chỉ cộng khi đánh trên map | "cấp tướng" |
+| **Thân**, **liên kết** | Liên kết: cặp, nhóm tướng có duyên với nhau. Thân: tích lũy khi thắng trận cùng nhau (dã ngoại tính theo quái, boss); đủ thân thì liên kết lên cấp | |
+| **Bậc binh khí** | Bậc rèn ở lò rèn cho từng binh chủng | |
+| **Cường hóa** | Nâng món trang bị, làm ở thẻ Trang bị của bảng Tướng | "cường hóa ở lò rèn" |
+| **Phúc lành** | Hai nguồn trùng tên: phúc lành Đất và Trời của Hội Tết (theo phút) và phúc lành tỉnh (theo mùa tỉnh). Ghi rõ "phúc lành Tết", "phúc lành tỉnh" khi đứng cạnh nhau | Đợt 8 đổi tên một trong hai |
+| **Mùa lũ**, **mùa tỉnh** | Mùa lũ ở kinh đô; mùa tỉnh 4 tuần của bản đồ Việt Nam. Luôn ghi kèm "lũ" hay "tỉnh", không ghi trơn "mùa" | Đợt 8 xét đổi tên |
+
+### Biểu tượng
+
+- **Quy tắc**:
+  - Việc, tính năng, đầu bảng, nút mở bảng: biểu tượng đồng chạm nổi (`ui/nutNoi.ts`). Trên nút lớn, thẻ dock, vòng nút là ảnh khối `nutNoi(id)`; đứng trong dòng chữ (đầu bảng, nút chữ, chip) là `icDong(id)` cao 1,5 chữ.
+  - Vật, người (công trình, tài nguyên, binh chủng, tướng, quái, thú): ảnh hay emoji. Đầu bảng công trình là ảnh công trình vẽ sẵn (ảnh bảng Xây dựng; công trình chưa có ảnh thì emoji). Đội dã ngoại là ảnh bán thân tướng như bảng Tướng, Lôi đài.
+  - Nút làm việc tại chỗ (cho ăn, rèn một bậc, sửa, đánh dấu…) vẫn emoji: chúng là động tác, không phải tính năng.
+  - Mỗi hình một nghĩa: một biểu tượng đồng chỉ chỉ một việc, một emoji chỉ chỉ một thứ.
+- **Biểu tượng đồng** (mỗi hình một nghĩa):
+
+| Hình | Nghĩa | Ở đâu |
+|---|---|---|
+| `quan` | Quân: doanh trại, lính đóng đồn biên, đem quân đánh giặc chung | Dock, vòng nút đồn biên, thẻ Giặc của bảng Việt Nam |
+| `xayDung` | Xây dựng, mẫu kinh đô | Dock, đầu bảng Xây dựng, Sổ hướng dẫn mẫu kinh đô |
+| `tuong` | Bảng Tướng, trang bị tướng | Dock, nút Tướng ở vòng nút Điện, nút Trang bị |
+| `lacHau` | Lạc hầu, Sổ Lạc hầu | Dock, ô bật Lạc hầu, nút Sổ |
+| `xoay` | Xoay cảnh (camera) | Nút xoay góc màn hình |
+| `xoayNha` | Xoay công trình 90° | Thanh đặt công trình, vòng nút, bảng công trình |
+| `caiDat` | Cài đặt | Dải tài nguyên, đầu bảng |
+| `phoBan` | Phó bản | Cột phải, đầu bảng |
+| `daNgoai` | Dã ngoại | Cột phải, đầu bảng, nút Vào map |
+| `thanThu` | Thần thú | Thẻ bảng Tướng |
+| `loiDai` | Lôi đài | Cột phải, đầu bảng, nút Lên đài |
+| `dauThanh` | Đấu thành | Cột phải, đầu bảng |
+| `vietNam` | Bản đồ Việt Nam | Cột phải, đầu bảng |
+| `sucManh`, `truyen` | Thẻ Sức mạnh, Truyện của bảng Tướng; `truyen` cũng là nút đọc lại truyện (Hết truyện, chuyện tỉnh quy về) | Bảng Tướng, đầu đoạn truyện |
+| `thongTin`, `nangCap`, `doi`, `sua`, `do`, `cat` | Thông tin, Nâng cấp, Dời, Sửa, Dỡ, Cất vào kho | Vòng nút |
+| `doSu` | Đố sử | Vòng nút, nút trả lời, hộp thoại đố |
+| `tho` | Tốp thợ, bảng Thợ hồ | Chip thợ, đầu bảng |
+| `giu`, `luyen` | Giữ kinh đô, Luyện quân | Vòng nút doanh trại, nơi ở |
+| `ren` | Rèn (binh khí, đồ cho Gióng) | Vòng nút, bảng lò rèn |
+| `tet` | Hội Tết | Vòng nút, bảng Điện, đầu bảng Tết |
+| `cong` | Cống đê | Vòng nút, Sổ hướng dẫn |
+| `uNo`, `ghep` | Ụ nỏ, ghép lầu nỏ | Vòng nút |
+| `dao` | Quần đảo: ra đảo (camera), bảng quần đảo | Vòng nút bến thuyền khơi, đầu bảng quần đảo |
+| `donDao` | Đồn đảo | Vòng nút, bảng bến thuyền khơi, bảng quần đảo, Sổ hướng dẫn |
+| `thuyen` | Thuyền buôn | Đầu bảng thuyền buôn |
+| `rung` | Khoảnh rừng | Đầu bảng Khoảnh rừng |
+| `benKia` | Đất bên kia sông | Đầu bảng, Sổ hướng dẫn |
+| `huan` | Huân công | Chip huân công, Sổ hướng dẫn thử thách |
+| `bia`, `an`, `bucThi` | Thẻ Tỉnh, Tỉnh ta, Thi đua của bảng Việt Nam; `an` cũng đứng trước dòng tỉnh của ta | Bảng Việt Nam |
+
+- **Emoji còn dùng** (giữ một nghĩa):
+
+| Emoji | Chỉ nghĩa | Đã gỡ nghĩa khác |
+|---|---|---|
+| 🏯 | Điện, kinh đô (cả "xem kinh đô", "kinh đô bị đánh", mẫu Phong Châu) | Bồ chính biên thành 🧭 (trinh sát); Đấu thành, đồn đảo thành biểu tượng đồng |
+| 🐉 | Rồng: Lạc Long Quân, rồng thần thú, Khí rồng, thuồng luồng, Đền Rồng Tiên | Thần thú (thành biểu tượng đồng), Triệu Quang Phục thành 🛶; "Danh tướng và thần thú" ở màn hình vào game thành 🌟 |
+| 📜 | Lạc hầu (người nói, tầng Hộ giá) | Lý Thường Kiệt, Nam quốc sơn hà thành 🖌️; lời giảng đố sử, Biên niên sử ở màn hình vào game thành 📖 |
+| 📖 | Lời kể: đoạn truyện, lời giảng đố sử, Biên niên sử kinh đô | |
+| 🥁 | Trống đồng: Lạc tướng, Trống trận, sân trống đồng, lời thắng trận (cả thắng thủy binh, thủy quân Hán) | Lôi đài (thành biểu tượng đồng), Lời kể thành 📖, Đất Văn Lang thành 🗺️, Hết truyện ở màn hình vào game thành 🏁 |
+| 🎖 | Số huân công đứng cạnh con số (thưởng, giá) | Chip huân công thành biểu tượng đồng |
+| 🎯 | Nỏ: lính nỏ, nỏ thủ giặc, trại nỏ, lầu nỏ, ụ nỏ, Nỏ liên châu, mẫu Cổ Loa giữ sông | Cao Lỗ thành 🛠️ (thợ chế nỏ), Đánh thử thành 🧪, thắng thủy binh thành 🥁, trại cung thành 🏹 (cung), khiêu khích ở Lôi đài thành 💢 |
+| 🏹 | Cung: cung thủ, trại cung; An Dương Vương, Nỏ thần | |
+| 🏝️ | Đảo, quần đảo (bảng quần đảo, trận giữ đảo, dòng tin đảo) | Thanh trận giữ đảo thôi dùng 🌴 |
+| 🌴 | Cây cau (đồ trang trí) | |
+| 🌅 | Đền Cuông | Lý Nam Đế thành 🏛️ |
+| 🗺️ | Đất Văn Lang (bảng Việt Nam) | Áp mẫu kinh đô thành 📐 |
+
 ## Bản đồ
 
 - Lưới **76×76 ô** (từ bản lưu phiên bản 18; phiên bản 11–17 là 55×55, xem mục Kế hoạch: kinh đô lớn và Kế hoạch: vùng đất bên kia sông). Hai nhánh sông rộng 7 ô (ô 52–58) bao kinh đô ở phía nam và phía đông, gợi ngã ba Bạch Hạc: sông Thao phía đông chảy từ bắc xuống, đổ vào sông Đà ở góc đông nam; sông Đà chảy suốt về phía đông. Sông rộng 7 ô để bến chợ cấp 8 cùng hai thuyền buôn neo gọn giữa dòng, còn luồng cho thuyền qua lại sát bờ bên kia (trước bản lưu 18, sông trong lưới chỉ rộng 3 ô, nước vẽ lùi bờ bên kia ra ngoài lưới). Bên kia sông là bờ đông sông Thao và bờ nam sông Đà (từ ô 59, chưa khai phá). Hai cạnh bắc và tây là rừng; hai ô ngoài cùng luôn là rừng, chỗ giặc trên bộ xuất phát. Phía đông nam là biển Đông: bờ biển chạy chéo như bờ biển Bắc Bộ, góc đông nam sau ngã ba là cửa biển (xem mục Kế hoạch: biển Đông, bến thuyền khơi).
@@ -429,7 +520,7 @@ Chủ dự án muốn có nhiều quân dự trữ: dựng thêm doanh trại, m
   - "Vươn vai thành tráng sĩ": Gióng thành tráng sĩ;
   - "Roi sắt gãy": thắng màn 6 lần đầu;
   - "Phù Đổng Thiên Vương": thắng màn 8 lần đầu.
-- **Gióng ở kinh đô**: đứng chầu trong sân Điện, đổi dáng theo mốc gạo: cậu bé lên ba ngồi bệt trên chiếu, thiếu niên đứng ôm bát cơm đầy cạnh chồng bát đã ăn (từ mốc 2), tráng sĩ cưỡi ngựa sắt. Thành tráng sĩ thì về ở doanh trại (xem mục Doanh trại và nơi ở riêng); chưa có doanh trại thì xuống ngựa đứng chầu trong sân Điện; bay về trời rồi thì hiển linh đứng chầu trong sân, cầm tre, có hào quang. Chạm vào Gióng, chip Gióng ở thẻ Truyện của bảng Tướng, hoặc nút trong bảng Điện, bảng lò rèn, nút Gióng quanh lò rèn, để mở bảng Gióng.
+- **Gióng ở kinh đô**: đứng chầu trong sân Điện, đổi dáng theo mốc gạo: cậu bé lên ba ngồi bệt trên chiếu, thiếu niên đứng ôm bát cơm đầy cạnh chồng bát đã ăn (từ mốc 2), tráng sĩ cưỡi ngựa sắt. Thành tráng sĩ thì về ở doanh trại (xem mục Doanh trại và nơi ở riêng); chưa có doanh trại thì xuống ngựa đứng chầu trong sân Điện; bay về trời rồi thì hiển linh đứng chầu trong sân, cầm tre, có hào quang. Chạm vào Gióng, chip Gióng ở thẻ Truyện của bảng Tướng (mở từ thẻ Tướng ở dock, nút Tướng ở bảng Điện), nút Rèn đồ cho Gióng ở bảng lò rèn hay nút Gióng quanh lò rèn, để mở bảng Gióng.
 - **Dáng Gióng** (`makeGiong` trong `src/render/models.ts`): to hơn hẳn lính thường để nhận ra ngay.
   - Tráng sĩ (thiết kế lại, bỏ nét lính La Mã của bản cũ: mũ vòm, áo choàng đỏ, gai vai): trai làng tay trần, chân trần, mặt trẻ có má hồng; giáp sắt lá vảy viền vàng, hộ tâm mặt trống đồng; khố đỏ hoa văn, đai lưng đỏ buông hai dải sau lưng; mũ sắt vành đồng hoa văn có che gáy, trên vành dựng miện lá sắt khảm đỏ son, nan vàng (xem Miện lá ở mục Phong cách); giơ cao roi sắt bảy đốt (hay cây tre khi roi đã gãy). Người cỡ 1,5 (bản cũ 1,3).
   - Ngựa sắt to hơn ngựa thường (cỡ 1,22, ngực nở, chân to): thân sắt nung sẫm, khe lò lửa hai bên sườn; giáp sắt sáng viền vàng che vai và mông, ống chân bọc sắt, móng đồng; ngực đeo mặt trống đồng; mặt nạ đồng vàng có mặt trời trống đồng trên trán; tấm phủ yên đỏ hoa văn. Bờm, đuôi, lửa sau cổ chân là lưỡi lửa hình giọt; mắt, bờm, đuôi và lửa phun từ mõm tự sáng, không bị bóng đổ làm tối. Tượng ngựa sắt ở Đền Phù Đổng cùng dáng, giữ cỡ 1.
@@ -565,7 +656,7 @@ Vòng khắc chế của quân ta giữ nguyên: giáo binh thắng quân nặng
 
 ### Lễ vật và Sơn Tinh
 
-- Chạm vào Sơn Tinh (lúc cầu hôn đứng trên mỏm đá trong sân Điện, rước Mị Nương rồi thì ở doanh trại, về núi rồi thì hiển linh đứng chầu trong sân Điện), chip Sơn Tinh ở thẻ Truyện của bảng Tướng, hoặc nút trong bảng Điện, bảng doanh trại, để mở bảng Sơn Tinh.
+- Chạm vào Sơn Tinh (lúc cầu hôn đứng trên mỏm đá trong sân Điện, rước Mị Nương rồi thì ở doanh trại, về núi rồi thì hiển linh đứng chầu trong sân Điện), hoặc chip Sơn Tinh ở thẻ Truyện của bảng Tướng (mở từ thẻ Tướng ở dock, nút Tướng ở bảng Điện và vòng nút Điện), để mở bảng Sơn Tinh.
 
   | Lễ vật | Lấy ở đâu |
   |---|---|
@@ -689,7 +780,7 @@ Chủ dự án đã chốt:
 
 ### An Dương Vương và nỏ thần
 
-- Chạm vào An Dương Vương đứng chầu trong sân Điện, chip An Dương Vương ở thẻ Truyện của bảng Tướng, hoặc nút Tướng trong bảng Điện (thẻ Truyện), để mở bảng An Dương Vương: số vòng thành, ba bước để có nỏ thần, nút chế nỏ, kỹ năng.
+- Chạm vào An Dương Vương đứng chầu trong sân Điện, hoặc chip An Dương Vương ở thẻ Truyện của bảng Tướng (mở từ thẻ Tướng ở dock, nút Tướng ở bảng Điện), để mở bảng An Dương Vương: số vòng thành, ba bước để có nỏ thần, nút chế nỏ, kỹ năng.
 - **Chế nỏ thần** (Cao Lỗ lấy vuốt Rùa Vàng làm lẫy) cần:
   - đã diệt yêu tinh (thắng màn 19);
   - thành Cổ Loa đủ **3 vòng** quanh Điện lúc chế;

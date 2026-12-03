@@ -49,7 +49,7 @@ describe('vòng nút quanh công trình', () => {
     const d = dien(s);
     const r = startUpgrade(s, d.id);
     expect(r.ok && r.value).toBeTruthy();
-    expect(nutCua(s, d.id).map((n) => n.hinh)).toEqual(['thongTin', 'doSu', 'tuong', 'doi', 'xoay']);
+    expect(nutCua(s, d.id).map((n) => n.hinh)).toEqual(['thongTin', 'doSu', 'tuong', 'doi', 'xoayNha']);
     expect(nutCua(s, d.id)[1].id).toBe(r.ok && r.value ? r.value.id : -1);
   });
 

@@ -5,12 +5,12 @@ import { BAI_HINT } from '../game/campaign';
 import type { DaoHint } from '../game/dao';
 import type { BuildingType, DaMapId, NuTuongId, ThanThuId } from '../game/defs';
 import type { GameState } from '../game/game';
-import { huongDanDaMo } from '../game/huongDan';
+import { huongDanDaMo, type HuongDanId } from '../game/huongDan';
 import { soLoi } from '../game/lacHau';
 import { GANH_HINT } from '../game/vanChuyen';
 import { vi } from '../text/vi';
 import { esc } from './format';
-import { nutNoi } from './nutNoi';
+import { icDong, nutNoi, type NutNoi } from './nutNoi';
 
 /** Chữ của lời Lạc hầu có khóa `khoa` (như ghi trong `hinted`); khóa không phải lời Lạc hầu thì `null`. */
 export function loiLacHau(khoa: string): string | null {
@@ -123,7 +123,7 @@ export function loiTheHtml(l: LoiDang): string {
     <div class="lh-dau"><span class="lh-ic">${nutNoi('lacHau')}</span><b>${vi.lacHau.ten}</b>${l.tong > 1 ? `<small>${l.thu}/${l.tong}</small>` : ''}</div>
     <p>${esc(text)}</p>
     <div class="lh-nut">
-      <button class="btn small ghost" data-act="openSoLacHau">📖 ${vi.lacHau.so}</button>
+      <button class="btn small ghost" data-act="openSoLacHau">${icDong('lacHau')}${vi.lacHau.so}</button>
       <button class="btn small bronze" data-act="lacHauXong">${l.tong > l.thu ? vi.lacHau.tiep : vi.lacHau.daRo}</button>
     </div></div>`;
 }
@@ -132,14 +132,32 @@ export function loiTheHtml(l: LoiDang): string {
 export function soNutHtml(s: GameState): string {
   const n = soLoi(s).filter((k) => loiLacHau(k)).length;
   if (!n && !huongDanDaMo(s).length) return '';
-  return `<div class="so-hd"><button class="btn small ghost" data-act="openSoLacHau">📖 ${vi.lacHau.soNut(n)}</button></div>`;
+  return `<div class="so-hd"><button class="btn small ghost" data-act="openSoLacHau">${icDong('lacHau')}${vi.lacHau.soNut(n)}</button></div>`;
 }
+
+/** Biểu tượng đồng của mỗi mục hướng dẫn chỉ tay: cùng hình với nút của việc ấy (`docs/thiet-ke.md` mục Thuật ngữ và biểu tượng). */
+const HD_HINH: Record<HuongDanId, NutNoi> = {
+  phoBan: 'phoBan',
+  trangBi: 'tuong',
+  daNgoai: 'daNgoai',
+  thuThach: 'huan',
+  thanThu: 'thanThu',
+  loiDai: 'loiDai',
+  dauThanh: 'dauThanh',
+  mauKinhDo: 'xayDung',
+  benKia: 'benKia',
+  congDe: 'cong',
+  tet: 'tet',
+  binhKhi: 'ren',
+  dongDao: 'donDao',
+  vietNam: 'vietNam',
+};
 
 /** Bảng Sổ Lạc hầu: các lời đã tâu, mới nhất trước, rồi các mục hướng dẫn chỉ tay xem lại được. */
 export function soLacHauHtml(s: GameState): string {
   const hd = huongDanDaMo(s);
   const xem = hd.length
-    ? `<div class="lh-so-hd"><b>${vi.huongDan.so}</b><div>${hd.map((id) => `<button class="btn small ghost" data-act="xemHuongDan" data-id="${id}">${vi.huongDan.ten[id]}</button>`).join('')}</div></div>`
+    ? `<div class="lh-so-hd"><b>${vi.huongDan.so}</b><div>${hd.map((id) => `<button class="btn small ghost" data-act="xemHuongDan" data-id="${id}">${icDong(HD_HINH[id])}${vi.huongDan.ten[id]}</button>`).join('')}</div></div>`
     : '';
   const loi = soLoi(s)
     .map((k) => loiLacHau(k))

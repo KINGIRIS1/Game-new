@@ -35,6 +35,14 @@ export type NutNoi =
   // Thẻ của bảng Tướng (`ui/bangTuong.ts`).
   | 'sucManh'
   | 'truyen'
+  // Đầu bảng, nút mở bảng (đợt 7 của bản rà soát: mỗi hình một nghĩa).
+  | 'tho'
+  | 'thuyen'
+  | 'rung'
+  | 'benKia'
+  | 'xoayNha'
+  | 'donDao'
+  | 'huan'
   // Thẻ của bảng bản đồ Việt Nam (`ui/vietNam.ts`).
   | 'bia'
   | 'an'
@@ -249,6 +257,52 @@ const HINH: Record<NutNoi, () => string> = {
     khac('M4 32 L74 32 M4 68 L74 68', 2.2) +
     khac('M11.5 40 L11.5 62 M24.5 40 L24.5 56 M37.5 40 L37.5 62 M50.5 40 L50.5 52 M63.5 40 L63.5 60', 2) +
     khac('M80 16 Q90 50 80 84', 2.2),
+  // Thợ hồ: cái bay lưỡi tam giác cán cong, cạnh hai hàng gạch.
+  tho: () =>
+    `<g fill="${F}"><path d="M8 92 L40 50 L70 80Z"/><path d="M50 62 L60 52 L66 36 L58 34 L52 50 L44 58Z"/>
+    <rect x="58" y="6" width="12" height="34" rx="6" transform="rotate(32 64 23)"/>
+    <rect x="64" y="84" width="34" height="11" rx="2"/><rect x="72" y="71" width="26" height="11" rx="2"/></g>` +
+    khac('M24 80 L44 66', 2.4) +
+    khac('M80 84 L80 95 M84 71 L84 82', 2),
+  // Thuyền buôn: thuyền mũi cong như trên trống đồng, cột buồm, khoang hàng.
+  thuyen: () =>
+    `<g fill="${F}"><path d="M4 56 Q50 84 96 56 Q92 76 74 84 L26 84 Q8 76 4 56Z"/><path d="M4 56 Q0 38 12 28 Q10 44 14 54Z"/>
+    <path d="M96 56 Q100 38 88 28 Q90 44 86 54Z"/><rect x="47" y="8" width="6" height="62" rx="2"/><path d="M56 12 L84 52 L56 52Z"/>
+    <rect x="18" y="50" width="24" height="16" rx="2"/></g>` +
+    khac('M14 66 Q50 84 86 66', 2.2) +
+    khac('M24 56 L36 56', 2),
+  // Khoảnh rừng: cây tán tròn, rìu bổ chéo phía trước.
+  rung: () =>
+    `<g fill="${F}"><circle cx="36" cy="32" r="24"/><rect x="31" y="48" width="10" height="40" rx="3"/><path d="M4 94 Q36 82 70 94Z"/>
+    <rect x="70" y="30" width="8" height="66" rx="3" transform="rotate(28 74 63)"/><path d="M66 18 Q90 10 98 30 Q86 30 78 40Z"/></g>` +
+    khac('M24 26 Q36 18 48 26 M22 38 Q36 32 50 38', 2.2) +
+    khac('M36 54 L36 84', 2),
+  // Bên kia sông: cầu vồng gỗ bắc qua sông, sóng dưới gầm, núi bờ bên kia.
+  benKia: () =>
+    `<g fill="${F}"><path d="M48 40 L68 14 L88 40Z"/><path d="M2 62 Q50 18 98 62 L98 72 Q50 30 2 72Z"/>
+    <rect x="12" y="58" width="7" height="22" rx="2"/><rect x="81" y="58" width="7" height="22" rx="2"/></g>` +
+    khac('M20 56 Q50 30 80 56', 2) +
+    khac('M8 86 Q20 80 32 86 Q44 92 56 86 Q68 80 80 86 Q90 90 96 86', 3) +
+    khac('M18 96 Q30 90 42 96 Q54 100 66 96 Q78 90 88 96', 2.4),
+  // Xoay công trình: nhà sàn nhỏ giữa mũi tên vòng (khác hai mũi tên vòng của nút xoay góc nhìn).
+  xoayNha: () =>
+    `<g fill="${F}"><path d="M26 50 Q50 40 74 50 L66 34 L34 34Z"/><rect x="34" y="50" width="32" height="14"/>
+    <rect x="36" y="64" width="5" height="12"/><rect x="59" y="64" width="5" height="12"/></g>` +
+    `<g fill="none" stroke="${F}" stroke-width="9" stroke-linecap="round"><path d="M14 66 A38 38 0 1 0 22 26"/></g>` +
+    `<g fill="${F}"><polygon points="8,12 34,18 16,38"/></g>` +
+    khac('M36 57 L64 57', 2),
+  // Đồn đảo: lầu canh có cờ trên gò đảo, sóng quanh.
+  donDao: () =>
+    `<g fill="${F}"><path d="M4 82 Q50 56 96 82Z"/><rect x="34" y="40" width="6" height="34"/><rect x="60" y="40" width="6" height="34"/>
+    <rect x="30" y="34" width="40" height="10"/><path d="M24 36 Q50 26 76 36 L66 18 L34 18Z"/><rect x="48" y="2" width="4" height="18"/>
+    <path d="M52 3 L72 7 L66 12 L72 17 L52 15Z"/></g>` +
+    khac('M36 52 L64 52', 2) +
+    khac('M6 92 Q18 86 30 92 Q42 98 54 92 Q66 86 78 92 Q88 96 96 92', 2.6),
+  // Huân công: huy chương tròn có sao tám cánh, treo trên hai dải.
+  huan: () =>
+    `<g fill="${F}"><path d="M28 4 L42 42 L50 36 L58 42 L72 4 L60 4 L50 28 L40 4Z"/><circle cx="50" cy="64" r="28"/></g>` +
+    khac('M50 41 A23 23 0 1 1 49.9 41', 2) +
+    `<polygon points="${sao(8, 14, 5.5, 50, 64)}" fill="${E}"/>`,
   // Thẻ tỉnh: bia đá đầu tròn trên bệ, sao trống đồng trên trán bia, dòng chữ khắc.
   bia: () =>
     `<g fill="${F}"><path d="M24 84 L24 30 Q24 8 50 8 Q76 8 76 30 L76 84Z"/><rect x="12" y="82" width="76" height="12" rx="3"/></g>` +
@@ -328,4 +382,12 @@ export function nutNoiUrl(id: NutNoi): string {
 /** Thẻ ảnh của nút (trang trí: chữ của nút nằm ở nhãn hay `aria-label` của nút chứa nó). */
 export function nutNoi(id: NutNoi): string {
   return `<img class="nut-noi" src="${nutNoiUrl(id)}" alt="" draggable="false">`;
+}
+
+/**
+ * Biểu tượng đồng nhỏ đứng trong dòng chữ, cỡ theo chữ (`.ic-dong`): đầu bảng, nút mở bảng, nút đưa sang việc khác
+ * (đợt 7 của bản rà soát; `docs/thiet-ke.md` mục Thuật ngữ và biểu tượng).
+ */
+export function icDong(id: NutNoi): string {
+  return `<img class="nut-noi ic-dong" src="${nutNoiUrl(id)}" alt="" draggable="false">`;
 }

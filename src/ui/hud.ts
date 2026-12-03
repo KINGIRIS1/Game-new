@@ -147,7 +147,7 @@ import { farBankOf } from '../game/map';
 import { mauItems } from './mau';
 import { bacThangMo } from '../game/mau';
 import { canCat, catDuocLoai, nhomCat } from '../game/khoCat';
-import { nutNoi } from './nutNoi';
+import { icDong, nutNoi } from './nutNoi';
 import { TET_TYPES, VongNut, doLabel, nangInfo, type Project, type TheVong } from './vongNut';
 import { goLabel, pageCount, pageOf, pickOf, thumbUrl, xayDungHtml, type BuildItem } from './xayDung';
 import type { MauId } from '../game/mau';
@@ -487,6 +487,12 @@ export interface HudXemDao {
 function prodHtml(prod: Cost): string {
   const parts = RESOURCE_IDS.filter((r) => (prod[r] ?? 0) > 0).map((r) => `${vi.resources[r].icon} ${fmt(prod[r]!)}${vi.ui.perMinute}`);
   return parts.join(' · ') || '—';
+}
+
+/** Đầu bảng công trình: ảnh công trình vẽ sẵn (vật thì dùng ảnh, việc thì dùng biểu tượng đồng); chưa có ảnh thì emoji. */
+function anhDau(type: BuildingType): string {
+  const u = thumbUrl(type);
+  return u ? `<img class="anh-dau" src="${u}" alt="" draggable="false">` : `${vi.buildings[type].icon} `;
 }
 
 export class Hud {
@@ -1122,8 +1128,11 @@ export class Hud {
     this.thoChip.hidden = tho.tong === 0;
     this.thoChip.classList.toggle('busy', allBusy);
     this.thoChip.classList.toggle('on', this.sheet?.kind === 'tho');
-    const chip = `🔨 ${tho.ranh}/${tho.tong}${allBusy ? ` · ${formatClock(thoRanhSau(state))}` : ''}`;
-    if (this.thoChip.textContent !== chip) this.thoChip.textContent = chip;
+    // Chip thợ là nút mở bảng Thợ hồ: biểu tượng đồng `tho` dựng một lần, số tốp rảnh và đếm ngược chỉ thay chữ.
+    if (!this.thoChip.firstElementChild) this.thoChip.innerHTML = `${icDong('tho')}<span></span>`;
+    const chip = `${tho.ranh}/${tho.tong}${allBusy ? ` · ${formatClock(thoRanhSau(state))}` : ''}`;
+    const chu = this.thoChip.querySelector('span')!;
+    if (chu.textContent !== chip) chu.textContent = chip;
     for (const el of this.topbar.querySelectorAll<HTMLElement>('[data-res]')) {
       const v = state.resources[el.dataset.res as ResourceId];
       el.querySelector('b')!.textContent = fmtShort(v);
@@ -1351,10 +1360,10 @@ export class Hud {
     if (this.pop === 'quest') {
       if (!quest || !progress) {
         // Hết truyện rồi thì mở lại được màn hình Hết truyện.
-        const ending = state.story.seen.includes('hetTruyen') ? `<div class="quest-foot"><button class="btn small ghost" data-act="openEnding">${vi.ui.endingOpen}</button></div>` : '';
-        pop = `<div class="pop-card quest-card"><h4><span>📜 ${vi.ui.lacHau}</span>${closePop('quest')}</h4><p>${esc(vi.quests.allDone)}</p>${ending}${soNutHtml(state)}</div>`;
+        const ending = state.story.seen.includes('hetTruyen') ? `<div class="quest-foot"><button class="btn small ghost" data-act="openEnding">${icDong('truyen')}${vi.ui.endingOpen}</button></div>` : '';
+        pop = `<div class="pop-card quest-card"><h4><span>${icDong('lacHau')}${vi.ui.lacHau}</span>${closePop('quest')}</h4><p>${esc(vi.quests.allDone)}</p>${ending}${soNutHtml(state)}</div>`;
       } else {
-        pop = `<div class="pop-card quest-card ${done ? 'ready' : ''}"><h4><span>📜 ${vi.ui.lacHau}</span>${closePop('quest')}</h4><p>${esc(vi.quests[quest.id])}</p>
+        pop = `<div class="pop-card quest-card ${done ? 'ready' : ''}"><h4><span>${icDong('lacHau')}${vi.ui.lacHau}</span>${closePop('quest')}</h4><p>${esc(vi.quests[quest.id])}</p>
           <div class="quest-foot">
             <span class="progress">${progress.have}/${progress.need}</span>
             <span class="reward">${vi.ui.reward}: ${costHtml(null, quest.reward)}</span>
@@ -1394,7 +1403,7 @@ export class Hud {
       const label = placeLabel ?? (mode === 'move' ? vi.ui.moveHere : vi.ui.place);
       // Nút xoay công trình chữ rõ "Xoay", khác nút tròn ⟳ xoay cảnh.
       const turn = turnable
-        ? `<button class="btn bronze turn" data-act="rotatePlace" aria-label="${vi.ui.turnTitle}" title="${vi.ui.turnTitle}">↻ ${vi.ui.turn}</button>`
+        ? `<button class="btn bronze turn" data-act="rotatePlace" aria-label="${vi.ui.turnTitle}" title="${vi.ui.turnTitle}">${icDong('xoayNha')}${vi.ui.turn}</button>`
         : '';
       this.bottombar.innerHTML = `
         <button class="btn ghost" data-act="cancelPlace">✕ ${vi.ui.cancel}</button>${turn}
@@ -1610,6 +1619,25 @@ export class Hud {
   /** Bảng tướng đang mở thì dựng lại (ảnh tướng vừa vẽ xong). */
   refreshTuong(state: GameState): void {
     if (this.sheet?.kind === 'tuong') this.refreshSheet(state);
+    if (this.camp?.step === 'daNgoai') this.anhDaNgoai();
+  }
+
+  /**
+   * Ảnh bán thân tướng vừa vẽ xong: thay emoji ở chip đội Dã ngoại tại chỗ. Không dựng lại bảng, vì ảnh xong từng cái
+   * một (chừng 30 ms một ảnh): dựng lại mỗi lần thì bảng nhảy về đầu, nuốt mất lần chạm.
+   */
+  private anhDaNgoai(): void {
+    for (const nut of this.campaignEl.querySelectorAll<HTMLElement>('.da-hero[data-hero]')) {
+      const em = nut.querySelector(':scope > em');
+      const src = em ? this.anhTuong?.ban(nut.dataset.hero as HeroKind) : null;
+      if (!em || !src) continue;
+      const img = document.createElement('img');
+      img.className = 'da-ban';
+      img.src = src;
+      img.alt = '';
+      img.draggable = false;
+      em.replaceWith(img);
+    }
   }
 
   /**
@@ -1619,7 +1647,7 @@ export class Hud {
   private thuyenHtml(state: GameState, b: Building, dao: QuanDaoId): string {
     if (dienLevel(state) < DON_DAO.minDien) return '';
     const head = `<h3>⛵ ${vi.bien.thuyen}</h3>`;
-    const open = `<button class="btn ghost" data-act="openQuanDao" data-dao="${dao}">🏯 ${vi.bien.donName(dao)}</button>`;
+    const open = `<button class="btn ghost" data-act="openQuanDao" data-dao="${dao}">${icDong('donDao')}${vi.bien.donName(dao)}</button>`;
     if (state.dao[dao].thuyen) return `${head}<p class="muted">${vi.bien.thuyenFor(vi.bien.quanDao[dao].name)}</p><div class="actions">${open}</div>`;
     if (buildingThuyen(state, dao)) return '';
     if (b.level < DON_DAO.benCap) return `${head}<p class="muted">${vi.bien.thuyenNeed}</p>`;
@@ -1772,52 +1800,52 @@ export class Hud {
     let title = '';
     let body = '';
     if (this.sheet.kind === 'build') {
-      title = `🔨 ${vi.ui.buildTitle}`;
+      title = `${icDong('xayDung')}${vi.ui.buildTitle}`;
       body = this.buildMenuHtml(state);
     } else if (this.sheet.kind === 'building') {
       const b = findBuilding(state, this.sheet.id);
       const dung = b ? undefined : pendingBuilding(state, this.sheet.id);
       if (dung) {
         // Công trình đang dựng mới: chưa vào kinh đô, bảng chỉ có việc xây; xong thì thành bảng công trình như thường.
-        title = `${vi.buildings[dung.type].icon} ${buildingName(dung, state)}`;
+        title = `${anhDau(dung.type)}${buildingName(dung, state)}`;
         body = pendingHtml(state, dung, this.cancelArmed);
       } else {
         if (!b) return this.closeSheet();
-        title = `${vi.buildings[b.type].icon} ${buildingName(b, state)}`;
+        title = `${anhDau(b.type)}${buildingName(b, state)}`;
         // Doanh trại: số chỗ quân nằm trên đầu bảng, nhường chỗ cho các thẻ.
         if (b.type === 'doanhTrai') title += ` <small class="head-chip">${vi.ui.troopChip(troopSpace(state), troopCap(state), doanhCount(state))}</small>`;
         body = this.buildingHtml(state, b.id);
       }
     } else if (this.sheet.kind === 'tho') {
-      title = `🔨 ${vi.ui.thoTitle}`;
+      title = `${icDong('tho')}${vi.ui.thoTitle}`;
       body = thoHtml(state, this.cancelArmed);
     } else if (this.sheet.kind === 'soLacHau') {
-      title = `📖 ${vi.lacHau.title}`;
+      title = `${icDong('lacHau')}${vi.lacHau.title}`;
       body = soLacHauHtml(state);
     } else if (this.sheet.kind === 'merchant') {
       if (!state.merchant.visit) return this.closeSheet();
-      title = `⛵ ${vi.ui.merchantTitle}`;
+      title = `${icDong('thuyen')}${vi.ui.merchantTitle}`;
       body = this.merchantHtml(state);
     } else if (this.sheet.kind === 'tuong') {
-      title = `⚜️ ${vi.trangBi.title}`;
+      title = `${icDong('tuong')}${vi.trangBi.title}`;
       body = bangTuongHtml(state, this.tuongUi, this.anhTuong);
     } else if (this.sheet.kind === 'khoanh') {
       // Đã phát xong thì đóng bảng.
       if (state.khoanh.includes(this.sheet.id)) return this.closeSheet();
-      title = `🌳 ${vi.ui.khoanhTitle}`;
+      title = `${icDong('rung')}${vi.ui.khoanhTitle}`;
       body = khoanhHtml(state, this.sheet.id);
     } else if (this.sheet.kind === 'quanDao') {
-      title = `${vi.bien.icon} ${vi.bien.quanDao[this.sheet.id].name}`;
+      title = `${icDong('dao')}${vi.bien.quanDao[this.sheet.id].name}`;
       body = quanDaoHtml(state, this.sheet.id, this.cancelArmed, thoRanh(state) ? '' : hetThoHtml(state));
     } else if (this.sheet.kind === 'benKia') {
-      title = `🌄 ${vi.benKia.title}`;
+      title = `${icDong('benKia')}${vi.benKia.title}`;
       if (this.donPick) for (const k of UNIT_TYPES) this.donPick.army[k] = Math.min(this.donPick.army[k], state.troops[k]);
       body = benKiaHtml(state, this.sheet.id, this.donPick);
     } else if (this.sheet.kind === 'tet') {
-      title = `🎋 ${vi.ui.tet}`;
+      title = `${icDong('tet')}${vi.ui.tet}`;
       body = tetHtml(state);
     } else {
-      title = `⚙️ ${vi.ui.settings}`;
+      title = `${icDong('caiDat')}${vi.ui.settings}`;
       body = this.settingsHtml(state, this.sheet);
     }
     const html = `<div class="sheet-head"><h2>${title}</h2><button class="close" data-act="closeSheet" aria-label="${vi.ui.close}">✕</button></div>
@@ -2137,17 +2165,16 @@ export class Hud {
     }
     if (b.type === 'dien' && tetStarted(state)) {
       rows.push(`<h3>🎋 ${vi.ui.blessTitle}</h3>${blessingHtml(state)}`);
-      rows.push(`<div class="actions"><button class="btn bronze" data-act="openTet">🎋 ${vi.ui.tet}</button></div>`);
+      rows.push(`<div class="actions"><button class="btn bronze" data-act="openTet">${icDong('tet')}${vi.ui.tet}</button></div>`);
     }
     // Rèn binh khí cần lò rèn cấp 6, tức là từ chương 2 (Điện cấp 6).
     if (b.type === 'loRen' && inChapter2(state)) rows.push(armsHtml(state));
-    // Lò rèn rèn đồ sắt cho Gióng: nút mở thẳng bảng truyện Gióng. Điện chỉ một nút Tướng, cùng điều kiện với vòng nút
-    // (`vongNut.ts`): bảng Tướng gom truyện các tướng, trang bị, sức mạnh, thần thú.
+    // Lò rèn rèn đồ sắt cho Gióng: nút mở bảng truyện Gióng. Điện: một nút Tướng mở bảng Tướng (như vòng nút).
     if (b.type === 'loRen' && giongAppeared(state) && !state.giong.ascended) {
-      rows.push(`<div class="actions"><button class="btn bronze" data-act="openGiong">⚒️ ${vi.ui.giongForge}</button></div>`);
+      rows.push(`<div class="actions"><button class="btn bronze" data-act="openGiong">${icDong('ren')}${vi.ui.giongForge}</button></div>`);
     }
     if (b.type === 'dien' && tuongTheCo(state).length) {
-      rows.push(`<div class="actions"><button class="btn bronze" data-act="openTuong">⚔️ ${vi.ui.tabHeroes}</button></div>`);
+      rows.push(`<div class="actions"><button class="btn bronze" data-act="openTuong">${icDong('tuong')}${vi.ui.tabHeroes}</button></div>`);
     }
     if (b.type === 'thanh' && b.uNo) {
       rows.push(`<div class="stat"><span>🎯&nbsp;${vi.ui.uNo}</span><span>${b.uNo === 'hu' ? vi.ui.uNoHu : vi.ui.uNoOn}</span></div>`);
@@ -2200,7 +2227,7 @@ export class Hud {
       // Xoay tại chỗ không tốn của: nút nhỏ cạnh nút Dời.
       actions.push(
         canRotateType(b.type)
-          ? `<div class="btn-pair">${moveBtn}<button class="btn ghost" data-act="rotateBuilding" data-id="${b.id}" title="${vi.ui.turnTitle}">↻ ${vi.ui.turn}</button></div>`
+          ? `<div class="btn-pair">${moveBtn}<button class="btn ghost" data-act="rotateBuilding" data-id="${b.id}" title="${vi.ui.turnTitle}">${icDong('xoayNha')}${vi.ui.turn}</button></div>`
           : moveBtn,
       );
     }
@@ -2636,7 +2663,7 @@ export class Hud {
       for (const k of UNIT_TYPES) camp.dau.army[k] = Math.min(camp.dau.army[k], state.troops[k]);
       panel = dauHtml(state, camp.dau);
     } else if (camp.step === 'huan') panel = huanHtml(state);
-    else if (camp.step === 'daNgoai') panel = daNgoaiHtml(state);
+    else if (camp.step === 'daNgoai') panel = daNgoaiHtml(state, this.anhTuong);
     else if (camp.step === 'loiDai') panel = loiDaiHtml(state, camp.loiTang ?? null);
     else if (camp.step === 'vietNam') panel = vietNamHtml(state, camp.vnChon ?? null, Date.now(), this.vnMay, camp.vnTab, camp.vnLuat);
     else if (camp.stage) panel = camp.step === 'army' ? armyHtml(state, camp.pick, camp.stage, camp.pick.challenge) : stageHtml(state, camp.stage);
@@ -2651,7 +2678,7 @@ export class Hud {
     const title = [vi.ui.campaignTitle, vi.ui.campaignTitle, vi.ui.campaignTitle2, vi.ui.campaignTitle3, vi.ui.campaignTitle4, vi.ui.campaignTitle5][camp.chapter];
     // Chip huân công: có từ khi thắng màn đầu tiên (mở thử thách đầu tiên).
     const huan = state.campaign.cleared > 0
-      ? `<button class="huan-chip ${camp.step === 'huan' ? 'on' : ''}" data-act="openHuan" aria-label="${vi.ui.huanTitle}">${vi.ui.huanChip(state.thuThach.huan)}</button>`
+      ? `<button class="huan-chip ${camp.step === 'huan' ? 'on' : ''}" data-act="openHuan" aria-label="${vi.ui.huanTitle}">${icDong('huan')}${state.thuThach.huan}</button>`
       : '';
     // Dã ngoại, Thần thú, Đấu thành mở từ cột nút bên phải màn hình chính (`updateQuest`), không còn chip ở đây.
     const map =
@@ -2665,7 +2692,15 @@ export class Hud {
               ? '<div class="bdv-cho-ban-do"></div>'
             : mapHtml(state, camp.stage, camp.chapter);
     const head =
-      camp.step === 'dau' ? `🏯 ${vi.dauThanh.title}` : camp.step === 'daNgoai' ? `🌿 ${vi.daNgoai.title}` : camp.step === 'loiDai' ? `🥁 ${vi.loiDai.ten}` : camp.step === 'vietNam' ? `🗺️ ${vi.vietNam.title}` : `⚔️ ${title}`;
+      camp.step === 'dau'
+        ? `${icDong('dauThanh')}${vi.dauThanh.title}`
+        : camp.step === 'daNgoai'
+          ? `${icDong('daNgoai')}${vi.daNgoai.title}`
+          : camp.step === 'loiDai'
+            ? `${icDong('loiDai')}${vi.loiDai.ten}`
+            : camp.step === 'vietNam'
+              ? `${icDong('vietNam')}${vi.vietNam.title}`
+              : `${icDong('phoBan')}${title}`;
     const own = camp.step === 'dau' || camp.step === 'daNgoai' || camp.step === 'loiDai' || camp.step === 'vietNam';
     const html = `<div class="camp-head"><h2>${head}</h2>${own ? '' : tabs}${own ? '' : `<div class="camp-chips">${huan}</div>`}
         <button class="close" data-act="closeCampaign" aria-label="${vi.ui.close}">✕</button></div>
@@ -2753,7 +2788,7 @@ export class Hud {
       bar.classList.remove('exp');
       if (hold) {
         const rider = bar.querySelector<HTMLElement>('em')!;
-        const icon = dao ? '🏯' : camKhe ? '🐃' : '🐎';
+        const icon = dao ? '🏝️' : camKhe ? '🐃' : '🐎';
         if (rider.textContent !== icon) rider.textContent = icon;
         const k = `${Math.round(holdProgress(b) * 1000) / 10}%`;
         bar.querySelector<HTMLElement>('i')!.style.width = k;
@@ -3081,8 +3116,8 @@ export class Hud {
     }
     else if (r.foe === 'trieu') title = r.won ? '🏹 ' + vi.ui.trieuWonTitle : '🔥 ' + vi.ui.trieuLostTitle;
     else if (r.foe === 'han') title = r.won ? '🏹 ' + vi.ui.hanWonTitle : '🔥 ' + vi.ui.hanLostTitle;
-    else if (r.foe === 'thuyBinh') title = r.won ? '🎯 ' + vi.ui.thuyBinhWonTitle : '🔥 ' + vi.ui.thuyBinhLostTitle;
-    else if (r.foe === 'thuyHan') title = r.won ? '🎯 ' + vi.ui.thuyHanWonTitle : '🔥 ' + vi.ui.thuyHanLostTitle;
+    else if (r.foe === 'thuyBinh') title = r.won ? '🥁 ' + vi.ui.thuyBinhWonTitle : '🔥 ' + vi.ui.thuyBinhLostTitle;
+    else if (r.foe === 'thuyHan') title = r.won ? '🥁 ' + vi.ui.thuyHanWonTitle : '🔥 ' + vi.ui.thuyHanLostTitle;
     else title = r.won ? '🥁 ' + vi.ui.raidWonTitle : '🔥 ' + vi.ui.raidLostTitle;
     back.innerHTML = `<div class="modal">
       <h2>${title}</h2>

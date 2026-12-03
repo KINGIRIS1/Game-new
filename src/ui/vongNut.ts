@@ -128,7 +128,7 @@ export function nutCua(state: GameState, id: number): NutVong[] {
   out.push(...quizNut(state, id));
   // Dời, Xoay, Dỡ luôn có chỗ; nút riêng của loại chỉ lấp phần còn trống (thừa thì vẫn có trong bảng ℹ️).
   const cuoi: NutVong[] = [{ act: 'startMove', id, hinh: 'doi', nhan: t.doi, khoa: state.raid.phase !== 'idle' || !canAfford(state, moveCost(b)) }];
-  if (canRotateType(b.type)) cuoi.push({ act: 'rotateBuilding', id, hinh: 'xoay', nhan: t.xoay });
+  if (canRotateType(b.type)) cuoi.push({ act: 'rotateBuilding', id, hinh: 'xoayNha', nhan: t.xoay });
   if (def.removable) cuoi.push({ act: 'vongThe', id, hinh: 'do', nhan: t.do, the: 'do' });
   else if (catDuocLoai(b.type)) cuoi.push({ act: 'vongThe', id, hinh: 'cat', nhan: t.cat, the: 'cat', kem: !canCat(state, id).ok });
   const rieng = nutRieng(state, b).slice(0, Math.max(0, VONG_MAX - out.length - cuoi.length));
@@ -168,7 +168,7 @@ export function nutRieng(state: GameState, b: Building): NutVong[] {
   if (b.type === 'benKhoi') {
     const dao = seaRoute(b, seaIndex(state, b)).quanDao;
     out.push({ act: 'seeIsland', id, hinh: 'dao', nhan: t.dao, data: { dao } });
-    if (dienLevel(state) >= DON_DAO.minDien) out.push({ act: 'openQuanDao', id, hinh: 'phoBan', nhan: t.donDao, data: { dao } });
+    if (dienLevel(state) >= DON_DAO.minDien) out.push({ act: 'openQuanDao', id, hinh: 'donDao', nhan: t.donDao, data: { dao } });
   }
   if (b.type === 'donBien' && farBankOf(b.x, b.z)) out.push(info('quan', t.linhDong));
   return out;

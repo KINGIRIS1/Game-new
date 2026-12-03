@@ -45,6 +45,7 @@ import { ttVe } from '../game/tuongTt';
 import { chapterOf } from '../game/manVao';
 import { vi } from '../text/vi';
 import { skillIconUrl } from './format';
+import { icDong, nutNoi } from './nutNoi';
 import { thuAnh } from './thanThu';
 import { roiHtml } from './trangBi';
 import type { LkBat, ThanGhi } from '../game/lienKet';
@@ -100,7 +101,7 @@ function conLai(ms: number): string {
 
 /** Nửa trái: lưới tầng gọn, xếp từ 1 tới 50, mỗi hàng mười tầng (một chương); tầng mốc viền vàng có vương miện nhỏ. */
 export function loiDaiMapHtml(s: GameState, chon: number | null, now: number): string {
-  if (!loiDaiMo(s)) return `<div class="thu-big"><em>🥁</em></div>`;
+  if (!loiDaiMo(s)) return `<div class="thu-big">${nutNoi('loiDai')}</div>`;
   const bac = bacLoi(s);
   const qua = tangQua(s);
   const mo = tangMo(s);
@@ -122,7 +123,7 @@ export function loiDaiMapHtml(s: GameState, chon: number | null, now: number): s
 /** Nửa phải: tầng đang xem, đội giữ đài, thưởng, nút Lên đài (đội và thần thú chọn trên sân). */
 export function loiDaiHtml(s: GameState, chon: number | null): string {
   const L = T();
-  if (!loiDaiMo(s)) return `<h3>🥁 ${L.title}</h3><p>${L.locked}</p>`;
+  if (!loiDaiMo(s)) return `<h3>${icDong('loiDai')}${L.title}</h3><p>${L.locked}</p>`;
   const tang = tangXem(s, chon);
   const bac = bacLoi(s);
   const may = doiTang(tang, bac);
@@ -149,7 +150,7 @@ export function loiDaiHtml(s: GameState, chon: number | null): string {
     ? `<p class="muted small">${L.thuongDa}</p>`
     : `<div class="stat"><span>🎁 ${L.thuong}</span><b>${vi.resources.sat.icon} ${satTang(tang, bac)} · ${L.thuongMon(pham)}</b></div>`;
   const khoa = tangKe(s) === null && qua < LOI_DAI.tang ? `<p class="muted small">🔒 ${L.khoaChuong(chapterOf(s) + 1)}</p>` : '';
-  return `<h3>🥁 ${laMoc(tang) ? L.tangMoc(tang) : L.tang(tang)}</h3>
+  return `<h3>${icDong('loiDai')}${laMoc(tang) ? L.tangMoc(tang) : L.tang(tang)}</h3>
     ${laMoc(tang) ? `<p class="muted">${L.moc[tang / LOI_DAI.moiChuong - 1]}</p>` : `<p class="muted small">${L.intro}</p>`}
     ${kieuDong}
     <h4>${L.doiMay}</h4><div class="loi-chips">${doiMay}</div>
@@ -324,7 +325,7 @@ export class LoiTranUi {
     // Chưa có thú nào (thần thú mở từ chương 2, cùng dã ngoại): ghi lời ở chỗ dải thú, không để trống.
     const thuHang = thu || `<small class="loi-thu-khoa">${L.thuChuaMo}</small>`;
     const chieu = `<div class="loi-xep"><small class="loi-xep-note">${L.xepNote}</small><div class="loi-xep-chon"><div class="loi-xep-cac"><div class="loi-xep-hang">${tuong}</div><div class="loi-xep-hang">${thuHang}</div></div>${lkHuyHieu(o.lk ?? [])}</div>
-      <button class="btn bronze loi-bat-dau" data-act="loiBatDau" ${du ? '' : 'disabled'}>${du ? `⚔️ ${L.batDau}` : L.canBa}</button></div>`;
+      <button class="btn bronze loi-bat-dau" data-act="loiBatDau" ${du ? '' : 'disabled'}>${du ? `${icDong('loiDai')}${L.batDau}` : L.canBa}</button></div>`;
     if (chieu !== this.chieuHtml) {
       this.chieuHtml = chieu;
       this.chieu.innerHTML = chieu;
