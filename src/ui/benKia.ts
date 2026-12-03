@@ -3,11 +3,12 @@
 // Hud lo việc gắn vào trang và bắt sự kiện.
 
 import { baiById, baiOf } from '../game/baiChien';
-import { CAMPS, campHeroList, campOf, canJoinVillage, canScout, canStartCamp, donBac, hanDaDep, hasCamp, plotHeld, plotOf, poiAt, regionOf, treasureReward, villageOutput, type Poi, type Tier } from '../game/benKia';
+import { CAMPS, campHeroList, campHeroes, campOf, canJoinVillage, canScout, canStartCamp, donBac, hanDaDep, hasCamp, plotHeld, plotOf, poiAt, regionOf, treasureReward, villageOutput, type Poi, type Tier } from '../game/benKia';
 import { SCOUT_COST, SCOUT_MS, VILLAGE_GIFT } from '../game/defs';
 import type { GameState } from '../game/game';
 import { vi } from '../text/vi';
-import { armyHtml, baiHintHtml, baiHtml, enemyList, heroNote, warningsFor, type ArmyPick } from './campaign';
+import { armyHtml, baiHintHtml, baiHtml, enemyList, heroNote, type ArmyPick } from './campaign';
+import { warningsFor } from './canhBao';
 import { costHtml, esc } from './format';
 
 /** Tên và biểu tượng của một điểm lạ. */
@@ -31,7 +32,7 @@ function campHtml(state: GameState, id: number, tier: Tier): string {
     <div class="stat"><span>${vi.benKia.campReward}</span><span>${costHtml(null, def.reward)}</span></div>
     ${tier === 5 ? '' : `<p class="muted">${vi.benKia.campRegion(regionOf(id).length)}</p>`}
     ${heroNote(campHeroList(state, id))}
-    ${warningsFor(state, def.chapter)}
+    ${warningsFor(state, def.chapter, undefined, false, campHeroes(state, id).length > 1 ? campHeroList(state, id) : undefined)}
     <div class="actions">
       <button class="btn" data-act="donPrepare" data-id="${id}" ${check.ok ? '' : 'disabled'}>⚔️ ${vi.benKia.campPrepare}</button>
       ${check.ok ? '' : `<div class="why">${esc(vi.reasons[check.reason])}</div>`}

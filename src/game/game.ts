@@ -8,7 +8,7 @@ import { plannedBoats, startBattle, stepBattle, type Battle, type RaidSide } fro
 import { updateCampaign } from './campaign';
 import { initialCaoLo } from './caoLo';
 import { initialCayDa, updateCayDa, type CayDaState } from './cayDa';
-import { bridgeFit, bridgeheadCells, cutOff, farFactor, farRaidBank, fortFit, initialBenKia, landRaidSide, openBridgehead, updateBenKia, villagesOutput, type BenKiaState } from './benKia';
+import { bridgeFit, bridgeheadCells, chanNenHan, cutOff, farFactor, farRaidBank, fortFit, initialBenKia, landRaidSide, openBridgehead, updateBenKia, villagesOutput, type BenKiaState } from './benKia';
 import { huanTiers, initialThuThach } from './thuThach';
 import { initialTrangBi, roiDo, type RoiDo, type TrangBiState } from './trangBi';
 import { chapterOf } from './manVao';
@@ -503,6 +503,7 @@ export type FailReason =
   | 'sonKietSuc'
   | 'tuongKietSuc'
   | 'chiSonTinh'
+  | 'chiHaiBa'
   | 'daCoLeVat'
   | 'leVatPhoBan'
   | 'canChuong3'
@@ -554,6 +555,7 @@ export type FailReason =
   | 'trinhSatBan'
   | 'donDaDep'
   | 'chanLoiCau'
+  | 'nenHan'
   | 'daVeTheo'
   | 'chuaVeTay'
   | 'phaiBenKia'
@@ -1058,6 +1060,8 @@ function fitsAt(state: GameState, type: BuildingType, x: number, z: number, grid
   const def = BUILDINGS[type];
   // Ô đầu cầu (hai bờ) chừa làm lối lên cầu; đường đi thì trải được.
   if (!isRoad(type) && blocksBridge(state, x, z, def.w, def.d)) return 'chanLoiCau';
+  // Nền trại cũ chừa cho đồn quân Hán (`nenHan`).
+  if (chanNenHan(state, x, z, def.w, def.d)) return 'nenHan';
   // Đồn biên chỉ dựng bên kia sông, mỗi bờ một.
   if (type === 'donBien') {
     const why = fortFit(state, x, z);
@@ -1458,6 +1462,7 @@ export function moveCost(b: Pick<Building, 'type'>): Cost {
 function fitsWithout(state: GameState, b: Building, x: number, z: number, grid: Int32Array): FailReason | null {
   const def = BUILDINGS[b.type];
   if (!isRoad(b.type) && blocksBridge(state, x, z, def.w, def.d)) return 'chanLoiCau';
+  if (chanNenHan(state, x, z, def.w, def.d)) return 'nenHan';
   // Điện ở bên này sông: giặc, trinh sát, tướng đều lấy Điện làm gốc phía kinh đô.
   if (b.type === 'dien' && !(isNearBank(x, z) && isNearBank(x + def.w - 1, z + def.d - 1))) return 'khongTheDoi';
   // Đồn biên dời đi vẫn phải ở bên kia sông, mỗi bờ một.

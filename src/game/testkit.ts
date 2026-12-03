@@ -104,15 +104,15 @@ export function lateHeroes(n: number): HeroSetup[] {
 export const lateHero = (n: number): HeroSetup => lateHeroes(n)[0];
 
 /**
- * Tướng `kind` khi đã hết truyện, như người chơi chọn ở thử thách, đánh đồn chương `chapter` (`tuongChonDuoc`): Gióng
- * hiển linh nhổ tre, Sơn Tinh có Dời non, An Dương Vương có Rùa Vàng, Cao Lỗ có Lệnh bắn (hiển linh từ chương 5), Hai
- * Bà như `lateHeroes` chương 5.
+ * Tướng `kind` khi đã hết truyện, như người chơi chọn ở thử thách, đánh đồn (`tuongChonDuoc`): Gióng hiển linh nhổ tre,
+ * Sơn Tinh có Dời non, An Dương Vương có Rùa Vàng, Cao Lỗ hiển linh có Lệnh bắn (đã vào chương 5 thì hiển linh,
+ * `caoLoHienLinh`, dù trận thuộc chương nào), Hai Bà như `lateHeroes` chương 5.
  */
-export function lateTuong(kind: HeroKind, chapter: Chapter): HeroSetup[] {
+export function lateTuong(kind: HeroKind): HeroSetup[] {
   if (kind === 'giong') return [{ kind, bamboo: true, glow: true, non: false }];
   if (kind === 'sonTinh') return [{ kind, bamboo: false, glow: true, non: true }];
   if (kind === 'anDuong') return [{ kind, bamboo: false, glow: true, non: false, kimQuy: true }];
-  if (kind === 'caoLo') return [{ kind, bamboo: false, glow: chapter === 5, non: false, lenhBan: true }];
+  if (kind === 'caoLo') return [{ kind, bamboo: false, glow: true, non: false, lenhBan: true }];
   return lateHeroes(STAGES.findIndex((d) => d.chapter === 5) + 1);
 }
 

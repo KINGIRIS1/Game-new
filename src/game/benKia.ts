@@ -32,8 +32,8 @@ import {
   type UnitType,
 } from './defs';
 import { armySpace, fieldCap } from './doanhTrai';
-import { canAfford, countOf, dienLevel, gain, pay, troopBonus, type Building, type FailReason, type GameState, type Result } from './game';
-import { heroesFor, inChapter2, restAfter, tuongChonCheck, tuongChonDuoc, tuongRa } from './son';
+import { canAfford, countOf, dienLevel, gain, occupancy, pay, troopBonus, type Building, type FailReason, type GameState, type Result } from './game';
+import { inChapter2, restAfter, tuongChonCheck, tuongChonDuoc, tuongMacDinh, tuongRa } from './son';
 import { inChapter5 } from './chuong5';
 import { huanTiers } from './thuThach';
 import { pendingBuildings } from './xay';
@@ -246,6 +246,35 @@ export function hasHan(state: GameState, id: number): boolean {
   return campTier(id) === HAN_CHO && state.benKia.cleared.includes(id) && inChapter5(state) && !hanDaDep(state, id);
 }
 
+/**
+ * Ô (x, z) thuộc nền trại cũ ở khoảnh đồn bậc `HAN_CHO` đã dẹp mà chưa dẹp đồn quân Hán: 3×3 ô giữa khoảnh, chỗ quân
+ * Hán đắp đồn lại ở chương 5 (`hasHan`), nên không dựng công trình (sau duyệt PR đợt 9: không thì mô hình đồn đè nhà).
+ * Dẹp xong đồn quân Hán thì dựng được.
+ */
+export function nenHan(state: GameState, x: number, z: number): boolean {
+  const id = plotAt(x, z);
+  if (id === null || campTier(id) !== HAN_CHO || !state.benKia.cleared.includes(id) || hanDaDep(state, id)) return false;
+  const o = plotOrigin(id);
+  return x > o.x && x < o.x + 4 && z > o.z && z < o.z + 4;
+}
+
+/**
+ * Nền trại cũ ở khoảnh `id` đã có công trình (bản lưu từ trước khi chặn `nenHan`): đồn quân Hán chỉ vẽ dấu nhỏ, không
+ * vẽ đè lên nhà.
+ */
+export function nenHanChiem(state: GameState, id: number): boolean {
+  const o = plotOrigin(id);
+  const grid = occupancy(state);
+  for (let x = o.x + 1; x < o.x + 4; x++) for (let z = o.z + 1; z < o.z + 4; z++) if (grid[z * GRID + x]) return true;
+  return false;
+}
+
+/** Móng (x, z, w, d) chồng lên nền trại cũ chừa cho đồn quân Hán (`nenHan`). */
+export function chanNenHan(state: GameState, x: number, z: number, w: number, d: number): boolean {
+  for (let dx = 0; dx < w; dx++) for (let dz = 0; dz < d; dz++) if (nenHan(state, x + dx, z + dz)) return true;
+  return false;
+}
+
 /** Bậc đồn đang đứng ở khoảnh `id`: đồn giặc chưa dẹp (1–4), đồn quân Hán (5), hay null khi không còn đồn nào. */
 export function donBac(state: GameState, id: number): Tier | null {
   if (hasCamp(state, id)) return campTier(id);
@@ -449,8 +478,9 @@ export const CAMPS: Record<Tier, CampDef> = {
   2: { enemies: { tomBinh: 11, caPhun: 7, caSau: 3 }, hpScale: 2.8, terrain: 'benKia', reward: { gao: 1300, voOc: 900, datDa: 700, sat: 180 }, chapter: 2 },
   3: { enemies: { quyNui: 12, maTroi: 7, hoTinh: 3 }, hpScale: 3.05, terrain: 'thatDieu', reward: { gao: 2400, voOc: 1700, datDa: 1500, sat: 400 }, chapter: 3 },
   4: { enemies: { linhTrieu: 14, noTrieu: 8, kyBinh: 4 }, hpScale: 2.5, terrain: 'benKia', reward: { gao: 4200, voOc: 3500, datDa: 3100, sat: 800 }, chapter: 4 },
-  // Đồn quân Hán: thành đất nện kiểu Luy Lâu dựng lại chỗ đồn bậc 4 cũ.
-  5: { enemies: { linhHan: 13, noHan: 8, giapHan: 4 }, hpScale: 1.7, terrain: 'luyLau', reward: { gao: 6500, voOc: 5400, datDa: 4800, sat: 1200 }, chapter: 5 },
+  // Đồn quân Hán: thành đất nện kiểu Luy Lâu dựng lại chỗ đồn bậc 4 cũ. Chỉ Hai Bà ra trận (`HAN_TUONG`); máu ×1,8 để
+  // Hai Bà hiển linh mang nửa quân cũng thua (sau duyệt PR đợt 9, chủ dự án chọn).
+  5: { enemies: { linhHan: 13, noHan: 8, giapHan: 4 }, hpScale: 1.8, terrain: 'luyLau', reward: { gao: 6500, voOc: 5400, datDa: 4800, sat: 1200 }, chapter: 5 },
 };
 
 /** Quân mẫu đánh đồn bậc 1 ở Điện cấp 4 (vừa số chỗ một trận ở Điện 4). Bậc 2–4 dùng quân mẫu chương 2, 3, 4 (38 chỗ). */
@@ -480,29 +510,42 @@ function campChapter(state: GameState, id: number): Chapter | null {
 }
 
 /**
+ * Tướng duy nhất đánh đồn quân Hán: Hai Bà (đứng tên `trungTrac`), đúng truyện Hai Bà đánh quân Hán, như màn 16 chỉ Sơn
+ * Tinh. Chọn được mọi tướng tới chương 5 thì Cao Lỗ hiển linh mang nửa quân cũng dẹp được đồn (đo sau duyệt PR đợt 9).
+ */
+export const HAN_TUONG: HeroKind = 'trungTrac';
+
+/**
  * Tướng người chơi chọn được khi đánh đồn ở khoảnh `id`: tướng truyện đã về tới chương của bậc đồn (`tuongChonDuoc`),
- * kể cả tướng đang kiệt sức (thẻ mờ). Hai Bà đứng tên `trungTrac`.
+ * kể cả tướng đang kiệt sức (thẻ mờ); đồn quân Hán chỉ Hai Bà (`HAN_TUONG`). Hai Bà đứng tên `trungTrac`.
  */
 export function campHeroes(state: GameState, id: number): HeroKind[] {
   const chapter = campChapter(state, id);
-  return chapter ? tuongChonDuoc(state, chapter) : [];
+  if (!chapter) return [];
+  const all = tuongChonDuoc(state, chapter);
+  return donBac(state, id) === 5 ? all.filter((k) => k === HAN_TUONG) : all;
 }
 
-/** Tướng `kind` đánh đồn ở khoảnh `id` được không: đúng đời, đã về, không kiệt sức. */
+/** Tướng `kind` đánh đồn ở khoảnh `id` được không: đúng đời, đã về, không kiệt sức; đồn quân Hán chỉ Hai Bà. */
 export function campHeroCheck(state: GameState, id: number, kind: HeroKind): Result {
   const chapter = campChapter(state, id);
-  return chapter ? tuongChonCheck(state, kind, chapter) : fail('khongTimThay');
+  if (!chapter) return fail('khongTimThay');
+  const check = tuongChonCheck(state, kind, chapter);
+  if (check.ok && donBac(state, id) === 5 && kind !== HAN_TUONG) return fail('chiHaiBa');
+  return check;
 }
 
 /**
  * Tướng ra trận đánh đồn ở khoảnh `id`: tướng người chơi chọn (`pick`, chọn được thì `tuongRa`), không thì tướng chọn
- * sẵn của chương ứng với bậc đồn (`heroesFor`; đồn quân Hán là Hai Bà).
+ * sẵn của chương ứng với bậc đồn; chuỗi chọn sẵn đều kiệt sức thì tướng khỏe đầu tiên chọn được (`tuongMacDinh`). Đồn
+ * quân Hán chỉ Hai Bà: hai bà đều nghỉ thì đánh không tướng, như đồn chưa có tướng.
  */
 export function campHeroList(state: GameState, id: number, pick?: HeroKind | null): HeroSetup[] {
   const chapter = campChapter(state, id);
   if (!chapter) return [];
-  if (pick && tuongChonCheck(state, pick, chapter).ok) return tuongRa(state, pick);
-  return heroesFor(state, chapter);
+  if (pick && campHeroCheck(state, id, pick).ok) return tuongRa(state, pick);
+  if (donBac(state, id) === 5) return campHeroCheck(state, id, HAN_TUONG).ok ? tuongRa(state, HAN_TUONG) : [];
+  return tuongMacDinh(state, chapter, tuongChonDuoc(state, chapter));
 }
 
 /** Tướng đầu ra trận đánh đồn ở khoảnh `id` (tướng chọn sẵn hay `pick`). */

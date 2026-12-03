@@ -14,7 +14,7 @@ import { nuTuongList } from '../game/nuTuong';
 import { dienLevel, occupancy, stairWall, upcomingBoats, upgradeCostOf, type Building, type GameState } from '../game/game';
 import { giongLook, type GiongLook } from '../game/giong';
 import { KHOANH_N, khoanhOrigin, openMask, openStart, openable } from '../game/khoanh';
-import { FAR_PLOTS, benKiaOpen, bridgeEnds, bridgeTo, hasHan, plotAt, plotOf, plotOrigin, poiAt, poiPlots, type Dat } from '../game/benKia';
+import { FAR_PLOTS, benKiaOpen, bridgeEnds, bridgeTo, hasHan, nenHanChiem, plotAt, plotOf, plotOrigin, poiAt, poiPlots, type Dat } from '../game/benKia';
 import { DIEN_HOME, FAR_FOREST, FOREST_BAND, GRID, KHOANH, RIVER_END, RIVER_START, baseHeights, farBankOf, inGrid, isNearBank, isRiver, riverFacing, rotAngle, turnLocal } from '../game/map';
 import { BAI_CAT, BIEN_DIEN, CUA_BIEN, QUAN_DAO, RIVER_MID, benDock, bienDo, daoBen, donDaoCong, donDaoHuong, isSea, quanDao, riverOf, seaIndex, seaRoute, warRoute, type QuanDao, type QuanDaoId, type SeaRoute } from '../game/bien';
 import { DAO_IDS, baoDao, benOf, giuBien, tripMs } from '../game/dao';
@@ -2862,7 +2862,12 @@ export class World {
     const k = state.benKia;
     // Đồn quân Hán (bậc 5) hiện ở chỗ đồn bậc 4 đã dẹp khi vào chương 5 (`hasHan`).
     const hanAt = poiPlots().filter((id) => k.known.includes(id) && hasHan(state, id));
-    const key = `${k.known.join(',')}|${k.cleared.join(',')}|${k.open.join(',')}|${k.villages.join(',')}|${k.dug.join(',')}|${hanAt.join(',')}`;
+    // Bản lưu cũ đã dựng nhà trên nền đồn (trước khi chặn `nenHan`): chỉ cắm cờ nhỏ ở ô trống gần giữa khoảnh nhất,
+    // không vẽ đồn đè lên nhà; khoảnh kín hết thì cắm ở góc khoảnh.
+    const coAt = new Map<number, { x: number; z: number }>();
+    for (const id of hanAt) if (nenHanChiem(state, id)) coAt.set(id, this.oTrongGiua(state, id));
+    const co = [...coAt].map(([id, c]) => `${id}:${c.x},${c.z}`).join(',');
+    const key = `${k.known.join(',')}|${k.cleared.join(',')}|${k.open.join(',')}|${k.villages.join(',')}|${k.dug.join(',')}|${hanAt.join(',')}|${co}`;
     if (key === this.poiKey) return;
     this.poiKey = key;
     if (this.pois) this.scene.remove(this.pois);
@@ -2876,13 +2881,32 @@ export class World {
       if (poi.kind === 'lang' && k.villages.includes(id)) continue;
       const o = plotOrigin(id);
       const marker = hanAt.includes(id)
-        ? poiMarker({ kind: 'don', tier: 5 }, false, id)
+        ? poiMarker({ kind: 'don', tier: 5 }, false, id, coAt.get(id))
         : poiMarker(poi, poi.kind === 'lang' ? k.villages.includes(id) : k.cleared.includes(id), id);
       marker.position.set(wx(o.x) + 2.5, this.groundY(o.x + 2, o.z + 2), wz(o.z) + 2.5);
       group.add(marker);
     }
     this.pois = group;
     this.scene.add(group);
+  }
+
+  /** Chỗ cắm cờ trong khoảnh `id` so với giữa khoảnh: giữa ô trống gần giữa nhất, hay góc khoảnh khi kín hết. */
+  private oTrongGiua(state: GameState, id: number): { x: number; z: number } {
+    const o = plotOrigin(id);
+    const occ = occupancy(state);
+    let best: { x: number; z: number } | null = null;
+    let bestD = Infinity;
+    for (let dx = 0; dx < KHOANH; dx++) {
+      for (let dz = 0; dz < KHOANH; dz++) {
+        if (occ[(o.z + dz) * GRID + o.x + dx]) continue;
+        const d = (dx - 2) ** 2 + (dz - 2) ** 2;
+        if (d < bestD) {
+          bestD = d;
+          best = { x: dx - 2, z: dz - 2 };
+        }
+      }
+    }
+    return best ?? { x: -2.45, z: -2.45 };
   }
 
   /** Người trinh sát chạy từ sân Điện qua cầu tới khoảnh đang dò, theo đồng hồ chơi. */

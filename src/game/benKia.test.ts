@@ -45,6 +45,11 @@ import {
   hasHan,
   hanDaDep,
   campHeroes,
+  nenHan,
+  nenHanChiem,
+  HAN_TUONG,
+  campHeroCheck,
+  campHeroList,
   type Bank,
 } from './benKia';
 import type { HeroSetup } from './battle';
@@ -59,7 +64,9 @@ import { pendingStory } from './story';
 import { DON_HAN_HINT, ghiLoi, loiKe } from './lacHau';
 import { drowns, floodMap } from './terrain';
 import { edge, oldDien, setDien } from './testmap';
-import { HALF_ARMY, HALF_ARMY4, SAMPLE_ARMY, SAMPLE_ARMY4, SEEDS, fightField } from './testkit';
+import { HALF_ARMY, HALF_ARMY4, SAMPLE_ARMY, SAMPLE_ARMY4, SEEDS, fightField, lateTuong } from './testkit';
+import { TUONG_CHUONG } from './son';
+import type { HeroKind } from './battle';
 
 /** Dấu vân tay độ cao tự nhiên của lưới 55×55 trước khi nới lưới (tính từ `map.ts` cũ). */
 const OLD_FINGERPRINT = 3373663266;
@@ -649,6 +656,18 @@ describe('đồn giặc và điều quân', () => {
         expect(fightField(def, half, hero, 'gioi', id).outcome).toBe('lose');
       }
     });
+    // Đồn cho chọn mọi tướng truyện đời tới chương của đồn (`campHeroes`; đồn quân Hán chỉ Hai Bà): tướng nào, kể cả
+    // lúc mạnh nhất sau truyện (`lateTuong`: hiển linh, đủ kỹ năng), nửa quân chơi giỏi cũng thua.
+    it(`đồn bậc ${tier}: nửa quân, chơi giỏi, chọn tướng nào được lúc mạnh nhất cũng thua`, () => {
+      const def = CAMPS[tier];
+      const half = tier >= 4 ? HALF_ARMY4 : HALF_ARMY;
+      for (const [kind, c] of Object.entries(TUONG_CHUONG) as [HeroKind, number][]) {
+        if (c > def.chapter || (tier === 5 && kind !== HAN_TUONG)) continue;
+        const thang = SEEDS.filter((id) => fightField(def, half, lateTuong(kind), 'gioi', id).outcome === 'win').length;
+        expect(thang, `${kind} đánh đồn bậc ${tier} nửa quân`).toBe(0);
+      }
+      // Tới 15 trận mỗi bậc: máy GitHub chậm thì quá 5 giây mặc định.
+    }, 30_000);
   }
 });
 
@@ -724,15 +743,21 @@ describe('đồn quân Hán (bậc 5, đợt 9)', () => {
     expect(canStartCamp(s, id)).toEqual({ ok: false, reason: 'donDaDep' });
   });
 
-  it('chọn tướng đời trước đánh đồn quân Hán được; tướng dã ngoại thì không', () => {
+  it('đồn quân Hán chỉ Hai Bà cầm quân: tướng đời trước không chọn được; hai bà đều nghỉ thì đánh không tướng', () => {
     const { s, id } = setup();
     s.questIndex = CH5_QUEST_START;
     s.benKia.cleared = [id];
     for (const g of GIFT_IDS) s.son.gifts[g] = true;
-    expect(campHeroes(s, id)).toEqual(['trungTrac', 'sonTinh']);
+    // Sơn Tinh vẫn chọn được ở đồn bậc khác (`tuongChon.test.ts`), riêng đồn quân Hán thì không.
+    expect(campHeroes(s, id)).toEqual([HAN_TUONG]);
+    expect(campHeroCheck(s, id, 'sonTinh')).toEqual({ ok: false, reason: 'chiHaiBa' });
+    expect(startCamp(s, id, { ...s.troops }, rows, null, 'sonTinh')).toEqual({ ok: false, reason: 'chiHaiBa' });
     expect(startCamp(s, id, { ...s.troops }, rows, null, 'baTrieu')).toEqual({ ok: false, reason: 'khongTimThay' });
-    expect(startCamp(s, id, { ...s.troops }, rows, null, 'sonTinh').ok).toBe(true);
-    expect(s.campaign.battle!.hero?.kind).toBe('sonTinh');
+    s.haiBa.trungTrac = s.clock + 60_000;
+    s.haiBa.trungNhi = s.clock + 60_000;
+    expect(campHeroList(s, id)).toEqual([]);
+    expect(startCamp(s, id, { ...s.troops }, rows).ok).toBe(true);
+    expect(s.campaign.battle!.hero ?? null).toBeNull();
   });
 
   it('Lạc hầu báo một lần khi đồn quân Hán hiện ra', () => {
@@ -841,6 +866,46 @@ describe('đất bên kia được gì: đặc sản, bản làng, của chôn',
     expect(canPlace(s, 'luy', o.x + 1, o.z + 3)).toEqual({ ok: false, reason: 'ngoaiVung' });
     expect(canPlace(s, 'luy', o.x, o.z).ok).toBe(true);
     expect(canPlace(s, 'luy', o.x + 4, o.z + 4).ok).toBe(true);
+  });
+
+  it('nền đồn bậc 4 đã dẹp chừa cho đồn quân Hán: 3×3 ô giữa không dựng, không dời vào được tới khi dẹp xong đồn quân Hán', () => {
+    const s = opened('nam');
+    const id = poiPlots().find((p) => plotOf(p).bank === 'nam' && campTier(p) === 4)!;
+    const o = plotOrigin(id);
+    expect(s.benKia.cleared).toContain(id);
+    // Chưa vào chương 5 cũng chặn: quân Hán sẽ đóng đồn ở đây.
+    expect(hasHan(s, id)).toBe(false);
+    for (const [dx, dz] of [[1, 1], [2, 2], [3, 3], [1, 3]]) {
+      expect(nenHan(s, o.x + dx, o.z + dz)).toBe(true);
+      expect(canPlace(s, 'luy', o.x + dx, o.z + dz)).toEqual({ ok: false, reason: 'nenHan' });
+    }
+    // Vòng ngoài khoảnh dựng được; móng to chồng một góc vào nền đồn thì không.
+    expect(canPlace(s, 'luy', o.x, o.z).ok).toBe(true);
+    expect(canPlace(s, 'luy', o.x + 4, o.z + 2).ok).toBe(true);
+    const placed = place(s, 'luy', o.x, o.z);
+    expect(placed.ok).toBe(true);
+    const luy = placed.ok ? placed.value : null;
+    expect(canMove(s, luy!.id, o.x + 2, o.z + 2)).toEqual({ ok: false, reason: 'nenHan' });
+    expect(nenHanChiem(s, id)).toBe(false);
+    // Đồn bậc 4 khác bậc (bậc 1–3) không chừa nền.
+    const lower = poiPlots().find((p) => plotOf(p).bank === 'nam' && campTier(p) === 1 && s.benKia.cleared.includes(p))!;
+    const lo = plotOrigin(lower);
+    expect(nenHan(s, lo.x + 2, lo.z + 2)).toBe(false);
+    // Dẹp xong đồn quân Hán thì nền về tay ta.
+    s.questIndex = CH5_QUEST_START;
+    expect(hasHan(s, id)).toBe(true);
+    s.benKia.han = [id];
+    expect(nenHan(s, o.x + 2, o.z + 2)).toBe(false);
+    expect(canPlace(s, 'luy', o.x + 2, o.z + 2).ok).toBe(true);
+    expect(canMove(s, luy!.id, o.x + 2, o.z + 2).ok).toBe(true);
+  });
+
+  it('bản lưu cũ đã có công trình trên nền đồn: nenHanChiem báo để chỉ vẽ cờ nhỏ, không vẽ đồn đè lên nhà', () => {
+    const s = opened('nam');
+    const id = poiPlots().find((p) => plotOf(p).bank === 'nam' && campTier(p) === 4)!;
+    const o = plotOrigin(id);
+    s.buildings.push({ id: 990, type: 'luy', x: o.x + 2, z: o.z + 3, level: 1, workers: 0 });
+    expect(nenHanChiem(s, id)).toBe(true);
   });
 
   it('của chôn: dẹp đồn giữ vùng có của chôn thì đào được một lần, thưởng 5% giá nâng Điện kế tiếp, ghi vào phần thưởng trận', () => {

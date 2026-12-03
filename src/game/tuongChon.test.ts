@@ -1,7 +1,7 @@
 // Đợt 9 của bản rà soát: thử thách và đánh đồn cho chọn tướng truyện đời tới chương của trận (`tuongChonDuoc`,
 // `stageHeroes`, `campHeroes`); phó bản thường giữ tướng của truyện.
 import { describe, expect, it } from 'vitest';
-import { campHeroCheck, campHeroes, campTier, poiPlots, plotOf } from './benKia';
+import { campHeroCheck, campHeroList, campHeroes, campTier, poiPlots, plotOf } from './benKia';
 import { canStartStage, stageHeroCheck, stageHeroList, stageHeroes, startStage } from './campaign';
 import { CH3_QUEST_START, CH5_QUEST_START, GIFT_IDS } from './defs';
 import { createInitialState, place, type GameState } from './game';
@@ -9,6 +9,8 @@ import { TUONG_CHUONG, tuongChonCheck, tuongChonDuoc } from './son';
 import { markStory } from './story';
 import { SAMPLE_ARMY4 } from './testkit';
 import { DIEN_END, setDien } from './testmap';
+import { warningsFor } from '../ui/canhBao';
+import { vi } from '../text/vi';
 
 const ROWS = { giao: 'tien', cung: 'hau', voi: 'trung', no: 'hau' } as const;
 
@@ -113,6 +115,39 @@ describe('thử thách cho chọn tướng, phó bản thường thì không', (
     expect(canStartStage(s, 36)).toEqual({ ok: false, reason: 'haiBaKietSuc' });
     expect(canStartStage(s, 36, true).ok).toBe(true);
   });
+
+  it('chuỗi tướng chọn sẵn đều kiệt sức, chưa chọn tướng: thử thách lấy tướng khỏe đầu tiên chọn được, không đánh tay không', () => {
+    const s = hetTruyen();
+    const nghi = s.clock + 60_000;
+    s.haiBa.trungTrac = nghi;
+    s.haiBa.trungNhi = nghi;
+    s.caoLo.restUntil = nghi;
+    s.son.restUntil = nghi;
+    s.giong.restUntil = nghi;
+    // Thử thách màn 36 (Giặc dữ; thử thách màn 33 là Không tướng): chỉ An Dương Vương còn khỏe.
+    expect(canStartStage(s, 36, true).ok).toBe(true);
+    expect(stageHeroList(s, 36, true).map((h) => h.kind)).toEqual(['anDuong']);
+    expect(startStage(s, 36, { ...s.troops }, ROWS, true).ok).toBe(true);
+    expect(s.campaign.battle!.hero?.kind).toBe('anDuong');
+  });
+
+  it('lời báo kiệt sức theo tướng sẽ ra trận: tướng chọn khỏe thì không báo tướng chọn sẵn đang nghỉ; không còn ai thì báo', () => {
+    const s = hetTruyen();
+    s.adv.restUntil = s.clock + 60_000;
+    const nghi = vi.ui.heroRestWarn(vi.ui.heroNames.anDuong, 60);
+    // Màn thường không cho chọn: báo An Dương Vương nghỉ như cũ.
+    expect(warningsFor(s, 3, 24)).toContain(nghi);
+    // Thử thách chọn Gióng: Gióng ra trận, khỏi báo.
+    expect(warningsFor(s, 3, 24, false, stageHeroList(s, 24, true, 'giong'))).toBe('');
+    // Không chọn ai: lấy tướng khỏe đầu tiên, cũng khỏi báo.
+    expect(warningsFor(s, 3, 24, false, stageHeroList(s, 24, true))).toBe('');
+    // Không còn ai ra trận: báo không có tướng.
+    expect(warningsFor(s, 3, 24, false, [])).toContain(vi.ui.noHeroWarn);
+    // Chương 5 chọn Cao Lỗ khi một bà nghỉ: không báo bà nghỉ; chọn Hai Bà thì báo.
+    s.haiBa.trungNhi = s.clock + 60_000;
+    expect(warningsFor(s, 5, 36, false, stageHeroList(s, 36, true, 'caoLo'))).toBe('');
+    expect(warningsFor(s, 5, 36, false, stageHeroList(s, 36, true, 'trungTrac'))).toContain(vi.ui.heroNames.trungNhi);
+  });
 });
 
 describe('đánh đồn cho chọn tướng đời tới chương của bậc đồn', () => {
@@ -130,5 +165,18 @@ describe('đánh đồn cho chọn tướng đời tới chương của bậc đ
     expect(campHeroes(s, id)).toEqual(['sonTinh', 'giong']);
     expect(campHeroCheck(s, id, 'anDuong')).toEqual({ ok: false, reason: 'tuongDoiSau' });
     expect(campHeroCheck(s, id, 'giong').ok).toBe(true);
+  });
+
+  it('chuỗi tướng chọn sẵn của đồn đều kiệt sức, chưa chọn tướng: lấy tướng khỏe đầu tiên chọn được', () => {
+    const s = hetTruyen();
+    const id = campAt(s, 4);
+    const nghi = s.clock + 60_000;
+    s.caoLo.restUntil = nghi;
+    s.son.restUntil = nghi;
+    s.giong.restUntil = nghi;
+    // Đồn bậc 4 (chương 4): An Dương Vương đã xuống biển nên không trong chuỗi chọn sẵn, nhưng vẫn chọn được.
+    expect(campHeroList(s, id).map((h) => h.kind)).toEqual(['anDuong']);
+    s.adv.restUntil = nghi;
+    expect(campHeroList(s, id)).toEqual([]);
   });
 });

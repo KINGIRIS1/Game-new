@@ -150,6 +150,18 @@ export function tuongRa(s: GameState, kind: HeroKind): HeroSetup[] {
 }
 
 /**
+ * Tướng ra trận thử thách, đánh đồn chương `chapter` khi người chơi chưa chọn (hay chọn tướng không ra được): tướng
+ * chọn sẵn của chương (`heroesFor`); chuỗi chọn sẵn đều kiệt sức thì tướng khỏe đầu tiên trong `roster` (danh sách chọn
+ * được, như `tuongChonDuoc`), để trận không đánh mà không có tướng khi còn tướng chọn được (`tuongRa`).
+ */
+export function tuongMacDinh(s: GameState, chapter: Chapter, roster: readonly HeroKind[], stage?: number): HeroSetup[] {
+  const san = heroesFor(s, chapter, stage);
+  if (san.length) return san;
+  const khoe = roster.find((k) => tuongChonCheck(s, k, chapter).ok);
+  return khoe ? tuongRa(s, khoe) : [];
+}
+
+/**
  * Tướng lẽ ra cùng ra trận chương này mà đang kiệt sức: ai, còn nghỉ bao nhiêu giây.
  * Null khi tướng đứng đầu đang khỏe, hay chưa có tướng nào. Để giao diện báo trước khi xuất quân.
  */

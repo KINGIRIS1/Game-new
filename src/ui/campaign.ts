@@ -7,14 +7,14 @@ import { baiById, stageBai, type Bai } from '../game/baiChien';
 import { heroSkills, type HeroKind, type HeroSetup } from '../game/battle';
 import { CAMPS, campHeroCheck, campHeroList, campHeroes, donBac, resultBac } from '../game/benKia';
 import { BAI_HINT, CH2_LAST, canStartStage, chapterStages, stageDef, stageHeroCheck, stageHeroList, stageHeroes, stageOpen, stageReward, unitAllowed } from '../game/campaign';
-import { CH5_LAST, HAI_BA_KINDS, haiBaJoined, haiBaResting, isHaiBa } from '../game/chuong5';
+import { CH5_LAST, isHaiBa } from '../game/chuong5';
 import { CH4_LAST } from '../game/caoLo';
 import { CH3_LAST } from '../game/coLoa';
 import { BOSSES, CHALLENGES, HUAN_BRANCHES, HUAN_COST, NU_TUONG, NU_TUONG_IDS, ROWS, UNITS, UNIT_TYPES, stageEnemies, type Chapter, type EnemyType, type HuanBranch, type NuTuongId, type Row, type TuongId, type UnitType } from '../game/defs';
 import { armySpace, fieldCap, fitArmy } from '../game/doanhTrai';
 import type { FailReason, GameState, Result, StageResult } from '../game/game';
 import { nuJoined, nuTuongList, phoTuongOf } from '../game/nuTuong';
-import { giftOfStage, heroFor, heroesFor, restingHero } from '../game/son';
+import { giftOfStage, heroesFor } from '../game/son';
 import { challengeEnemies, challengeOf, challengeOpen, challengeWon, huanNextCost, huanReward } from '../game/thuThach';
 import { vi } from '../text/vi';
 import { costHtml, esc, skillIconImg } from './format';
@@ -22,6 +22,7 @@ import { roiHtml, roiNoteHtml } from './trangBi';
 import { lkHuyHieu, thanHtml } from './lienKet';
 import { lienKetBat } from '../game/lienKet';
 import { khiengHtml } from './nhaThuoc';
+import { battleWarnings, warningsFor } from './canhBao';
 
 /** Lựa chọn trên bảng xếp quân: số lính mang theo, hàng đứng của từng binh chủng, tướng ra trận. */
 export interface ArmyPick {
@@ -254,42 +255,6 @@ export function heroNote(heroes: HeroSetup | HeroSetup[] | null): string {
   return `<p class="hero-note">🐎 ${hero.glow ? vi.ui.giongHienLinhJoins : vi.ui.giongJoins}</p>`;
 }
 
-/** Đền Phù Đổng đã dựng mà đang hư: quân ta mất phần cộng thêm của đền. */
-const templeDamaged = (state: GameState) => state.buildings.some((b) => b.type === 'denPhuDong' && b.damaged);
-
-/**
- * Lời báo đỏ trước khi xuất quân: tướng lẽ ra ra trận đang kiệt sức (ai ra thay, hay không có tướng),
- * Đền Phù Đổng đang hư.
- */
-export function battleWarnings(state: GameState, stage: number, challenge = false): string {
-  // Thử thách Không tướng: không tướng nào ra trận, nên không cần báo tướng kiệt sức.
-  return warningsFor(state, stageDef(stage)?.chapter ?? 1, stage, challenge && challengeOf(stage)?.kind === 'khongTuong');
-}
-
-/** Lời báo đỏ trước một trận ngoài bãi có tướng như trận chương `chapter` (màn `stage` nếu là màn phó bản). */
-export function warningsFor(state: GameState, chapter: Chapter, stage?: number, heroless = false): string {
-  const out: string[] = [];
-  // Chương 5: báo từng bà đang kiệt sức; một bà nghỉ thì bà kia ra trận một mình, cả hai nghỉ thì màn khóa.
-  const haiBa = !heroless && chapter === 5 && haiBaJoined(state);
-  const rest = heroless || haiBa ? null : restingHero(state, chapter, stage);
-  if (haiBa) {
-    const resting = HAI_BA_KINDS.filter((k) => haiBaResting(state, k));
-    for (const k of resting) {
-      const secs = Math.ceil((state.haiBa[k] - state.clock) / 1000);
-      const other = HAI_BA_KINDS.find((o) => o !== k)!;
-      const tail = resting.length === 1 ? ` ${vi.ui.heroStandIn(vi.ui.heroNames[other])}` : '';
-      out.push(`💤 ${vi.ui.heroRestWarn(vi.ui.heroNames[k], secs)}${tail}`);
-    }
-  }
-  if (rest) {
-    const standIn = heroFor(state, chapter, stage);
-    const tail = standIn ? vi.ui.heroStandIn(vi.ui.heroNames[standIn.kind]) : vi.ui.noHeroWarn;
-    out.push(`💤 ${vi.ui.heroRestWarn(vi.ui.heroNames[rest.kind], rest.secs)} ${tail}`);
-  }
-  if (templeDamaged(state)) out.push(`🏮 ${vi.ui.templeDamaged}`);
-  return out.map((t) => `<p class="why warn">${esc(t)}</p>`).join('');
-}
-
 export function stageHtml(state: GameState, n: number): string {
   const text = vi.stages[n - 1];
   const first = n > state.campaign.cleared;
@@ -485,7 +450,7 @@ export function armyHtml(state: GameState, pick: ArmyPick, stage: number, challe
     ${kind === 'khongTuong' ? `<p class="rule">${vi.ui.challengeKinds.khongTuong.icon} ${vi.ui.challengeNoHero}</p>` : heroPickHtml(state, chon, pick.hero)}
     ${lkLine}
     ${nuPickHtml(state, pick)}
-    ${don ? warningsFor(state, CAMPS[don].chapter) : battleWarnings(state, stage, challenge)}
+    ${don ? warningsFor(state, CAMPS[don].chapter, undefined, false, chon.roster.length > 1 ? raTran : undefined) : battleWarnings(state, stage, challenge, chon.roster.length > 1 ? raTran : undefined)}
     ${owned.length ? `<div class="stat"><span>${vi.ui.fieldSpace(space, cap)}</span></div><div class="units">${rows}</div>` : `<p class="why">${vi.ui.noTroops}</p>`}
     ${bannedHtml}
     <div class="actions nut-day">

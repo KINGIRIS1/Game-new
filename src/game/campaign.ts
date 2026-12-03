@@ -16,7 +16,7 @@ import { armySpace, fieldCap } from './doanhTrai';
 import { REPLAY_SHARE, RESOURCE_IDS, STAGES, UNIT_TYPES, type Chapter, type Cost, type NguonDo, type NuTuongId, type Row, type StageDef, type UnitType } from './defs';
 import { BATTLE_STEP, countOf, dienLevel, gain, scheduleThuyHan, troopBonus, type FailReason, type GameState, type Result, type StageResult } from './game';
 import { giongReady, giongResting } from './giong';
-import { heroesFor, inChapter2, restAfter, sonJoined, sonOnly, sonResting, tuongChonCheck, tuongChonDuoc, tuongRa, winGift } from './son';
+import { heroesFor, inChapter2, restAfter, sonJoined, sonOnly, sonResting, tuongChonCheck, tuongChonDuoc, tuongMacDinh, tuongRa, winGift } from './son';
 import { challengeField, challengeOf, challengeOpen, huanTiers, winChallenge } from './thuThach';
 import { phoTuongCheck, phoTuongOf, rememberPhoTuong } from './nuTuong';
 import { roiDo } from './trangBi';
@@ -106,12 +106,14 @@ export function stageHero(state: GameState, n: number, challenge = false, pick?:
 
 /**
  * Các tướng ra trận màn `n` (chương 5: Hai Bà, bà nào khỏe thì ra). `pick` chọn được (`stageHeroCheck`) thì tướng ấy
- * ra (`tuongRa`), không thì tướng chọn sẵn.
+ * ra (`tuongRa`), không thì tướng chọn sẵn; thử thách mà chuỗi chọn sẵn đều kiệt sức thì tướng khỏe đầu tiên chọn được
+ * (`tuongMacDinh`), như `canStartStage` đã cho mở màn.
  */
 export function stageHeroList(state: GameState, n: number, challenge = false, pick?: HeroKind | null) {
   const def = stageDef(n);
   if (!def || heroless(n, challenge)) return [];
   if (pick && stageHeroCheck(state, n, pick, challenge).ok) return tuongRa(state, pick);
+  if (challenge) return tuongMacDinh(state, def.chapter, stageHeroes(state, n, true), n);
   return heroesFor(state, def.chapter, n);
 }
 

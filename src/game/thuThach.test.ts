@@ -316,7 +316,7 @@ describe('độ khó thử thách', () => {
       const chapter = STAGES[n - 1].chapter;
       for (const [kind, c] of Object.entries(TUONG_CHUONG) as [HeroKind, Chapter][]) {
         if (c > chapter || lateHeroes(n).some((h) => h.kind === kind)) continue;
-        const thua = SEEDS.filter((id) => fightChallenge(n, 'thuong', id, undefined, undefined, lateTuong(kind, chapter)).outcome !== 'win').length;
+        const thua = SEEDS.filter((id) => fightChallenge(n, 'thuong', id, undefined, undefined, lateTuong(kind)).outcome !== 'win').length;
         expect(thua, `${kind} đánh thử thách màn ${n}`).toBeGreaterThanOrEqual(2);
       }
       // Tới 18 trận mỗi thử thách (thêm mọi tướng chọn được ở chương 5): chừng 3 giây ở máy này, máy GitHub chậm hơn
