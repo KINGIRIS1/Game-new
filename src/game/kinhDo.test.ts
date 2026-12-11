@@ -54,12 +54,12 @@ describe('kinh đô theo đời', () => {
   it('Điện mang một tên theo đời ở mọi chỗ gọi tên: bảng, dòng báo, việc của thợ hồ', () => {
     const s = at(CH3_QUEST_START);
     const dien = s.buildings.find((b) => b.type === 'dien')!;
-    expect(buildingName(dien, s)).toBe('Điện Cổ Loa');
+    expect(buildingName(dien, s)).toBe('Tháp chỉ huy Thành Khiên');
     for (const r of Object.keys(s.resources) as (keyof typeof s.resources)[]) s.resources[r] = 1e9;
     const viec = startUpgrade(s, dien.id);
     expect(viec.ok && viec.value).toBeTruthy();
     if (!viec.ok || !viec.value) return;
-    expect(jobName(s, viec.value)).toContain('Điện Cổ Loa');
+    expect(jobName(s, viec.value)).toContain('Tháp chỉ huy Thành Khiên');
     expect(jobName(s, viec.value)).not.toContain('Vua Hùng');
   });
 

@@ -107,6 +107,8 @@ describe('Sổ Lạc hầu', () => {
     expect(gonLoi('📜 Lạc hầu: Tâu bệ hạ, có giặc.')).toBe('Tâu bệ hạ, có giặc.');
     expect(gonLoi('Lạc hầu tâu: chim Lạc đã về!')).toBe('Chim Lạc đã về!');
     expect(gonLoi('Tướng vừa được một món đồ!')).toBe('Tướng vừa được một món đồ!');
+    expect(gonLoi('📜 Sao Mai: Trạm trưởng ơi, có giặc.')).toBe('Trạm trưởng ơi, có giặc.');
+    expect(gonLoi('Sao Mai báo: chim Lạc máy đã về!')).toBe('Chim Lạc máy đã về!');
   });
 
   it('hàng đợi hiện từng lời: đọc xong hay chạm Đã rõ mới tới lời kế; không rảnh thì ẩn, đồng hồ đọc đứng lại', () => {

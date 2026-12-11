@@ -107,7 +107,7 @@ describe('34 tỉnh', () => {
       if (laDatVanLang(id)) expect(x.loai).toBe('bo');
       else expect(x.loai).not.toBe('bo');
     }
-    expect(vi.vietNam.xuaCua['12'].ten).toContain('Văn Lang');
+    expect(vi.vietNam.xuaCua['12'].dia).toContain('Ngã Ba');
   });
 
   it('mỗi tỉnh vẽ được: có mảnh đất lớn, điểm giữa mảnh lớn nằm trong tỉnh', () => {
@@ -129,7 +129,7 @@ describe('chức Bồ chính', () => {
       expect(chucCo(id).includes('hai')).toBe(giapBien(id));
       expect(chucCo(id).length).toBe(giapBien(id) ? 6 : 5);
     }
-    for (const c of CHUC_IDS) expect(vi.vietNam.chuc[c].ten).toMatch(/^Bồ chính /);
+    for (const c of CHUC_IDS) expect(vi.vietNam.chuc[c].ten).toMatch(/^Điều phối /);
     const s = base();
     expect(chonTinh(s, '01', T0).ok).toBe(true);
     expect(chonChuc(s, 'hai', T0)).toEqual({ ok: false, reason: 'vnChucChiGiapBien' });

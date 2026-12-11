@@ -1687,9 +1687,9 @@ export class Hud {
       return `<div class="unit-row army">
         <span class="unit-icon">${vi.units[k].icon}</span>
         <span class="unit-info"><b>${vi.units[k].name}</b><small>${vi.ui.haveTroops(state.troops[k])}</small></span>
-        <button class="step" data-act="garrisonDelta" data-id="${b.id}" data-unit="${k}" data-delta="-1" ${here[k] > 0 ? '' : 'disabled'} aria-label="Bớt một lính đóng ở đồn">−</button>
+        <button class="step" data-act="garrisonDelta" data-id="${b.id}" data-unit="${k}" data-delta="-1" ${here[k] > 0 ? '' : 'disabled'} aria-label="Bớt một lính đóng ở tiền đồn">−</button>
         <b class="count">${here[k]}</b>
-        <button class="step" data-act="garrisonDelta" data-id="${b.id}" data-unit="${k}" data-delta="1" ${here[k] < max ? '' : 'disabled'} aria-label="Thêm một lính đóng ở đồn">+</button>
+        <button class="step" data-act="garrisonDelta" data-id="${b.id}" data-unit="${k}" data-delta="1" ${here[k] < max ? '' : 'disabled'} aria-label="Thêm một lính đóng ở tiền đồn">+</button>
       </div>`;
     });
     return `<h3>🛡️ ${vi.benKia.garrisonTitle}</h3><p class="muted">${vi.benKia.garrisonHint}</p>${owned.length ? `<div class="units">${rows.join('')}</div>` : `<p class="why">${vi.ui.noTroops}</p>`}`;
@@ -2363,9 +2363,9 @@ export class Hud {
         <span class="unit-icon">${vi.units[k].icon}</span>
         <span class="unit-info"><b>${vi.units[k].name}</b><small>${vi.ui.haveTroops(state.troops[k])}${nu ? ` · <span title="${vi.nuTuong.guardHint(vi.nuTuong.list[nu].name)}">${vi.nuTuong.guardBoost(vi.nuTuong.list[nu].icon, vi.nuTuong.list[nu].name)}</span>` : ''}</small>
           ${short > 0 ? `<small class="lack">${vi.ui.guardShort(short)}</small>` : ''}</span>
-        <button class="step" data-act="guardDelta" data-unit="${k}" data-delta="-1" ${minus.ok ? '' : 'disabled'} aria-label="Bớt một lính giữ kinh đô">−</button>
+        <button class="step" data-act="guardDelta" data-unit="${k}" data-delta="-1" ${minus.ok ? '' : 'disabled'} aria-label="Bớt một lính giữ thành phố">−</button>
         <b class="count">${got[k]}</b>
-        <button class="step" data-act="guardDelta" data-unit="${k}" data-delta="1" ${plus.ok ? '' : 'disabled'} aria-label="Thêm một lính giữ kinh đô">+</button>
+        <button class="step" data-act="guardDelta" data-unit="${k}" data-delta="1" ${plus.ok ? '' : 'disabled'} aria-label="Thêm một lính giữ thành phố">+</button>
       </div>`;
     });
     const left = reserve(state);

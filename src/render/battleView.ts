@@ -369,8 +369,8 @@ const troiMat = new THREE.MeshBasicMaterial({ color: C.mocTinhToi, transparent: 
 /** Rễ mộc tinh trồi quanh chân người bị trói: cọc rễ cong nhọn. */
 const reGeo = new THREE.ConeGeometry(0.09, 0.75, 5).translate(0, 0.37, 0);
 const reMat = new THREE.MeshLambertMaterial({ color: C.mocTinh });
-/** Bốn chữ thơ thần bay lên khi Lý Thường Kiệt ngâm Nam quốc sơn hà. */
-const CHU_THO = ['Nam', 'quốc', 'sơn', 'hà'];
+/** Bốn chữ bay lên khi tướng hát Bài ca thành phố (kỹ năng `namQuoc`). */
+const CHU_THO = ['Giữ', 'lấy', 'thành', 'phố'];
 const chuTex = new Map<string, THREE.Texture>();
 /** Ảnh một chữ thơ: chữ vàng viền son trên nền trong suốt (vẽ một lần, dùng lại). */
 function chuThoTex(chu: string): THREE.Texture | null {
@@ -382,7 +382,7 @@ function chuThoTex(chu: string): THREE.Texture | null {
   cv.height = 128;
   const g = cv.getContext('2d');
   if (!g) return null;
-  g.font = 'bold 84px serif';
+  g.font = `bold ${chu.length > 4 ? 68 : 84}px serif`;
   g.textAlign = 'center';
   g.textBaseline = 'middle';
   g.lineWidth = 12;
