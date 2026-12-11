@@ -6,9 +6,10 @@ import * as THREE from 'three';
 import { DAU, DAU_POD, dongClump } from '../buildings';
 import { Lot } from '../lot';
 import { C } from '../palette';
-import { type ShapeBuilder, saddleRoof } from '../shapes';
+import type { ShapeBuilder } from '../shapes';
 import { ToonModel, inkThin } from '../toon';
 import { type CongTrinh, type LotSpot, yard } from './chung';
+import { TRANG, ongTuoi, tuaBin, vomKinh } from './xanhSinhThai';
 
 export const VUON_LOT = new Lot(3, [
   'DD.LLL',
@@ -35,18 +36,14 @@ function luongDau(p: ShapeBuilder, z: number, len: number, level: number): void 
   p.box(len - 0.12, h, 0.26, level % 2 ? DAU : 0x5f8a3a, 0, 0.15 + h / 2, z);
 }
 
-/** Lều nhỏ phơi đậu (cấp 3): bốn cột, mái tranh hai mái, giá tre với hai nong đậu xanh phơi, thúng đậu dưới đất. */
+/** Nhà kính nhỏ phơi đậu (cấp 3; Đất Việt 2350, kiểu Xanh sinh thái): vòm kính sườn trắng, giá trắng với hai nong đậu xanh. */
 function leuPhoi(m: ToonModel, x: number, z: number): void {
   const p = m.plain;
-  const w = 1.0;
-  const d = 0.66;
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) p.cyl(0.028, 0.034, 0.82, C.thepToi, x + (sx * w) / 2, 0.41, z + (sz * d) / 2, undefined, 5);
-  m.band.add(saddleRoof({ length: w + 0.3, width: d + 0.3, lift: 0.12, drop: 0.22, thickness: 0.04 }), C.maiTon, x, 1.02, z);
-  // Giá tre ngang tầm hông, hai nong đậu tròn.
-  p.box(w - 0.1, 0.03, d - 0.16, C.bamboo, x, 0.3, z);
-  for (const dx of [-0.24, 0.24]) {
-    p.cyl(0.2, 0.2, 0.03, C.maiTon, x + dx, 0.33, z, undefined, 14);
-    p.cyl(0.17, 0.17, 0.02, DAU_POD, x + dx, 0.35, z, undefined, 14);
+  vomKinh(m, x, 0.05, z, 0.62);
+  p.box(0.9, 0.03, 0.4, TRANG, x, 0.3, z);
+  for (const dx of [-0.22, 0.22]) {
+    p.cyl(0.18, 0.18, 0.03, C.maiTon, x + dx, 0.33, z, undefined, 14);
+    p.cyl(0.15, 0.15, 0.02, DAU_POD, x + dx, 0.35, z, undefined, 14);
   }
 }
 
@@ -73,7 +70,12 @@ export function makeVuon(level: number): THREE.Group {
   luongDau(n.plain, d.z, 2.7, level);
   luongDau(n.plain, e.z, 2.7, level);
 
-  // Lều phơi đậu mái tranh góc sau bên phải (cấp 3).
+  // Ống tưới nhỏ giọt dọc hai luống; tua-bin gió nhỏ góc trước bên phải (cấp 2).
+  ongTuoi(m, -1.3, d.z - 0.2, 1.3, d.z - 0.2, 0.2);
+  ongTuoi(m, -1.3, e.z - 0.2, 1.3, e.z - 0.2, 0.2);
+  if (level >= 2) tuaBin(m, 1.15, 1.2, 0.9);
+
+  // Nhà kính phơi đậu góc sau bên phải (cấp 3).
   if (level >= 3) {
     const Lz = L.zone('L');
     leuPhoi(m, Lz.x + 0.05, Lz.z - 0.05);

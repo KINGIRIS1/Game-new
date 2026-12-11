@@ -6,9 +6,10 @@ import * as THREE from 'three';
 import { makePig } from '../buildings';
 import { Lot } from '../lot';
 import { C } from '../palette';
-import { saddleRoof } from '../shapes';
 import { ToonModel } from '../toon';
 import { type CongTrinh, type LotSpot, yard } from './chung';
+import { pin } from './mayMoc';
+import { TRANG, TRANG_TOI, nhaVom } from './xanhSinhThai';
 
 export const CHUONG_LON_LOT = new Lot(3, [
   'CCCC..',
@@ -33,14 +34,6 @@ export function chuongLonSpots(): LotSpot[] {
   ];
 }
 
-/** Ổ rơm lót chuồng: tấm rơm phẳng, vài búi rơm nhô lên. */
-function oRom(p: ToonModel['plain'], x: number, y: number, z: number, w: number, d: number): void {
-  p.box(w, 0.04, d, C.maiTonToi, x, y + 0.02, z);
-  for (const [dx, dz, s] of [[-0.35, -0.12, 1], [0.2, 0.1, 0.8], [0.5, -0.15, 0.9], [-0.1, 0.18, 0.7]] as const) {
-    p.sphere(0.12 * s, C.maiTon, x + dx * (w / 1.6), y + 0.05, z + dz * (d / 0.8), [1.4, 0.45, 1], 7);
-  }
-}
-
 /** Máng gỗ đựng cám kê trên hai khúc gỗ, cám trong máng. */
 function mangGo(p: ToonModel['plain'], x: number, z: number): void {
   p.box(0.74, 0.13, 0.2, C.thep, x, 0.13, z);
@@ -62,19 +55,17 @@ export function makeChuongLon(level: number): THREE.Group {
   const roofY = [0.8, 0.95, 1.25][level - 1] ?? 1.25;
   const w = Cz.w - 0.3;
   const d = Cz.d - 0.2;
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) p.cyl(0.045, 0.05, roofY, C.thepToi, Cz.x + (sx * w) / 2, roofY / 2, Cz.z + (sz * d) / 2, undefined, 5);
-  m.band.add(saddleRoof({ length: w + 0.35, width: d + 0.4, lift: 0.16, drop: 0.3, thickness: 0.05 }), C.maiTon, Cz.x, roofY + 0.24, Cz.z);
+  // Đất Việt 2350, kiểu Xanh sinh thái: chuồng vòm trắng mái cỏ, cửa kính quay ra sân, tấm pin trên chỏm (cấp 2).
   if (level >= 3) {
-    p.box(w, 0.06, d, C.thep, Cz.x, floorY, Cz.z);
-    p.box(w, 0.42, 0.04, C.thepSang, Cz.x, floorY + 0.24, Cz.z - d / 2);
-    const top: [number, number, number] = [Cz.x + w / 2 - 0.2, floorY + 0.02, Cz.z + d / 2 - 0.05];
+    p.box(w + 0.1, floorY, d + 0.1, TRANG_TOI, Cz.x, floorY / 2, Cz.z);
+    const top: [number, number, number] = [Cz.x + w / 2 - 0.2, floorY + 0.02, Cz.z + d / 2 + 0.02];
     const foot: [number, number, number] = [Cz.x + w / 2 - 0.2, 0.06, Cz.z + d / 2 + 0.55];
     const len = Math.hypot(foot[1] - top[1], foot[2] - top[2]);
     const tilt = Math.atan2(top[1] - foot[1], foot[2] - top[2]);
-    p.box(0.34, 0.04, len, C.thepSang, top[0], (top[1] + foot[1]) / 2, (top[2] + foot[2]) / 2, [tilt, 0, 0]);
-    for (const sx of [-0.5, 0, 0.5]) p.cyl(0.035, 0.035, floorY, C.thepToi, Cz.x + sx * w, floorY / 2, Cz.z + d / 2 - 0.05, undefined, 5);
+    p.box(0.34, 0.04, len, TRANG, top[0], (top[1] + foot[1]) / 2, (top[2] + foot[2]) / 2, [tilt, 0, 0]);
   }
-  oRom(p, Cz.x, floorY, Cz.z, Cz.w - 0.5, Cz.d - 0.35);
+  nhaVom(m, Cz.x, Cz.z, w / 2 + 0.1, d / 2 + 0.1, roofY - floorY + 0.1, { y0: floorY });
+  if (level >= 2) pin(m, Cz.x - 0.2, floorY + (roofY - floorY) * 0.75, Cz.z - 0.1, 0.5, 0.32, 0.35, 0, false);
 
   // Lợn lớn: cấp 1 hai con, mỗi cấp thêm một; cấp 3 vũng bùn phẳng góc trước bên trái, một lợn đằm bùn.
   // Máng gỗ bên phải; một lợn chúi mõm ăn.

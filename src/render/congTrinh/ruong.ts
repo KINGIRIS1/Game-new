@@ -3,11 +3,12 @@
 // thửa sau. Bản vẽ ở docs/bo-cuc-cong-trinh.md.
 
 import * as THREE from 'three';
-import { above5, coneRoof, grown, type Roof } from '../buildings';
+import { above5, grown, type Roof } from '../buildings';
 import { Lot } from '../lot';
 import { C } from '../palette';
 import { inkThick, inkThin, ToonModel } from '../toon';
 import { type CongTrinh, type LotOpts, type LotSpot, type V3, maiGon } from './chung';
+import { KINH_XANH, TRANG, cotCamBien, ongTuoi, tuaBin } from './xanhSinhThai';
 
 export const RUONG_LOT = new Lot(4, [
   'CCaabbbb',
@@ -48,15 +49,23 @@ export function ruongSpots(): LotSpot[] {
   return at.map(([x, z, ry]) => ({ job: 'nong' as const, x, y: 0.06, z, ry }));
 }
 
-/** Chòi canh ruộng trên gò: bốn cột, sàn, mái nón theo cấp; cấp 6–8 chòi cao lên. */
+/**
+ * Tháp canh ruộng trên gò (Đất Việt 2350, kiểu Xanh sinh thái): cột trắng, buồng kính tròn có sườn trắng, chỏm mái theo
+ * cấp, tua-bin gió nhỏ trên nóc; cấp 6–8 tháp cao lên.
+ */
 function choi(m: ToonModel, x: number, z: number, y0: number, level: number, roof: Roof): void {
   const p = m.plain;
   const up = above5(level);
   const ph = 0.55 + 0.18 * up;
-  for (const dx of [-0.26, 0.26]) for (const dz of [-0.26, 0.26]) p.cyl(0.035, 0.042, ph + 0.4, C.thepToi, x + dx, y0 + (ph + 0.4) / 2, z + dz, undefined, 5);
-  p.box(0.7, 0.07, 0.7, C.thep, x, y0 + ph, z);
-  const rh = 0.4 + 0.06 * up;
-  coneRoof(m, roof, 0.56, rh, x, y0 + ph + 0.4 + rh / 2 - 0.02, z, 6);
+  p.cyl(0.08, 0.12, ph, TRANG, x, y0 + ph / 2, z, undefined, 10);
+  p.cyl(0.34, 0.3, 0.06, TRANG, x, y0 + ph, z, undefined, 14);
+  p.cyl(0.29, 0.29, 0.34, KINH_XANH, x, y0 + ph + 0.2, z, undefined, 14);
+  for (let i = 0; i < 6; i++) {
+    const a = (i * Math.PI) / 3;
+    p.box(0.03, 0.34, 0.03, TRANG, x + Math.sin(a) * 0.3, y0 + ph + 0.2, z + Math.cos(a) * 0.3);
+  }
+  p.add(new THREE.SphereGeometry(0.36, 14, 6, 0, Math.PI * 2, 0, Math.PI / 2), roof.main, x, y0 + ph + 0.37, z, [0, 0, 0], [1, 0.45, 1]);
+  tuaBin(m, x, z, 0.42 + 0.06 * up, y0 + ph + 0.4);
 }
 
 export function makeRuong(level: number, opts: LotOpts = {}): THREE.Group {
@@ -105,7 +114,14 @@ export function makeRuong(level: number, opts: LotOpts = {}): THREE.Group {
   const P = RUONG_LOT.zone(',');
   p.box(0.5, bank + 0.005, 0.38, C.earth, P.x, (bank + 0.005) / 2, EDGE - 0.19);
 
-  // Chòi canh trên gò góc sau bên trái từ cấp 3.
+  // Ống tưới nhỏ giọt trắng dọc bờ chữ thập (cấp 2), cột cảm biến hai góc trước (cấp 5).
+  if (level >= 2) {
+    ongTuoi(m, -RIM + 0.1, 0, RIM - 0.1, 0, dyke + 0.02);
+    ongTuoi(m, 0, -RIM + 0.1, 0, RIM - 0.1, dyke + 0.04);
+  }
+  if (level >= 5) for (const sx of [-1, 1]) cotCamBien(m, sx * (EDGE - 0.1), EDGE - 0.1, 0.55);
+
+  // Tháp canh trên gò góc sau bên trái từ cấp 3.
   if (level >= 3) {
     p.box(EDGE - GO, bank + 0.04, EDGE - GO, C.soil, -(EDGE + GO) / 2, (bank + 0.04) / 2, -(EDGE + GO) / 2);
     choi(m, -(EDGE + GO) / 2, -(EDGE + GO) / 2, bank + 0.04, level, roof);
