@@ -1,13 +1,15 @@
-// Nhà sàn mô-đun 3×3 (Đất Việt 2350): nhà lùi về sau bên trái, bồn nước góc sau bên phải, sân trước để trống. Bản vẽ ở
+// Nhà ở 3×3 (mã nhaSan; Đất Việt 2350, kiểu Phố neon: nhà ống): nhà lùi về sau bên trái, cột điện góc sau bên phải,
+// sân trước để trống. Bản vẽ ở
 // docs/bo-cuc-cong-trinh.md.
 
 import type * as THREE from 'three';
-import { above5, arecaPalm, boatRoof } from '../buildings';
+import { above5, arecaPalm } from '../buildings';
 import { Lot } from '../lot';
 import { C } from '../palette';
-import { ToonModel, inkThin } from '../toon';
+import { ToonModel } from '../toon';
 import { type CongTrinh, type LotSpot, maiGon, partScale, yard } from './chung';
-import { DEN_DO, bon, cuaSo, denBao, denLed, gianThep, mayLanh, ong, ongGap, pin } from './mayMoc';
+import { DEN_DO, KINH, bon, denBao, mayLanh, pin } from './mayMoc';
+import { AM, HONG, SAN_PHO, TIM, TUONG, TUONG_TOI, VIEN, bienDoc, bienNgang, cotDien, khoiNha, maiHien } from './phoNeon';
 
 export const NHA_SAN_LOT = new Lot(3, [
   'HHHHHQ',
@@ -32,89 +34,61 @@ export function nhaSanSpots(): LotSpot[] {
 
 export function makeNhaSan(level: number): THREE.Group {
   const m = new ToonModel();
-  // Vật nhỏ (bậc thang, lan can) viền mảnh.
-  const n = new ToonModel(inkThin);
   const p = m.plain;
-  // Mái theo cấp, bỏ dải đồng hoa văn cấp 9; chim Lạc cấp 10 giữ.
+  // Mái theo cấp: màu gờ mái bằng, tấm che trên nóc.
   const roof = maiGon(level);
   const up = above5(level);
   const s = partScale(level);
 
-  yard(m, 3);
+  yard(m, 3, SAN_PHO);
   const path = NHA_SAN_LOT.zone(',');
-  p.box(0.6, 0.03, path.d + 0.5, C.earth, HX, 0.055, path.z - 0.25);
+  p.box(0.6, 0.03, path.d + 0.5, TUONG_TOI, HX, 0.055, path.z - 0.25);
 
-  // Đất Việt 2350: nhà sàn mô-đun chống nước dâng. Chân thép giằng chéo, khối nhà vỏ thép gân như công-te-nơ, cửa kính
-  // sáng, mái tôn cong hình thuyền giữ dáng nhà sàn. Lên cấp: nhà to dần (tới cấp 5), chân cao thêm (6–8), máy lạnh
-  // (3), bồn nước trên giàn (4), pin mặt trời bên hiên (5), ăng-ten (6), đèn LED dưới diềm (7), tầng gác thứ hai (8).
-  const w = 1.6 * s;
+  // Đất Việt 2350, kiểu Phố neon: nhà ống trên bệ chống nước dâng. Tầng trệt là quán kính sáng có mái hiên, tầng trên
+  // lùi so le, ban công, máy lạnh, biển neon dọc mép tường, bồn nước, pin mặt trời trên mái bằng, dây điện từ cột điện
+  // góc sân. Lên cấp: thêm tầng (cấp 3, 6, 8), máy lạnh (3), bồn nước, cột điện (4), pin và
+  // biển ngang trên mái (5), ăng-ten (6), đèn LED (7).
+  const w = 1.45 * s;
   const d = 1.05 * s;
-  const postH = 0.5 + 0.1 * up + 0.04 * Math.min(level, 5);
-  const wallH = 0.62 * s;
-  const floorY = postH;
-  for (const [sx, sz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
-    const x = HX + (sx * w) / 2.2;
-    const z = HZ + (sz * d) / 2.2;
-    p.box(0.12, 0.05, 0.12, C.rockDark, x, 0.08, z);
-    p.cyl(0.04, 0.05, postH, C.thepToi, x, postH / 2, z, undefined, 6);
+  const tang = 1 + (level >= 3 ? 1 : 0) + (level >= 6 ? 1 : 0) + (level >= 8 ? 1 : 0);
+  const be = 0.14 + 0.04 * up;
+  p.box(w + 0.16, be, d + 0.16, C.beTong, HX, be / 2, HZ);
+  const th = 0.62;
+  // Tầng trệt: quán kính.
+  let y = khoiNha(m, HX, HZ, w, d, be, th, 1, { kinh: AM, led: level >= 7 ? HONG : undefined });
+  p.box(0.28, 0.42, 0.02, VIEN, HX, be + 0.21, HZ + d / 2 + 0.025);
+  maiHien(m, HX, be + th - 0.04, HZ + d / 2, w * 0.95, level % 2 ? TIM : HONG, 0.42);
+  // Tầng trên lùi so le, ban công trước.
+  for (let t = 1; t < tang; t++) {
+    const lech = t % 2 ? -0.08 : 0.05;
+    const w2 = w * (1 - 0.06 * t);
+    const d2 = d * (1 - 0.1 * t);
+    p.box(w2 + 0.06, 0.04, 0.3, VIEN, HX + lech, y, HZ - (d - d2) / 2 + d2 / 2 + 0.15);
+    p.box(w2 + 0.06, 0.2, 0.02, C.thep, HX + lech, y + 0.12, HZ - (d - d2) / 2 + d2 + 0.29);
+    y = khoiNha(m, HX + lech, HZ - (d - d2) / 2, w2, d2, y, th * 0.92, 1, { mau: t % 2 ? TUONG_TOI : TUONG, kinh: t % 2 ? KINH : AM, led: level >= 7 && t === tang - 1 ? TIM : undefined });
   }
-  // Giằng chéo hai mặt bên.
-  for (const sx of [-1, 1]) {
-    const len = Math.hypot(d / 1.1, postH - 0.1);
-    p.box(0.025, len, 0.025, C.thep, HX + (sx * w) / 2.2, postH / 2 + 0.03, HZ, [Math.atan2(d / 1.1, postH - 0.1), 0, 0]);
+  // Gờ mái theo màu mái cấp này.
+  const wTop = w * (1 - 0.06 * (tang - 1));
+  const dTop = d * (1 - 0.1 * (tang - 1));
+  const zTop = HZ - (d - dTop) / 2;
+  p.box(wTop + 0.1, 0.05, dTop + 0.1, roof.main, HX, y + 0.02, zTop);
+  bienDoc(m, HX + w / 2 + 0.05, be + 0.35 + (tang - 1) * 0.3, HZ + d / 2 - 0.18, 0.5 + 0.3 * (tang - 1), level % 3 ? HONG : TIM, -Math.PI / 2);
+  if (level >= 3) mayLanh(m, HX - w / 2 - 0.08, be + th * 0.6, HZ + 0.1, 0.9, -Math.PI / 2);
+  if (level >= 6) mayLanh(m, HX - wTop / 2 - 0.06, y - 0.3, zTop - 0.1, 0.8, -Math.PI / 2);
+  if (level >= 4) bon(m, HX + wTop * 0.25, zTop - dTop * 0.2, 0.17, 0.3, { y: y + 0.04, dai: 2 });
+  if (level >= 5) {
+    pin(m, HX - wTop * 0.2, y + 0.05, zTop - dTop * 0.15, wTop * 0.38, dTop * 0.45, 0.45, 0, false);
+    bienNgang(m, HX, y + 0.32, zTop + dTop / 2 - 0.05, wTop * 0.8, level >= 8 ? KINH : HONG, level >= 8 ? HONG : KINH);
   }
-  p.box(w + 0.12, 0.08, d + 0.12, C.thepToi, HX, floorY, HZ);
-  // Khối nhà: vỏ thép sáng, gân dọc, khung góc sẫm.
-  const wy = floorY + 0.04 + wallH / 2;
-  p.box(w, wallH, d, C.thepSang, HX, wy, HZ);
-  for (let i = 0; i <= 8; i++) {
-    const x = HX - w / 2 + (w * i) / 8;
-    p.box(0.02, wallH, d + 0.02, C.thep, x, wy, HZ);
-  }
-  for (const [sx, sz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) p.box(0.06, wallH + 0.02, 0.06, C.thepToi, HX + (sx * w) / 2, wy, HZ + (sz * d) / 2);
-  const front = HZ + d / 2 + 0.012;
-  // Cửa ra vào giữa, hai cửa sổ kính hai bên.
-  p.box(0.26, 0.42 * s, 0.02, 0x33404a, HX, floorY + 0.04 + 0.21 * s, front);
-  for (const sx of [-1, 1]) cuaSo(m, HX + sx * w * 0.3, wy + 0.04, front, 0.32 * s, 0.2 * s);
-  if (level >= 3) mayLanh(m, HX - w / 2 - 0.08, wy + 0.05, HZ + 0.1, 0.9, -Math.PI / 2);
-  let top = floorY + 0.04 + wallH;
-  if (level >= 8) {
-    // Tầng gác thứ hai lùi vào, cửa kính dài.
-    const w2 = w * 0.72;
-    const h2 = wallH * 0.62;
-    p.box(w + 0.06, 0.05, d + 0.06, C.thepToi, HX, top + 0.02, HZ);
-    p.box(w2, h2, d * 0.8, C.thepSang, HX - 0.1, top + 0.05 + h2 / 2, HZ);
-    cuaSo(m, HX - 0.1, top + 0.05 + h2 / 2, HZ + d * 0.4 + 0.012, w2 * 0.7, h2 * 0.5);
-    top += 0.05 + h2;
-  }
-  boatRoof(m, roof, { length: w + 0.55, width: d + 0.45, lift: 0.35 + 0.05 * up, drop: (d + 0.45) * 0.3, thickness: 0.05 }, HX, top + 0.22, HZ);
-  if (level >= 7) for (const sz of [-1, 1]) denLed(m, HX, top - 0.02, HZ + sz * (d / 2 + 0.03), w * 0.9);
   if (level >= 6) {
-    const ax = HX + w * 0.36;
-    p.cyl(0.012, 0.012, 0.75, C.thepToi, ax, top + 0.6, HZ - d * 0.25, undefined, 5);
-    p.cyl(0.07, 0.02, 0.04, C.thepSang, ax, top + 0.9, HZ - d * 0.25, undefined, 8);
-    denBao(m, ax, top + 0.99, HZ - d * 0.25, DEN_DO, 0.03);
+    const ax = HX - wTop * 0.38;
+    p.cyl(0.012, 0.012, 0.6, C.thepToi, ax, y + 0.3, zTop - dTop * 0.35, undefined, 5);
+    denBao(m, ax, y + 0.62, zTop - dTop * 0.35, DEN_DO, 0.03);
   }
-  if (level >= 2) {
-    // Hiên thép, thang thép có tay vịn xuống sân.
-    p.box(1.0, 0.05, 0.34, C.thep, HX, floorY, front + 0.15);
-    const steps = 3 + up;
-    for (let i = 0; i < steps; i++) {
-      const t = (i + 1) / (steps + 1);
-      n.plain.box(0.36, 0.035, 0.12, C.thepToi, HX, floorY - t * (floorY - 0.06), front + 0.34 + t * 0.34);
-    }
-    for (const sx of [-1, 1]) ong(n, [HX + sx * 0.19, floorY + 0.25, front + 0.32], [HX + sx * 0.19, 0.3, front + 0.7], 0.012, C.thepToi, false);
-  }
-  // Bồn nước trên giàn thép góc sau bên phải (chỗ cây cau cũ); cấp 2–3 còn cây cau.
-  if (level >= 4) {
-    gianThep(m, 1.1, -1.08, 0.36, 0.7 + 0.08 * up, 2);
-    bon(m, 1.1, -1.08, 0.24, 0.42, { y: 0.7 + 0.08 * up, dai: 2 });
-    ongGap(m, [[1.1, 0.7 + 0.08 * up, -0.85], [1.1, 0.25, -0.85], [HX + w / 2 + 0.02, 0.25, HZ - 0.2]], 0.025);
-  } else if (level >= 2) arecaPalm(n.plain, 1.1, -1.08, 1.7);
-  if (level >= 5) pin(m, 0.95, 0.42, 0.15, 0.5, 0.36, 0.5, -0.4);
-  const g = m.group();
-  for (const c of n.group().children.slice()) g.add(c);
-  return g;
+  // Cột điện góc sau bên phải (chỗ cây cau cũ), dây chằng vào nhà; cấp 2–3 còn cây cau.
+  if (level >= 4) cotDien(m, 1.1, -1.08, 1.6 + 0.15 * up, [[HX + w / 2, be + th, HZ - 0.3], [HX + w / 2, be + th - 0.1, HZ], [HX + w / 2, be + th + 0.1, HZ - 0.15]]);
+  else if (level >= 2) arecaPalm(p, 1.1, -1.08, 1.7);
+  return m.group();
 }
 
 export const NHA_SAN: CongTrinh = { tiles: 3, make: makeNhaSan, spots: nhaSanSpots, view: { half: 3.2, lookY: 1.0, px: 64 } };

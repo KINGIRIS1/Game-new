@@ -2,12 +2,13 @@
 // (giản lược kiểu 2: một mái chính, xem docs/thiet-ke.md mục Giản lược công trình). Bản vẽ ở docs/bo-cuc-cong-trinh.md.
 
 import * as THREE from 'three';
-import { above5, lacBird, type Roof } from '../buildings';
+import { above5, type Roof } from '../buildings';
 import { Lot } from '../lot';
 import { C } from '../palette';
 import { ToonModel, inkThin } from '../toon';
 import { type CongTrinh, type LotSpot, type V3, maiGon, partScale, yard } from './chung';
-import { DEN_DO, KINH, NONG, bangChuyen, denBao, ongGap, ongKhoi, tayRobot } from './mayMoc';
+import { DEN_DO, KINH, NONG, mayLanh, bangChuyen, denBao, ongGap, ongKhoi, tayRobot } from './mayMoc';
+import { HONG, TIM, TUONG_TOI, bienNgang, khoiNha } from './phoNeon';
 
 export const LO_REN_LOT = new Lot(3, [
   'NNNWWW',
@@ -88,34 +89,22 @@ export function loRenSpots(): LotSpot[] {
   ];
 }
 
-/** Lán đe mái một dốc theo cấp, cao ở trước cho thấy trong lán; cấp 6–8 cao lên; cấp 10 chim Lạc hai góc diềm trước. */
+/**
+ * Xưởng hợp kim kiểu Phố neon (thay lán đe): khối nhà hộp góc sau bên phải, cửa cuốn kính sáng cam nóng, biển neon
+ * ngang trên mái, máy lạnh, gờ mái theo màu mái cấp; cấp 6–8 cao lên; cấp 8 thêm tầng kính.
+ */
 function shed(m: ToonModel, level: number, roof: Roof): void {
   const p = m.plain;
   const up = above5(level);
-  const x0 = 0.06;
-  const x1 = 1.44;
-  const hb = 0.95 + 0.1 * up;
-  const hf = hb + 0.3;
-  const zb = -1.38;
-  const zf = -0.62;
-  for (const x of [x0, (x0 + x1) / 2, x1]) {
-    p.cyl(0.045, 0.055, hb, C.thepToi, x, hb / 2, zb, undefined, 6);
-    p.cyl(0.045, 0.055, hf, C.thepToi, x, hf / 2, zf, undefined, 6);
-  }
-  p.box(x1 - x0 + 0.08, 0.06, 0.06, C.thep, (x0 + x1) / 2, hb, zb);
-  p.box(x1 - x0 + 0.08, 0.06, 0.06, C.thep, (x0 + x1) / 2, hf, zf);
-  // Mái một dốc qua hai xà, chìa ra trước và sau.
-  const k = (hf - hb) / (zf - zb);
-  const zr0 = -1.47;
-  const zr1 = -0.46;
-  const y0 = hb + 0.06 + k * (zr0 - zb);
-  const y1 = hb + 0.06 + k * (zr1 - zb);
-  const rx0 = x0 - 0.1;
-  const rx1 = 1.52;
-  const len = Math.hypot(zr1 - zr0, y1 - y0);
-  m.band.box(rx1 - rx0, 0.05, len, roof.main, (rx0 + rx1) / 2, (y0 + y1) / 2, (zr0 + zr1) / 2, [-Math.atan(k), 0, 0]);
-  if (roof.trim !== null) for (const [y, z] of [[y0, zr0], [y1, zr1]] as const) p.box(rx1 - rx0 + 0.04, 0.07, 0.07, roof.trim, (rx0 + rx1) / 2, y + 0.02, z);
-  if (roof.lac) for (const [x, ry] of [[rx0 + 0.05, -Math.PI / 2], [rx1 - 0.05, Math.PI / 2]] as const) lacBird(m, x, y1 + 0.05, zr1, ry, 0.3);
+  const x = 0.75;
+  const z = -1.02;
+  const w = 1.38;
+  const d = 0.72;
+  let y = khoiNha(m, x, z, w, d, 0.04, 0.9 + 0.1 * up, 1, { kinh: NONG, cot: 2, led: level >= 7 ? HONG : undefined });
+  if (level >= 8) y = khoiNha(m, x - 0.1, z - 0.05, w * 0.8, d * 0.8, y, 0.5, 1, { mau: TUONG_TOI, kinh: KINH });
+  p.box(w + 0.1, 0.05, d + 0.1, roof.main, x, y + 0.01, z);
+  bienNgang(m, x, y + 0.2, z + d / 2 - 0.05, w * 0.7, level >= 5 ? TIM : HONG, NONG);
+  mayLanh(m, x + w / 2 + 0.06, 0.6, z, 0.8, Math.PI / 2);
 }
 
 export function makeLoRen(level: number): THREE.Group {
