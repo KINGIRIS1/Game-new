@@ -19,6 +19,12 @@ export const C = {
   thepSang: 0xc8d2d8,
   maiTon: 0x93a6b0,
   maiTonToi: 0x71848f,
+  // Kiểu Pháo đài công nghiệp (`congTrinh/phaoDai.ts`): bê tông, thép sơn tối, xanh lính, vạch cảnh báo.
+  beTong: 0xa9a59c,
+  beTongToi: 0x7d7a72,
+  thepPhao: 0x5b6068,
+  xanhLinh: 0x5d6b45,
+  sonDen: 0x26282b,
   bronze: 0xb88a3a,
   bronzeDark: 0x7d5a22,
   bronzeLight: 0xdcb065,
