@@ -135,7 +135,7 @@ export const LOI_NGHE: Record<NhomDan, readonly LoiMuc[]> = {
     { a: 'Việc thành phố bộn bề, trạm trưởng vất vả quá.' },
     { a: 'Đất có lề, quê có thói.' },
     { a: 'Mưa thuận gió hòa, ấy là phúc của muôn dân.' },
-    { a: 'Hồ trong thế này, chắc Kim Quy-0 đang ngủ.', o: ['hoKimQuy'] },
+    { a: 'Hồ trong thế này, chắc Quy-0 đang ngủ.', o: ['hoKimQuy'] },
   ],
   linhGac: [
     { a: 'Đứng gác cả buổi, mỏi rã chân.', b: 'Ráng lên, đổi phiên là được ăn cơm.' },
@@ -289,7 +289,7 @@ export const LOI_LUC: Record<HoanCanh, readonly LoiMuc[]> = {
   c3: [
     { a: 'Vân Phong lên làm Tổng chỉ huy rồi.', b: 'Thành phố giờ gọi là Thành Khiên đấy.', sau: 'cotDa' },
     { a: 'Tường dựng ngày nào, đêm lại đổ ngày ấy, lạ thật.', sau: 'cotDa', truoc: 'dietYeu' },
-    { a: 'Kim Quy-0 dưới hồ thức dậy giúp dựng tường!', b: 'Tường dựng tới đâu vững tới đó.', sau: 'dietYeu' },
+    { a: 'Quy-0 dưới hồ thức dậy giúp dựng tường!', b: 'Tường dựng tới đâu vững tới đó.', sau: 'dietYeu' },
     { a: 'Tường khiên xoắn như ốc, giặc vào là lạc đường.', sau: 'cotDa' },
     { a: 'Pháo Kim Quang một phát, giặc ngã hàng trăm.', sau: 'noThan' },
     { a: 'Hắc Diệu thua chạy về mỏ rồi.', b: 'Có pháo Kim Quang, giặc nào dám tới nữa.', sau: 'ketChuong3' },

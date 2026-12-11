@@ -123,7 +123,7 @@ const FEATHERS = [
 const SCENERY: Record<MapChapter, string> = {
   1: `<path class="mtn far" d="M8 30 L24 10 L40 30 Z M60 30 L78 8 L96 30 Z"/>
     <path class="mtn" d="M30 34 L50 4 L70 34 Z"/>
-    <text class="label" x="50" y="40">Đồi Trạm Cũ</text>
+    <text class="label" x="50" y="40">Núi Đá Đen</text>
     <path class="river" d="M-2 122 C 20 112, 40 128, 62 118 S 92 104, 104 112"/>
     <path class="river" d="M-2 58 C 18 50, 34 66, 58 56 S 90 44, 104 50"/>`,
   2: `<path class="flood" d="M-2 112 C 20 100, 44 122, 70 108 S 96 96, 104 104 L104 122 C 84 128, 60 116, 36 128 S 6 128, -2 124 Z"/>
@@ -136,7 +136,7 @@ const SCENERY: Record<MapChapter, string> = {
     <text class="label" x="84" y="82">Sông Đà</text>`,
   3: `<path class="mtn far" d="M0 92 L7 76 L14 92 Z M8 86 L14 72 L20 86 Z M22 84 L28 70 L34 84 Z M30 92 L37 76 L44 92 Z"/>
     <path class="mtn" d="M4 100 L13 82 L22 100 Z M16 98 L25 74 L34 98 Z M28 100 L36 84 L44 100 Z"/>
-    <text class="label" x="22" y="66">Mỏ Hắc Diệu</text>
+    <text class="label" x="22" y="66">Khe Từ Trường</text>
     <path class="mtn far" d="M74 66 L86 46 L98 66 Z"/>
     <text class="label" x="88" y="43">Đồi Gió</text>
     <ellipse class="citadel" cx="72" cy="24" rx="22" ry="11"/>
