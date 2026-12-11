@@ -743,19 +743,47 @@ export function bambooClump(stalks: number, height: number, seed: number, mound:
   return b.mesh(toon);
 }
 
-/** Thành đất đắp (Lũy cấp 2): bờ đất nện 3 tầng vát kiên cố, mặt thành phủ cỏ, kè cọc gỗ và hàng chông tre vót nhọn. */
+/** Màu bê tông, thép của tường Pháo đài (Đất Việt 2350). */
+const BT = 0xa9a59c;
+const BT_TOI = 0x7d7a72;
+const THEP_PD = 0x5b6068;
+const SON_DEN = 0x26282b;
+const VANG_PD = 0xf2c230;
+
+/** Rọ đá (Lũy cấp 1, thay lũy tre): hai tầng rọ lưới thép đổ đá chồng lệch, cọc thép chống, dây thép gai trên đỉnh. */
+function roDa(seed: number): THREE.Mesh {
+  const b = new ShapeBuilder(false, true);
+  const rand = seeded(seed);
+  const ro = (w: number, h: number, d: number, x: number, y: number, z: number) => {
+    b.box(w, h, d, rand() < 0.5 ? C.rock : C.rockDark, x, y, z);
+    // Khung lưới thép: bốn cạnh đứng, hai đai ngang mỗi mặt.
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.box(0.03, h + 0.01, 0.03, THEP_PD, x + (sx * w) / 2, y, z + (sz * d) / 2);
+    for (const t of [-0.25, 0.25]) {
+      b.box(w + 0.01, 0.02, d + 0.01, THEP_PD, x, y + h * t, z);
+    }
+  };
+  ro(0.96, 0.5, 0.86, 0, 0.25, 0);
+  ro(0.78, 0.44, 0.6, (rand() - 0.5) * 0.08, 0.72, -0.04);
+  // Đá vụn lồi ra mặt rọ.
+  for (let i = 0; i < 5; i++) b.add(new THREE.DodecahedronGeometry(0.06 + rand() * 0.04, 0), rand() < 0.5 ? C.rock : C.rockDark, (rand() - 0.5) * 0.8, 0.12 + rand() * 0.7, (rand() < 0.5 ? -1 : 1) * 0.43, [rand() * 3, rand() * 3, 0], [1.2, 0.7, 0.8]);
+  // Cọc thép chống và dây thép gai hai sợi.
+  for (const x of [-0.36, 0.36]) b.box(0.035, 0.42, 0.035, THEP_PD, x, 1.14, -0.04);
+  for (const y of [1.2, 1.32]) b.box(0.8, 0.018, 0.018, SON_DEN, 0, y, -0.04);
+  return b.mesh(toon);
+}
+
+/** Tường bê tông (Lũy cấp 2, thay thành đất đắp): ba lớp đổ vát, khe nối, cốt thép chìa, sọc cảnh báo chân tường, nóc bê tông làm lối đi. */
 function earthWall(seed: number): THREE.Mesh {
   const b = new ShapeBuilder(false, true);
   const rand = seeded(seed);
-  b.box(1.0, 0.36, 1.0, C.earthDark, 0, 0.18, 0);
-  b.box(0.9, 0.34, 0.9, C.earth, 0, 0.53, 0);
-  b.box(0.8, 0.26, 0.8, C.earthDark, 0, 0.83, 0);
-  b.box(0.74, 0.04, 0.74, C.grass[1], 0, 0.97, 0);
-  // Cọc gỗ gia cố sườn thành đất, mỗi đoạn nghiêng lệch một chút.
+  b.box(1.0, 0.36, 1.0, BT_TOI, 0, 0.18, 0);
+  b.box(0.9, 0.34, 0.9, BT, 0, 0.53, 0);
+  b.box(0.8, 0.26, 0.8, BT_TOI, 0, 0.83, 0);
+  b.box(0.74, 0.04, 0.74, BT, 0, 0.97, 0);
   for (const s of [-1, 1]) {
-    for (const x of [-0.28, 0, 0.28]) {
-      b.cyl(0.026, 0.03, 0.52, C.woodDark, x + (rand() - 0.5) * 0.06, 0.62, s * 0.42, [s * 0.08, 0, (rand() - 0.5) * 0.12], 5);
-    }
+    // Sọc cảnh báo chân tường hai mặt, thanh thép ốp sườn lệch nhau.
+    for (let i = 0; i < 5; i++) b.box(0.2, 0.06, 0.02, i % 2 ? SON_DEN : VANG_PD, -0.4 + i * 0.2, 0.1, s * 0.505);
+    for (const x of [-0.28, 0.28]) b.box(0.05, 0.5, 0.03, THEP_PD, x + (rand() - 0.5) * 0.05, 0.6, s * 0.455);
   }
   // Mặt thành để trống làm lối đi (lan can ở mép ngoài dựng riêng theo dải thành, `buildWallTops`).
   return b.mesh(toon);
@@ -764,16 +792,16 @@ function earthWall(seed: number): THREE.Mesh {
 /** Mặt thành đất (lũy cấp 2) cao chừng này trên mặt đất (chỗ lính đứng, đầu bậc lên thành). */
 export const EARTH_WALL_TOP = 0.99;
 
-/** Đoạn lũy bị phá: mô đất vỡ sạt, các thân tre có đốt và cọc chông gãy đổ ngổn ngang. */
+/** Đoạn lũy bị phá: tảng bê tông vỡ, đá rọ đổ tung, thanh thép cong. */
 function wallRubble(): THREE.Mesh {
   const b = new ShapeBuilder(false, true);
-  b.box(0.92, 0.12, 0.92, C.earthDark, 0, 0.06, 0);
-  b.box(0.52, 0.1, 0.46, C.soil, -0.12, 0.14, 0.08, [0, 0.35, 0.12]);
-  b.cyl(0.035, 0.04, 0.82, C.bamboo, -0.1, 0.19, 0, [0, 0.4, Math.PI / 2 - 0.15], 5);
-  b.cyl(0.032, 0.038, 0.68, 0x6b8a38, 0.15, 0.17, 0.2, [0, -0.6, Math.PI / 2 + 0.1], 5);
-  b.cyl(0.03, 0.035, 0.58, 0x8cab4e, 0.05, 0.2, -0.22, [0.3, 0.8, Math.PI / 2 - 0.2], 5);
-  b.cone(0.04, 0.32, C.bamboo, -0.25, 0.25, -0.2, [0.4, 0, 0.3], 4);
-  b.cone(0.036, 0.28, 0x6b8a38, 0.24, 0.22, 0.12, [-0.35, 0, -0.4], 4);
+  b.box(0.92, 0.12, 0.92, BT_TOI, 0, 0.06, 0);
+  b.box(0.5, 0.18, 0.4, BT, -0.12, 0.18, 0.08, [0, 0.35, 0.22]);
+  b.box(0.32, 0.14, 0.3, BT_TOI, 0.22, 0.16, -0.18, [0.3, 0.7, 0]);
+  b.add(new THREE.DodecahedronGeometry(0.1, 0), C.rock, 0.25, 0.14, 0.24);
+  b.add(new THREE.DodecahedronGeometry(0.08, 0), C.rockDark, -0.3, 0.12, -0.25);
+  b.cyl(0.018, 0.018, 0.6, THEP_PD, -0.05, 0.3, -0.05, [0.5, 0.4, Math.PI / 2 - 0.5], 4);
+  b.cyl(0.018, 0.018, 0.45, THEP_PD, 0.1, 0.32, 0.12, [-0.4, 0.8, 0.6], 4);
   return b.mesh(toon);
 }
 
@@ -974,9 +1002,9 @@ export function buildWallSites(spots: { x: number; y: number; z: number; seed: n
   );
 }
 
-/** Dựng toàn bộ lũy: lũy tre là bụi tre dày đan cọc trên mô đất, thành đất là khối đất nện nóc trống làm lối đi, xoay ngẫu nhiên. */
+/** Dựng toàn bộ lũy: cấp 1 rọ đá lưới thép, cấp 2 tường bê tông nóc trống làm lối đi, xoay ngẫu nhiên. */
 export function buildWalls(spots: WallSpot[]): THREE.Object3D {
-  cachedWalls ??= [bambooClump(11, 1.85, 3, true), bambooClump(12, 1.95, 9, true), earthWall(5), earthWall(11), wallRubble()];
+  cachedWalls ??= [roDa(3), roDa(9), earthWall(5), earthWall(11), wallRubble()];
   return instanceTemplates(
     cachedWalls,
     spots.map((s) => ({
@@ -1087,36 +1115,44 @@ export interface CitadelSpot {
 export const WALL_DECK = 0.95;
 
 /**
- * Đoạn thành Cổ Loa: đất nện ba lớp cao gần gấp rưỡi thành đất của lũy, chân rộng trọn ô, mặt thành thu nhỏ để trống
- * làm lối đi (lan can mép ngoài dựng riêng, `buildWallTops`). `post`: có thêm chòi canh nhỏ lợp tranh dựng trên bốn
- * cột cao, lính đi lọt bên dưới.
+ * Đoạn thành Khiên (thay thành Cổ Loa): bê tông ba lớp cao gần gấp rưỡi tường bê tông của lũy, giữa ốp tấm thép tán
+ * đinh có dải sơn xanh lam, chân sọc cảnh báo, mặt thành để trống làm lối đi (lan can mép ngoài dựng riêng,
+ * `buildWallTops`). `post`: có thêm cabin gác thép nóc phẳng dựng trên bốn cột thép cao, lính đi lọt bên dưới.
  */
 function citadelWall(post: boolean): THREE.Mesh {
   const b = new ShapeBuilder(false, true);
-  b.box(1.02, 0.5, 1.02, C.earthDark, 0, 0.25, 0);
-  b.box(0.92, 0.5, 0.92, C.earth, 0, 0.75, 0);
-  b.box(0.82, 0.36, 0.82, C.earthDark, 0, 1.18, 0);
-  b.box(0.74, 0.04, 0.74, C.grass[1], 0, 1.37, 0);
+  b.box(1.02, 0.5, 1.02, BT_TOI, 0, 0.25, 0);
+  b.box(0.92, 0.5, 0.92, BT, 0, 0.75, 0);
+  b.box(0.82, 0.36, 0.82, BT_TOI, 0, 1.18, 0);
+  b.box(0.74, 0.04, 0.74, BT, 0, 1.37, 0);
+  for (const s of [-1, 1]) {
+    // Tấm thép ốp lớp giữa hai mặt, đinh tán, dải xanh lam.
+    b.box(0.86, 0.34, 0.03, THEP_PD, 0, 0.75, s * 0.47);
+    b.box(0.86, 0.04, 0.035, 0x3f7fb0, 0, 0.86, s * 0.475);
+    for (let i = 0; i < 4; i++) b.sphere(0.02, SON_DEN, -0.33 + i * 0.22, 0.64, s * 0.49, [1, 1, 1], 4);
+    for (let i = 0; i < 5; i++) b.box(0.2, 0.07, 0.02, i % 2 ? SON_DEN : VANG_PD, -0.4 + i * 0.2, 0.08, s * 0.515);
+  }
   if (post) {
     const top = CITADEL_TOP + WALL_DECK;
-    for (const x of [-0.29, 0.29]) for (const z of [-0.29, 0.29]) b.cyl(0.03, 0.035, WALL_DECK + 0.5, C.woodDark, x, CITADEL_TOP + (WALL_DECK + 0.5) / 2, z, undefined, 5);
-    b.box(0.66, 0.05, 0.66, C.wood, 0, top, 0);
-    for (const s of [-1, 1]) {
-      b.box(0.66, 0.16, 0.03, C.woodLight, 0, top + 0.1, s * 0.31);
-      b.box(0.03, 0.16, 0.66, C.woodLight, s * 0.31, top + 0.1, 0);
-    }
-    b.cone(0.5, 0.34, C.thatch, 0, top + 0.62, 0, [0, Math.PI / 4, 0], 4);
+    for (const x of [-0.29, 0.29]) for (const z of [-0.29, 0.29]) b.box(0.06, WALL_DECK + 0.02, 0.06, THEP_PD, x, CITADEL_TOP + WALL_DECK / 2, z);
+    b.box(0.66, 0.06, 0.66, THEP_PD, 0, top, 0);
+    for (const s of [-1, 1]) b.box(0.66, 0.04, 0.03, VANG_PD, 0, top - 0.04, s * 0.33);
+    b.box(0.56, 0.42, 0.56, BT, 0, top + 0.24, 0);
+    for (const [dx, dz] of [[0, 0.285], [0.285, 0], [0, -0.285], [-0.285, 0]] as const) b.box(dx ? 0.02 : 0.34, 0.07, dz ? 0.02 : 0.34, 0xe8792b, dx, top + 0.32, dz);
+    b.box(0.64, 0.06, 0.64, THEP_PD, 0, top + 0.48, 0);
+    b.cyl(0.012, 0.012, 0.5, SON_DEN, 0.2, top + 0.76, -0.2, undefined, 4);
   }
   return b.mesh(toon);
 }
 
-/** Đoạn thành bị phá: đống đất sạt thấp, vài tảng đất lăn ra. */
+/** Đoạn thành bị phá: bê tông sạt thấp, tấm thép bong cong, vài tảng lăn ra. */
 function citadelRubble(): THREE.Mesh {
   const b = new ShapeBuilder(false, true);
-  b.box(1.0, 0.24, 1.0, C.earthDark, 0, 0.12, 0);
-  b.box(0.7, 0.2, 0.6, C.earth, -0.1, 0.32, 0.05, [0, 0.3, 0.15]);
-  b.box(0.3, 0.2, 0.3, C.earthDark, 0.3, 0.28, -0.25, [0.3, 0.6, 0]);
-  b.cyl(0.03, 0.03, 0.5, C.woodLight, -0.2, 0.36, -0.2, [0, 0.5, Math.PI / 2 - 0.3], 4);
+  b.box(1.0, 0.24, 1.0, BT_TOI, 0, 0.12, 0);
+  b.box(0.7, 0.22, 0.6, BT, -0.1, 0.34, 0.05, [0, 0.3, 0.15]);
+  b.box(0.3, 0.2, 0.3, BT_TOI, 0.3, 0.28, -0.25, [0.3, 0.6, 0]);
+  b.box(0.5, 0.03, 0.3, THEP_PD, 0.12, 0.42, 0.2, [0.6, 0.2, 0.3]);
+  b.cyl(0.02, 0.02, 0.5, THEP_PD, -0.2, 0.4, -0.2, [0, 0.5, Math.PI / 2 - 0.3], 4);
   return b.mesh(toon);
 }
 
@@ -1142,37 +1178,37 @@ export interface WallTopCell {
   kind: 'earth' | 'citadel';
 }
 
-/** Lan can một mép nóc thành (mép +z của ô), gốc ở mặt thành: đoạn giữa có cột hai đầu, và hai đoạn nối tới mép ô. */
+/** Lan can thép một mép nóc thành (mép +z của ô), gốc ở mặt thành: đoạn giữa có cột hai đầu, và hai đoạn nối tới mép ô. */
 function railParts(): THREE.Mesh[] {
   const z = 0.335;
   const rails = (x0: number, x1: number, posts: number[]) => {
     const b = new ShapeBuilder(false, true);
     for (const x of posts) {
-      b.cyl(0.026, 0.03, 0.34, C.woodDark, x, 0.17, z, undefined, 5);
-      b.box(0.07, 0.04, 0.07, C.bronze, x, 0.36, z);
+      b.box(0.045, 0.36, 0.045, THEP_PD, x, 0.18, z);
+      b.box(0.06, 0.03, 0.06, SON_DEN, x, 0.37, z);
     }
     const w = x1 - x0;
     const cx = (x0 + x1) / 2;
-    b.box(w, 0.04, 0.045, C.wood, cx, 0.31, z);
-    b.box(w, 0.03, 0.035, C.woodLight, cx, 0.16, z);
-    // Ván chắn chân ở mép, sơn đỏ như lan can cung điện.
-    b.box(w, 0.06, 0.03, C.red, cx, 0.03, z + 0.005);
+    b.box(w, 0.04, 0.04, THEP_PD, cx, 0.32, z);
+    b.box(w, 0.025, 0.03, THEP_PD, cx, 0.18, z);
+    // Ván chắn chân sơn vàng.
+    b.box(w, 0.06, 0.03, VANG_PD, cx, 0.03, z + 0.005);
     return b.mesh(toon);
   };
   return [rails(-0.335, 0.335, [-0.335, 0.335]), rails(0.335, 0.5, []), rails(-0.5, -0.335, [])];
 }
 
-/** Đất nối nóc hai đoạn thành kề nhau về phía +z (khe giữa hai mặt thành thu nhỏ), để lối đi trên nóc liền một dải. */
+/** Bê tông nối nóc hai đoạn thành kề nhau về phía +z (khe giữa hai mặt thành thu nhỏ), để lối đi trên nóc liền một dải. */
 function wallJoin(kind: 'earth' | 'citadel'): THREE.Mesh {
   const b = new ShapeBuilder(false, true);
   if (kind === 'citadel') {
-    b.box(0.92, 0.5, 0.12, C.earth, 0, 0.75, 0.5);
-    b.box(0.82, 0.36, 0.22, C.earthDark, 0, 1.18, 0.5);
-    b.box(0.74, 0.04, 0.3, C.grass[1], 0, 1.37, 0.5);
+    b.box(0.92, 0.5, 0.12, BT, 0, 0.75, 0.5);
+    b.box(0.82, 0.36, 0.22, BT_TOI, 0, 1.18, 0.5);
+    b.box(0.74, 0.04, 0.3, BT, 0, 1.37, 0.5);
   } else {
-    b.box(0.9, 0.34, 0.12, C.earth, 0, 0.53, 0.5);
-    b.box(0.8, 0.26, 0.22, C.earthDark, 0, 0.83, 0.5);
-    b.box(0.74, 0.04, 0.3, C.grass[1], 0, 0.97, 0.5);
+    b.box(0.9, 0.34, 0.12, BT, 0, 0.53, 0.5);
+    b.box(0.8, 0.26, 0.22, BT_TOI, 0, 0.83, 0.5);
+    b.box(0.74, 0.04, 0.3, BT, 0, 0.97, 0.5);
   }
   return b.mesh(toon);
 }
@@ -1589,33 +1625,36 @@ export function makeLauThuyen(): THREE.Group {
 export const CITADEL_TOP = 1.39;
 
 /**
- * Ụ nỏ trên mặt thành Cổ Loa: ụ đất đắp cao, mái tranh che nhỏ, một lính nỏ quỳ bắn ra ngoài. Gốc ở mặt thành.
- * `broken`: ụ hư (thành đã sửa mà ụ chưa sửa): ụ đất sạt, cột gãy, không người.
+ * Ụ súng trên mặt thành Khiên (thay ụ nỏ): bốn cột thép cao ở góc mặt thành chừa lối đi bên dưới, sàn thép, lan can bê
+ * tông thấp có bao cát, mái thép phẳng, một pháo thủ quỳ bắn ra ngoài. Gốc ở mặt thành. `broken`: ụ hư (thành đã sửa mà
+ * ụ chưa sửa): sàn sập nghiêng, cột gãy, không người.
  */
 export function makeUNo(broken = false): THREE.Group {
   const m = new ToonModel(inkThin);
   const p = m.plain;
   const h = WALL_DECK;
   if (broken) {
-    // Cột gãy đổ, sàn ụ sập nghiêng trên mặt thành, đất sạt; không người.
-    p.box(0.5, 0.05, 0.42, C.wood, -0.02, 0.12, 0.04, [0.35, 0.3, 0.2]);
-    p.box(0.36, 0.1, 0.3, C.earth, 0.1, 0.06, -0.1, [0, 0.4, 0.1]);
-    p.cyl(0.028, 0.028, 0.7, C.woodDark, 0.15, 0.1, -0.15, [0, 0.6, Math.PI / 2 - 0.15], 5);
-    p.cyl(0.028, 0.028, 0.5, C.woodDark, -0.25, 0.25, 0.2, undefined, 5);
+    p.box(0.5, 0.05, 0.42, THEP_PD, -0.02, 0.12, 0.04, [0.35, 0.3, 0.2]);
+    p.box(0.36, 0.1, 0.3, BT, 0.1, 0.06, -0.1, [0, 0.4, 0.1]);
+    p.box(0.05, 0.05, 0.7, THEP_PD, 0.15, 0.1, -0.15, [0, 0.6, 0.15]);
+    p.box(0.05, 0.5, 0.05, THEP_PD, -0.25, 0.25, 0.2);
     return m.group();
   }
-  // Bốn cột gỗ cao đứng ở bốn góc mặt thành, chừa lối đi bên dưới; sàn ván, ụ đất đắp trên sàn, mái tranh.
-  for (const x of [-0.29, 0.29]) for (const z of [-0.29, 0.29]) p.cyl(0.032, 0.036, h + 0.62, C.woodDark, x, (h + 0.62) / 2, z, undefined, 5);
-  for (const s of [-1, 1]) p.box(0.66, 0.05, 0.05, C.wood, 0, h - 0.06, s * 0.29);
-  p.box(0.66, 0.06, 0.66, C.wood, 0, h, 0);
-  p.box(0.56, 0.14, 0.56, C.earthDark, 0, h + 0.1, 0);
-  p.box(0.46, 0.08, 0.46, C.earth, 0, h + 0.21, 0);
-  m.band.cone(0.46, 0.28, C.thatch, 0, h + 0.78, 0, [0, Math.PI / 4, 0], 4);
+  for (const x of [-0.29, 0.29]) for (const z of [-0.29, 0.29]) p.box(0.055, h + 0.62, 0.055, THEP_PD, x, (h + 0.62) / 2, z);
+  for (const s of [-1, 1]) p.box(0.66, 0.05, 0.05, VANG_PD, 0, h - 0.06, s * 0.29);
+  p.box(0.66, 0.06, 0.66, THEP_PD, 0, h, 0);
+  // Lan can bê tông thấp ba mặt, bao cát mặt trước.
+  p.box(0.62, 0.18, 0.06, BT, 0, h + 0.12, -0.29);
+  for (const s of [-1, 1]) p.box(0.06, 0.18, 0.62, BT, s * 0.29, h + 0.12, 0);
+  for (let i = 0; i < 3; i++) p.sphere(0.11, 0xd8c79a, -0.2 + i * 0.2, h + 0.08, 0.27, [0.95, 0.5, 0.65], 6);
+  p.box(0.7, 0.05, 0.7, THEP_PD, 0, h + 0.64, 0);
+  p.box(0.72, 0.03, 0.72, SON_DEN, 0, h + 0.68, 0);
+  m.glow.sphere(0.03, 0xff4a3a, 0.3, h + 0.72, 0.3, [1, 1, 1], 6);
   const g = m.group();
-  // Lính nỏ quỳ một gối nhắm ra ngoài thành (bản tĩnh của lính có xương).
+  // Pháo thủ quỳ một gối nhắm ra ngoài thành (bản tĩnh của lính có xương).
   const man = bakeSoldier('no', 0, { act: 'fight', strike: 0.9 });
   man.scale.setScalar(0.5);
-  man.position.set(0, h + 0.25, 0.05);
+  man.position.set(0, h + 0.05, 0.05);
   g.add(man);
   return g;
 }
