@@ -1,87 +1,93 @@
-# Đề xuất: thay đổi toàn bộ cốt truyện, nhân vật, công trình
+# Đề xuất: đổi sang thế giới hư cấu, thay cốt truyện, nhân vật, công trình
 
-Trạng thái: **chờ chủ dự án chọn hướng và mức làm.** Chưa đổi code, chưa đổi `docs/thiet-ke.md`.
+Trạng thái: **chờ chủ dự án chọn hướng.** Chưa đổi code, chưa đổi `docs/thiet-ke.md`.
+
+**Lý do đổi (chủ dự án):** truyện dựa trên lịch sử có thể gặp vấn đề pháp lý, nên đổi sang thế giới khác, không dựa vào lịch sử thật.
 
 ## Tóm tắt
 
-- Có bốn hướng cụ thể (mục 2). Em đề xuất **hướng C "Cổ tích ký"** hoặc **hướng A "Đại Việt dựng nước"**, làm theo **mức 3: phần mới nối tiếp**, không xóa phần Văn Lang đã làm.
-- Lý do: game đã có khoảng 48 nghìn dòng luật, 52 nghìn dòng hình, 67 tệp test, 37 phiên bản lưu và máy chủ Đấu thành. Đập đi làm lại thì mất phần lớn công sức, vỡ bản lưu của người chơi.
-- Cần chủ dự án trả lời bốn câu ở mục 5.
+- Muốn hết rủi ro thì **phải thay cả phần Văn Lang đang có**. Giữ phần cũ làm "Phần 1" rồi nối tiếp thì rủi ro vẫn còn nguyên. Vì vậy em bỏ mức "phần mới nối tiếp" của bản đề xuất trước, chuyển sang **mức thay hẳn: giữ luật chơi, đổi truyện, tên và hình**.
+- Bỏ hướng A (Đại Việt) vì vẫn là lịch sử thật. Ba hướng còn lại ở mục 3 đều là **thế giới hư cấu**: không người thật, không nước thật, không bản đồ thật.
+- Em đề xuất **hướng E "Lạc Thủy quốc"**: một vương quốc hư cấu, vẫn giữ phong cách Đông Sơn đã làm. Đổi hình ít nhất, giữ được chất Việt mà không gắn với sự kiện hay nhân vật có thật.
+- Đây không phải ý kiến pháp lý. Nên hỏi người có chuyên môn, nhất là về phần máy chủ (mục 2).
 
-## 1. Ba mức thay đổi
+## 1. Những gì đang dựa vào thật, phải thay
 
-| Mức | Làm gì | Giữ gì | Công | Rủi ro |
-|---|---|---|---|---|
-| **1. Đổi vỏ chữ** | Đổi tên, lời truyện, lời Lạc hầu trong `src/text/vi.ts`; đổi thứ tự đoạn truyện ở `story.ts` | Giữ mọi luật, hình, mã định danh (`dien`, `giong`…) | Nhỏ: 3–5 PR | Chữ mới mà hình cũ, nhìn lệch (Vua Hùng vẫn ngồi ngai) |
-| **2. Đổi vỏ cả hình** | Mức 1 cộng vẽ lại công trình (`render/congTrinh/`), nhân vật (`heroes.ts`, `soldier.ts`), ảnh bảng Xây dựng, ảnh đồ | Giữ luật, số cân bằng, mã định danh, bản lưu, máy chủ | Rất lớn: 30–50 PR | Phải vẽ lại hơn 30 loại công trình × 10 cấp, hơn 20 tướng |
-| **3. Phần mới nối tiếp** (khuyến nghị) | Văn Lang thành **Phần 1**. Hết chương 5, người chơi sang **Phần 2**: chương 6 trở đi, truyện, tướng, công trình, giặc mới, có thể đổi tên kinh đô (như đã làm Phong Châu → Cổ Loa → Mê Linh ở `kinhDo.ts`) | Giữ toàn bộ phần đã làm, bản lưu cũ chơi tiếp được | Lớn nhưng chia nhỏ được: mỗi chương 3–4 PR như chương 4, 5 | Game dài thêm, kinh tế phải canh tiếp tới cấp mới |
+| Nhóm | Đang có | Nằm ở đâu |
+|---|---|---|
+| Người thật, nhân vật lịch sử | Vua Hùng, Thục Phán An Dương Vương, Cao Lỗ, Mị Châu, Trọng Thủy, Hai Bà Trưng, bốn nữ tướng, Bà Triệu, Triệu Quang Phục, Mai Thúc Loan, Ngô Quyền, Lý Thường Kiệt | `defs.ts` (`TUONG_IDS`, `HERO_KINDS`, `NU_TUONG`), `heroes.ts`, `vi.ts` |
+| Giặc là nước, người thật | Quân Ân, Triệu Đà, quân Hán, Tô Định, Mã Viện, Ngô, Lương, Đường, Nam Hán, Tống và tướng của họ | `battle.ts`, `soldier.ts`, `beasts.ts`, `vi.ts` |
+| Thần, vị được thờ cúng | Thánh Gióng, Sơn Tinh, Lạc Long Quân, Âu Cơ, Mẫu Liễu Hạnh, Chử Đồng Tử | tướng, tượng ở đền, Lôi đài |
+| Nơi chốn thật | Phong Châu, Cổ Loa, Mê Linh, Hát Môn, Cấm Khê, Luy Lâu, Bạch Đằng, Núi Nưa… | tên kinh đô (`kinhDo.ts`), nền bãi chiến, map dã ngoại |
+| Bản đồ hành chính thật | 34 tỉnh, ranh giới, Hoàng Sa, Trường Sa, chức Bồ chính theo tỉnh | `vietNam.ts`, `public/ban-do/`, máy chủ `tinh_*` |
+| Kiến thức lịch sử | Đố sử, ngân hàng câu | `src/text/cauDo.ts` |
+| Đền thờ thật | Đền Phù Đổng, Tản Viên, Cổ Loa, Hát Môn, Cuông | `defs.ts`, `render/congTrinh/` |
 
-Nguyên tắc chung cho cả ba mức:
+Cổ tích dân gian (Thạch Sanh, Tấm Cám) ít rủi ro hơn lịch sử, nhưng nếu muốn sạch hẳn thì cũng đổi thành truyện tự sáng tác.
 
-- **Giữ mã định danh** trong bản lưu và máy chủ Đấu thành (`BuildingType`, `TuongId`, `UnitType`). Chỉ đổi chữ hiển thị và hình. Đổi mã thì phải nâng bản lưu và máy chủ cùng lúc, dễ hỏng.
-- Phong cách "Nét Đông Sơn" (viền mực, tô hoạt hình) giữ được cho mọi hướng trừ hướng D.
-- Các điều chủ dự án đã bỏ thì không đưa lại: linh vật quanh tướng, nhân vật Meshy.
+## 2. Phần không nằm ở cốt truyện
 
-## 2. Bốn hướng cụ thể
+Đổi truyện không giải quyết được hai việc này. Nên hỏi riêng:
 
-### Hướng A: Đại Việt dựng nước (lịch sử, nối tiếp tự nhiên)
+- **Trò chơi có máy chủ cho người chơi đấu với nhau** (Đấu thành, giặc chung, Trừ yêu, bảng xếp hạng). Ở Việt Nam, trò chơi điện tử trên mạng có tương tác nhiều người có thể phải xin phép và duyệt nội dung theo nghị định về dịch vụ Internet và trò chơi điện tử trên mạng (hiện là Nghị định 147/2024/NĐ-CP), kể cả khi phát miễn phí. Em chưa chắc trường hợp game này có thuộc diện ấy không.
+- **Bản đồ Việt Nam:** nếu thay bằng lục địa hư cấu (hướng nào ở mục 3 cũng làm vậy) thì hết rủi ro về ranh giới, chủ quyền vẽ sai.
 
-- **Truyện:** sau Hai Bà là nghìn năm Bắc thuộc rồi tự chủ. Năm chương: Ngô Quyền (Bạch Đằng 938), Đinh Bộ Lĩnh (dẹp 12 sứ quân, kinh đô Hoa Lư), Lý Công Uẩn (dời đô Thăng Long), Trần Hưng Đạo (ba lần đánh Nguyên Mông), Lê Lợi (Lam Sơn, Hồ Gươm trả kiếm).
-- **Người chơi:** vị vua từng đời, kinh đô đổi tên theo đời: Hoa Lư → Thăng Long.
-- **Tướng:** Ngô Quyền, Lý Thường Kiệt đã có hình ở dã ngoại, đưa vào truyện. Thêm Đinh Bộ Lĩnh (cờ lau), Trần Hưng Đạo, Trần Quốc Toản (cờ "Phá cường địch, báo hoàng ân"), Lê Lợi, Nguyễn Trãi (quân sư, thay Lạc hầu).
-- **Công trình mới:** thành Hoa Lư (tường đá núi), chùa Một Cột, Văn Miếu (mở đố sử thành thi cử), xưởng đóng thuyền, bãi cọc Bạch Đằng (bẫy trên sông, dùng lại `cocBachDang`), kho hỏa pháo, hồ Gươm (thay Hồ Kim Quy, Rùa Vàng đòi gươm).
-- **Giặc:** quân Nam Hán, Tống, Nguyên Mông (kỵ binh nhanh, đánh ba đợt), quân Minh.
-- **Hình:** mái ngói cong, đầu đao kiểu Lý Trần; hoa văn rồng Lý thay dần hoa văn trống đồng từ chương 8.
-- **Được:** nối thẳng truyện cũ, dùng lại nhiều nhất (tướng dã ngoại, thủy chiến, cọc, thành). **Mất:** chủ đề chiến tranh với phương Bắc lặp lại; nhiều mô hình mái ngói mới.
+Nếu chỉ muốn an toàn nhanh trong lúc chờ: có thể tắt tạm các phần chơi qua máy chủ, chỉ để chơi một mình.
 
-### Hướng B: Tiên giới Tản Viên (tu tiên Việt, hư cấu)
+## 3. Ba hướng hư cấu
 
-- **Truyện:** người chơi là chưởng môn một tông môn trên núi Tản Viên. Linh khí đất Việt cạn dần, yêu ma từ biển và rừng thiêng tràn lên. Mỗi chương một cảnh giới tông môn: Luyện khí, Trúc cơ, Kim đan, Nguyên anh, Hóa thần.
-- **Đổi tương ứng:** cấp Điện → cảnh giới; gạo → linh mễ, vỏ ốc → linh thạch, sắt → huyền thiết, gỗ → linh mộc; lũy, thành → trận pháp (vòng sáng hoa văn); Lôi đài → luận võ tông môn; Đấu thành → tông môn chiến; dã ngoại → bí cảnh.
-- **Nhân vật:** đệ tử, trưởng lão hư cấu. Các vị Tứ bất tử (Tản Viên, Gióng, Chử Đồng Tử, Liễu Hạnh) chỉ hiện làm tiên nhân chỉ dẫn, không làm nhân vật để đánh, để tránh xúc phạm tín ngưỡng thờ cúng thật.
-- **Công trình mới:** động phủ, linh điền, đan phòng (thay nhà thuốc nam), luyện khí các (thay lò rèn), tàng kinh các, linh thú viên (thần thú), truyền tống trận, phi kiếm đài.
-- **Giặc:** yêu ma, ma tu, thủy quái, yêu thú theo cảnh giới.
-- **Được:** đúng thể loại tu tiên, thoải mái sáng tác, cơ chế lên cảnh giới khớp cấp Điện. **Mất:** xa chủ đề Văn Lang, đố sử không còn hợp; phải sáng tác gần như toàn bộ truyện.
+Hướng nào cũng **giữ luật chơi, số cân bằng, mã định danh trong bản lưu** (`dien`, `giong`…). Chỉ đổi chữ hiển thị (`vi.ts`) và hình, nên bản lưu cũ vẫn chơi tiếp, test cân bằng vẫn dùng được.
 
-### Hướng C: Cổ tích ký (cổ tích Việt, ít nhạy cảm nhất)
+### Hướng E (đề xuất): Lạc Thủy quốc, vương quốc hư cấu kiểu Đông Sơn
 
-- **Truyện:** sau Hai Bà, yêu quái trong cổ tích thức dậy khắp nước. Người chơi dựng một làng lớn thành kinh đô, mỗi chương một truyện cổ tích: Thạch Sanh (chằn tinh, đại bàng), Tấm Cám, Sọ Dừa, Chử Đồng Tử và Tiên Dung, Từ Thức gặp tiên.
-- **Dùng lại có sẵn:** sáu tướng truyền thuyết (Thạch Sanh, Cô Tấm, Chử Đồng Tử, Mẫu Liễu Hạnh, Lạc Long Quân, Âu Cơ) đã có hình, chiêu dã ngoại, chiêu Lôi đài. Năm yêu quái Trừ yêu (chằn tinh, đại bàng tinh, ngư tinh, hồ ly, mộc tinh) đã có hình và luật trận. Phần này đang chỉ có ở Lôi đài và Trừ yêu, nay đưa vào truyện chính.
-- **Tướng mới:** Sọ Dừa, Lý Thông (phản diện), Tiên Dung, Từ Thức, ông Bụt (thay Lạc hầu chỉ dẫn).
-- **Công trình mới:** cây đa đầu làng (đã có đồ trang trí, nâng thành công trình), giếng làng, đình làng, chợ quê, lò gốm, khung cửi dệt lụa, cây khế (chim ăn khế trả vàng), miếu thờ.
-- **Giặc:** yêu quái theo truyện, đánh kinh đô ban đêm (dùng lại đêm yêu tinh, ngày đêm).
-- **Được:** hợp nhãn 12+, vui, tái dùng nhiều nhất trong bốn hướng, phong cách Đông Sơn giữ nguyên. **Mất:** cổ tích không có trình tự lịch sử, phải tự đặt mạch nối giữa các truyện.
+- **Thế giới:** lục địa Lạc Thủy, nhiều sông, núi đá vôi, biển phía đông. Người chơi là vị vua trẻ dựng lại vương đô sau trận đại hồng thủy. Năm chương là năm mối nguy: thú dữ rừng sâu, thủy quái mùa nước lớn, giặc phương Bắc hư cấu (đế quốc Hắc Sơn), phản bội trong triều, cuộc nổi dậy giành lại vương đô.
+- **Người, tên đều tự đặt.** Ví dụ thay tương ứng:
+  - Vua Hùng → Vua Lạc Thủy;
+  - Thánh Gióng → Thiết Đồng, cậu bé cưỡi ngựa sắt;
+  - Sơn Tinh, Thủy Tinh → Sơn Quân, Hà Bá Lam;
+  - An Dương Vương, Cao Lỗ, nỏ thần → Vua Thục Lâm, thợ nỏ Cao Tường, cây nỏ Kim Quang;
+  - Hai Bà → hai nữ tướng Lam Hoa, Lam Nguyệt;
+  - Lạc hầu → quân sư.
+- **Giặc:** đế quốc Hắc Sơn hư cấu (áo đen giáp sắt, cờ rắn), không mang tên hay màu cờ của nước thật.
+- **Công trình:** giữ gần hết dáng đã vẽ (nhà sàn mái thuyền, kho thóc, lò rèn…), chỉ đổi tên. Đền thật đổi thành miếu hư cấu: miếu Thiết Đồng, miếu Sơn Quân…
+- **Bản đồ Việt Nam → bản đồ lục địa Lạc Thủy:** khoảng 30 xứ hư cấu, luật thi đua, giặc chung, Trừ yêu giữ nguyên.
+- **Đố sử → đố vui** về chính thế giới trong game.
+- **Được:** đổi hình ít nhất, giữ phong cách đã làm. **Mất:** vẫn mang dáng Đông Sơn nên còn gợi Việt Nam. Theo em thì vẫn ổn vì không gắn người hay sự kiện thật.
 
-### Hướng D: Văn Lang 3000 (khoa học viễn tưởng)
+### Hướng B: Tông môn tu tiên hư cấu
 
-- **Truyện:** nghìn năm sau, trống đồng là lõi năng lượng cổ. Người chơi dựng trạm thuộc địa trên hành tinh mới; Gióng là cỗ máy chiến đấu ngủ quên, Rùa Vàng là tàu vũ trụ, nỏ thần là pháo năng lượng.
-- **Công trình:** lò phản ứng trống đồng, nông trại thủy canh, xưởng chế tạo, cảng phi thuyền, khiên năng lượng thay thành.
-- **Giặc:** robot, sinh vật ngoài hành tinh.
-- **Được:** hợp sở thích khoa học viễn tưởng, mới lạ. **Mất:** phải làm lại gần hết hình, bỏ phong cách Đông Sơn, mất chất lịch sử và đố sử. Công nhiều nhất.
+- Người chơi là chưởng môn tông môn Thanh Vân trên núi Ngọc Hư (tên tự đặt). Cấp Điện → cảnh giới; gạo → linh mễ, vỏ ốc → linh thạch, sắt → huyền thiết; lũy, thành → trận pháp; Lôi đài → luận võ; Đấu thành → tông môn chiến; dã ngoại → bí cảnh.
+- Nhân vật toàn đệ tử, trưởng lão tự sáng tác, không có vị thần nào được thờ thật.
+- **Được:** đúng thể loại tu tiên, thoải mái sáng tác. **Mất:** phải vẽ lại nhiều công trình, nhân vật để ra chất tiên hiệp; gần như viết lại hết truyện.
 
-## 3. So sánh nhanh
+### Hướng D: Khoa học viễn tưởng (thuộc địa trên hành tinh lạ)
 
-| | A Đại Việt | B Tu tiên | C Cổ tích | D Viễn tưởng |
-|---|---|---|---|---|
-| Nối truyện cũ | Rất tốt | Kém | Tốt | Kém |
-| Dùng lại hình, luật có sẵn | Nhiều | Vừa | Nhiều nhất | Ít |
-| Giữ phong cách Đông Sơn | Đổi dần sang Lý Trần | Đổi | Giữ | Bỏ |
-| Phải sáng tác mới | Ít (theo sử) | Nhiều | Vừa | Nhiều |
-| Rủi ro nhạy cảm | Vừa (chiến tranh, nhân vật lịch sử) | Vừa (tín ngưỡng) | Thấp | Thấp |
-| Công làm (mức 3) | Lớn | Lớn | Vừa | Rất lớn |
+- Trạm thuộc địa trên hành tinh Aurin. Gióng → cỗ máy chiến đấu, nỏ thần → pháo năng lượng, giặc là robot, sinh vật lạ.
+- **Được:** xa lịch sử nhất. **Mất:** bỏ phong cách Đông Sơn, làm lại gần hết hình. Tốn công nhất.
 
-## 4. Thứ tự làm (cho mức 3, hướng nào cũng vậy)
+## 4. So sánh
 
-1. **PR 0, tài liệu:** chốt hướng, ghi vào `docs/thiet-ke.md` mục mới; viết dàn truyện năm chương và danh sách tướng, công trình, giặc. Chủ dự án duyệt.
-2. **PR 1, khung Phần 2:** mốc vào Phần 2 sau `hetTruyen5`; chương 6 trong `story.ts`, `campaign.ts`; tên kinh đô mới ở `kinhDo.ts`; bản lưu mới.
-3. **Mỗi chương 3–4 PR** như chương 4, 5: (a) công trình và cấp Điện mới, (b) giặc và giữ kinh đô, (c) tướng, phó bản, truyện, nhiệm vụ Lạc hầu, (d) thử thách và mẫu kinh đô.
-4. Mỗi PR: test cân bằng theo chuẩn cũ (`balance.test.ts`, `testkit.ts`), chụp kiểm tra hình, ảnh công trình, ảnh đồ.
+| | E Lạc Thủy quốc | B Tu tiên | D Viễn tưởng |
+|---|---|---|---|
+| Rủi ro gắn với lịch sử thật | Thấp | Rất thấp | Rất thấp |
+| Dùng lại hình đã vẽ | Gần hết | Một phần | Ít |
+| Giữ phong cách Đông Sơn | Giữ | Đổi | Bỏ |
+| Viết lại truyện | Phải viết lại, giữ mạch năm chương | Viết mới hết | Viết mới hết |
+| Công làm | Vừa | Lớn | Rất lớn |
 
-Nếu chủ dự án muốn **mức 1 hay 2** (thay hẳn truyện cũ chứ không nối tiếp): làm lớp đổi tên trước (mọi tên người, nơi chốn đọc từ `vi.ts`, đã đúng), rồi đổi hình theo nhóm (công trình, tướng, lính, giặc), mỗi nhóm một PR.
+## 5. Thứ tự làm (hướng E)
 
-## 5. Chủ dự án cần chọn
+1. **PR 0, tài liệu:** chốt thế giới, bảng đổi tên đủ mọi người, giặc, nơi chốn, đền; dàn truyện năm chương. Chủ dự án duyệt.
+2. **PR 1, chữ:** đổi toàn bộ `vi.ts` (tên, truyện, lời Lạc hầu, nhiệm vụ), tên kinh đô ở `kinhDo.ts`, đố sử thành đố vui ở `cauDo.ts` (giữ mã câu vì nằm trong bản lưu). Hình chưa đổi.
+3. **PR 2, bản đồ:** thay 34 tỉnh bằng lục địa hư cấu; máy chủ đổi bảng `tinh_*` cho khớp (mở mùa thi đua mới).
+4. **PR 3–5, hình:** tướng (miện, áo, màu cờ) cho khỏi giống nhân vật thật; giặc theo đế quốc Hắc Sơn; đền thành miếu.
+5. **PR 6, dọn:** tìm hết tên thật còn sót (chữ, tên tệp ảnh, cảnh chụp), cập nhật `docs/thiet-ke.md`, `CLAUDE.md`, chính sách quyền riêng tư nếu đổi tên game.
 
-1. **Hướng nào:** A Đại Việt, B Tu tiên, C Cổ tích, D Viễn tưởng, hay ghép (ví dụ A làm truyện chính, C làm phần phụ ở dã ngoại)?
-2. **Mức nào:** 1 đổi chữ, 2 đổi chữ và hình, 3 phần mới nối tiếp?
-3. **Phần Văn Lang cũ:** giữ làm Phần 1, hay thay hẳn?
-4. **Đấu thành, bảng xếp hạng:** giữ chung giữa hai phần, hay mở mùa mới?
+Mỗi PR chạy đủ test và build. Sửa hình thì chụp kiểm tra.
+
+## 6. Chủ dự án cần chọn
+
+1. **Hướng:** E Lạc Thủy quốc, B Tu tiên, hay D Viễn tưởng?
+2. **Tên game:** giữ "Thời đại Văn Lang" hay đổi (tên này cũng gắn lịch sử)?
+3. **Phần chơi qua máy chủ** (Đấu thành, bản đồ, giặc chung): giữ, hay tắt tạm tới khi hỏi rõ phần giấy phép?
+4. **Cổ tích dân gian** (Thạch Sanh, Tấm Cám…): giữ được hay thay hết bằng truyện tự sáng tác?
