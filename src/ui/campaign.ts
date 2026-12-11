@@ -103,8 +103,8 @@ const NODES: Record<MapChapter, [number, number][]> = {
   ],
 };
 const START: [number, number] = [12, 154];
-/** Tên đất ở chỗ xuất quân: kinh đô Phong Châu, chương 5 là đất Mê Linh. */
-const startName = (chapter: MapChapter) => (chapter === 5 ? 'Mê Linh' : 'Phong Châu');
+/** Tên đất ở chỗ xuất quân: tên thành phố chương 1 (`vi.kinhDo`), chương 5 là tên thành phố chương 5. */
+const startName = (chapter: MapChapter) => (chapter === 5 ? vi.kinhDo.ten.meLinh : vi.kinhDo.ten.phongChau);
 
 /** Chương 4: lông ngỗng trắng Mị Châu rắc dọc đường chạy về phương Nam, từ thành Cổ Loa ra biển. */
 const FEATHERS = [
@@ -123,55 +123,55 @@ const FEATHERS = [
 const SCENERY: Record<MapChapter, string> = {
   1: `<path class="mtn far" d="M8 30 L24 10 L40 30 Z M60 30 L78 8 L96 30 Z"/>
     <path class="mtn" d="M30 34 L50 4 L70 34 Z"/>
-    <text class="label" x="50" y="40">Núi Trâu</text>
+    <text class="label" x="50" y="40">Đồi Trạm Cũ</text>
     <path class="river" d="M-2 122 C 20 112, 40 128, 62 118 S 92 104, 104 112"/>
     <path class="river" d="M-2 58 C 18 50, 34 66, 58 56 S 90 44, 104 50"/>`,
   2: `<path class="flood" d="M-2 112 C 20 100, 44 122, 70 108 S 96 96, 104 104 L104 122 C 84 128, 60 116, 36 128 S 6 128, -2 124 Z"/>
     <path class="mtn far" d="M4 40 L20 16 L36 40 Z M64 40 L80 16 L96 40 Z"/>
     <path class="mtn" d="M30 42 L50 6 L70 42 Z"/>
     <path class="cloud" d="M14 28 q 6 -5 12 0 q 5 -4 10 1 z M66 24 q 6 -5 12 0 q 5 -4 10 1 z"/>
-    <text class="label" x="50" y="47">Núi Tản Viên</text>
+    <text class="label" x="50" y="47">Đập Thượng Nguồn</text>
     <path class="river" d="M-2 118 C 20 106, 44 126, 70 114 S 96 102, 104 110"/>
     <path class="river" d="M104 74 C 84 66, 62 84, 40 74 S 10 62, -2 68"/>
     <text class="label" x="84" y="82">Sông Đà</text>`,
   3: `<path class="mtn far" d="M0 92 L7 76 L14 92 Z M8 86 L14 72 L20 86 Z M22 84 L28 70 L34 84 Z M30 92 L37 76 L44 92 Z"/>
     <path class="mtn" d="M4 100 L13 82 L22 100 Z M16 98 L25 74 L34 98 Z M28 100 L36 84 L44 100 Z"/>
-    <text class="label" x="22" y="66">Núi Thất Diệu</text>
+    <text class="label" x="22" y="66">Mỏ Hắc Diệu</text>
     <path class="mtn far" d="M74 66 L86 46 L98 66 Z"/>
-    <text class="label" x="88" y="43">Tiên Du</text>
+    <text class="label" x="88" y="43">Đồi Gió</text>
     <ellipse class="citadel" cx="72" cy="24" rx="22" ry="11"/>
     <ellipse class="citadel" cx="72" cy="24" rx="15" ry="7.5"/>
     <ellipse class="citadel" cx="72" cy="24" rx="8" ry="4"/>
-    <text class="label" x="72" y="9">Thành Cổ Loa</text>
+    <text class="label" x="72" y="9">${vi.kinhDo.ten.coLoa}</text>
     <path class="river" d="M-2 128 C 20 118, 44 136, 70 122 S 96 112, 104 118"/>
     <path class="river" d="M48 74 C 60 80, 74 66, 88 72 S 100 74, 104 72"/>
     <text class="label" x="62" y="69">Sông Đuống</text>`,
   4: `<path class="flood" d="M-2 0 L104 0 L104 12 C 80 18, 60 8, 40 14 S 6 16, -2 12 Z"/>
-    <text class="label" x="22" y="9">Biển Mộ Dạ</text>
+    <text class="label" x="22" y="9">Biển Đông</text>
     <path class="mtn" d="M66 26 L76 10 L86 26 Z"/>
-    <text class="label" x="84" y="32">Núi Mộ Dạ</text>
+    <text class="label" x="84" y="32">Mũi Biển</text>
     <path class="river" d="M-2 126 C 24 120, 50 134, 72 120 S 92 96, 90 70 S 98 40, 104 30"/>
     <ellipse class="citadel" cx="30" cy="96" rx="16" ry="8"/>
     <ellipse class="citadel" cx="30" cy="96" rx="10.5" ry="5.3"/>
     <ellipse class="citadel" cx="30" cy="96" rx="5.5" ry="2.8"/>
-    <text class="label" x="30" y="111">Thành Cổ Loa</text>
+    <text class="label" x="30" y="111">${vi.kinhDo.ten.coLoa}</text>
     ${FEATHERS}
     <text class="label" x="80" y="60">Cửa sông</text>`,
   5: `<path class="river" d="M6 160 C 4 140, 14 126, 8 112 S 2 84, 12 70 S 26 50, 20 36"/>
-    <text class="label" x="25" y="98">Sông Hát</text>
+    <text class="label" x="25" y="98">Bến Cũ</text>
     <path class="river" d="M-2 124 C 24 120, 44 130, 66 118 S 92 110, 104 102"/>
     <ellipse class="citadel" cx="50" cy="100" rx="14" ry="7"/>
     <ellipse class="citadel" cx="50" cy="100" rx="9" ry="4.5"/>
-    <text class="label" x="50" y="113">Cổ Loa</text>
+    <text class="label" x="50" y="113">${vi.kinhDo.ten.coLoa}</text>
     <rect class="citadel" x="73" y="79" width="18" height="14" rx="1.5"/>
-    <text class="label" x="82" y="100">Luy Lâu</text>
+    <text class="label" x="82" y="100">Thành Hắc Diệu</text>
     <path class="flood" d="M78 0 L104 0 L104 44 C 96 40, 90 30, 84 24 S 74 8, 78 0 Z"/>
-    <text class="label" x="92" y="40">Hợp Phố</text>
+    <text class="label" x="92" y="40">Hạm đội Vô Cực</text>
     <ellipse class="flood" cx="44" cy="44" rx="12" ry="7"/>
-    <text class="label" x="44" y="56">Lãng Bạc</text>
+    <text class="label" x="44" y="56">Đầm Sương</text>
     <path class="mtn far" d="M2 26 L12 10 L22 26 Z M26 22 L34 8 L42 22 Z"/>
     <path class="mtn" d="M8 30 L20 12 L32 30 Z"/>
-    <text class="label" x="22" y="36">Cấm Khê</text>`,
+    <text class="label" x="22" y="36">Khe Núi Cuối</text>`,
 };
 
 const allEnemies = (n: number) => {

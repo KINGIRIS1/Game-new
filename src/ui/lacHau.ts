@@ -41,7 +41,9 @@ export function loiLacHau(khoa: string): string | null {
 
 /** Bỏ lời dẫn "📜 Lạc hầu: …", "Lạc hầu tâu: …" ở đầu câu: khung lời và sổ đã ghi tên Lạc hầu. */
 export function gonLoi(text: string): string {
-  return text.replace(/^📜 Lạc hầu: /, '').replace(/^Lạc hầu tâu: (.)/, (_, c: string) => c.toUpperCase());
+  return text
+    .replace(/^📜 (?:Lạc hầu|Sao Mai): /, '')
+    .replace(/^(?:Lạc hầu tâu|Sao Mai báo|Sao Mai): (.)/, (_, c: string) => c.toUpperCase());
 }
 
 /** Khung lời hiện ít nhất chừng này (ms), cộng thêm theo độ dài câu cho kịp đọc, tới trần `DOC_MAX`. */
