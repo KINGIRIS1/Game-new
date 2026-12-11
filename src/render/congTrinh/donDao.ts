@@ -1,4 +1,6 @@
 // Đồn đảo 8×8 trên đảo chính Hoàng Sa, Trường Sa (Điện 10 điều quân ra đóng đảo; mục Kế hoạch trong docs/thiet-ke.md).
+// Đất Việt 2350: kiểu Pháo đài (rào thép, nhà vòm tôn, tường bê tông chắn sóng, lầu canh thép, máy lọc nước biển);
+// kè đá san hô, bia đá, miếu cá Ông giữ dáng cũ.
 // Bản vẽ ở docs/bo-cuc-cong-trinh.md. Đồn ở ngoài lưới kinh đô nên không vào `state.buildings`: World dựng theo
 // `state.dao` (`syncDao`), đặt giữa khoảnh đồn (`donDaoSpot`), cổng quay về bến ván (`donDaoHuong`), cầu ván chạy thẳng
 // từ cổng ra chỗ thuyền chiến cập (`daoBen`). Hai đồn đều quay cổng về phía bắc nên camera mặc định (từ đông nam) nhìn
@@ -6,14 +8,16 @@
 // Gốc tọa độ là tâm móng, mặt trước (cổng) hướng +z, đơn vị là ô đất, mặt sân là y = 0.
 
 import * as THREE from 'three';
-import { boatRoof, lacBird, roofFor, stiltHall, type Roof } from '../buildings';
+import { boatRoof, lacBird, roofFor, type Roof } from '../buildings';
 import { Lot } from '../lot';
 import { C } from '../palette';
 import { bakeSoldier, type SoldierKind } from '../soldier';
 import { seeded, type ShapeBuilder } from '../shapes';
 import { ToonModel } from '../toon';
 import { rod, yard } from './chung';
-import { GATE_HALF, congTre, gopHinh, inFrame, lauCong, raoCocNhon } from './trai';
+import { KINH, VANG, bon, ongGap, pin } from './mayMoc';
+import { coPhanDoi, denPha, hom, kheBan, nhaVom, phuy, vachCanhBao } from './phaoDai';
+import { GATE_HALF, congTre, giaGiao, gopHinh, inFrame, lauCong, raoCocNhon } from './trai';
 
 export const DON_DAO_LOT = new Lot(8, [
   '################',
@@ -123,8 +127,8 @@ function keSanHo(p: ShapeBuilder): void {
 }
 
 /**
- * Tường đá san hô (cấp 3) chạy dọc một mặt (trong khung mặt ấy: gốc giữa mặt, tường chạy theo x), chừa cửa giữa nếu
- * `gate`: chân kè đá sẫm, thân xếp từng khối đá san hô so le, đỉnh có hàng đá mũ nhô ra và lỗ châu mai.
+ * Tường bê tông chắn sóng (cấp 3) chạy dọc một mặt (trong khung mặt ấy: gốc giữa mặt, tường chạy theo x), chừa cửa giữa
+ * nếu `gate`: chân đá san hô sẫm, thân bê tông có khe bắn sáng, sọc cảnh báo, nóc chìa, dây thép gai.
  */
 function tuongSanHo(m: ToonModel, gate: boolean, seed: number): void {
   const p = m.plain;
@@ -136,89 +140,55 @@ function tuongSanHo(m: ToonModel, gate: boolean, seed: number): void {
     const len = b - a;
     const cx = (a + b) / 2;
     p.box(len, 0.1, 0.4, SAN_HO_DARK, cx, 0.05, 0);
-    p.box(len, h - 0.1, 0.3, SAN_HO, cx, 0.1 + (h - 0.1) / 2, 0);
-    // Mạch đá: hai hàng khối so le trên mặt ngoài và mặt trong.
-    for (const row of [0, 1]) {
-      const y = 0.26 + row * 0.2;
-      for (let x = a + (row ? 0.18 : 0.05); x < b - 0.1; x += 0.36) {
-        for (const s of [-1, 1]) p.box(0.02, 0.17, 0.012, SAN_HO_DARK, x, y, s * 0.152);
-      }
-      for (const s of [-1, 1]) p.box(len, 0.018, 0.012, SAN_HO_DARK, cx, y + 0.1, s * 0.152);
-    }
-    // Đá mũ đỉnh tường, lỗ châu mai cách quãng.
-    p.box(len, 0.06, 0.36, SAN_HO_DARK, cx, h + 0.03, 0);
-    for (let x = a + 0.2; x < b - 0.15; x += 0.5) {
-      const w = 0.24 + rand() * 0.04;
-      p.box(w, 0.13, 0.3, rand() < 0.3 ? SAN_HO_DARK : SAN_HO, x + 0.1, h + 0.12, 0);
-    }
+    p.box(len, h - 0.1, 0.28, C.beTong, cx, 0.1 + (h - 0.1) / 2, 0);
+    p.box(len + 0.02, 0.06, 0.34, C.beTongToi, cx, h + 0.03, 0);
+    vachCanhBao(m, cx, 0.16, 0.145, len - 0.04, 0, 0.05);
+    for (let x = a + 0.6 + rand() * 0.3; x < b - 0.4; x += 1.4) kheBan(m, x, 0.42, 0.145, 0.26, 0, 0.06);
+    for (let x = a + 0.3; x < b - 0.1; x += 0.8) p.box(0.03, 0.16, 0.03, C.thepPhao, x, h + 0.13, 0);
+    p.box(len, 0.018, 0.018, C.sonDen, cx, h + 0.2, 0);
   }
 }
 
-/** Đuốc cắm trên cột tre (lửa là khối riêng: World cho lập lòe, ban đêm có quầng sáng). */
+/** Đèn hiệu lửa trên cột thép (lửa là khối riêng: World cho lập lòe, ban đêm có quầng sáng). */
 function duoc(m: ToonModel, extras: THREE.Object3D[], x: number, y: number, z: number, h = 1.05): void {
   const p = m.plain;
-  p.cyl(0.025, 0.03, h, C.bamboo, x, y + h / 2, z, undefined, 5);
-  p.cyl(0.05, 0.035, 0.1, C.thepToi, x, y + h + 0.03, z, undefined, 6);
+  p.box(0.045, h, 0.045, C.thepPhao, x, y + h / 2, z);
+  p.cyl(0.06, 0.04, 0.1, C.sonDen, x, y + h + 0.03, z, undefined, 6);
   const lua = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.18, 6), new THREE.MeshBasicMaterial({ color: C.fire }));
   lua.position.set(x, y + h + 0.16, z);
   lua.userData.flame = true;
   extras.push(lua);
 }
 
-/** Nhà sàn lính: nhà sàn mái thuyền dài, thang lên sàn, giá giáo dựa vách, lưới đánh cá phơi trên sào. */
-function nhaSan(m: ToonModel, roof: Roof): void {
-  const p = m.plain;
+/** Nhà lính: nhà vòm tôn dài, giá khiên bên phải trước nhà, hòm đạn. */
+function nhaSan(m: ToonModel, _roof: Roof): void {
   const H = DON_DAO_LOT.zone('H');
-  const postH = 0.62;
-  // Nhỏ hơn khối chữ một chút cho sân quanh nhà còn rộng.
   const w = H.w - 0.9;
   const d = H.d - 0.7;
-  stiltHall(m, { x: H.x, z: H.z, w, d, postH, roofL: w + 0.45, roofW: d + 0.4, lift: 0.3, roof });
-  if (roof.lac) for (const s of [-1, 1]) lacBird(m, H.x + s * (w / 2 + 0.2), postH + 1.3, H.z, s > 0 ? 0 : Math.PI, 0.6);
-  // Thang gỗ lên sàn ở giữa mặt trước.
+  nhaVom(m, H.x, H.z, w, d / 2);
   const front = H.z + d / 2;
-  for (const dx of [-0.13, 0.13]) rod(p, [H.x + dx, 0, front + 0.4], [H.x + dx, postH, front], 0.02, C.thepToi, 4);
-  for (let i = 1; i <= 3; i++) p.box(0.28, 0.025, 0.04, C.thep, H.x, (i * postH) / 4, front + 0.4 - (i * 0.4) / 4);
-  // Giá giáo dựng bên phải trước nhà.
-  const gx = H.x + w / 2 - 0.2;
-  const gz = front + 0.45;
-  p.box(0.62, 0.04, 0.04, C.thepToi, gx, 0.55, gz);
-  for (let i = 0; i < 4; i++) {
-    const sx = gx - 0.24 + i * 0.16;
-    p.cyl(0.013, 0.013, 1.0, C.thepToi, sx, 0.5, gz + 0.05, [-0.12, 0, 0], 4);
-    p.cone(0.04, 0.15, C.bronze, sx, 1.07, gz - 0.02, [-0.12, 0, 0], 4);
-  }
+  giaGiao(m, H.x + w / 2 - 0.2, front + 0.45, 0.62, 4);
+  hom(m.plain, H.x - w / 2 + 0.3, front + 0.35, 0.2);
 }
 
-/** Góc kho: chum nước mưa có nắp (đảo xa không có suối), đống củi, chồng dừa khô. */
+/** Góc kho: thùng phuy nước ngọt, hòm đồ xếp chồng, chồng dừa khô. */
 function kho(p: ShapeBuilder): void {
   const K = DON_DAO_LOT.zone('K');
-  for (const [dx, dz, s] of [[-0.18, -0.45, 1], [0.2, -0.32, 0.85], [-0.12, -0.05, 0.9]] as const) {
-    p.cyl(0.15 * s, 0.11 * s, 0.34 * s, C.soil, K.x + dx, 0.17 * s, K.z + dz, undefined, 9);
-    p.cyl(0.1 * s, 0.13 * s, 0.04, C.earthDark, K.x + dx, 0.345 * s, K.z + dz, undefined, 9);
-    p.cyl(0.13 * s, 0.13 * s, 0.025, C.maiTonToi, K.x + dx, 0.37 * s, K.z + dz, undefined, 9);
-  }
-  // Đống củi xếp ngang.
-  for (let r = 0; r < 3; r++) {
-    for (let i = 0; i < 4 - r; i++) {
-      p.cyl(0.045, 0.045, 0.6, r % 2 ? C.thep : C.thepToi, K.x - 0.15 + (i + r * 0.5) * 0.1, 0.05 + r * 0.085, K.z + 0.35, [0, 0, Math.PI / 2], 5);
-    }
-  }
-  // Dừa khô chất đống.
+  phuy(p, K.x - 0.18, K.z - 0.45, C.indigo);
+  phuy(p, K.x + 0.12, K.z - 0.4, C.indigo);
+  phuy(p, K.x - 0.12, K.z - 0.12);
+  hom(p, K.x - 0.05, K.z + 0.35, 0, 0.05, 1.3);
+  hom(p, K.x - 0.02, K.z + 0.35, 0.15, 0.27, 1.1);
   for (let i = 0; i < 5; i++) p.sphere(0.07, C.palm, K.x + 0.25 + (i % 3) * 0.1 - 0.05, 0.07 + Math.floor(i / 3) * 0.1, K.z + 0.05 + (i % 2) * 0.08, [1, 0.9, 1], 6);
 }
 
-/** Cột cờ đồn: chân kè đá san hô, cột gỗ cao, cờ đỏ viền vàng, đầu cột bọc đồng. */
+/** Cột cờ đồn: chân bê tông trên kè đá san hô, cột thép cao, cờ xanh lam có dải đèn. */
 function cotCo(m: ToonModel): void {
   const p = m.plain;
   const F = DON_DAO_LOT.zone('F');
-  const h = 3.4;
   p.cyl(0.24, 0.3, 0.14, SAN_HO_DARK, F.x, 0.07, F.z, undefined, 9);
-  p.cyl(0.16, 0.2, 0.12, SAN_HO, F.x, 0.2, F.z, undefined, 9);
-  p.cyl(0.04, 0.05, h, C.thepToi, F.x, h / 2, F.z, undefined, 6);
-  p.sphere(0.07, C.bronzeLight, F.x, h + 0.04, F.z, [1, 1, 1], 6);
-  m.band.box(0.78, 0.52, 0.03, C.red, F.x + 0.41, h - 0.32, F.z);
-  p.box(0.8, 0.04, 0.035, C.gold, F.x + 0.41, h - 0.6, F.z);
+  p.box(0.3, 0.16, 0.3, C.beTong, F.x, 0.22, F.z);
+  coPhanDoi(m, F.x, F.z, 3.4);
 }
 
 /**
@@ -240,25 +210,25 @@ function luaHieu(m: ToonModel, cap: number, lit: boolean, extras: THREE.Object3D
     }
     y = 0.12;
   } else {
-    for (const dx of [-0.2, 0.2]) for (const dz of [-0.2, 0.2]) rod(p, [T.x + dx * 1.5, 0, T.z + dz * 1.5], [T.x + dx, CHOI_Y, T.z + dz], 0.03, C.bamboo, 5);
+    for (const dx of [-0.2, 0.2]) for (const dz of [-0.2, 0.2]) rod(p, [T.x + dx * 1.5, 0, T.z + dz * 1.5], [T.x + dx, CHOI_Y, T.z + dz], 0.03, C.thepPhao, 5);
     // Giằng ngang hai tầng.
     for (const k of [0.35, 0.7]) {
       const s = 1.5 - 0.5 * k;
       for (const v of [-1, 1]) {
-        p.box(0.4 * s, 0.025, 0.025, C.bamboo, T.x, CHOI_Y * k, T.z + v * 0.2 * s);
-        p.box(0.025, 0.025, 0.4 * s, C.bamboo, T.x + v * 0.2 * s, CHOI_Y * k, T.z);
+        p.box(0.4 * s, 0.025, 0.025, C.thepPhao, T.x, CHOI_Y * k, T.z + v * 0.2 * s);
+        p.box(0.025, 0.025, 0.4 * s, C.thepPhao, T.x + v * 0.2 * s, CHOI_Y * k, T.z);
       }
     }
     p.box(0.6, 0.06, 0.6, C.thep, T.x, CHOI_Y, T.z);
-    p.cyl(0.2, 0.13, 0.16, C.bronze, T.x, CHOI_Y + 0.11, T.z, undefined, 10);
-    m.band.cyl(0.205, 0.205, 0.05, C.bronzeLight, T.x, CHOI_Y + 0.17, T.z, undefined, 10);
+    p.cyl(0.2, 0.13, 0.16, C.thepToi, T.x, CHOI_Y + 0.11, T.z, undefined, 10);
+    m.band.cyl(0.205, 0.205, 0.05, VANG, T.x, CHOI_Y + 0.17, T.z, undefined, 10);
     for (let i = 0; i < 5; i++) {
       const a = (i / 5) * Math.PI * 2;
       rod(p, [T.x + Math.cos(a) * 0.15, CHOI_Y + 0.16, T.z + Math.sin(a) * 0.15], [T.x + Math.cos(a) * 0.02, CHOI_Y + 0.38, T.z + Math.sin(a) * 0.02], 0.022, i % 2 ? C.thep : C.thepToi, 4);
     }
     // Thang tre dựa mặt trước.
-    for (const dx of [-0.1, 0.1]) rod(p, [T.x + dx, 0, T.z + 0.6], [T.x + dx, CHOI_Y, T.z + 0.3], 0.016, C.bamboo, 4);
-    for (let i = 1; i <= 5; i++) p.box(0.22, 0.02, 0.03, C.bamboo, T.x, (i * CHOI_Y) / 6, T.z + 0.6 - (i * 0.3) / 6);
+    for (const dx of [-0.1, 0.1]) rod(p, [T.x + dx, 0, T.z + 0.6], [T.x + dx, CHOI_Y, T.z + 0.3], 0.016, C.thepPhao, 4);
+    for (let i = 1; i <= 5; i++) p.box(0.22, 0.02, 0.03, C.thepPhao, T.x, (i * CHOI_Y) / 6, T.z + 0.6 - (i * 0.3) / 6);
     y = CHOI_Y + 0.2;
   }
   if (!lit) return;
@@ -284,24 +254,19 @@ function luaHieu(m: ToonModel, cap: number, lit: boolean, extras: THREE.Object3D
   extras.push(smoke);
 }
 
-/** Giếng nước (cấp 2): thành giếng đá san hô tròn, cần tre có gàu, gàu múc đặt trên thành. */
-function gieng(p: ShapeBuilder): void {
+/** Máy lọc nước biển (cấp 2, thay giếng): bồn chứa có thang, ống dẫn vào máy lọc, tấm pin cấp điện. */
+function gieng(m: ToonModel): void {
   const g = DON_DAO_LOT.zone('g');
-  p.cyl(0.36, 0.38, 0.28, SAN_HO, g.x, 0.14, g.z, undefined, 12);
-  p.cyl(0.38, 0.38, 0.05, SAN_HO_DARK, g.x, 0.3, g.z, undefined, 12);
-  p.cyl(0.27, 0.27, 0.02, C.sea, g.x, 0.24, g.z, undefined, 12);
-  // Cần vọt: cột chạc, cần tre dài, đá đối trọng một đầu, gàu đầu kia.
-  const px = g.x + 0.5;
-  p.cyl(0.035, 0.04, 0.8, C.thepToi, px, 0.4, g.z, undefined, 5);
-  rod(p, [px + 0.55, 0.45, g.z], [g.x - 0.05, 1.05, g.z], 0.02, C.bamboo, 4);
-  p.sphere(0.09, C.rockDark, px + 0.55, 0.42, g.z, [1, 0.8, 1], 6);
-  rod(p, [g.x - 0.05, 1.03, g.z], [g.x - 0.05, 0.42, g.z], 0.007, C.maiTonToi, 3);
-  p.cyl(0.07, 0.055, 0.1, C.thep, g.x - 0.05, 0.38, g.z, undefined, 7);
+  bon(m, g.x - 0.1, g.z - 0.05, 0.3, 0.6, { mau: C.thepSang, thang: 0 });
+  m.plain.box(0.3, 0.3, 0.24, C.thepPhao, g.x + 0.45, 0.2, g.z + 0.2);
+  m.glow.box(0.12, 0.06, 0.02, KINH, g.x + 0.45, 0.28, g.z + 0.33);
+  ongGap(m, [[g.x + 0.2, 0.3, g.z - 0.05], [g.x + 0.45, 0.3, g.z - 0.05], [g.x + 0.45, 0.3, g.z + 0.08]], 0.035);
+  pin(m, g.x + 0.45, 0.05, g.z - 0.35, 0.46, 0.3, 0.5, 0);
 }
 
 /**
- * Lầu canh (cấp 3) ở góc trước bên phải: bốn cột gỗ chân kê đá, giằng chéo, sàn cao lan can đỏ, mái ngói theo cấp,
- * thang gỗ; trống đồng nhỏ treo trên sàn để đánh hiệu.
+ * Lầu canh (cấp 3) ở góc trước bên phải: bốn chân thép chân bê tông, giằng chéo, sàn cao lan can sọc vàng, cabin nóc
+ * phẳng có khe nhìn, đèn pha quét biển, chảo radar, thang thép dựa mặt sau.
  */
 function lauCanh(m: ToonModel, roof: Roof): void {
   const p = m.plain;
@@ -309,25 +274,26 @@ function lauCanh(m: ToonModel, roof: Roof): void {
   const y = LAU_CANH_Y;
   for (const dx of [-0.32, 0.32]) {
     for (const dz of [-0.32, 0.32]) {
-      p.box(0.14, 0.08, 0.14, SAN_HO_DARK, L.x + dx, 0.04, L.z + dz);
-      p.cyl(0.05, 0.06, y, C.thepToi, L.x + dx, y / 2, L.z + dz, undefined, 6);
+      p.box(0.16, 0.12, 0.16, C.beTong, L.x + dx, 0.06, L.z + dz);
+      p.box(0.08, y, 0.08, C.thepPhao, L.x + dx, y / 2, L.z + dz);
     }
-    rod(p, [L.x + dx, 0.15, L.z - 0.32], [L.x + dx, y - 0.2, L.z + 0.32], 0.02, C.thep, 4);
+    rod(p, [L.x + dx, 0.15, L.z - 0.32], [L.x + dx, y - 0.2, L.z + 0.32], 0.02, C.thepToi, 4);
   }
-  rod(p, [L.x - 0.32, 0.15, L.z + 0.32], [L.x + 0.32, y - 0.2, L.z + 0.32], 0.02, C.thep, 4);
-  p.box(0.86, 0.07, 0.86, C.thep, L.x, y, L.z);
+  rod(p, [L.x - 0.32, 0.15, L.z + 0.32], [L.x + 0.32, y - 0.2, L.z + 0.32], 0.02, C.thepToi, 4);
+  p.box(0.88, 0.08, 0.88, C.thepPhao, L.x, y, L.z);
   for (const s of [-1, 1]) {
-    m.band.box(0.86, 0.13, 0.04, C.red, L.x, y + 0.1, L.z + s * 0.41);
-    m.band.box(0.04, 0.13, 0.86, C.red, L.x + s * 0.41, y + 0.1, L.z);
+    p.box(0.86, 0.04, 0.04, VANG, L.x, y + 0.2, L.z + s * 0.41);
+    p.box(0.04, 0.04, 0.86, VANG, L.x + s * 0.41, y + 0.2, L.z);
   }
-  for (const dx of [-0.38, 0.38]) for (const dz of [-0.38, 0.38]) p.cyl(0.025, 0.025, 0.6, C.thepToi, L.x + dx, y + 0.33, L.z + dz, undefined, 5);
-  boatRoof(m, roof, { length: 1.15, width: 1.0, lift: 0.2, drop: 0.4, thickness: 0.06 }, L.x, y + 1.03, L.z);
-  if (roof.lac) for (const s of [-1, 1]) lacBird(m, L.x + s * 0.55, y + 1.25, L.z, s > 0 ? 0 : Math.PI, 0.5);
-  // Trống đồng nhỏ treo góc sàn.
-  m.drum.cyl(0.11, 0.11, 0.08, C.bronze, L.x - 0.2, y + 0.3, L.z - 0.2, [Math.PI / 2, 0, 0], 12);
-  // Thang gỗ dựa mặt sau, lên từ trong sân.
-  for (const dx of [-0.11, 0.11]) rod(p, [L.x + dx - 0.15, 0, L.z - 0.85], [L.x + dx - 0.15, y, L.z - 0.4], 0.018, C.thepToi, 4);
-  for (let i = 1; i <= 6; i++) p.box(0.24, 0.022, 0.03, C.thep, L.x - 0.15, (i * y) / 7, L.z - 0.85 + (i * 0.45) / 7);
+  p.box(0.5, 0.52, 0.5, C.beTong, L.x - 0.12, y + 0.3, L.z - 0.12);
+  kheBan(m, L.x - 0.12, y + 0.4, L.z + 0.135, 0.32);
+  p.box(0.6, 0.06, 0.6, roof.main, L.x - 0.12, y + 0.59, L.z - 0.12);
+  denPha(m, L.x + 0.3, L.z + 0.3, 0.2, 0.6, y + 0.04);
+  p.cyl(0.02, 0.03, 0.2, C.thepToi, L.x - 0.12, y + 0.72, L.z - 0.12, undefined, 5);
+  p.add(new THREE.SphereGeometry(0.2, 10, 5, 0, Math.PI * 2, 0, Math.PI * 0.32), C.thepSang, L.x - 0.12, y + 0.82, L.z - 0.08, [-1.0, 0.6, 0]);
+  // Thang thép dựa mặt sau, lên từ trong sân.
+  for (const dx of [-0.11, 0.11]) rod(p, [L.x + dx - 0.15, 0, L.z - 0.85], [L.x + dx - 0.15, y, L.z - 0.4], 0.018, C.thepPhao, 4);
+  for (let i = 1; i <= 6; i++) p.box(0.24, 0.022, 0.03, VANG, L.x - 0.15, (i * y) / 7, L.z - 0.85 + (i * 0.45) / 7);
 }
 
 /** Bia đá (cấp 3): rùa đá đội bia, mặt bia khắc hàng chữ, đầu bia tròn có hoa văn mặt trời. */
@@ -459,7 +425,7 @@ export function makeDonDao(cap: number, o: DonDaoOpts = {}): THREE.Group {
   kho(p);
   cotCo(m);
   luaHieu(m, cap, !!o.lit, extras);
-  if (cap >= 2) gieng(p);
+  if (cap >= 2) gieng(m);
   if (cap >= 3) {
     lauCanh(m, roof);
     biaDa(m);

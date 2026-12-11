@@ -12,6 +12,8 @@ import { makeEnemyFlag, makeFighter, makeTent } from './models';
 import { C } from './palette';
 import { ShapeBuilder, seeded } from './shapes';
 import { ToonModel } from './toon';
+import { baoCat, coPhanDoi, denPha, hom, kheBan, loCot, phuy, sanBeTong } from './congTrinh/phaoDai';
+import { giaGiao, inFrame, raoCocNhon } from './congTrinh/trai';
 
 /** Mặt nước sông so với mặt bãi bậc 0 (gốc mô hình cầu). */
 const RIVER_Y = -0.28;
@@ -477,46 +479,38 @@ export function makeBanLang(): THREE.Group {
  * hai lán lính, cờ đỏ của ta, giá giáo.
  */
 export function makeDonBien(): THREE.Group {
+  // Đất Việt 2350: đồn biên kiểu Pháo đài (sân bê tông, rào thép, tháp canh thép, hai lô cốt, bao cát ở cổng).
   const g = new THREE.Group();
   const m = new ToonModel();
   const p = m.plain;
-  // Sân đất nện.
-  p.box(3.5, 0.04, 3.5, C.earth, 0, 0.02, 0);
-  // Rào cọc nhọn bốn mặt, chừa cổng giữa mặt −z (phía sông khi xoay).
-  const half = 1.7;
-  for (let k = 0; k <= 16; k++) {
-    const t = -half + (k * 2 * half) / 16;
-    for (const [x, z] of [
-      [t, half],
-      [-half, t],
-      [half, t],
-      [t, -half],
-    ]) {
-      if (z === -half && Math.abs(t) < 0.45) continue;
-      p.cyl(0.06, 0.07, 0.62, C.woodDark, x, 0.31, z, undefined, 5);
-      p.cone(0.075, 0.18, C.woodLight, x, 0.71, z, undefined, 5);
-    }
-  }
-  // Chòi canh ở góc sau: bốn cột, sàn, mái tranh.
+  p.box(3.5, 0.04, 3.5, C.beTongToi, 0, 0.02, 0);
+  sanBeTong(m, 0, 0, 3.3, 3.3, 0.045);
+  // Rào thép bốn mặt, chừa cổng giữa mặt −z (phía sông khi xoay): rào chung của trại vẽ cổng ở +z nên xoay nửa vòng.
+  inFrame(m, 0, 0, Math.PI, () => raoCocNhon(m, 1.7, 0.9));
+  baoCat(m, -0.75, -1.45, 0.5);
+  baoCat(m, 0.75, -1.45, 0.5);
+  // Tháp canh thép ở góc sau: bốn chân giằng chéo, sàn, cabin nóc phẳng, đèn pha.
   const cx = 1.05;
   const cz = 1.05;
-  for (const dx of [-0.3, 0.3]) for (const dz of [-0.3, 0.3]) p.cyl(0.045, 0.05, 1.5, C.wood, cx + dx, 0.75, cz + dz, undefined, 6);
-  p.box(0.8, 0.08, 0.8, C.woodLight, cx, 1.2, cz);
-  boatRoof(m, roofFor(1), { length: 0.95, width: 0.85, lift: 0.18, drop: 0.25, thickness: 0.05 }, cx, 1.75, cz);
-  // Hai lán lính mái tranh dài.
-  for (const [x, z] of [
-    [-0.9, 0.85],
-    [-0.9, -0.35],
-  ]) {
-    p.box(1.1, 0.4, 0.6, C.woodLight, x, 0.2, z);
-    boatRoof(m, roofFor(1), { length: 1.3, width: 0.8, lift: 0.1, drop: 0.2, thickness: 0.05 }, x, 0.62, z);
+  for (const dx of [-0.3, 0.3]) for (const dz of [-0.3, 0.3]) p.box(0.07, 1.25, 0.07, C.thepPhao, cx + dx, 0.62, cz + dz);
+  for (const s of [-1, 1]) {
+    p.box(0.03, 0.03, 0.8, C.thepToi, cx + s * 0.3, 0.62, cz, [0.95, 0, 0]);
+    p.box(0.8, 0.03, 0.03, C.thepToi, cx, 0.62, cz + s * 0.3, [0, 0, 0.95]);
   }
-  // Giá giáo cạnh cổng.
-  for (let k = 0; k < 4; k++) p.cyl(0.015, 0.015, 1.1, C.woodDark, 0.7 + k * 0.12, 0.55, -1.15, [0.12, 0, 0], 4);
-  p.box(0.6, 0.05, 0.05, C.woodDark, 0.88, 0.85, -1.1);
-  // Cờ đỏ của ta trên chòi canh.
-  p.cyl(0.025, 0.025, 0.9, C.woodDark, cx + 0.3, 2.15, cz + 0.3, undefined, 5);
-  m.band.box(0.42, 0.28, 0.03, C.red, cx + 0.52, 2.45, cz + 0.3);
+  p.box(0.86, 0.08, 0.86, C.thepPhao, cx, 1.25, cz);
+  p.box(0.6, 0.5, 0.6, C.beTong, cx + 0.05, 1.54, cz + 0.05);
+  kheBan(m, cx + 0.05, 1.62, cz + 0.355, 0.36);
+  kheBan(m, cx - 0.255, 1.62, cz + 0.05, 0.36, -Math.PI / 2);
+  p.box(0.74, 0.06, 0.74, C.maiTon, cx + 0.05, 1.82, cz + 0.05);
+  denPha(m, cx - 0.25, cz - 0.25, 0.12, Math.PI * 1.25, 1.85);
+  coPhanDoi(m, cx + 0.3, cz + 0.3, 2.7);
+  // Hai lô cốt lính quay mặt vào sân.
+  loCot(m, -0.9, 0.85, 1.1, 0.6, 0.55, Math.PI / 2, { khe: 1, anten: false });
+  loCot(m, -0.9, -0.35, 1.1, 0.6, 0.55, Math.PI / 2, { khe: 1 });
+  // Giá khiên, hòm đạn cạnh cổng.
+  giaGiao(m, 0.88, -1.1, 0.6, 4);
+  hom(p, 0.4, -0.8, 0.3);
+  phuy(p, 1.25, -0.55);
   g.add(m.group());
   return g;
 }
