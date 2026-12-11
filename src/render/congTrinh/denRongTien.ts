@@ -148,13 +148,13 @@ function temple(m: ToonModel): void {
       p.cyl(0.065, 0.075, COL_H, C.red, x + cx, FLOOR_Y + COL_H / 2, z + cz, undefined, 8);
     }
   }
-  m.band.box(w - 0.3, COL_H - 0.16, d - 0.28, C.woodLight, x, FLOOR_Y + COL_H / 2 + 0.02, z);
+  m.band.box(w - 0.3, COL_H - 0.16, d - 0.28, C.thepSang, x, FLOOR_Y + COL_H / 2 + 0.02, z);
   p.box(0.5, 0.56, 0.03, 0x22140c, x, FLOOR_Y + 0.28, z + d / 2 - 0.13);
   m.drum.cyl(0.15, 0.15, 0.03, 0xffffff, x, FLOOR_Y + COL_H - 0.1, z + d / 2 - 0.13, [Math.PI / 2, 0, 0], 16);
   // Hai ô cửa sổ song gỗ hai bên cửa giữa.
   for (const s of [-1, 1]) {
     p.box(0.34, 0.26, 0.03, 0x22140c, x + s * 0.72, FLOOR_Y + 0.42, z + d / 2 - 0.13);
-    for (let k = -1; k <= 1; k++) p.box(0.025, 0.26, 0.04, C.wood, x + s * 0.72 + k * 0.09, FLOOR_Y + 0.42, z + d / 2 - 0.12);
+    for (let k = -1; k <= 1; k++) p.box(0.025, 0.26, 0.04, C.thep, x + s * 0.72 + k * 0.09, FLOOR_Y + 0.42, z + d / 2 - 0.12);
   }
   p.box(w + 0.14, 0.09, d + 0.14, C.red, x, FLOOR_Y + COL_H, z);
   // Mái dưới.
@@ -234,7 +234,7 @@ function censer(m: ToonModel): void {
   p.cone(0.11, 0.11, C.bronze, x, y + 0.31, z, undefined, 10);
   p.sphere(0.028, C.bronzeLight, x, y + 0.38, z, [1, 1, 1], 6);
   for (const dx of [-0.05, 0, 0.05]) {
-    p.cyl(0.008, 0.008, 0.22, C.woodDark, x + dx, y + 0.34, z + 0.09, [0.15, 0, dx * 2], 4);
+    p.cyl(0.008, 0.008, 0.22, C.thepToi, x + dx, y + 0.34, z + 0.09, [0.15, 0, dx * 2], 4);
     m.glow.sphere(0.015, C.ember, x + dx * 1.3, y + 0.45, z + 0.105, [1, 1, 1], 5);
   }
 }
@@ -477,8 +477,8 @@ export function makeDenRongTien(): THREE.Group {
   gate(m, DEN_RONG_TIEN_LOT);
   for (const D of DEN_RONG_TIEN_LOT.groups('D')) {
     // Trống đồng trên giá gỗ thấp.
-    for (const dx of [-0.26, 0.26]) p.box(0.06, 0.24, 0.06, C.woodDark, D.x + dx, 0.12, D.z);
-    p.box(0.66, 0.05, 0.14, C.wood, D.x, 0.22, D.z);
+    for (const dx of [-0.26, 0.26]) p.box(0.06, 0.24, 0.06, C.thepToi, D.x + dx, 0.12, D.z);
+    p.box(0.66, 0.05, 0.14, C.thep, D.x, 0.22, D.z);
     drum(m, D.x, D.z, 0.85, 0.24);
   }
   // Cờ xanh nước bên hồ, cờ vàng núi bên núi.

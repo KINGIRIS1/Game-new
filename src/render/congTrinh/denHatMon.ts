@@ -106,7 +106,7 @@ function temple(m: ToonModel): void {
       p.cyl(0.05, 0.058, COL_H, C.red, x + cx, FLOOR_Y + COL_H / 2, z + cz, undefined, 8);
     }
   }
-  m.band.box(w - 0.22, COL_H - 0.12, d - 0.2, C.woodLight, x, FLOOR_Y + COL_H / 2 + 0.02, z);
+  m.band.box(w - 0.22, COL_H - 0.12, d - 0.2, C.thepSang, x, FLOOR_Y + COL_H / 2 + 0.02, z);
   p.box(0.36, 0.4, 0.03, 0x22140c, x, FLOOR_Y + 0.2, z + d / 2 - 0.09);
   m.drum.cyl(0.11, 0.11, 0.03, 0xffffff, x, FLOOR_Y + COL_H - 0.08, z + d / 2 - 0.09, [Math.PI / 2, 0, 0], 14);
   p.box(w + 0.1, 0.07, d + 0.1, C.red, x, FLOOR_Y + COL_H, z);
@@ -144,12 +144,12 @@ function danTe(m: ToonModel): void {
   // Trống đồng nhỏ và mâm lễ trên đàn.
   m.drum.cyl(0.09, 0.09, 0.02, 0xffffff, x - 0.13, 0.43, z + 0.06, undefined, 12);
   p.cyl(0.09, 0.075, 0.08, C.bronzeDark, x - 0.13, 0.39, z + 0.06, undefined, 12);
-  p.cyl(0.08, 0.08, 0.02, C.woodDark, x + 0.13, 0.365, z + 0.08, undefined, 10);
+  p.cyl(0.08, 0.08, 0.02, C.thepToi, x + 0.13, 0.365, z + 0.08, undefined, 10);
   p.sphere(0.03, C.red, x + 0.1, 0.39, z + 0.08, [1, 0.8, 1], 6);
   p.sphere(0.028, C.gold, x + 0.16, 0.39, z + 0.06, [1, 0.8, 1], 6);
   // Phướn đỏ, phướn vàng ở hai góc sau đàn.
   for (const s of [-1, 1]) {
-    p.cyl(0.012, 0.014, 0.6, C.woodDark, x + s * 0.4, 0.2 + 0.3, z - 0.36, undefined, 4);
+    p.cyl(0.012, 0.014, 0.6, C.thepToi, x + s * 0.4, 0.2 + 0.3, z - 0.36, undefined, 4);
     p.box(0.07, 0.26, 0.012, s < 0 ? C.red : C.trungYellow, x + s * 0.4 + 0.045, 0.66, z - 0.36);
   }
 }
@@ -207,7 +207,7 @@ function censer(m: ToonModel): void {
   p.cone(0.1, 0.1, C.bronze, x, y + 0.27, z, undefined, 10);
   p.sphere(0.025, C.bronzeLight, x, y + 0.33, z, [1, 1, 1], 6);
   for (const dx of [-0.05, 0, 0.05]) {
-    p.cyl(0.007, 0.007, 0.2, C.woodDark, x + dx, y + 0.3, z + 0.08, [0.15, 0, dx * 2], 4);
+    p.cyl(0.007, 0.007, 0.2, C.thepToi, x + dx, y + 0.3, z + 0.08, [0.15, 0, dx * 2], 4);
     m.glow.sphere(0.014, C.ember, x + dx * 1.3, y + 0.4, z + 0.095, [1, 1, 1], 5);
   }
 }

@@ -115,15 +115,15 @@ export function postFence(m: ToonModel, half: number, gate: number, step = 0.62)
     if (Math.abs(t) > gate / 2) posts.push([t, half]);
   }
   for (const [x, z] of posts) {
-    p.cyl(0.045, 0.05, 0.55, C.woodDark, x, 0.3, z, undefined, 6);
+    p.cyl(0.045, 0.05, 0.55, C.thepToi, x, 0.3, z, undefined, 6);
     p.sphere(0.065, C.bronze, x, 0.6, z, [1, 1, 1], 6);
   }
   const rail = 0.42;
-  p.box(2 * half, 0.05, 0.05, C.wood, 0, rail, -half);
+  p.box(2 * half, 0.05, 0.05, C.thep, 0, rail, -half);
   for (const s of [-1, 1]) {
-    p.box(0.05, 0.05, 2 * half, C.wood, s * half, rail, 0);
+    p.box(0.05, 0.05, 2 * half, C.thep, s * half, rail, 0);
     const len = half - gate / 2;
-    p.box(len, 0.05, 0.05, C.wood, s * (gate / 2 + len / 2), rail, half);
+    p.box(len, 0.05, 0.05, C.thep, s * (gate / 2 + len / 2), rail, half);
   }
 }
 
@@ -204,7 +204,7 @@ export function rod(b: ShapeBuilder, a: V3, c: V3, r: number, color: number, seg
 export const maiGon = (level: number): Roof => ({ ...roofFor(level), pattern: false });
 
 /** Mái tranh của phần phụ công trình giản lược: không tranh màu ngói với khối chính. */
-export const MAI_TRANH: Roof = { main: C.thatch, dark: C.thatchDark, trim: null };
+export const MAI_TRANH: Roof = { main: C.maiTon, dark: C.maiTonToi, trim: null };
 
 /**
  * Lán mở tâm (x, z), rộng `w` theo x, sâu `d` theo z, cột cao `h`, mái thuyền theo `roof`: hai hàng cột (thêm cột giữa
@@ -213,7 +213,7 @@ export const MAI_TRANH: Roof = { main: C.thatch, dark: C.thatchDark, trim: null 
 export function lanMo(m: ToonModel, x: number, z: number, w: number, d: number, h: number, roof: Roof, lift = 0.18, postR = 0.045): void {
   const p = m.plain;
   const xs = w > 1.6 ? [-w / 2, 0, w / 2] : [-w / 2, w / 2];
-  for (const dx of xs) for (const dz of [-d / 2, d / 2]) p.cyl(postR, postR * 1.2, h, C.woodDark, x + dx, h / 2, z + dz, undefined, 6);
-  for (const dz of [-d / 2, d / 2]) p.box(w + 0.08, 0.06, 0.06, C.wood, x, h, z + dz);
+  for (const dx of xs) for (const dz of [-d / 2, d / 2]) p.cyl(postR, postR * 1.2, h, C.thepToi, x + dx, h / 2, z + dz, undefined, 6);
+  for (const dz of [-d / 2, d / 2]) p.box(w + 0.08, 0.06, 0.06, C.thep, x, h, z + dz);
   boatRoof(m, roof, { length: w + 0.32, width: d + 0.28, lift, drop: (d + 0.28) * 0.28, thickness: 0.05 }, x, h + 0.24, z);
 }

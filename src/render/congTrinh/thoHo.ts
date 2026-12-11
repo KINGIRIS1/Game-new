@@ -69,7 +69,7 @@ export function makeThoHo(level: number): THREE.Group {
     const len = K.w - 0.24;
     const wh = 0.22 + 0.05 * (Math.min(level, 8) - 3);
     p.box(len - 0.1, wh, 0.26, C.earth, K.x, wh / 2 + 0.05, K.z - 0.15);
-    for (const s of [-1, 1]) p.box(len, 0.18, 0.025, C.woodLight, K.x, wh + 0.09, K.z - 0.15 + s * 0.15);
+    for (const s of [-1, 1]) p.box(len, 0.18, 0.025, C.thepSang, K.x, wh + 0.09, K.z - 0.15 + s * 0.15);
   }
   return m.group();
 }

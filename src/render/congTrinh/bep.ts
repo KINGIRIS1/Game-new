@@ -79,7 +79,7 @@ export function makeBep(level: number): THREE.Group {
   // Chiếu gói bánh phía trước: lá dong trải sẵn, bánh đã gói xếp mép chiếu (cấp cao nhiều bánh hơn).
   const cs = chieuSize(level);
   const cx = CHIEU.x - (level >= 2 ? 0.15 : 0.35);
-  m.band.box(cs.w, 0.02, cs.d, C.thatch, cx, 0.07, CHIEU.z);
+  m.band.box(cs.w, 0.02, cs.d, C.maiTon, cx, 0.07, CHIEU.z);
   for (const [dx, dz, a] of [[-0.25, -0.08, 0.3], [-0.1, 0.12, -0.4], [0.15, -0.1, 0.1]] as const) p.box(0.22, 0.012, 0.12, DONG, cx + dx, 0.085, CHIEU.z + dz, [0, a, 0]);
   const banh = level >= 3 ? 6 : level >= 2 ? 4 : 2;
   for (let i = 0; i < banh; i++) banhChung(p, cx + cs.w / 2 - 0.14 - (i % 3) * 0.17, 0.08, CHIEU.z - 0.15 + Math.floor(i / 3) * 0.2, 1, 0.2 * (i % 2 ? 1 : -1));
@@ -88,8 +88,8 @@ export function makeBep(level: number): THREE.Group {
   const h = level >= 2 ? 1.6 : 1.3;
   const w = M.w - 0.2;
   const d = M.d - 0.2;
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) p.cyl(0.045, 0.05, h, C.woodDark, M.x + (sx * w) / 2, h / 2, M.z + (sz * d) / 2, undefined, 5);
-  m.band.add(saddleRoof({ length: w + 0.4, width: d + 0.45, lift: 0.22, drop: 0.34, thickness: 0.05 }), C.thatch, M.x, h + 0.26, M.z);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) p.cyl(0.045, 0.05, h, C.thepToi, M.x + (sx * w) / 2, h / 2, M.z + (sz * d) / 2, undefined, 5);
+  m.band.add(saddleRoof({ length: w + 0.4, width: d + 0.45, lift: 0.22, drop: 0.34, thickness: 0.05 }), C.maiTon, M.x, h + 0.26, M.z);
   if (level >= 3) {
     hearth(m, g, NOI2.x, NOI2.z);
     khoiBep(g, NOI.x, 2.0, NOI.z, 0);

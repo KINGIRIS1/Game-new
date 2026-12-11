@@ -71,9 +71,9 @@ function grownGroup(m: ToonModel, scale: number, k: number, extras: THREE.Object
 // cấp 8 mái ngói, sống và diềm mái bọc đồng vàng; cấp 9 thêm dải đồng hoa văn trống đồng (vòng tròn tiếp tuyến) dưới
 // diềm mái; cấp 10 thêm chim Lạc đồng dang cánh ở hai đầu nóc (mái nón, mái tròn: trên chóp), đầu mái vút hơn.
 
-/** Ngói đất nung đỏ cam. */
-export const TILE = 0xc8643a;
-export const TILE_DARK = 0xa84e2e;
+/** Mái pin mặt trời xanh thẫm (Đất Việt 2350; trước là ngói đất nung đỏ cam). */
+export const TILE = 0x2f4c6c;
+export const TILE_DARK = 0x223a55;
 
 export interface Roof {
   main: number;
@@ -87,14 +87,14 @@ export interface Roof {
   lac?: boolean;
 }
 
-const THATCH: Roof = { main: C.thatch, dark: C.thatchDark, trim: null };
+const THATCH: Roof = { main: C.maiTon, dark: C.maiTonToi, trim: null };
 
 export function roofFor(level: number): Roof {
   if (level >= 10) return { main: TILE, dark: TILE_DARK, trim: C.gold, pattern: true, lac: true };
   if (level >= 9) return { main: TILE, dark: TILE_DARK, trim: C.gold, pattern: true };
   if (level >= 8) return { main: TILE, dark: TILE_DARK, trim: C.gold };
   if (level >= 7) return { main: TILE, dark: TILE_DARK, trim: null };
-  if (level >= 6) return { main: C.thatch, dark: C.thatchDark, trim: C.red };
+  if (level >= 6) return { main: C.maiTon, dark: C.maiTonToi, trim: C.red };
   return THATCH;
 }
 
@@ -230,14 +230,14 @@ export function patternSkirt(m: ToonModel, radius: number, x: number, y: number,
 /** Lầu trống: bốn cột, sàn, trống đồng trên sàn, mái nhọn theo `roof`. Gốc ở chân lầu. `lac`: chim Lạc dang cánh trên đỉnh. */
 export function drumTower(m: ToonModel, x: number, z: number, y0: number, roof: Roof, lac = false): void {
   const p = m.plain;
-  for (const dx of [-0.24, 0.24]) for (const dz of [-0.24, 0.24]) p.cyl(0.04, 0.05, 1.0, C.woodDark, x + dx, y0 + 0.5, z + dz, undefined, 6);
-  p.box(0.66, 0.07, 0.66, C.wood, x, y0 + 1.0, z);
+  for (const dx of [-0.24, 0.24]) for (const dz of [-0.24, 0.24]) p.cyl(0.04, 0.05, 1.0, C.thepToi, x + dx, y0 + 0.5, z + dz, undefined, 6);
+  p.box(0.66, 0.07, 0.66, C.thep, x, y0 + 1.0, z);
   for (const s of [-1, 1]) {
     p.box(0.66, 0.12, 0.04, C.red, x, y0 + 1.1, z + s * 0.31);
     p.box(0.04, 0.12, 0.66, C.red, x + s * 0.31, y0 + 1.1, z);
   }
   drum(m, x, z, 0.6, y0 + 1.04);
-  for (const dx of [-0.26, 0.26]) for (const dz of [-0.26, 0.26]) p.cyl(0.025, 0.025, 0.55, C.woodDark, x + dx, y0 + 1.32, z + dz, undefined, 5);
+  for (const dx of [-0.26, 0.26]) for (const dz of [-0.26, 0.26]) p.cyl(0.025, 0.025, 0.55, C.thepToi, x + dx, y0 + 1.32, z + dz, undefined, 5);
   coneRoof(m, roof, 0.56, 0.5, x, y0 + 1.82, z, 8, true);
   if (roof.trim === null) p.sphere(0.06, C.bronzeLight, x, y0 + 2.1, z, [1, 1, 1], 6);
   if (lac) birdSpread(m, x, y0 + 2.1, z, 0.9);
@@ -266,7 +266,7 @@ export function drum(m: ToonModel, x: number, z: number, s = 1, y = 0.08): void 
 }
 
 export function banner(m: ToonModel, x: number, z: number, h: number, color: number): void {
-  m.plain.cyl(0.03, 0.035, h, C.woodDark, x, h / 2, z, undefined, 5);
+  m.plain.cyl(0.03, 0.035, h, C.thepToi, x, h / 2, z, undefined, 5);
   m.band.box(0.42, 0.6, 0.03, color, x + 0.22, h - 0.32, z);
 }
 
@@ -274,9 +274,9 @@ export function banner(m: ToonModel, x: number, z: number, h: number, color: num
 export function stiltHall(m: ToonModel, o: { x: number; z: number; w: number; d: number; postH: number; roofL: number; roofW: number; lift: number; ry?: number; roof?: Roof }): void {
   const p = m.plain;
   const cols = o.w > 2 ? [-o.w / 2 + 0.15, 0, o.w / 2 - 0.15] : [-o.w / 2 + 0.12, o.w / 2 - 0.12];
-  for (const cx of cols) for (const cz of [-o.d / 2 + 0.12, o.d / 2 - 0.12]) p.cyl(0.07, 0.09, o.postH, C.woodDark, o.x + cx, o.postH / 2, o.z + cz);
-  p.box(o.w, 0.12, o.d, C.wood, o.x, o.postH, o.z);
-  m.band.box(o.w - 0.6, 0.62, o.d - 0.5, C.woodLight, o.x, o.postH + 0.37, o.z);
+  for (const cx of cols) for (const cz of [-o.d / 2 + 0.12, o.d / 2 - 0.12]) p.cyl(0.07, 0.09, o.postH, C.thepToi, o.x + cx, o.postH / 2, o.z + cz);
+  p.box(o.w, 0.12, o.d, C.thep, o.x, o.postH, o.z);
+  m.band.box(o.w - 0.6, 0.62, o.d - 0.5, C.thepSang, o.x, o.postH + 0.37, o.z);
   boatRoof(m, o.roof ?? THATCH, { length: o.roofL, width: o.roofW, lift: o.lift, drop: o.roofW * 0.4, thickness: 0.1 }, o.x, o.postH + 0.68 + o.roofW * 0.4, o.z, o.ry);
 }
 
@@ -333,11 +333,11 @@ export function makeDien(level: number): THREE.Group {
     roof,
   };
   stiltHall(m, hall);
-  p.box(0.52, 0.55, 0.06, C.woodDark, hallX, hall.postH + 0.33, 0.95);
+  p.box(0.52, 0.55, 0.06, C.thepToi, hallX, hall.postH + 0.33, 0.95);
   // Thang gỗ từ sàn xuống nền trước thềm: nhà càng cao thang càng nhiều bậc, dốc hơn.
   const rungs = 4 + up;
   for (let i = 0; i < rungs; i++) {
-    p.box(0.52, 0.06, 0.2, C.woodDark, hallX, hall.postH - 0.18 - (i * (hall.postH - base - 0.3)) / rungs, 1.2 + (i * 0.55) / (rungs - 1));
+    p.box(0.52, 0.06, 0.2, C.thepToi, hallX, hall.postH - 0.18 - (i * (hall.postH - base - 0.3)) / rungs, 1.2 + (i * 0.55) / (rungs - 1));
   }
   if (level >= 2) {
     // Chim đồng hai đầu nóc, cờ đỏ hai bên.
@@ -358,7 +358,7 @@ export function makeDien(level: number): THREE.Group {
     for (let i = 0; i <= 6; i++) {
       const t = -1.85 + i * 0.62;
       for (const [x, z] of [[t, -1.85], [-1.85, t], [1.85, t]] as const) {
-        p.cyl(0.05, 0.05, 0.55, C.woodDark, x, base + 0.27, z, undefined, 6);
+        p.cyl(0.05, 0.05, 0.55, C.thepToi, x, base + 0.27, z, undefined, 6);
         p.sphere(0.07, C.bronze, x, base + 0.58, z, [1, 1, 1], 6);
       }
     }
@@ -386,7 +386,7 @@ export function makeDien(level: number): THREE.Group {
   if (level >= 7) {
     // Hai cột chim Lạc ở hai góc sau nền: cột gỗ chạm, đai đồng, chim Lạc dang cánh trên đỉnh.
     for (const x of [-1.85, 1.85]) {
-      p.cyl(0.07, 0.09, 3.0, C.woodDark, x, base + 1.5, -1.85, undefined, 8);
+      p.cyl(0.07, 0.09, 3.0, C.thepToi, x, base + 1.5, -1.85, undefined, 8);
       for (const y of [0.9, 1.8, 2.7]) p.cyl(0.1, 0.1, 0.08, C.bronze, x, base + y, -1.85, undefined, 8);
       birdSpread(m, x, base + 3.0, -1.85, 0.75);
     }
@@ -478,7 +478,7 @@ export function waterWheel(): THREE.Group {
   const w = new ToonModel(inkThin);
   const p = w.plain;
   for (const dx of [-0.055, 0.055]) {
-    p.add(new THREE.TorusGeometry(0.43, 0.024, 6, 20), C.woodDark, dx, 0, 0, [0, Math.PI / 2, 0]);
+    p.add(new THREE.TorusGeometry(0.43, 0.024, 6, 20), C.thepToi, dx, 0, 0, [0, Math.PI / 2, 0]);
     p.add(new THREE.TorusGeometry(0.22, 0.02, 6, 16), C.bamboo, dx, 0, 0, [0, Math.PI / 2, 0]);
   }
   for (let i = 0; i < 10; i++) {
@@ -489,10 +489,10 @@ export function waterWheel(): THREE.Group {
       p.box(0.022, 0.86, 0.022, C.bamboo, dx, 0, 0, [a, 0, 0]);
     }
     // Thanh ngang đỡ ống bương & Ống bương tre múc nước đặt chéo
-    p.cyl(0.014, 0.014, 0.14, C.woodDark, 0, ca * 0.42, sa * 0.42, [0, 0, Math.PI / 2], 4);
+    p.cyl(0.014, 0.014, 0.14, C.thepToi, 0, ca * 0.42, sa * 0.42, [0, 0, Math.PI / 2], 4);
     p.cyl(0.032, 0.028, 0.18, C.bamboo, 0.01, ca * 0.45, sa * 0.45, [a + 0.35, 0, Math.PI / 2 - 0.28], 6);
   }
-  p.cyl(0.055, 0.055, 0.52, C.woodDark, 0, 0, 0, [0, 0, Math.PI / 2], 7);
+  p.cyl(0.055, 0.055, 0.52, C.thepToi, 0, 0, 0, [0, 0, Math.PI / 2], 7);
   for (const dx of [-0.14, 0.14]) p.cyl(0.068, 0.068, 0.04, C.bronze, dx, 0, 0, [0, 0, Math.PI / 2], 7);
   const g = w.group();
   g.userData.spin = 1.1;
@@ -748,8 +748,8 @@ export function makeRuong(level: number): THREE.Group {
   if (level >= 4) {
     // Chòi canh ruộng; cấp 6–8 chòi cao và mái to dần, có thang tre.
     const ph = 0.6 + 0.22 * up;
-    for (const x of [-1.1, -0.6]) for (const z of [-1.1, -0.6]) p.cyl(0.03, 0.035, ph, C.woodDark, x, ph / 2, z, undefined, 5);
-    p.box(0.6, 0.05, 0.6, C.wood, -0.85, ph - 0.02, -0.85);
+    for (const x of [-1.1, -0.6]) for (const z of [-1.1, -0.6]) p.cyl(0.03, 0.035, ph, C.thepToi, x, ph / 2, z, undefined, 5);
+    p.box(0.6, 0.05, 0.6, C.thep, -0.85, ph - 0.02, -0.85);
     const rr = 0.48 + 0.07 * up;
     const rh = 0.36 + 0.08 * up;
     coneRoof(m, roof, rr, rh, -0.85, ph + 0.02 + rh / 2, -0.85, 6);
@@ -770,7 +770,7 @@ export function makeRuong(level: number): THREE.Group {
   }
   if (level >= 6) {
     // Máng nước tre dẫn từ guồng vào ruộng, hai cột đỡ trục guồng.
-    for (const x of [-1.36, -0.8]) p.cyl(0.045, 0.055, 0.66, C.woodDark, x, 0.33, 0.85, undefined, 5);
+    for (const x of [-1.36, -0.8]) p.cyl(0.045, 0.055, 0.66, C.thepToi, x, 0.33, 0.85, undefined, 5);
     p.box(0.72, 0.08, 0.14, C.bamboo, -0.5, 0.66, 0.85);
     p.box(0.5, 0.03, 0.5, C.paddyWater, -1.08, 0.07, 0.85);
   }
@@ -813,13 +813,13 @@ export function makeRuong(level: number): THREE.Group {
 /** Sạp chợ: bốn cọc, bạt căng có hoa văn, hàng hóa bày bên dưới. */
 function stall(m: ToonModel, x: number, z: number, color: number, goods: number): void {
   const p = m.plain;
-  for (const dx of [-0.32, 0.32]) for (const dz of [-0.25, 0.25]) p.cyl(0.025, 0.025, 0.72, C.woodDark, x + dx, 0.36 + 0.4, z + dz, undefined, 5);
+  for (const dx of [-0.32, 0.32]) for (const dz of [-0.25, 0.25]) p.cyl(0.025, 0.025, 0.72, C.thepToi, x + dx, 0.36 + 0.4, z + dz, undefined, 5);
   m.band.box(0.8, 0.04, 0.66, color, x, 1.15, z, [0.12, 0, 0]);
-  p.box(0.6, 0.12, 0.42, C.woodLight, x, 0.52, z);
+  p.box(0.6, 0.12, 0.42, C.thepSang, x, 0.52, z);
   for (let i = 0; i < goods; i++) {
     const gx = x - 0.2 + i * 0.2;
     if (i % 2) p.sphere(0.08, i === 1 ? 0xd9862e : C.ripe, gx, 0.64, z, [1, 0.8, 1], 6);
-    else p.cyl(0.08, 0.06, 0.1, C.thatch, gx, 0.63, z, undefined, 7);
+    else p.cyl(0.08, 0.06, 0.1, C.maiTon, gx, 0.63, z, undefined, 7);
   }
 }
 
@@ -833,22 +833,22 @@ export function makeBen(level: number): THREE.Group {
   const k = spreadFor(sc, 1.025);
   m.setSpread(k);
   const e = edgeOf(2, sc);
-  for (const x of [-0.8, 0.8]) for (const z of [-0.8, 0.2]) p.cyl(0.06, 0.07, 0.45, C.woodDark, x, 0.22, z);
-  p.box(2 * e, 0.1, 1.49 * e, C.woodLight, 0, 0.45, -0.25);
+  for (const x of [-0.8, 0.8]) for (const z of [-0.8, 0.2]) p.cyl(0.06, 0.07, 0.45, C.thepToi, x, 0.22, z);
+  p.box(2 * e, 0.1, 1.49 * e, C.thepSang, 0, 0.45, -0.25);
   // Cầu tàu chìa ra sông, cấp 3 trở lên dài hơn và có nhánh phụ.
   const jetty = level >= 3 ? 2.4 : 1.7;
-  p.box(0.5, 0.08, jetty, C.wood, 0.55, 0.33, 0.45 + jetty / 2);
-  for (let z = 0.9; z < 0.45 + jetty; z += 0.6) p.cyl(0.05, 0.05, 0.8, C.woodDark, 0.55, -0.05, z);
-  if (level >= 3) p.box(0.9, 0.07, 0.4, C.wood, 0.05, 0.31, 1.9);
+  p.box(0.5, 0.08, jetty, C.thep, 0.55, 0.33, 0.45 + jetty / 2);
+  for (let z = 0.9; z < 0.45 + jetty; z += 0.6) p.cyl(0.05, 0.05, 0.8, C.thepToi, 0.55, -0.05, z);
+  if (level >= 3) p.box(0.9, 0.07, 0.4, C.thep, 0.05, 0.31, 1.9);
   if (level >= 6) {
     // Cổng bến dựng đầu cầu tàu: hai cột quấn đai đồng, xà ngang, mái nhỏ theo cấp, cờ đuôi nheo hai bên.
     const y0 = 0.37;
     for (const x of [0.3, 0.8]) {
-      p.cyl(0.05, 0.06, 1.35, C.woodDark, x, y0 + 0.67, 0.95, undefined, 6);
+      p.cyl(0.05, 0.06, 1.35, C.thepToi, x, y0 + 0.67, 0.95, undefined, 6);
       p.cyl(0.07, 0.07, 0.06, C.bronze, x, y0 + 0.9, 0.95, undefined, 8);
       m.band.box(0.03, 0.42, 0.2, x < 0.5 ? C.red : C.indigo, x + (x < 0.5 ? -0.07 : 0.07), y0 + 1.05, 1.05);
     }
-    p.box(0.72, 0.08, 0.1, C.wood, 0.55, y0 + 1.3, 0.95);
+    p.box(0.72, 0.08, 0.1, C.thep, 0.55, y0 + 1.3, 0.95);
     boatRoof(m, roof, { length: 0.9, width: 0.42, lift: 0.18, drop: 0.12, thickness: 0.04 }, 0.55, y0 + 1.5, 0.95);
     if (level >= 8) {
       bird(m, 1.0, y0 + 1.7, 0.95, 1, 0.35);
@@ -861,7 +861,7 @@ export function makeBen(level: number): THREE.Group {
   }
   if (level >= 4) {
     // Nhà kho ven sông.
-    p.box(0.7, 0.5, 0.5, C.woodLight, -0.6, 0.75, 0.25);
+    p.box(0.7, 0.5, 0.5, C.thepSang, -0.6, 0.75, 0.25);
     boatRoof(m, roof, { length: 1.0, width: 0.8, lift: 0.18, drop: 0.32, thickness: 0.05 }, -0.6, 1.3, 0.25);
   }
   if (level >= 5) {
@@ -870,27 +870,27 @@ export function makeBen(level: number): THREE.Group {
   }
   if (level >= 7) {
     // Lầu chợ hai tầng mái hình thuyền: tầng dưới bày hàng, tầng trên có vách hoa văn.
-    for (const x of [-0.75, 0, 0.75]) for (const z of [-0.85, -0.25]) p.cyl(0.045, 0.055, 0.8, C.woodDark, x, 0.9, z, undefined, 6);
-    p.box(1.65, 0.08, 0.75, C.wood, 0, 1.3, -0.55);
-    m.band.box(1.35, 0.42, 0.5, C.woodLight, 0, 1.55, -0.55);
+    for (const x of [-0.75, 0, 0.75]) for (const z of [-0.85, -0.25]) p.cyl(0.045, 0.055, 0.8, C.thepToi, x, 0.9, z, undefined, 6);
+    p.box(1.65, 0.08, 0.75, C.thep, 0, 1.3, -0.55);
+    m.band.box(1.35, 0.42, 0.5, C.thepSang, 0, 1.55, -0.55);
     boatRoof(m, roof, { length: 2.1, width: 1.05, lift: 0.5, drop: 0.38, thickness: 0.07 }, 0, 1.95, -0.55);
     bird(m, 1.0, 2.45, -0.55, 1, 0.6);
     bird(m, -1.0, 2.45, -0.55, -1, 0.6);
     // Hàng bày dưới lầu.
-    p.box(1.3, 0.1, 0.4, C.woodLight, 0, 0.62, -0.55);
+    p.box(1.3, 0.1, 0.4, C.thepSang, 0, 0.62, -0.55);
     for (let i = 0; i < 5; i++) {
       const gx = -0.5 + i * 0.25;
       if (i % 2) p.sphere(0.08, i === 1 ? 0xd9862e : C.ripe, gx, 0.74, -0.55, [1, 0.8, 1], 6);
-      else p.cyl(0.08, 0.06, 0.1, C.thatch, gx, 0.73, -0.55, undefined, 7);
+      else p.cyl(0.08, 0.06, 0.1, C.maiTon, gx, 0.73, -0.55, undefined, 7);
     }
   }
   if (level >= 8) {
     // Kho hàng mái cong dựng ở đầu cầu tàu, chim đồng hai đầu nóc; thuyền buôn thứ hai neo bên kia (world.ts).
-    for (const x of [0.3, 0.8]) for (const z of [2.05, 2.55]) p.cyl(0.035, 0.04, 0.5, C.woodDark, x, 0.6, z, undefined, 5);
-    m.band.box(0.42, 0.34, 0.42, C.woodLight, 0.55, 0.55, 2.3);
+    for (const x of [0.3, 0.8]) for (const z of [2.05, 2.55]) p.cyl(0.035, 0.04, 0.5, C.thepToi, x, 0.6, z, undefined, 5);
+    m.band.box(0.42, 0.34, 0.42, C.thepSang, 0.55, 0.55, 2.3);
     boatRoof(m, roof, { length: 0.85, width: 0.7, lift: 0.3, drop: 0.25, thickness: 0.05 }, 0.55, 1.0, 2.3, Math.PI / 2);
     bird(m, 0.55, 1.36, 2.72, 1, 0.35);
-    for (let i = 0; i < 3; i++) p.cyl(0.08, 0.07, 0.14, C.thatch, 0.4 + i * 0.15, 0.44, 1.8, undefined, 7);
+    for (let i = 0; i < 3; i++) p.cyl(0.08, 0.07, 0.14, C.maiTon, 0.4 + i * 0.15, 0.44, 1.8, undefined, 7);
   }
   return grownGroup(m, sc, k);
 }
@@ -925,11 +925,11 @@ export function benBoats(level: number, spread: number): THREE.Object3D[] {
 export function domeHouse(m: ToonModel, x: number, z: number, s: number, roof: Roof = THATCH, tall = 0): void {
   const p = m.plain;
   const postH = 0.55 * s + tall;
-  for (const dx of [-0.32, 0.32]) for (const dz of [-0.28, 0.28]) p.cyl(0.045, 0.055, postH, C.woodDark, x + dx * s, postH / 2, z + dz * s, undefined, 6);
-  p.box(0.95 * s, 0.08, 0.85 * s, C.wood, x, postH, z);
-  m.band.cyl(0.4 * s, 0.42 * s, 0.32 * s, C.woodLight, x, postH + 0.17 * s, z, undefined, 12);
+  for (const dx of [-0.32, 0.32]) for (const dz of [-0.28, 0.28]) p.cyl(0.045, 0.055, postH, C.thepToi, x + dx * s, postH / 2, z + dz * s, undefined, 6);
+  p.box(0.95 * s, 0.08, 0.85 * s, C.thep, x, postH, z);
+  m.band.cyl(0.4 * s, 0.42 * s, 0.32 * s, C.thepSang, x, postH + 0.17 * s, z, undefined, 12);
   domeRoof(m.band, 0.62 * s, 0.55 * s, roof.main, x, postH + 0.3 * s, z);
-  p.box(0.2 * s, 0.24 * s, 0.04, C.woodDark, x, postH + 0.14 * s, z + 0.4 * s);
+  p.box(0.2 * s, 0.24 * s, 0.04, C.thepToi, x, postH + 0.14 * s, z + 0.4 * s);
   if (roof.trim !== null) {
     p.add(new THREE.TorusGeometry(0.6 * s, 0.04 * s, 5, 24), roof.trim, x, postH + 0.31 * s, z, [Math.PI / 2, 0, 0], [1, 0.9, 1]);
     p.cone(0.1 * s, 0.16 * s, roof.trim, x, postH + 0.88 * s, z, undefined, 8);
@@ -951,8 +951,8 @@ export function makeNhaSan(level: number): THREE.Group {
     domeHouse(m, 0, 0, 1.15);
     if (level >= 2) {
       // Hiên trước, thang tre, chum nước.
-      p.box(0.9, 0.06, 0.4, C.wood, 0, 0.6, 0.62);
-      for (let i = 0; i < 3; i++) p.box(0.3, 0.04, 0.1, C.woodDark, 0, 0.45 - i * 0.16, 0.9 + i * 0.1);
+      p.box(0.9, 0.06, 0.4, C.thep, 0, 0.6, 0.62);
+      for (let i = 0; i < 3; i++) p.box(0.3, 0.04, 0.1, C.thepToi, 0, 0.45 - i * 0.16, 0.9 + i * 0.1);
       p.cyl(0.12, 0.09, 0.2, C.soil, -0.65, 0.12, 0.7, undefined, 8);
     }
   } else if (level >= 7) {
@@ -976,7 +976,7 @@ export function makeNhaSan(level: number): THREE.Group {
       const ox = Math.cos(a) * off;
       const oz = -Math.sin(a) * off;
       p.box(0.025, 0.025, len, C.bamboo, ox, 0.68 + tall, -0.08 + oz, [0, a, 0]);
-      for (const t of [-0.25, 0, 0.25]) p.cyl(0.015, 0.015, 0.18, C.woodDark, ox + Math.sin(a) * t, 0.6 + tall, -0.08 + oz + Math.cos(a) * t, undefined, 4);
+      for (const t of [-0.25, 0, 0.25]) p.cyl(0.015, 0.015, 0.18, C.thepToi, ox + Math.sin(a) * t, 0.6 + tall, -0.08 + oz + Math.cos(a) * t, undefined, 4);
     }
   } else {
     domeHouse(m, 0.3, 0.3, 1.0, roof, tall);
@@ -997,15 +997,15 @@ export function makeNhaSan(level: number): THREE.Group {
     // Cây cau cao vút góc vườn, cao dần theo cấp: buồng cau dưới tàu lá.
     arecaPalm(m.plain, -0.8, 0.14, 2.0 + 0.25 * above5(level));
     // Sàn phơi lúa trên cọc thấp: thóc vàng trải đều, cây cào gỗ.
-    for (const x of [-0.82, -0.28]) for (const z of [0.38, 0.78]) p.cyl(0.03, 0.03, 0.3, C.woodDark, x, 0.15, z, undefined, 5);
+    for (const x of [-0.82, -0.28]) for (const z of [0.38, 0.78]) p.cyl(0.03, 0.03, 0.3, C.thepToi, x, 0.15, z, undefined, 5);
     p.box(0.66, 0.05, 0.52, C.bamboo, -0.55, 0.31, 0.58);
     p.box(0.58, 0.04, 0.44, C.ripe, -0.55, 0.35, 0.58);
-    p.cyl(0.012, 0.012, 0.55, C.woodDark, -0.4, 0.45, 0.58, [0, 0, 1.0], 4);
+    p.cyl(0.012, 0.012, 0.55, C.thepToi, -0.4, 0.45, 0.58, [0, 0, 1.0], 4);
     // Chuồng gà tre dưới sàn nhà, hai con gà ra sân.
     const hx = level >= 7 ? 0.42 : 0.3;
     const hz = level >= 7 ? 0.38 : 0.3;
     p.box(0.42, 0.24, 0.3, C.bamboo, hx, 0.13, hz);
-    for (let i = 0; i < 3; i++) p.box(0.02, 0.24, 0.31, C.woodDark, hx - 0.14 + i * 0.14, 0.13, hz);
+    for (let i = 0; i < 3; i++) p.box(0.02, 0.24, 0.31, C.thepToi, hx - 0.14 + i * 0.14, 0.13, hz);
     for (const [cx, cz, c] of [[0.62, 0.82, C.cream], [0.82, 0.62, 0xb8743a]] as const) {
       p.sphere(0.08, c, cx, 0.1, cz, [1, 0.9, 1.2], 7);
       p.sphere(0.05, c, cx, 0.19, cz + 0.06, [1, 1, 1], 6);
@@ -1058,44 +1058,44 @@ export function makeBaiDa(level: number): THREE.Group {
   if (level >= 2) for (let i = 0; i < 3 + up; i++) p.box(0.32, 0.18, 0.24, i % 2 && up ? C.rockDark : C.rock, 0.55, 0.19 + i * 0.18, 0.55, [0, i * 0.3, 0]);
   if (level >= 3 && level < 6) {
     // Khung tời gỗ hình chữ A để kéo đá.
-    for (const s of [-1, 1]) p.cyl(0.035, 0.04, 1.5, C.woodDark, s * 0.35, 0.72, -0.55, [0, 0, s * 0.3], 5);
-    p.cyl(0.03, 0.03, 0.9, C.wood, 0, 1.35, -0.55, [0, 0, Math.PI / 2], 5);
+    for (const s of [-1, 1]) p.cyl(0.035, 0.04, 1.5, C.thepToi, s * 0.35, 0.72, -0.55, [0, 0, s * 0.3], 5);
+    p.cyl(0.03, 0.03, 0.9, C.thep, 0, 1.35, -0.55, [0, 0, Math.PI / 2], 5);
     p.cyl(0.008, 0.008, 0.5, C.cream, 0, 1.1, -0.55, undefined, 4);
     p.box(0.22, 0.2, 0.2, C.rock, 0, 0.82, -0.55);
   }
   if (level >= 4) {
     // Hố đá đào sâu, bậc gỗ xuống hố.
     p.box(0.9, 0.04, 0.7, 0x3d3530, -0.4, 0.105, -0.5);
-    for (let i = 0; i < 3; i++) p.box(0.3, 0.04, 0.12, C.woodDark, -0.4, 0.13, -0.15 + i * 0.12);
+    for (let i = 0; i < 3; i++) p.box(0.3, 0.04, 0.12, C.thepToi, -0.4, 0.13, -0.15 + i * 0.12);
   }
   if (level >= 5) {
     // Xe gỗ chở đá.
-    for (const s of [-1, 1]) p.cyl(0.14, 0.14, 0.04, C.woodDark, -0.65 + s * 0.22, 0.14, 0.7, [0, 0, Math.PI / 2], 8);
-    p.box(0.42, 0.14, 0.32, C.wood, -0.65, 0.3, 0.7);
+    for (const s of [-1, 1]) p.cyl(0.14, 0.14, 0.04, C.thepToi, -0.65 + s * 0.22, 0.14, 0.7, [0, 0, Math.PI / 2], 8);
+    p.box(0.42, 0.14, 0.32, C.thep, -0.65, 0.3, 0.7);
     p.sphere(0.14, C.rock, -0.65, 0.42, 0.7, [1.3, 0.6, 1], 6);
   }
   if (level >= 8) {
     // Trâu kéo xe đá, đứng cạnh xe; giàn cần vọt: cột chống, đòn dài, đầu này đá đối trọng, đầu kia thúng đá.
     buffalo(p, -0.2, 0.62);
     p.cyl(0.012, 0.012, 0.42, C.cream, -0.43, 0.35, 0.7, [0, 0, Math.PI / 2], 4);
-    p.cyl(0.05, 0.06, 1.1, C.woodDark, 0.72, 0.55, 0.05, undefined, 6);
-    p.cyl(0.03, 0.035, 1.5, C.wood, 0.72, 1.12, 0.05, [0.45, 0, 0], 5);
+    p.cyl(0.05, 0.06, 1.1, C.thepToi, 0.72, 0.55, 0.05, undefined, 6);
+    p.cyl(0.03, 0.035, 1.5, C.thep, 0.72, 1.12, 0.05, [0.45, 0, 0], 5);
     p.sphere(0.13, C.rockDark, 0.72, 0.85, -0.6, [1.1, 0.9, 1], 6);
     p.cyl(0.008, 0.008, 0.6, C.cream, 0.72, 1.12, 0.72, undefined, 4);
-    p.cyl(0.11, 0.08, 0.14, C.thatch, 0.72, 0.78, 0.72, undefined, 8);
+    p.cyl(0.11, 0.08, 0.14, C.maiTon, 0.72, 0.78, 0.72, undefined, 8);
     p.sphere(0.08, C.rock, 0.72, 0.86, 0.72, [1, 0.6, 1], 6);
   }
   if (level >= 6) {
     // Tời gỗ lớn: cột cái, cần với ra trên hố, dây thả khối đá; bánh xe tời quay tay dưới chân cột.
-    p.cyl(0.06, 0.08, 1.9, C.woodDark, -0.85, 0.95, -0.85, undefined, 6);
-    for (const s of [-1, 1]) p.cyl(0.035, 0.04, 1.1, C.wood, -0.85 + s * 0.22, 0.5, -0.62, [0.45, 0, -s * 0.3], 5);
-    p.cyl(0.04, 0.045, 1.0, C.wood, -0.62, 1.72, -0.68, [0.7, 0, -0.9], 5);
+    p.cyl(0.06, 0.08, 1.9, C.thepToi, -0.85, 0.95, -0.85, undefined, 6);
+    for (const s of [-1, 1]) p.cyl(0.035, 0.04, 1.1, C.thep, -0.85 + s * 0.22, 0.5, -0.62, [0.45, 0, -s * 0.3], 5);
+    p.cyl(0.04, 0.045, 1.0, C.thep, -0.62, 1.72, -0.68, [0.7, 0, -0.9], 5);
     p.cyl(0.008, 0.008, 0.95, C.cream, -0.32, 1.12, -0.48, undefined, 4);
     p.box(0.34, 0.26, 0.3, C.rock, -0.32, 0.6, -0.48);
-    p.add(new THREE.TorusGeometry(0.28, 0.03, 6, 16), C.woodDark, -0.55, 0.4, -0.95, [0, 0, 0]);
-    for (let i = 0; i < 4; i++) p.box(0.03, 0.56, 0.03, C.wood, -0.55, 0.4, -0.95, [0, 0, (i * Math.PI) / 4]);
+    p.add(new THREE.TorusGeometry(0.28, 0.03, 6, 16), C.thepToi, -0.55, 0.4, -0.95, [0, 0, 0]);
+    for (let i = 0; i < 4; i++) p.box(0.03, 0.56, 0.03, C.thep, -0.55, 0.4, -0.95, [0, 0, (i * Math.PI) / 4]);
     // Lán che bánh xe tời, mái theo cấp như mọi công trình có mái.
-    for (const x of [-0.92, -0.16]) for (const z of [-0.95, -0.66]) p.cyl(0.03, 0.035, 0.86, C.woodDark, x, 0.43, z, undefined, 5);
+    for (const x of [-0.92, -0.16]) for (const z of [-0.95, -0.66]) p.cyl(0.03, 0.035, 0.86, C.thepToi, x, 0.43, z, undefined, 5);
     boatRoof(m, roofFor(level), { length: 1.0, width: 0.62, lift: 0.14, drop: 0.18, thickness: 0.05 }, -0.54, 1.0, -0.84);
   }
   const extras: THREE.Object3D[] = [];
@@ -1180,25 +1180,25 @@ export function makeLoRen(level: number): THREE.Group {
   // Lán mái một dốc phía sau che chỗ đe; cấp 4 lán dài hơn, cấp 6 lán cao hơn để che giá binh khí, cao dần tới cấp 8.
   const shedL = level >= 4 ? 1.6 : 1.0;
   const shedH = level >= 6 ? 1.35 + 0.15 * (up - 1) : 1.0;
-  for (const x of [0.85 - shedL, 0.85]) for (const z of [-0.85, -0.2]) p.cyl(0.04, 0.05, shedH, C.woodDark, x, shedH / 2, z, undefined, 5);
+  for (const x of [0.85 - shedL, 0.85]) for (const z of [-0.85, -0.2]) p.cyl(0.04, 0.05, shedH, C.thepToi, x, shedH / 2, z, undefined, 5);
   m.band.box(shedL + 0.25, 0.05, 0.85, roof.main, 0.85 - shedL / 2, shedH + 0.02, -0.52, [-0.25, 0, 0]);
   if (roof.trim !== null) {
     // Diềm mái trước và sau.
     for (const s of [-1, 1]) p.box(shedL + 0.29, 0.07, 0.07, roof.trim, 0.85 - shedL / 2, shedH + 0.04 + s * 0.105, -0.52 + s * 0.412, [-0.25, 0, 0]);
   }
   p.box(0.3, 0.16, 0.16, C.iron, 0.45, 0.36, -0.45);
-  p.box(0.12, 0.22, 0.12, C.woodDark, 0.45, 0.18, -0.45);
+  p.box(0.12, 0.22, 0.12, C.thepToi, 0.45, 0.18, -0.45);
   if (level >= 2 && level < 6) {
     // Bễ thổi lửa cạnh lò và giá treo đồ.
-    p.box(0.34, 0.14, 0.24, C.wood, 0.15, 0.15, 0.45);
-    p.box(0.5, 0.04, 0.06, C.woodDark, 0.6, 0.85, -0.85);
+    p.box(0.34, 0.14, 0.24, C.thep, 0.15, 0.15, 0.45);
+    p.box(0.5, 0.04, 0.06, C.thepToi, 0.6, 0.85, -0.85);
     for (let i = 0; i < 3; i++) p.box(0.04, 0.3, 0.04, C.iron, 0.45 + i * 0.12, 0.68, -0.84);
   }
   if (level >= 3 && level < 7) kiln(m, extra, 0.55, 0.55, 0.75);
   if (level >= 5) {
     // Giá trưng giáo và rìu đồng, thấp hơn mái lán.
     for (let i = 0; i < 4; i++) {
-      p.cyl(0.015, 0.015, 0.75, C.woodDark, -0.85 + i * 0.13, 0.38, -0.8, undefined, 4);
+      p.cyl(0.015, 0.015, 0.75, C.thepToi, -0.85 + i * 0.13, 0.38, -0.8, undefined, 4);
       p.cone(0.035, 0.14, C.bronze, -0.85 + i * 0.13, 0.82, -0.8, undefined, 4);
     }
     p.box(0.16, 0.12, 0.03, C.bronze, -0.92, 0.7, -0.73, [0, 0, 0.5]);
@@ -1207,9 +1207,9 @@ export function makeLoRen(level: number): THREE.Group {
     // Sân đúc đồng: khuôn đất đúc trống đồng, nồi nấu đồng nghiêng rót nước đồng đỏ rực vào khuôn.
     p.cyl(0.21, 0.23, 0.34, C.earthDark, 0.1, 0.21, 0.8, undefined, 12);
     p.cyl(0.22, 0.22, 0.04, C.earth, 0.1, 0.39, 0.8, undefined, 12);
-    p.cyl(0.03, 0.03, 0.55, C.woodDark, -0.12, 0.32, 0.92, [0, 0, 0.35], 5);
-    p.cyl(0.03, 0.03, 0.55, C.woodDark, 0.32, 0.32, 0.92, [0, 0, -0.35], 5);
-    p.box(0.5, 0.03, 0.03, C.woodDark, 0.1, 0.58, 0.92);
+    p.cyl(0.03, 0.03, 0.55, C.thepToi, -0.12, 0.32, 0.92, [0, 0, 0.35], 5);
+    p.cyl(0.03, 0.03, 0.55, C.thepToi, 0.32, 0.32, 0.92, [0, 0, -0.35], 5);
+    p.box(0.5, 0.03, 0.03, C.thepToi, 0.1, 0.58, 0.92);
     p.cyl(0.1, 0.07, 0.13, C.bronzeDark, 0.1, 0.6, 0.88, [0.6, 0, 0], 8);
     const pour = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.025, 0.18, 6), new THREE.MeshBasicMaterial({ color: C.ember }));
     pour.position.set(0.1, 0.48, 0.83);
@@ -1219,31 +1219,31 @@ export function makeLoRen(level: number): THREE.Group {
     melt.position.set(0.1, 0.415, 0.8);
     extra.add(melt);
     // Trống đồng vừa đúc xong đặt trên giá gỗ thấp ở góc trước.
-    for (const dx of [-0.16, 0.16]) for (const dz of [-0.14, 0.14]) p.cyl(0.025, 0.025, 0.2, C.woodDark, -0.78 + dx, 0.12, 0.8 + dz, undefined, 5);
-    p.box(0.42, 0.04, 0.36, C.wood, -0.78, 0.23, 0.8);
+    for (const dx of [-0.16, 0.16]) for (const dz of [-0.14, 0.14]) p.cyl(0.025, 0.025, 0.2, C.thepToi, -0.78 + dx, 0.12, 0.8 + dz, undefined, 5);
+    p.box(0.42, 0.04, 0.36, C.thep, -0.78, 0.23, 0.8);
     drum(m, -0.78, 0.8, 0.62, 0.21);
   } else if (level >= 6) {
     // Ống bễ đôi bằng gỗ bọc da: hai ống đứng, cán pít-tông, vòi thổi vào miệng lò.
     for (const x of [0.02, 0.26]) {
-      p.cyl(0.11, 0.12, 0.6, C.wood, x, 0.34, 0.8, undefined, 10);
+      p.cyl(0.11, 0.12, 0.6, C.thep, x, 0.34, 0.8, undefined, 10);
       p.cyl(0.115, 0.115, 0.08, 0x7a4a2a, x, 0.66, 0.8, undefined, 10);
-      p.cyl(0.02, 0.02, 0.3, C.woodDark, x, 0.84, 0.8, undefined, 5);
-      p.box(0.14, 0.03, 0.03, C.woodDark, x, 0.99, 0.8);
+      p.cyl(0.02, 0.02, 0.3, C.thepToi, x, 0.84, 0.8, undefined, 5);
+      p.box(0.14, 0.03, 0.03, C.thepToi, x, 0.99, 0.8);
     }
-    p.cyl(0.03, 0.03, 0.42, C.woodDark, -0.2, 0.16, 0.78, [0, 0, Math.PI / 2], 5);
+    p.cyl(0.03, 0.03, 0.42, C.thepToi, -0.2, 0.16, 0.78, [0, 0, Math.PI / 2], 5);
   }
   if (level >= 6) {
     // Giá treo binh khí sắt dựng sau lán: kiếm, giáo, rìu sắt treo ngay ngắn.
-    p.box(1.25, 0.05, 0.06, C.woodDark, 0.2, 1.05, -0.9);
-    p.box(1.25, 0.05, 0.06, C.woodDark, 0.2, 0.45, -0.9);
-    for (const x of [-0.42, 0.82]) p.cyl(0.035, 0.04, 1.1, C.woodDark, x, 0.55, -0.9, undefined, 5);
+    p.box(1.25, 0.05, 0.06, C.thepToi, 0.2, 1.05, -0.9);
+    p.box(1.25, 0.05, 0.06, C.thepToi, 0.2, 0.45, -0.9);
+    for (const x of [-0.42, 0.82]) p.cyl(0.035, 0.04, 1.1, C.thepToi, x, 0.55, -0.9, undefined, 5);
     for (let i = 0; i < 5; i++) {
       const x = -0.25 + i * 0.22;
       if (i % 2) {
         p.box(0.05, 0.5, 0.02, IRON_BLADE, x, 0.72, -0.86);
         p.box(0.14, 0.03, 0.03, C.bronze, x, 0.47, -0.86);
       } else {
-        p.cyl(0.012, 0.012, 0.6, C.woodDark, x, 0.72, -0.86, undefined, 4);
+        p.cyl(0.012, 0.012, 0.6, C.thepToi, x, 0.72, -0.86, undefined, 4);
         p.cone(0.04, 0.16, IRON_BLADE, x, 1.08, -0.86, undefined, 4);
       }
     }
@@ -1273,11 +1273,11 @@ export function granary(m: ToonModel, x: number, z: number, s: number, finial: b
   const p = m.plain;
   const postH = 0.8 * s + tall;
   for (const dx of [-0.25, 0.25]) for (const dz of [-0.25, 0.25]) {
-    p.cyl(0.05, 0.06, postH, C.woodDark, x + dx * s, postH / 2, z + dz * s, undefined, 6);
+    p.cyl(0.05, 0.06, postH, C.thepToi, x + dx * s, postH / 2, z + dz * s, undefined, 6);
     p.cyl(0.1 * s, 0.1 * s, 0.04, C.rock, x + dx * s, postH * 0.75, z + dz * s, undefined, 8);
   }
-  p.cyl(0.42 * s, 0.42 * s, 0.06, C.wood, x, postH, z, undefined, 12);
-  m.band.cyl(0.36 * s, 0.38 * s, 0.6 * s, C.woodLight, x, postH + 0.3 * s, z, undefined, 12);
+  p.cyl(0.42 * s, 0.42 * s, 0.06, C.thep, x, postH, z, undefined, 12);
+  m.band.cyl(0.36 * s, 0.38 * s, 0.6 * s, C.thepSang, x, postH + 0.3 * s, z, undefined, 12);
   coneRoof(m, roof, 0.58 * s, 0.62 * s, x, postH + 0.6 * s + 0.31 * s, z, 12);
   if (finial && roof.trim === null) {
     p.cyl(0.03, 0.03, 0.3 * s, C.bronze, x, postH + 1.3 * s, z, undefined, 5);
@@ -1314,9 +1314,9 @@ export function makeKho(level: number): THREE.Group {
     // Sân phơi lát gạch ở giữa, chéo về phía trước cho dễ thấy giữa ba mái vựa.
     p.box(1.05, 0.05, 1.05, 0xc9b08a, -0.1, 0.07, 0.15, [0, Math.PI / 4, 0]);
     p.box(0.85, 0.03, 0.85, C.ripe, -0.1, 0.11, 0.15, [0, Math.PI / 4, 0]);
-    for (let i = 0; i < 3; i++) p.box(0.85, 0.02, 0.035, C.thatchDark, -0.1 - 0.2 + i * 0.2, 0.13, 0.15 + 0.2 - i * 0.2, [0, Math.PI / 4, 0]);
-    p.cyl(0.014, 0.014, 0.7, C.woodDark, 0.05, 0.3, 0.35, [0, 0, 1.1], 4);
-    p.box(0.26, 0.05, 0.04, C.woodDark, -0.23, 0.15, 0.35);
+    for (let i = 0; i < 3; i++) p.box(0.85, 0.02, 0.035, C.maiTonToi, -0.1 - 0.2 + i * 0.2, 0.13, 0.15 + 0.2 - i * 0.2, [0, Math.PI / 4, 0]);
+    p.cyl(0.014, 0.014, 0.7, C.thepToi, 0.05, 0.3, 0.35, [0, 0, 1.1], 4);
+    p.box(0.26, 0.05, 0.04, C.thepToi, -0.23, 0.15, 0.35);
   } else {
     granary(m, 0.32, 0.3, level >= 5 ? 1.05 : 0.95, level >= 5, roof, tall);
     granary(m, -0.5, -0.45, 0.72, false, roof, tall);
@@ -1327,7 +1327,7 @@ export function makeKho(level: number): THREE.Group {
     if (level < 6) for (const s of [-1, 1]) p.cyl(0.02, 0.02, 1.0, C.bamboo, -0.6 + s * 0.1, 0.5, 0.6, [0.35, 0, 0], 4);
     const x0 = level >= 6 ? 0.0 : -0.75;
     for (let i = 0; i < Math.min(level, 4); i++) {
-      p.cyl(0.13, 0.1, 0.18, C.thatch, x0 + i * 0.25, 0.12, 0.85, undefined, 8);
+      p.cyl(0.13, 0.1, 0.18, C.maiTon, x0 + i * 0.25, 0.12, 0.85, undefined, 8);
       p.sphere(0.11, C.ripe, x0 + i * 0.25, 0.22, 0.85, [1, 0.5, 1], 6);
     }
   }
@@ -1337,7 +1337,7 @@ export function makeKho(level: number): THREE.Group {
     const [cx, cz] = level >= 7 ? [-0.6, 0.6] : [-0.55, 0.42];
     const ch = 0.6 + 0.12 * (up - 1);
     p.cyl(0.4, 0.42, 0.08, C.rock, cx, 0.08, cz, undefined, 12);
-    m.band.cyl(0.36, 0.38, ch, C.thatch, cx, 0.12 + ch / 2, cz, undefined, 12);
+    m.band.cyl(0.36, 0.38, ch, C.maiTon, cx, 0.12 + ch / 2, cz, undefined, 12);
     for (let i = 0; i < 3 + up - 1; i++) p.cyl(0.385, 0.385, 0.035, C.bamboo, cx, 0.25 + (i * (ch - 0.15)) / (2 + up - 1), cz, undefined, 12);
     p.sphere(0.34, C.ripe, cx, 0.12 + ch, cz, [1, 0.4, 1], 10);
   }
@@ -1353,11 +1353,11 @@ function openHall(m: ToonModel, x: number, z: number, length: number, ry = 0): v
   const sin = Math.sin(ry);
   for (let i = 0; i <= 3; i++) {
     const t = -length / 2 + (i * length) / 3;
-    for (const s of [-0.5, 0.5]) p.cyl(0.05, 0.06, 0.95, C.woodDark, x + t * cos + s * sin, 0.48, z - t * sin + s * cos, undefined, 6);
+    for (const s of [-0.5, 0.5]) p.cyl(0.05, 0.06, 0.95, C.thepToi, x + t * cos + s * sin, 0.48, z - t * sin + s * cos, undefined, 6);
   }
   // Mái thẳng kiểu nhà dài: khác hẳn mái cong vút của Điện.
-  m.plain.add(saddleRoof({ length: length + 0.4, width: 1.5, lift: 0.0, drop: 0.6, thickness: 0.08 }), C.thatchDark, x, 1.5, z, [0, ry, 0]);
-  p.box(0.12, 0.08, 0.9, C.woodLight, x, 0.25, z);
+  m.plain.add(saddleRoof({ length: length + 0.4, width: 1.5, lift: 0.0, drop: 0.6, thickness: 0.08 }), C.maiTonToi, x, 1.5, z, [0, ry, 0]);
+  p.box(0.12, 0.08, 0.9, C.thepSang, x, 0.25, z);
 }
 
 /** Cỡ doanh trại theo cấp. */
@@ -1367,14 +1367,14 @@ export const DOANH_TRAI_HERO = { x: 0.35, z: 0.8 };
 
 /** Cọc rơm tập đâm: cọc gỗ, bó rơm, thanh ngang làm tay. */
 function strawDummy(p: ShapeBuilder, x: number, z: number, s = 1): void {
-  p.cyl(0.03 * s, 0.03 * s, 0.8 * s, C.woodDark, x, 0.4 * s, z, undefined, 5);
-  p.cyl(0.13 * s, 0.13 * s, 0.36 * s, C.thatch, x, 0.62 * s, z, undefined, 7);
-  p.box(0.4 * s, 0.05 * s, 0.05 * s, C.woodDark, x, 0.7 * s, z);
+  p.cyl(0.03 * s, 0.03 * s, 0.8 * s, C.thepToi, x, 0.4 * s, z, undefined, 5);
+  p.cyl(0.13 * s, 0.13 * s, 0.36 * s, C.maiTon, x, 0.62 * s, z, undefined, 7);
+  p.box(0.4 * s, 0.05 * s, 0.05 * s, C.thepToi, x, 0.7 * s, z);
 }
 
 /** Lọng che tướng: cán cao, tán đỏ hình nón thấp, diềm đồng. */
 export function parasol(m: ToonModel, x: number, z: number, h: number): void {
-  m.plain.cyl(0.025, 0.03, h, C.woodDark, x, h / 2, z, undefined, 5);
+  m.plain.cyl(0.025, 0.03, h, C.thepToi, x, h / 2, z, undefined, 5);
   m.band.cone(0.36, 0.16, C.red, x, h + 0.04, z, undefined, 12);
   m.plain.add(new THREE.TorusGeometry(0.35, 0.025, 4, 18), C.bronze, x, h - 0.03, z, [Math.PI / 2, 0, 0]);
   m.plain.sphere(0.04, C.bronzeLight, x, h + 0.14, z, [1, 1, 1], 6);
@@ -1390,10 +1390,10 @@ export function makeDoanhTrai(level: number): THREE.Group {
   p.box(2.9, 0.08, 2.9, C.earth, 0, 0.04, 0);
   openHall(m, 0.2, -0.85, 2.2);
   // Giá giáo đồng.
-  p.box(0.9, 0.05, 0.06, C.woodDark, -0.65, 0.85, 0.2);
-  p.box(0.9, 0.05, 0.06, C.woodDark, -0.65, 0.35, 0.2);
+  p.box(0.9, 0.05, 0.06, C.thepToi, -0.65, 0.85, 0.2);
+  p.box(0.9, 0.05, 0.06, C.thepToi, -0.65, 0.35, 0.2);
   for (let i = 0; i < 5; i++) {
-    p.cyl(0.015, 0.015, 1.2, C.woodDark, -1.0 + i * 0.18, 0.62, 0.2, undefined, 5);
+    p.cyl(0.015, 0.015, 1.2, C.thepToi, -1.0 + i * 0.18, 0.62, 0.2, undefined, 5);
     p.cone(0.04, 0.16, C.bronze, -1.0 + i * 0.18, 1.3, 0.2, undefined, 4);
   }
   banner(m, 1.25, 1.25, 2.2, C.red);
@@ -1401,22 +1401,22 @@ export function makeDoanhTrai(level: number): THREE.Group {
     // Đài tướng: nền đất đắp vuông có bậc, chiếu cói, lọng đỏ che.
     p.box(0.56, 0.16, 0.5, C.earthDark, -0.92, 0.12, 0.92);
     p.box(0.24, 0.08, 0.16, C.earthDark, -0.92, 0.08, 1.24);
-    p.box(0.42, 0.02, 0.36, C.thatch, -0.92, 0.21, 0.92);
+    p.box(0.42, 0.02, 0.36, C.maiTon, -0.92, 0.21, 0.92);
     parasol(m, -1.08, 0.78, 1.0);
   }
   if (level >= 3) {
     // Hàng rào cọc vót nhọn quanh sân tập, chừa cổng trước.
     for (let i = 0; i < 12; i++) {
       const t = -1.4 + i * 0.255;
-      p.cone(0.05, 0.55, C.wood, -1.4, 0.3, t, undefined, 5);
-      if (Math.abs(t) > 0.45) p.cone(0.05, 0.55, C.wood, t, 0.3, 1.4, undefined, 5);
+      p.cone(0.05, 0.55, C.thep, -1.4, 0.3, t, undefined, 5);
+      if (Math.abs(t) > 0.45) p.cone(0.05, 0.55, C.thep, t, 0.3, 1.4, undefined, 5);
     }
   }
   if (level >= 4) openHall(m, -0.95, -0.2, 1.3, Math.PI / 2);
   if (level >= 5) {
     // Chòi trống trận.
-    for (const x of [0.95, 1.35]) for (const z of [0.25, 0.65]) p.cyl(0.04, 0.05, 1.6, C.woodDark, x, 0.8, z, undefined, 5);
-    p.box(0.6, 0.06, 0.6, C.wood, 1.15, 1.6, 0.45);
+    for (const x of [0.95, 1.35]) for (const z of [0.25, 0.65]) p.cyl(0.04, 0.05, 1.6, C.thepToi, x, 0.8, z, undefined, 5);
+    p.box(0.6, 0.06, 0.6, C.thep, 1.15, 1.6, 0.45);
     drum(m, 1.15, 0.45, 0.8, 1.6);
     banner(m, -1.25, 1.25, 2.6, C.red);
   }
@@ -1431,21 +1431,21 @@ export function makeDoanhTrai(level: number): THREE.Group {
 /** Lều lính mái chữ A: mái tranh chạm đất hai bên, nóc chạy dọc trục z, đầu hồi trước để ngỏ; gốc ở tâm sàn lều. */
 function aFrameHut(m: ToonModel, x: number, z: number, length: number, width: number, h: number): void {
   const p = m.plain;
-  p.box(width * 0.9, 0.06, length, C.thatchDark, x, 0.06, z);
+  p.box(width * 0.9, 0.06, length, C.maiTonToi, x, 0.06, z);
   const half = width / 2;
   const slope = Math.hypot(half, h);
   const tilt = Math.atan2(h, half);
-  for (const s of [-1, 1]) m.band.box(slope + 0.08, 0.07, length + 0.14, C.thatch, x + s * half * 0.5, h / 2 + 0.04, z, [0, 0, -s * tilt]);
+  for (const s of [-1, 1]) m.band.box(slope + 0.08, 0.07, length + 0.14, C.maiTon, x + s * half * 0.5, h / 2 + 0.04, z, [0, 0, -s * tilt]);
   // Nóc tre và cột chữ A ở đầu hồi trước.
-  p.cyl(0.03, 0.03, length + 0.24, C.woodDark, x, h + 0.08, z, [Math.PI / 2, 0, 0], 5);
-  for (const s of [-1, 1]) p.cyl(0.025, 0.025, slope + 0.14, C.woodDark, x + s * half * 0.5, h / 2 + 0.06, z + length / 2 + 0.07, [0, 0, -s * tilt + s * Math.PI / 2], 5);
+  p.cyl(0.03, 0.03, length + 0.24, C.thepToi, x, h + 0.08, z, [Math.PI / 2, 0, 0], 5);
+  for (const s of [-1, 1]) p.cyl(0.025, 0.025, slope + 0.14, C.thepToi, x + s * half * 0.5, h / 2 + 0.06, z + length / 2 + 0.07, [0, 0, -s * tilt + s * Math.PI / 2], 5);
   // Vách hồi sau đan phên (tam giác); đầu hồi trước để ngỏ, thấy chiếu ngủ bên trong.
   const tri = new THREE.Shape();
   tri.moveTo(-half * 0.92, 0);
   tri.lineTo(half * 0.92, 0);
   tri.lineTo(0, h * 0.95);
   tri.closePath();
-  p.add(new THREE.ExtrudeGeometry(tri, { depth: 0.04, bevelEnabled: false }), C.woodLight, x, 0.06, z - length / 2);
+  p.add(new THREE.ExtrudeGeometry(tri, { depth: 0.04, bevelEnabled: false }), C.thepSang, x, 0.06, z - length / 2);
   p.box(width * 0.5, 0.02, length * 0.7, C.cream, x, 0.1, z - 0.05);
 }
 
@@ -1456,11 +1456,11 @@ export function makeTraiGiao(): THREE.Group {
   p.box(1.95, 0.08, 1.95, C.earth, 0, 0.04, 0);
   aFrameHut(m, -0.42, -0.25, 1.3, 0.95, 1.0);
   // Giá giáo: hai cột, xà ngang, giáo dựng nghiêng tựa xà, mũi đồng lớn.
-  for (const z of [-0.8, 0.0]) p.cyl(0.035, 0.04, 0.95, C.woodDark, 0.72, 0.47, z, undefined, 6);
-  p.box(0.06, 0.06, 0.92, C.woodDark, 0.72, 0.9, -0.4);
+  for (const z of [-0.8, 0.0]) p.cyl(0.035, 0.04, 0.95, C.thepToi, 0.72, 0.47, z, undefined, 6);
+  p.box(0.06, 0.06, 0.92, C.thepToi, 0.72, 0.9, -0.4);
   for (let i = 0; i < 5; i++) {
     const z = -0.74 + i * 0.17;
-    p.cyl(0.016, 0.016, 1.25, C.woodDark, 0.8, 0.62, z, [0, 0, 0.18], 5);
+    p.cyl(0.016, 0.016, 1.25, C.thepToi, 0.8, 0.62, z, [0, 0, 0.18], 5);
     p.cone(0.05, 0.2, C.bronze, 0.69, 1.31, z, [0, 0, 0.18], 4);
   }
   // Sân tập phía trước: hai cọc rơm, giáo binh đâm thử vào cọc gần.
@@ -1484,14 +1484,14 @@ export function archeryTarget(m: ToonModel, x: number, z: number, ry: number): v
   const fz = Math.cos(ry);
   // Trục khối trụ (trục y) quay về hướng mặt bia: Rz(−90°) đưa trục y về +x, rồi quay quanh trục đứng.
   const face: [number, number, number] = [0, ry - Math.PI / 2, -Math.PI / 2];
-  for (const s of [-1, 1]) p.cyl(0.025, 0.03, 0.62, C.woodDark, x + fz * s * 0.2, 0.31, z - fx * s * 0.2, undefined, 5);
-  p.box(0.06, 0.05, 0.46, C.woodDark, x, 0.4, z, [0, ry + Math.PI / 2, 0]);
-  p.cyl(0.3, 0.3, 0.09, C.thatch, x, 0.66, z, face, 16);
+  for (const s of [-1, 1]) p.cyl(0.025, 0.03, 0.62, C.thepToi, x + fz * s * 0.2, 0.31, z - fx * s * 0.2, undefined, 5);
+  p.box(0.06, 0.05, 0.46, C.thepToi, x, 0.4, z, [0, ry + Math.PI / 2, 0]);
+  p.cyl(0.3, 0.3, 0.09, C.maiTon, x, 0.66, z, face, 16);
   m.band.cyl(0.22, 0.22, 0.02, C.cream, x + fx * 0.05, 0.66, z + fz * 0.05, face, 16);
   m.band.cyl(0.14, 0.14, 0.02, C.red, x + fx * 0.06, 0.66, z + fz * 0.06, face, 14);
   m.band.cyl(0.06, 0.06, 0.02, C.cream, x + fx * 0.07, 0.66, z + fz * 0.07, face, 10);
   for (const [dx, dy] of [[0.06, 0.05], [-0.1, -0.04], [0.03, -0.13]]) {
-    p.cyl(0.009, 0.009, 0.28, C.woodLight, x + fx * 0.18 + fz * dx, 0.66 + dy, z + fz * 0.18 - fx * dx, face, 4);
+    p.cyl(0.009, 0.009, 0.28, C.thepSang, x + fx * 0.18 + fz * dx, 0.66 + dy, z + fz * 0.18 - fx * dx, face, 4);
   }
 }
 
@@ -1504,19 +1504,19 @@ export function makeTraiCung(): THREE.Group {
   const back = 1.25;
   const front = 0.72;
   for (const x of [-0.8, 0, 0.8]) {
-    p.cyl(0.04, 0.05, back, C.woodDark, x, back / 2, -0.84, undefined, 6);
-    p.cyl(0.04, 0.05, front, C.woodDark, x, front / 2, -0.18, undefined, 6);
+    p.cyl(0.04, 0.05, back, C.thepToi, x, back / 2, -0.84, undefined, 6);
+    p.cyl(0.04, 0.05, front, C.thepToi, x, front / 2, -0.18, undefined, 6);
   }
   const run = 0.66;
   const tilt = Math.atan2(back - front, run);
-  m.band.box(1.95, 0.08, Math.hypot(back - front, run) + 0.26, C.thatch, 0, (back + front) / 2 + 0.05, -0.51, [tilt, 0, 0]);
-  p.box(1.7, 0.7, 0.04, C.woodLight, 0, 0.4, -0.86);
+  m.band.box(1.95, 0.08, Math.hypot(back - front, run) + 0.26, C.maiTon, 0, (back + front) / 2 + 0.05, -0.51, [tilt, 0, 0]);
+  p.box(1.7, 0.7, 0.04, C.thepSang, 0, 0.4, -0.86);
   // Giá cung trên vách sau: cung cong treo hàng; hai bao tên dựng dưới lán.
-  p.box(1.1, 0.04, 0.05, C.woodDark, -0.1, 0.62, -0.8);
-  for (let i = 0; i < 4; i++) p.add(new THREE.TorusGeometry(0.17, 0.014, 4, 10, Math.PI), C.woodDark, -0.5 + i * 0.26, 0.46, -0.78, [0, 0, -Math.PI / 2]);
+  p.box(1.1, 0.04, 0.05, C.thepToi, -0.1, 0.62, -0.8);
+  for (let i = 0; i < 4; i++) p.add(new THREE.TorusGeometry(0.17, 0.014, 4, 10, Math.PI), C.thepToi, -0.5 + i * 0.26, 0.46, -0.78, [0, 0, -Math.PI / 2]);
   for (const x of [0.5, 0.66]) {
     p.cyl(0.055, 0.05, 0.34, C.earthDark, x, 0.25, -0.5, undefined, 8);
-    for (const d of [-0.025, 0.025]) p.cyl(0.007, 0.007, 0.2, C.woodLight, x + d, 0.48, -0.5, undefined, 3);
+    for (const d of [-0.025, 0.025]) p.cyl(0.007, 0.007, 0.2, C.thepSang, x + d, 0.48, -0.5, undefined, 3);
   }
   // Bia rơm bên trái, mặt bia quay sang phải về phía cung thủ.
   archeryTarget(m, -0.6, 0.45, Math.PI / 2);
@@ -1537,23 +1537,23 @@ export function makeChuongVoi(): THREE.Group {
   const p = m.plain;
   p.box(1.95, 0.08, 1.95, C.earth, 0, 0.04, 0);
   // Bốn cột lớn và mái chóp bốn mặt.
-  for (const x of [-0.62, 0.42]) for (const z of [-0.72, 0.22]) p.cyl(0.07, 0.09, 1.3, C.woodDark, x, 0.65, z, undefined, 7);
-  p.box(1.2, 0.08, 1.1, C.wood, -0.1, 1.3, -0.25);
+  for (const x of [-0.62, 0.42]) for (const z of [-0.72, 0.22]) p.cyl(0.07, 0.09, 1.3, C.thepToi, x, 0.65, z, undefined, 7);
+  p.box(1.2, 0.08, 1.1, C.thep, -0.1, 1.3, -0.25);
   // Mái chóp bốn mặt, mỗi mặt quay thẳng ra một phía; chóp đồng trên đỉnh.
-  m.band.cone(0.98, 0.62, C.thatch, -0.1, 1.64, -0.25, [0, Math.PI / 4, 0], 4);
+  m.band.cone(0.98, 0.62, C.maiTon, -0.1, 1.64, -0.25, [0, Math.PI / 4, 0], 4);
   p.sphere(0.07, C.bronzeLight, -0.1, 1.98, -0.25, [1, 1, 1], 6);
   // Rào gỗ ngang hai bên và sau, chừa cổng trước.
   for (const [x, z, w, d] of [[-0.93, -0.25, 0.05, 1.3], [0.93, -0.25, 0.05, 1.3], [0, -0.93, 1.86, 0.05]] as const) {
-    for (const y of [0.25, 0.5]) p.box(w, 0.06, d, C.wood, x, y, z);
+    for (const y of [0.25, 0.5]) p.box(w, 0.06, d, C.thep, x, y, z);
   }
-  for (const [x, z] of [[-0.93, -0.9], [-0.93, 0.4], [0.93, -0.9], [0.93, 0.4]]) p.cyl(0.04, 0.05, 0.62, C.woodDark, x, 0.31, z, undefined, 5);
+  for (const [x, z] of [[-0.93, -0.9], [-0.93, 0.4], [0.93, -0.9], [0.93, 0.4]]) p.cyl(0.04, 0.05, 0.62, C.thepToi, x, 0.31, z, undefined, 5);
   // Máng nước gỗ và đống cỏ.
-  p.box(0.5, 0.14, 0.18, C.wood, 0.55, 0.12, 0.72);
+  p.box(0.5, 0.14, 0.18, C.thep, 0.55, 0.12, 0.72);
   p.box(0.42, 0.02, 0.1, C.paddyWater, 0.55, 0.19, 0.72);
   p.sphere(0.26, 0x8fa64a, -0.6, 0.12, 0.7, [1.2, 0.6, 0.9], 9);
   p.sphere(0.18, 0x7a9440, -0.42, 0.1, 0.82, [1.1, 0.6, 1], 8);
   // Cọc buộc voi có đai đồng.
-  p.cyl(0.06, 0.07, 0.5, C.woodDark, 0.15, 0.25, 0.75, undefined, 6);
+  p.cyl(0.06, 0.07, 0.5, C.thepToi, 0.15, 0.25, 0.75, undefined, 6);
   p.cyl(0.075, 0.075, 0.05, C.bronze, 0.15, 0.4, 0.75, undefined, 8);
   const g = m.group();
   const voi = makeFighter('voi');
@@ -1576,17 +1576,17 @@ export function makeTraiNo(): THREE.Group {
   p.box(1.95, 0.08, 1.95, C.earth, 0, 0.04, 0);
   // Lán mái ngói dọc phía sau, bốn cột, sàn đất nện.
   p.box(1.5, 0.08, 0.8, C.earthDark, -0.1, 0.12, -0.5);
-  for (const x of [-0.75, 0.55]) for (const z of [-0.82, -0.18]) p.cyl(0.045, 0.055, 0.95, C.woodDark, x, 0.55, z, undefined, 6);
+  for (const x of [-0.75, 0.55]) for (const z of [-0.82, -0.18]) p.cyl(0.045, 0.055, 0.95, C.thepToi, x, 0.55, z, undefined, 6);
   boatRoof(m, { main: TILE, dark: TILE_DARK, trim: null }, { length: 1.75, width: 1.0, lift: 0.18, drop: 0.36, thickness: 0.07 }, -0.1, 1.33, -0.5);
   // Giá treo nỏ dưới lán: ba cây nỏ gác ngang.
-  p.box(1.1, 0.04, 0.05, C.woodDark, -0.1, 0.72, -0.8);
+  p.box(1.1, 0.04, 0.05, C.thepToi, -0.1, 0.72, -0.8);
   for (const x of [-0.5, -0.1, 0.3]) {
-    p.box(0.05, 0.05, 0.36, C.woodDark, x, 0.62, -0.74, [0.6, 0, 0]);
-    p.box(0.32, 0.035, 0.035, C.wood, x, 0.66, -0.66, [0.6, 0, 0]);
+    p.box(0.05, 0.05, 0.36, C.thepToi, x, 0.62, -0.74, [0.6, 0, 0]);
+    p.box(0.32, 0.035, 0.035, C.thep, x, 0.66, -0.66, [0.6, 0, 0]);
   }
   // Bia gỗ vuông ở góc trước bên trái, vẽ vòng tròn đỏ trắng, mặt bia quay vào sân.
-  for (const s of [-1, 1]) p.cyl(0.025, 0.03, 0.75, C.woodDark, -0.72 + s * 0.2, 0.38, 0.55, undefined, 5);
-  p.box(0.48, 0.48, 0.05, C.woodLight, -0.72, 0.62, 0.55, [0, 0.7, 0]);
+  for (const s of [-1, 1]) p.cyl(0.025, 0.03, 0.75, C.thepToi, -0.72 + s * 0.2, 0.38, 0.55, undefined, 5);
+  p.box(0.48, 0.48, 0.05, C.thepSang, -0.72, 0.62, 0.55, [0, 0.7, 0]);
   m.band.cyl(0.17, 0.17, 0.02, C.cream, -0.7, 0.62, 0.57, [Math.PI / 2, 0, -0.7], 14);
   m.band.cyl(0.1, 0.1, 0.02, C.red, -0.69, 0.62, 0.58, [Math.PI / 2, 0, -0.7], 12);
   banner(m, 0.86, -0.92, 1.9, C.red);
@@ -1613,7 +1613,7 @@ function bigCrossbow(x: number, floor: number, z: number, ry: number, repeating 
   const g = new ToonModel();
   const p = g.plain;
   const ny = 0.36;
-  p.cyl(0.05, 0.06, 0.3, C.woodDark, 0, 0.2, 0, undefined, 6);
+  p.cyl(0.05, 0.06, 0.3, C.thepToi, 0, 0.2, 0, undefined, 6);
   if (repeating) {
     // Nỏ liên châu lớn (lầu nỏ cấp 3): hộp tên đai đồng trên thân, cánh sừng bịt đồng, như nỏ của Cao Lỗ.
     const k = 1.25;
@@ -1626,7 +1626,7 @@ function bigCrossbow(x: number, floor: number, z: number, ry: number, repeating 
     c.rotation.y = ry;
     return c;
   }
-  p.box(0.11, 0.09, 0.8, C.wood, 0, ny, 0.25);
+  p.box(0.11, 0.09, 0.8, C.thep, 0, ny, 0.25);
   for (const sx of [-1, 1]) {
     p.box(0.46, 0.07, 0.07, C.bronze, sx * 0.21, ny + 0.02, 0.58, [0, sx * 0.4, 0]);
     p.box(0.012, 0.012, 0.51, C.cream, sx * 0.21, ny + 0.05, 0.345, [0, sx * 0.966, 0]);
@@ -1665,21 +1665,21 @@ export function makeChoiCanh(level: number): THREE.Group {
     }
   }
   for (const x of [-0.32, 0.32]) {
-    for (const z of [-0.32, 0.32]) p.cyl(0.04, 0.05, h + 0.1, C.woodDark, x * 0.85, h / 2, z * 0.85, [z * 0.08, 0, -x * 0.08], 5);
+    for (const z of [-0.32, 0.32]) p.cyl(0.04, 0.05, h + 0.1, C.thepToi, x * 0.85, h / 2, z * 0.85, [z * 0.08, 0, -x * 0.08], 5);
   }
   for (const y of [h * 0.35, h * 0.7]) {
-    p.box(0.62, 0.04, 0.04, C.wood, 0, y, 0.28);
-    p.box(0.62, 0.04, 0.04, C.wood, 0, y, -0.28);
+    p.box(0.62, 0.04, 0.04, C.thep, 0, y, 0.28);
+    p.box(0.62, 0.04, 0.04, C.thep, 0, y, -0.28);
   }
-  p.box(0.8, 0.07, 0.8, C.wood, 0, h, 0);
+  p.box(0.8, 0.07, 0.8, C.thep, 0, h, 0);
   if (level >= 2) {
     for (const s of [-1, 1]) {
-      p.box(0.8, 0.18, 0.04, C.woodLight, 0, h + 0.12, s * 0.38);
-      p.box(0.04, 0.18, 0.8, C.woodLight, s * 0.38, h + 0.12, 0);
+      p.box(0.8, 0.18, 0.04, C.thepSang, 0, h + 0.12, s * 0.38);
+      p.box(0.04, 0.18, 0.8, C.thepSang, s * 0.38, h + 0.12, 0);
     }
   }
   if (level >= 3) {
-    for (const x of [-0.36, 0.36]) for (const z of [-0.36, 0.36]) p.cyl(0.025, 0.025, 0.7, C.woodDark, x, h + 0.35, z, undefined, 5);
+    for (const x of [-0.36, 0.36]) for (const z of [-0.36, 0.36]) p.cyl(0.025, 0.025, 0.7, C.thepToi, x, h + 0.35, z, undefined, 5);
     boatRoof(m, roof, { length: 1.1, width: 1.0, lift: 0.18, drop: 0.3, thickness: 0.05 }, 0, h + 0.85, 0);
     p.box(0.25, 0.16, 0.02, C.red, 0.5, h + 0.95, 0.0);
   }
@@ -1690,10 +1690,10 @@ export function makeChoiCanh(level: number): THREE.Group {
   if (level >= 6) {
     // Tầng giữa có lan can: chòi thành hai tầng.
     const y = h * 0.58;
-    p.box(0.86, 0.06, 0.86, C.wood, 0, y, 0);
+    p.box(0.86, 0.06, 0.86, C.thep, 0, y, 0);
     for (const s of [-1, 1]) {
-      p.box(0.86, 0.16, 0.04, C.woodLight, 0, y + 0.1, s * 0.41);
-      p.box(0.04, 0.16, 0.86, C.woodLight, s * 0.41, y + 0.1, 0);
+      p.box(0.86, 0.16, 0.04, C.thepSang, 0, y + 0.1, s * 0.41);
+      p.box(0.04, 0.16, 0.86, C.thepSang, s * 0.41, y + 0.1, 0);
     }
     bows.push(bigCrossbow(-0.17, h, 0.2, 0));
     // Cấp 8: thêm một nỏ lớn nữa chĩa sang phải.
@@ -1707,7 +1707,7 @@ export function makeChoiCanh(level: number): THREE.Group {
   }
   if (level >= 7) {
     // Cờ đỏ cắm trên nóc lầu canh.
-    p.cyl(0.025, 0.025, 0.8, C.woodDark, 0, h + 1.35, 0, undefined, 5);
+    p.cyl(0.025, 0.025, 0.8, C.thepToi, 0, h + 1.35, 0, undefined, 5);
     m.band.box(0.42, 0.28, 0.03, C.red, 0.22, h + 1.6, 0);
   }
   if (level >= 8 && !roof.lac) {
@@ -1754,9 +1754,9 @@ export function makeLauNo(level = 1): THREE.Group {
   // Hai tầng lầu gỗ, mỗi tầng một vòng lan can đỏ.
   const f1 = base + 0.05;
   const f2 = f1 + 0.95;
-  for (const x of [-0.36, 0.36]) for (const z of [-0.36, 0.36]) p.cyl(0.045, 0.05, f2 - base + 0.75, C.woodDark, x, base + (f2 - base + 0.75) / 2, z, undefined, 6);
+  for (const x of [-0.36, 0.36]) for (const z of [-0.36, 0.36]) p.cyl(0.045, 0.05, f2 - base + 0.75, C.thepToi, x, base + (f2 - base + 0.75) / 2, z, undefined, 6);
   for (const [y, w] of [[f1, 0.9], [f2, 0.98]] as const) {
-    p.box(w, 0.07, w, C.wood, 0, y, 0);
+    p.box(w, 0.07, w, C.thep, 0, y, 0);
     for (const sd of [-1, 1]) {
       m.band.box(w, 0.16, 0.04, C.red, 0, y + 0.11, sd * (w / 2 - 0.02));
       m.band.box(0.04, 0.16, w, C.red, sd * (w / 2 - 0.02), y + 0.11, 0);
@@ -1785,7 +1785,7 @@ export function makeLauNo(level = 1): THREE.Group {
   birdSpread(m, 0, f2 + 1.68, 0, level >= 3 ? 0.95 : 0.75);
   // Hai cờ đỏ cắm hai góc sau.
   for (const x of [-0.42, 0.42]) {
-    p.cyl(0.02, 0.02, 0.9, C.woodDark, x, f2 + 0.6, -0.42, undefined, 5);
+    p.cyl(0.02, 0.02, 0.9, C.thepToi, x, f2 + 0.6, -0.42, undefined, 5);
     m.band.box(0.3, 0.2, 0.03, C.red, x + 0.16, f2 + 0.92, -0.42);
   }
   const g = m.group();
@@ -1819,8 +1819,8 @@ function gateLeaf(hinge: number, w: number, h: number, z: number, heavy: boolean
   const cx = (dir * w) / 2;
   // Ván dọc ghép, hai nẹp ngang ở mặt trong; cửa đất nện thì gỗ sẫm, đinh đồng.
   const n = 3;
-  for (let i = 0; i < n; i++) p.box(w / n - 0.01, h, 0.05, i % 2 ? C.wood : C.woodLight, cx + dir * (-w / 2 + (w / n) * (i + 0.5)), h / 2, 0);
-  for (const y of [h * 0.25, h * 0.75]) p.box(w, 0.06, 0.04, heavy ? C.woodDark : C.wood, cx, y, -0.04);
+  for (let i = 0; i < n; i++) p.box(w / n - 0.01, h, 0.05, i % 2 ? C.thep : C.thepSang, cx + dir * (-w / 2 + (w / n) * (i + 0.5)), h / 2, 0);
+  for (const y of [h * 0.25, h * 0.75]) p.box(w, 0.06, 0.04, heavy ? C.thepToi : C.thep, cx, y, -0.04);
   if (heavy) for (const y of [h * 0.25, h * 0.5, h * 0.75]) for (const k of [0.25, 0.75]) p.sphere(0.022, C.bronzeLight, dir * w * k, y, -0.07, [1, 1, 1], 5);
   const g = m.group();
   const pivot = new THREE.Group();
@@ -1852,13 +1852,13 @@ export function makeCongThanh(level: number): THREE.Group {
       p.box(0.27, 0.12, 0.84, C.rock, s * 0.37, 0.06, 0);
       for (const z of [-0.26, 0, 0.26]) {
         for (const x of [0.3, 0.42]) {
-          p.cyl(0.065, 0.075, pillarH, z === 0 ? C.woodDark : C.wood, s * x, pillarH / 2, z, undefined, 6);
-          p.cone(0.065, 0.14, C.woodLight, s * x, pillarH + 0.06, z, undefined, 6);
+          p.cyl(0.065, 0.075, pillarH, z === 0 ? C.thepToi : C.thep, s * x, pillarH / 2, z, undefined, 6);
+          p.cone(0.065, 0.14, C.thepSang, s * x, pillarH + 0.06, z, undefined, 6);
         }
       }
     }
     // Xà ngang gác lầu.
-    for (const z of [-0.28, 0.28]) p.box(1.0, 0.09, 0.09, C.woodDark, 0, pillarH - 0.08, z);
+    for (const z of [-0.28, 0.28]) p.box(1.0, 0.09, 0.09, C.thepToi, 0, pillarH - 0.08, z);
   } else {
     // Trụ đất nện ba lớp thu nhỏ dần như thành Cổ Loa; cấp 3 có đai đồng giữa các lớp.
     for (const s of [-1, 1]) {
@@ -1871,7 +1871,7 @@ export function makeCongThanh(level: number): THREE.Group {
     }
     // Vòm đất nện bắc qua lối đi, xà gỗ dưới vòm.
     p.box(0.52, 0.26, 0.9, C.earthDark, 0, pillarH - 0.13, 0);
-    p.box(0.5, 0.06, 0.92, C.woodDark, 0, pillarH - 0.29, 0);
+    p.box(0.5, 0.06, 0.92, C.thepToi, 0, pillarH - 0.29, 0);
   }
   // Hai cánh cửa ở mặt trong lối qua.
   const leafH = pillarH - (level >= 2 ? 0.34 : 0.14);
@@ -1879,8 +1879,8 @@ export function makeCongThanh(level: number): THREE.Group {
   // Lòng cổng tối giữa lối qua, khung cửa gỗ hai mặt: nhìn từ trong hay ngoài thành đều thấy lối qua.
   p.box(gap * 2, leafH, 0.04, 0x2a1d12, 0, leafH / 2, 0.12);
   for (const z of [-0.44, 0.44]) {
-    for (const s of [-1, 1]) p.box(0.07, leafH, 0.06, C.woodDark, s * (gap + 0.02), leafH / 2, z);
-    p.box(gap * 2 + 0.14, 0.08, 0.07, C.woodDark, 0, leafH + 0.02, z);
+    for (const s of [-1, 1]) p.box(0.07, leafH, 0.06, C.thepToi, s * (gap + 0.02), leafH / 2, z);
+    p.box(gap * 2 + 0.14, 0.08, 0.07, C.thepToi, 0, leafH + 0.02, z);
   }
 
   // Lầu cổng trên đầu trụ.
@@ -1896,9 +1896,9 @@ export function makeCongThanh(level: number): THREE.Group {
   } else {
     // Lầu gỗ hai tầng, mỗi tầng một vòng lan can đỏ.
     const f2 = f1 + 0.72;
-    for (const x of [-0.4, 0.4]) for (const z of [-0.34, 0.34]) p.cyl(0.04, 0.045, f2 - f1 + 0.72, C.woodDark, x, f1 + (f2 - f1 + 0.72) / 2, z, undefined, 6);
+    for (const x of [-0.4, 0.4]) for (const z of [-0.34, 0.34]) p.cyl(0.04, 0.045, f2 - f1 + 0.72, C.thepToi, x, f1 + (f2 - f1 + 0.72) / 2, z, undefined, 6);
     for (const [y, w, d] of [[f1, 1.0, 0.86], [f2, 0.92, 0.8]] as const) {
-      p.box(w, 0.07, d, C.wood, 0, y, 0);
+      p.box(w, 0.07, d, C.thep, 0, y, 0);
       for (const sd of [-1, 1]) {
         m.band.box(w, 0.15, 0.04, C.red, 0, y + 0.11, sd * (d / 2 - 0.02));
         m.band.box(0.04, 0.15, d, C.red, sd * (w / 2 - 0.02), y + 0.11, 0);
@@ -1911,7 +1911,7 @@ export function makeCongThanh(level: number): THREE.Group {
       boatRoof(m, roof, { length: 0.62, width: 0.56, lift: 0.16, drop: 0.18, thickness: 0.04 }, 0, f2 + 1.28, 0, Math.PI / 2, true);
       birdSpread(m, 0, f2 + 1.34, 0, 0.6);
       for (const x of [-0.46, 0.46]) {
-        p.cyl(0.02, 0.02, 1.3, C.woodDark, x, f2 + 0.75, 0, undefined, 5);
+        p.cyl(0.02, 0.02, 1.3, C.thepToi, x, f2 + 0.75, 0, undefined, 5);
         m.band.box(0.3, 0.22, 0.03, C.red, x + Math.sign(x) * 0.16, f2 + 1.26, 0);
       }
     } else if (roof.trim === null) {
@@ -1959,7 +1959,7 @@ export function makeBacThanh(rise = 1.39): THREE.Group {
     const h = (rise * (i + 1)) / n;
     const zc = z0 + dz * (i + 0.5);
     p.box(w, h, dz, i % 2 ? C.earth : C.earthDark, 0, h / 2, zc);
-    p.box(w + 0.03, 0.035, dz * 0.86, i % 2 ? C.wood : C.woodLight, 0, h + 0.017, zc);
+    p.box(w + 0.03, 0.035, dz * 0.86, i % 2 ? C.thep : C.thepSang, 0, h + 0.017, zc);
   }
   // Chân bậc đá kê, cột gỗ hai bên, tay vịn tre dọc dốc.
   p.box(w + 0.1, 0.06, 0.14, C.rockDark, 0, 0.03, z0 - 0.02);
@@ -1970,7 +1970,7 @@ export function makeBacThanh(rise = 1.39): THREE.Group {
     for (const t of ts) {
       const z = z0 + (z1 - z0) * t;
       const base = rise * Math.min(1, t + 0.5 / n);
-      p.cyl(0.024, 0.028, lift + 0.04, C.woodDark, x, base + lift / 2, z, undefined, 5);
+      p.cyl(0.024, 0.028, lift + 0.04, C.thepToi, x, base + lift / 2, z, undefined, 5);
     }
     const za = z0 + (z1 - z0) * ts[0];
     const zb = z0 + (z1 - z0) * ts[2];
@@ -2010,9 +2010,9 @@ export function makeCongDe(): THREE.Group {
     p.box(0.13, 0.05, 0.15, C.rockDark, s * (half + 0.06), 1.04, fz);
     p.cyl(0.02, 0.02, 0.24, C.bamboo, s * (half + 0.06), 1.18, fz, undefined, 5);
   }
-  p.box(half * 2 + 0.24, 0.08, 0.1, C.woodDark, 0, 1.1, fz);
-  p.cyl(0.045, 0.045, half * 2 + 0.04, C.wood, 0, 1.19, fz, [0, 0, Math.PI / 2], 8);
-  for (const r of [0, Math.PI / 2]) p.box(0.025, 0.2, 0.025, C.woodDark, half + 0.04, 1.19, fz, [r, 0, 0]);
+  p.box(half * 2 + 0.24, 0.08, 0.1, C.thepToi, 0, 1.1, fz);
+  p.cyl(0.045, 0.045, half * 2 + 0.04, C.thep, 0, 1.19, fz, [0, 0, Math.PI / 2], 8);
+  for (const r of [0, Math.PI / 2]) p.box(0.025, 0.2, 0.025, C.thepToi, half + 0.04, 1.19, fz, [r, 0, 0]);
   boatRoof(m, THATCH, { length: half * 2 + 0.34, width: 0.36, lift: 0.06, drop: 0.12, thickness: 0.04 }, 0, 1.42, fz);
   const g = m.group();
 
@@ -2020,8 +2020,8 @@ export function makeCongDe(): THREE.Group {
   const v = new ToonModel(inkThin);
   const n = 4;
   const ph = (mouth - 0.06) / n;
-  for (let i = 0; i < n; i++) v.plain.box(half * 2 + 0.04, ph - 0.01, 0.04, i % 2 ? C.wood : C.woodLight, 0, 0.07 + ph * (i + 0.5), fz + 0.01);
-  for (const x of [-0.1, 0.1]) v.plain.box(0.04, mouth - 0.04, 0.03, C.woodDark, x, mouth / 2 + 0.03, fz + 0.045);
+  for (let i = 0; i < n; i++) v.plain.box(half * 2 + 0.04, ph - 0.01, 0.04, i % 2 ? C.thep : C.thepSang, 0, 0.07 + ph * (i + 0.5), fz + 0.01);
+  for (const x of [-0.1, 0.1]) v.plain.box(0.04, mouth - 0.04, 0.03, C.thepToi, x, mouth / 2 + 0.03, fz + 0.045);
   const phai = new THREE.Group();
   phai.add(v.group());
   phai.userData.phai = PHAI_LIFT;
@@ -2435,7 +2435,7 @@ export function makeDenCoLoa(): THREE.Group {
     }
   }
   // Sàn đền & Vách đền hình bát giác / chữ nhật bo góc chạm hoa văn trống đồng
-  p.box(2.02, 0.12, 1.24, C.wood, hx, floorY, hz);
+  p.box(2.02, 0.12, 1.24, C.thep, hx, floorY, hz);
   m.band.box(2.06, 0.06, 1.28, C.gold, hx, floorY + 0.01, hz);
   m.band.box(1.66, 0.6, 0.92, C.red, hx, floorY + 0.36, hz);
   p.box(0.44, 0.48, 0.06, 0x22140c, hx, floorY + 0.3, hz + 0.47);
@@ -2568,7 +2568,7 @@ export function makeDenCuong(): THREE.Group {
   }
   m.band.cyl(0.13, 0.1, 0.12, C.bronze, 0.12, 0.38, 0.62, undefined, 10);
   for (const dx of [-0.04, 0, 0.04]) {
-    p.cyl(0.008, 0.008, 0.2, C.woodDark, 0.12 + dx, 0.53, 0.62, [0, 0, dx * 3], 4);
+    p.cyl(0.008, 0.008, 0.2, C.thepToi, 0.12 + dx, 0.53, 0.62, [0, 0, dx * 3], 4);
     m.glow.sphere(0.014, C.ember, 0.12 + dx * 1.6, 0.63, 0.62, [1, 1, 1], 5);
   }
 
@@ -2583,10 +2583,10 @@ export function makeDenCuong(): THREE.Group {
     p.box(0.15, 0.2, 0.1, i % 2 ? C.rock : C.rockDark, WELL.x + Math.cos(a) * 0.25, 0.3, WELL.z + Math.sin(a) * 0.25, [0, -a + Math.PI / 2, 0]);
   }
   p.cyl(0.22, 0.22, 0.02, 0x2c5560, WELL.x, 0.33, WELL.z, undefined, 12);
-  for (const s of [-1, 1]) p.cyl(0.022, 0.026, 0.62, C.woodDark, WELL.x + s * 0.36, 0.51, WELL.z, undefined, 5);
-  p.cyl(0.018, 0.018, 0.78, C.wood, WELL.x, 0.8, WELL.z, [0, 0, Math.PI / 2], 5);
+  for (const s of [-1, 1]) p.cyl(0.022, 0.026, 0.62, C.thepToi, WELL.x + s * 0.36, 0.51, WELL.z, undefined, 5);
+  p.cyl(0.018, 0.018, 0.78, C.thep, WELL.x, 0.8, WELL.z, [0, 0, Math.PI / 2], 5);
   p.cyl(0.006, 0.006, 0.3, C.arrow, WELL.x, 0.65, WELL.z, undefined, 3);
-  p.cyl(0.05, 0.04, 0.07, C.woodLight, WELL.x, 0.48, WELL.z, undefined, 7);
+  p.cyl(0.05, 0.04, 0.07, C.thepSang, WELL.x, 0.48, WELL.z, undefined, 7);
   p.sphere(0.09, 0xa85834, WELL.x + 0.28, 0.3, WELL.z + 0.34, [1, 1.15, 1], 8);
   p.cyl(0.045, 0.055, 0.04, 0x8a4428, WELL.x + 0.28, 0.4, WELL.z + 0.34, undefined, 7);
 
@@ -2663,16 +2663,16 @@ export function nepClump(p: ShapeBuilder, x: number, z: number, h: number, seedA
 function scarecrow(m: ToonModel, x: number, z: number): void {
   const p = m.plain;
   // Cọc tre đứng & sào tre ngang
-  p.cyl(0.026, 0.032, 1.08, C.woodDark, x, 0.54, z, undefined, 5);
+  p.cyl(0.026, 0.032, 1.08, C.thepToi, x, 0.54, z, undefined, 5);
   p.cyl(0.02, 0.02, 0.78, C.bamboo, x, 0.74, z, [0, 0, Math.PI / 2], 5);
   // Áo tơi rơm bện 3 lớp xòe tua tủa + đai lưng vải đỏ
-  p.cone(0.22, 0.28, C.thatchDark, x, 0.46, z, undefined, 8);
-  m.band.cyl(0.115, 0.165, 0.28, C.thatch, x, 0.64, z, undefined, 8);
-  p.cone(0.18, 0.18, C.thatch, x, 0.76, z, undefined, 8);
+  p.cone(0.22, 0.28, C.maiTonToi, x, 0.46, z, undefined, 8);
+  m.band.cyl(0.115, 0.165, 0.28, C.maiTon, x, 0.64, z, undefined, 8);
+  p.cone(0.18, 0.18, C.maiTon, x, 0.76, z, undefined, 8);
   p.cyl(0.132, 0.138, 0.04, C.red, x, 0.56, z, undefined, 8);
   // Hai ống tay rơm + dải lụa đỏ bay bên trái & ống mõ tre bên phải
   for (const s of [-1, 1]) {
-    p.cone(0.055, 0.18, C.thatchDark, x + s * 0.34, 0.72, z, [0, 0, s * 1.38], 6);
+    p.cone(0.055, 0.18, C.maiTonToi, x + s * 0.34, 0.72, z, [0, 0, s * 1.38], 6);
   }
   p.box(0.035, 0.24, 0.016, C.red, x - 0.41, 0.58, z + 0.02, [0.15, 0, 0.28]);
   p.cyl(0.028, 0.028, 0.12, C.bamboo, x + 0.4, 0.6, z, [0, 0, -0.15], 5);
@@ -2753,7 +2753,7 @@ export function makeRuongNep(level: number, boi = false): THREE.Group {
       for (const dz of [-0.06, 0.06]) {
         p.cyl(0.035, 0.042, 1.18, C.bamboo, x, 0.62, -1.32 + dz, [dz * 2, 0, 0], 5);
       }
-      p.box(0.12, 0.04, 0.22, C.woodDark, x, 1.18, -1.32);
+      p.box(0.12, 0.04, 0.22, C.thepToi, x, 1.18, -1.32);
     }
     for (const y of [1.1, 0.78]) p.cyl(0.03, 0.03, 2.54, C.bamboo, 0, y, -1.32, [0, 0, Math.PI / 2], 5);
     for (let i = 0; i < 9; i++) {
@@ -2768,7 +2768,7 @@ export function makeRuongNep(level: number, boi = false): THREE.Group {
       [1.18, 0.82, 0.095],
       [1.14, 1.08, 0.082],
     ] as const) {
-      p.cyl(r, r * 0.78, 0.13, C.thatchDark, bx, bank + 0.065, bz, undefined, 8);
+      p.cyl(r, r * 0.78, 0.13, C.maiTonToi, bx, bank + 0.065, bz, undefined, 8);
       p.sphere(r * 0.92, NEP, bx, bank + 0.13, bz, [1, 0.45, 1], 7);
     }
   }
@@ -2860,12 +2860,12 @@ export function makeVuon(level: number): THREE.Group {
     // Rào tre quanh vườn, cổng ở giữa mặt trước.
     bambooFence(p, 0.93, 0.42, -0.15, 0.35);
     // Lều nhỏ góc sau bên phải: nong đậu phơi trên giá, thúng đậu dưới đất.
-    for (const x of [0.32, 0.8]) for (const z of [-0.8, -0.34]) p.cyl(0.025, 0.03, 0.66, C.woodDark, x, 0.33, z, undefined, 5);
-    m.band.add(saddleRoof({ length: 0.72, width: 0.66, lift: 0.12, drop: 0.2, thickness: 0.04 }), C.thatch, 0.56, 0.82, -0.57, [0, Math.PI / 2, 0]);
+    for (const x of [0.32, 0.8]) for (const z of [-0.8, -0.34]) p.cyl(0.025, 0.03, 0.66, C.thepToi, x, 0.33, z, undefined, 5);
+    m.band.add(saddleRoof({ length: 0.72, width: 0.66, lift: 0.12, drop: 0.2, thickness: 0.04 }), C.maiTon, 0.56, 0.82, -0.57, [0, Math.PI / 2, 0]);
     p.box(0.5, 0.03, 0.4, C.bamboo, 0.56, 0.26, -0.57);
-    p.cyl(0.21, 0.21, 0.03, C.thatch, 0.56, 0.29, -0.57, undefined, 14);
+    p.cyl(0.21, 0.21, 0.03, C.maiTon, 0.56, 0.29, -0.57, undefined, 14);
     p.cyl(0.18, 0.18, 0.02, DAU_POD, 0.56, 0.31, -0.57, undefined, 14);
-    p.cyl(0.1, 0.07, 0.14, C.thatchDark, 0.18, 0.15, -0.62, undefined, 10);
+    p.cyl(0.1, 0.07, 0.14, C.maiTonToi, 0.18, 0.15, -0.62, undefined, 10);
     p.cyl(0.09, 0.09, 0.02, DAU, 0.18, 0.22, -0.62, undefined, 10);
   }
   return m.group();
@@ -2894,7 +2894,7 @@ export function makeChuongLon(level: number): THREE.Group {
   p.box(1.95, 0.06, 1.95, C.earth, 0, 0.03, 0);
   bambooFence(p, 0.9, 0.38);
   // Máng gỗ đựng cám ở mặt trước, một con đang chúi mõm ăn.
-  p.box(0.55, 0.12, 0.16, C.wood, 0.25, 0.1, 0.62);
+  p.box(0.55, 0.12, 0.16, C.thep, 0.25, 0.1, 0.62);
   p.box(0.47, 0.03, 0.09, 0x8a7a50, 0.25, 0.16, 0.62);
   const pigs: [number, number, number, number][] = [
     [0.25, 0.3, 0, 1.3],
@@ -2904,19 +2904,19 @@ export function makeChuongLon(level: number): THREE.Group {
     // Chuồng có mái tranh che nửa sau, rơm lót ổ; thêm đàn lợn con.
     const floorY = level >= 3 ? 0.36 : 0.06;
     const roofY = level >= 3 ? 1.15 : 0.85;
-    for (const x of [-0.82, 0.22]) for (const z of [-0.82, -0.22]) p.cyl(0.035, 0.04, roofY, C.woodDark, x, roofY / 2, z, undefined, 5);
-    m.band.add(saddleRoof({ length: 1.35, width: 0.95, lift: 0.15, drop: 0.28, thickness: 0.05 }), C.thatch, -0.3, roofY + 0.22, -0.52);
+    for (const x of [-0.82, 0.22]) for (const z of [-0.82, -0.22]) p.cyl(0.035, 0.04, roofY, C.thepToi, x, roofY / 2, z, undefined, 5);
+    m.band.add(saddleRoof({ length: 1.35, width: 0.95, lift: 0.15, drop: 0.28, thickness: 0.05 }), C.maiTon, -0.3, roofY + 0.22, -0.52);
     if (level >= 3) {
       // Chuồng sàn gỗ: sàn kê cao trên cột, có cầu dốc cho lợn lên xuống; vũng bùn trước chuồng.
-      p.box(1.1, 0.06, 0.66, C.wood, -0.3, floorY, -0.52);
-      for (let i = 0; i < 5; i++) p.box(0.02, 0.01, 0.66, C.woodDark, -0.8 + i * 0.25, floorY + 0.035, -0.52);
-      p.box(0.32, 0.04, 0.5, C.woodLight, 0.4, 0.2, -0.32, [0.62, -Math.PI / 2, 0]);
+      p.box(1.1, 0.06, 0.66, C.thep, -0.3, floorY, -0.52);
+      for (let i = 0; i < 5; i++) p.box(0.02, 0.01, 0.66, C.thepToi, -0.8 + i * 0.25, floorY + 0.035, -0.52);
+      p.box(0.32, 0.04, 0.5, C.thepSang, 0.4, 0.2, -0.32, [0.62, -Math.PI / 2, 0]);
       p.add(new THREE.CylinderGeometry(0.34, 0.34, 0.02, 16), MUD, -0.42, 0.065, 0.42, [0, 0, 0], [1.2, 1, 0.8]);
       // Vách ván sau và bên trái chuồng sàn.
-      p.box(1.1, 0.42, 0.04, C.woodLight, -0.3, floorY + 0.24, -0.84);
-      p.box(0.04, 0.42, 0.66, C.woodLight, -0.84, floorY + 0.24, -0.52);
+      p.box(1.1, 0.42, 0.04, C.thepSang, -0.3, floorY + 0.24, -0.84);
+      p.box(0.04, 0.42, 0.66, C.thepSang, -0.84, floorY + 0.24, -0.52);
     }
-    p.box(0.95, 0.03, 0.5, C.thatchDark, -0.3, floorY + 0.04, -0.52);
+    p.box(0.95, 0.03, 0.5, C.maiTonToi, -0.3, floorY + 0.04, -0.52);
     // Đàn lợn con chạy ngoài sân theo mẹ, không nằm khuất dưới mái. Cấp 3 thêm hai lợn lớn: một con đằm bùn, một con cạnh cầu dốc.
     if (level >= 3) pigs.push([-0.6, 0.42, -0.4, 1.3], [0.55, -0.08, -2.2, 1.3], [-0.25, 0.64, 0.3, 0.6], [-0.05, 0.38, -0.5, 0.55], [0.66, 0.34, -2.6, 0.55]);
     else pigs.push([-0.64, 0.45, 0.8, 0.6], [-0.4, 0.6, 0.3, 0.55], [-0.13, 0.38, -0.5, 0.55]);
@@ -2940,7 +2940,7 @@ export function hearth(m: ToonModel, g: THREE.Group, x: number, z: number): void
   }
   for (let i = 0; i < 3; i++) {
     const a = (i / 3) * Math.PI * 2 + 0.95;
-    p.cyl(0.03, 0.035, 0.5, C.woodDark, x + Math.sin(a) * 0.25, 0.07, z + Math.cos(a) * 0.25, [Math.PI / 2, a, 0], 5);
+    p.cyl(0.03, 0.035, 0.5, C.thepToi, x + Math.sin(a) * 0.25, 0.07, z + Math.cos(a) * 0.25, [Math.PI / 2, a, 0], 5);
   }
   m.band.cyl(0.3, 0.26, 0.42, C.bronze, x, 0.44, z, undefined, 16);
   p.add(new THREE.TorusGeometry(0.3, 0.025, 6, 18), C.bronzeDark, x, 0.65, z, [Math.PI / 2, 0, 0]);
@@ -2973,7 +2973,7 @@ export function makeBep(level: number): THREE.Group {
   p.box(1.95, 0.06, 1.95, C.earthDark, 0, 0.03, 0);
   hearth(m, g, -0.5, -0.36);
   // Chiếu gói bánh ở mặt trước: lá dong trải sẵn, vài cái bánh đã gói.
-  m.band.box(0.75, 0.02, 0.48, C.thatch, -0.3, 0.07, 0.55);
+  m.band.box(0.75, 0.02, 0.48, C.maiTon, -0.3, 0.07, 0.55);
   for (const [x, z, a] of [[-0.5, 0.48, 0.3], [-0.42, 0.62, -0.4]] as const) p.box(0.22, 0.012, 0.12, DONG, x, 0.085, z, [0, a, 0]);
   banhChung(p, -0.15, 0.08, 0.5, 1, 0.2);
   banhChung(p, -0.05, 0.08, 0.66, 1, -0.3);
@@ -2982,14 +2982,14 @@ export function makeBep(level: number): THREE.Group {
   for (let i = 0; i < 4; i++) p.box(0.34, 0.025, 0.2, i % 2 ? DONG : 0x4f8a42, 0.7, leafY + i * 0.028, -0.68, [0, 0.15 * (i % 3), 0]);
   if (level >= 2) {
     // Mái tranh che bếp, dựng cao cho thấy nồi bánh dưới mái; chõng tre có khuôn gói bánh.
-    for (const x of [-0.95, 0.45]) for (const z of [-0.92, -0.05]) p.cyl(0.035, 0.04, 1.45, C.woodDark, x, 0.725, z, undefined, 5);
-    m.band.add(saddleRoof({ length: 1.7, width: 1.15, lift: 0.2, drop: 0.3, thickness: 0.05 }), C.thatch, -0.25, 1.67, -0.48);
+    for (const x of [-0.95, 0.45]) for (const z of [-0.92, -0.05]) p.cyl(0.035, 0.04, 1.45, C.thepToi, x, 0.725, z, undefined, 5);
+    m.band.add(saddleRoof({ length: 1.7, width: 1.15, lift: 0.2, drop: 0.3, thickness: 0.05 }), C.maiTon, -0.25, 1.67, -0.48);
     for (const dx of [-0.16, 0.16]) for (const dz of [-0.22, 0.22]) p.cyl(0.025, 0.025, 0.36, C.bamboo, 0.7 + dx, 0.2, -0.5 + dz, undefined, 5);
     p.box(0.42, 0.04, 0.6, C.bamboo, 0.7, 0.39, -0.5);
     // Khuôn gói bánh: khung gỗ vuông.
     for (const s of [-1, 1]) {
-      p.box(0.2, 0.05, 0.025, C.wood, 0.7, 0.44, -0.3 + s * 0.09);
-      p.box(0.025, 0.05, 0.2, C.wood, 0.7 + s * 0.09, 0.44, -0.3);
+      p.box(0.2, 0.05, 0.025, C.thep, 0.7, 0.44, -0.3 + s * 0.09);
+      p.box(0.025, 0.05, 0.2, C.thep, 0.7 + s * 0.09, 0.44, -0.3);
     }
     banhChung(p, 0.7, 0.41, -0.3, 0.9);
   }
@@ -2999,8 +2999,8 @@ export function makeBep(level: number): THREE.Group {
     p.cyl(0.2, 0.24, 0.3, C.rock, 0.72, 0.21, 0.7, undefined, 12);
     p.cyl(0.14, 0.14, 0.02, 0x3d3530, 0.72, 0.365, 0.7, undefined, 12);
     p.sphere(0.1, BANH_GIAY, 0.72, 0.36, 0.7, [1, 0.35, 1], 8);
-    p.cyl(0.035, 0.04, 1.0, C.wood, 0.6, 0.78, 0.58, [0.35, 0, 0.3], 6);
-    p.cyl(0.22, 0.22, 0.03, C.thatch, 0.16, 0.08, 0.84, undefined, 12);
+    p.cyl(0.035, 0.04, 1.0, C.thep, 0.6, 0.78, 0.58, [0.35, 0, 0.3], 6);
+    p.cyl(0.22, 0.22, 0.03, C.maiTon, 0.16, 0.08, 0.84, undefined, 12);
     for (const [x, z] of [[0.09, 0.8], [0.23, 0.82], [0.16, 0.92]] as const) banhGiay(p, x, 0.095, z);
     for (const x of [-0.5, 0.1]) {
       const smoke = new THREE.Group();

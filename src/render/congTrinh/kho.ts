@@ -48,7 +48,7 @@ export function makeKho(level: number): THREE.Group {
   granary(m, VX, VZ, vs, level >= 5, level >= 9 ? { ...roof, lac: false } : roof, tall);
   if (level >= 9) {
     const neck = 0.8 * vs + tall + 1.0 * vs;
-    m.band.cyl(0.17 * vs, 0.2 * vs, 0.2 * vs, C.woodLight, VX, neck + 0.1 * vs, VZ, undefined, 10);
+    m.band.cyl(0.17 * vs, 0.2 * vs, 0.2 * vs, C.thepSang, VX, neck + 0.1 * vs, VZ, undefined, 10);
     coneRoof(m, roof, 0.36 * vs, 0.42 * vs, VX, neck + 0.2 * vs + 0.19 * vs, VZ, 12);
   }
   // Sân phơi thóc trước bên phải: thóc vàng trải đều; cấp 7 lát gạch.
@@ -63,7 +63,7 @@ export function makeKho(level: number): THREE.Group {
     const cz = -0.95;
     const ch = 0.5 + 0.08 * up;
     p.cyl(0.4, 0.42, 0.08, C.rock, cx, 0.08, cz, undefined, 12);
-    m.band.cyl(0.35, 0.37, ch, C.thatch, cx, 0.12 + ch / 2, cz, undefined, 12);
+    m.band.cyl(0.35, 0.37, ch, C.maiTon, cx, 0.12 + ch / 2, cz, undefined, 12);
     coneRoof(m, MAI_TRANH, 0.46, 0.32, cx, 0.12 + ch + 0.14, cz, 10);
   }
   return m.group();

@@ -157,7 +157,7 @@ function royalPalaceHall(
   const p = m.plain;
   const colH = o.postH - o.floor;
   const colY = o.floor + colH / 2;
-  const colColor = o.level >= 4 ? C.red : C.woodDark;
+  const colColor = o.level >= 4 ? C.red : C.thepToi;
   const ringColor = o.level >= 6 ? C.gold : C.bronze;
 
   // 1. Hệ 8 cột cái (4 cột tiền đường, 4 cột hậu đường) có chân tảng đá & đai đồng
@@ -176,8 +176,8 @@ function royalPalaceHall(
   }
 
   // 2. Sàn Chính Điện dày có diềm hoa văn Đông Sơn và nẹp đồng 4 góc
-  p.box(o.w, 0.14, o.d, C.wood, o.x, o.postH, o.z);
-  m.band.box(o.w + 0.04, 0.08, o.d + 0.04, C.woodLight, o.x, o.postH - 0.02, o.z);
+  p.box(o.w, 0.14, o.d, C.thep, o.x, o.postH, o.z);
+  m.band.box(o.w + 0.04, 0.08, o.d + 0.04, C.thepSang, o.x, o.postH - 0.02, o.z);
   for (const sx of [-1, 1]) {
     for (const sz of [-1, 1]) {
       p.box(0.14, 0.15, 0.14, ringColor, o.x + sx * (o.w / 2 - 0.05), o.postH, o.z + sz * (o.d / 2 - 0.05));
@@ -189,7 +189,7 @@ function royalPalaceHall(
   const wallD = o.d - 0.44;
   const wallH = 0.68;
   const wallY = o.postH + 0.07 + wallH / 2;
-  m.band.box(wallW, wallH, wallD, C.woodLight, o.x, wallY, o.z);
+  m.band.box(wallW, wallH, wallD, C.thepSang, o.x, wallY, o.z);
 
   // Các cột trụ vách sơn đỏ chia 3 gian mặt trước & mặt sau
   const frontZ = o.z + wallD / 2 + 0.02;
@@ -212,7 +212,7 @@ function royalPalaceHall(
   // Hai gian bên: cửa sổ chấn song, khiên đồng hộ môn & đèn lồng đồng phát sáng
   for (const sx of [-1, 1]) {
     const bx = o.x + sx * wallW * 0.33;
-    p.box(0.32, 0.26, 0.05, C.woodDark, bx, wallY + 0.02, frontZ + 0.01);
+    p.box(0.32, 0.26, 0.05, C.thepToi, bx, wallY + 0.02, frontZ + 0.01);
     p.cyl(0.11, 0.11, 0.04, ringColor, bx, wallY + 0.02, frontZ + 0.03, [Math.PI / 2, 0, 0], 10);
     if (o.level >= 3) {
       const lx = o.x + sx * (doorW / 2 + 0.16);
@@ -225,17 +225,17 @@ function royalPalaceHall(
   // Cấp 9 trở lên: tầng gác trên vách, lan can son thếp vàng, ô cửa gác; mái đẩy lên theo.
   if (o.loft > 0) {
     const gy = o.postH + 0.07 + wallH;
-    p.box(wallW + 0.16, 0.06, wallD + 0.16, C.wood, o.x, gy + 0.03, o.z);
-    m.band.box(wallW * 0.92, o.loft, wallD * 0.86, C.woodLight, o.x, gy + 0.06 + o.loft / 2, o.z);
+    p.box(wallW + 0.16, 0.06, wallD + 0.16, C.thep, o.x, gy + 0.03, o.z);
+    m.band.box(wallW * 0.92, o.loft, wallD * 0.86, C.thepSang, o.x, gy + 0.06 + o.loft / 2, o.z);
     const gz = o.z + (wallD + 0.16) / 2;
     m.band.box(wallW + 0.12, 0.15, 0.05, C.red, o.x, gy + 0.14, gz);
     p.box(wallW + 0.14, 0.035, 0.07, C.gold, o.x, gy + 0.22, gz);
-    for (const k of [-0.36, -0.12, 0.12, 0.36]) p.box(0.2, 0.16, 0.04, C.woodDark, o.x + k * wallW, gy + 0.06 + o.loft * 0.55, o.z + (wallD * 0.86) / 2 + 0.01);
+    for (const k of [-0.36, -0.12, 0.12, 0.36]) p.box(0.2, 0.16, 0.04, C.thepToi, o.x + k * wallW, gy + 0.06 + o.loft * 0.55, o.z + (wallD * 0.86) / 2 + 0.01);
   }
   // 4. Đòn tay gỗ nhô ra dưới diềm mái & Mái thuyền Hoàng Cung
   const roofY = o.postH + 0.72 + o.roofW * 0.4 + o.loft;
   for (const sx of [-1, 1]) {
-    p.cyl(0.035, 0.035, o.roofL * 0.92, C.woodDark, o.x, o.postH + wallH + 0.08 + o.loft, o.z + sx * (wallD / 2 + 0.08), [0, 0, Math.PI / 2], 6);
+    p.cyl(0.035, 0.035, o.roofL * 0.92, C.thepToi, o.x, o.postH + wallH + 0.08 + o.loft, o.z + sx * (wallD / 2 + 0.08), [0, 0, Math.PI / 2], 6);
   }
   boatRoof(m, o.roof, { length: o.roofL, width: o.roofW, lift: o.lift, drop: o.roofW * 0.4, thickness: 0.11 }, o.x, roofY, o.z);
 }
@@ -269,7 +269,7 @@ function gateTower(m: ToonModel, gz: number, roof: Roof): void {
   p.box(1.06, 0.24, 0.5, C.earth, 0, 1.06, gz);
   // Vòm cửa: nửa vòng đá ốp hai mặt trước, sau.
   for (const sz of [-1, 1]) p.add(new THREE.TorusGeometry(0.47, 0.05, 5, 12, Math.PI), C.rockDark, 0, 0.46, gz + sz * 0.26);
-  p.box(1.9, 0.08, 0.6, C.wood, 0, 1.22, gz);
+  p.box(1.9, 0.08, 0.6, C.thep, 0, 1.22, gz);
   // Lầu cổng: vách son có hoa văn, lan can thếp vàng, hoành phi.
   m.band.box(1.3, 0.42, 0.36, C.red, 0, 1.47, gz);
   for (const sz of [-1, 1]) {
@@ -369,12 +369,12 @@ export function palaceBlock(m: ToonModel, level: number): void {
   const ladderRun = 0.46;
   for (let i = 0; i < rungs; i++) {
     const t = i / (rungs - 1);
-    p.box(0.56, 0.06, 0.18, C.woodDark, 0, hall.postH - 0.14 - t * (hall.postH - floor - 0.24), ladderTop + 0.05 + t * ladderRun);
+    p.box(0.56, 0.06, 0.18, C.thepToi, 0, hall.postH - 0.14 - t * (hall.postH - floor - 0.24), ladderTop + 0.05 + t * ladderRun);
   }
   for (const sx of [-1, 1]) {
     const lx = sx * 0.3;
     rod(p, [lx, hall.postH + 0.18, ladderTop], [lx, floor + 0.16, ladderTop + ladderRun + 0.08], 0.032, C.red, 5);
-    p.cyl(0.04, 0.045, 0.28, C.woodDark, lx, floor + 0.14, ladderTop + ladderRun + 0.08, undefined, 6);
+    p.cyl(0.04, 0.045, 0.28, C.thepToi, lx, floor + 0.14, ladderTop + ladderRun + 0.08, undefined, 6);
     p.sphere(0.052, C.gold, lx, floor + 0.3, ladderTop + ladderRun + 0.08, [1, 1.15, 1], 6);
   }
   const roofTop = hall.postH + 0.72 + hall.roofW * 0.4 + hall.lift * (roof.lac ? 1.25 : 1) + hall.loft;
@@ -418,7 +418,7 @@ export function palaceBlock(m: ToonModel, level: number): void {
       const x = sx * COT_LAC.x;
       const z = COT_LAC.z;
       p.cyl(0.14, 0.17, 0.18, C.rockDark, x, 0.09, z, undefined, 8);
-      p.cyl(0.075, 0.095, 3.2, C.woodDark, x, 1.6, z, undefined, 8);
+      p.cyl(0.075, 0.095, 3.2, C.thepToi, x, 1.6, z, undefined, 8);
       for (const y of [1.0, 2.0, 2.9]) p.cyl(0.105, 0.105, 0.085, C.gold, x, y, z, undefined, 8);
       birdSpread(m, x, 3.2, z, 0.82);
     }
@@ -463,10 +463,10 @@ export function nghiMon(m: ToonModel, level: number, roof: Roof): void {
     p.cyl(0.072, 0.085, 1.52, C.red, sx * 0.56, 0.78, 0, undefined, 8);
     p.cyl(0.092, 0.092, 0.07, C.gold, sx * 0.56, 1.12, 0, undefined, 8);
     // Trụ biểu phụ hai bên cổng
-    p.cyl(0.055, 0.065, 1.18, C.woodDark, sx * 0.92, 0.59, 0, undefined, 6);
+    p.cyl(0.055, 0.065, 1.18, C.thepToi, sx * 0.92, 0.59, 0, undefined, 6);
     p.sphere(0.075, C.bronze, sx * 0.92, 1.22, 0, [1, 1.2, 1], 6);
   }
-  p.box(1.96, 0.09, 0.14, C.woodDark, 0, 1.08, 0);
+  p.box(1.96, 0.09, 0.14, C.thepToi, 0, 1.08, 0);
   p.box(1.48, 0.11, 0.16, C.red, 0, 1.48, 0);
   // Bảng Hoành Phi Cổng Điện viền vàng
   p.box(0.82, 0.26, 0.07, C.gold, 0, 1.3, 0.06);
@@ -489,7 +489,7 @@ function throneDais(m: ToonModel, v: Zone, level: number): { y: number; z: numbe
   if (level < 4) {
     p.box(v.w - 0.06, 0.04, v.d - 0.06, C.earthDark, v.x, y0 + 0.02, v.z);
     p.box(v.w - 0.16, 0.14, v.d - 0.16, C.earth, v.x, y0 + 0.07, v.z);
-    p.box(v.w - 0.5, 0.02, v.d - 0.46, C.thatch, v.x, y0 + 0.15, v.z - 0.05);
+    p.box(v.w - 0.5, 0.02, v.d - 0.46, C.maiTon, v.x, y0 + 0.15, v.z - 0.05);
     return daisTop(v, level);
   }
   const th = 0.13;
@@ -558,7 +558,7 @@ export function parasol(m: ToonModel, y0: number, z: number, level: number): voi
   const p = m.plain;
   const gold = level >= 6;
   const h = 2.62;
-  p.cyl(0.03, 0.036, h, C.woodDark, 0, y0 + h / 2, z, undefined, 6);
+  p.cyl(0.03, 0.036, h, C.thepToi, 0, y0 + h / 2, z, undefined, 6);
   p.cone(0.8, 0.34, gold ? C.gold : C.red, 0, y0 + h + 0.13, z, undefined, 16);
   m.band.cyl(0.8, 0.8, 0.14, gold ? C.red : C.gold, 0, y0 + h - 0.1, z, undefined, 16);
   p.sphere(0.06, C.gold, 0, y0 + h + 0.32, z, [1, 1.3, 1], 8);
@@ -569,7 +569,7 @@ export function featherFans(m: ToonModel, y0: number, z: number): void {
   const p = m.plain;
   for (const sx of [-1, 1]) {
     const x = sx * 0.66;
-    p.cyl(0.022, 0.026, 1.95, C.woodDark, x, y0 + 0.98, z, undefined, 6);
+    p.cyl(0.022, 0.026, 1.95, C.thepToi, x, y0 + 0.98, z, undefined, 6);
     p.cyl(0.32, 0.32, 0.03, C.cream, x, y0 + 2.0, z, [Math.PI / 2, 0, 0], 14);
     m.band.cyl(0.21, 0.21, 0.036, C.red, x, y0 + 2.0, z + 0.005, [Math.PI / 2, 0, 0], 12);
     p.sphere(0.05, C.gold, x, y0 + 2.0, z + 0.03, [1, 1, 0.7], 7);
@@ -626,6 +626,8 @@ export function makeDien(level: number, ngai: NgaiAi = 'vuaHung'): THREE.Group {
   }
 
   scaled(m, 0, KHOI_Z, KHOI_K, () => palaceBlock(m, level));
+  thapAnten(m, -4.45, -2.6, level);
+  if (level >= 5) chaoRada(m, 4.45, -2.6, level);
 
   // Lối Thần Đạo giữa sân từ chân bệ ngai ra cổng: đất nện viền gỗ tới cấp 3, lát đá xanh viền đồng/đỏ từ cấp 4.
   const v = L.zone('V');
@@ -635,7 +637,7 @@ export function makeDien(level: number, ngai: NgaiAi = 'vuaHung'): THREE.Group {
   const mid = (pathZ0 + pathZ1) / 2;
   if (level < 4) {
     p.box(0.92, 0.035, pathZ1 - pathZ0, C.earth, 0, 0.055, mid);
-    for (const sx of [-1, 1]) p.box(0.05, 0.045, pathZ1 - pathZ0, C.woodDark, sx * 0.48, 0.06, mid);
+    for (const sx of [-1, 1]) p.box(0.05, 0.045, pathZ1 - pathZ0, C.thepToi, sx * 0.48, 0.06, mid);
   } else {
     const slabs = 8;
     const len = (pathZ1 - pathZ0) / slabs;
@@ -666,7 +668,7 @@ export function makeDien(level: number, ngai: NgaiAi = 'vuaHung'): THREE.Group {
         p.box(0.07, 0.3, 0.08, C.red, d.x + sx * 0.32, 0.15, d.z);
         p.box(0.09, 0.05, 0.12, C.bronze, d.x + sx * 0.32, 0.3, d.z);
       }
-      p.box(0.72, 0.065, 0.14, C.woodDark, d.x, 0.28, d.z);
+      p.box(0.72, 0.065, 0.14, C.thepToi, d.x, 0.28, d.z);
       drum(m, d.x, d.z, big ? 1.08 : 0.88, 0.31);
     }
   }
@@ -706,6 +708,47 @@ const TUONG_K = 0.75;
 const TUONG_X = -1.6;
 const BE_Z = 0.15;
 const BE_CAO = 0.45;
+
+/**
+ * Đất Việt 2350: tháp ăng-ten giàn thép góc sau sân (chỗ trống của bản vẽ), cao dần theo cấp, đèn đỏ trên đỉnh, từ cấp 7
+ * thêm vòng sáng xanh lam giữa thân.
+ */
+function thapAnten(m: ToonModel, x: number, z: number, level: number): void {
+  const p = m.plain;
+  const h = 2.6 + level * 0.32;
+  const r0 = 0.32;
+  const r1 = 0.07;
+  p.box(0.86, 0.12, 0.86, C.rockDark, x, 0.06, z);
+  for (const [sx, sz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+    const bx = x + sx * r0;
+    const bz = z + sz * r0;
+    const tx = x + sx * r1;
+    const tz = z + sz * r1;
+    const len = Math.hypot(bx - tx, h, bz - tz);
+    p.cyl(0.028, 0.04, len, C.thep, (bx + tx) / 2, h / 2, (bz + tz) / 2, [(-sz * (r0 - r1)) / h, 0, (sx * (r0 - r1)) / h], 5);
+  }
+  for (let k = 1; k <= 5; k++) {
+    const y = (h * k) / 6;
+    const r = r0 + (r1 - r0) * (y / h);
+    p.box(r * 2 + 0.05, 0.035, 0.035, C.thepToi, x, y, z + r);
+    p.box(r * 2 + 0.05, 0.035, 0.035, C.thepToi, x, y, z - r);
+    p.box(0.035, 0.035, r * 2 + 0.05, C.thepToi, x + r, y, z);
+    p.box(0.035, 0.035, r * 2 + 0.05, C.thepToi, x - r, y, z);
+  }
+  p.cyl(0.02, 0.02, 0.7, C.thepSang, x, h + 0.35, z, undefined, 5);
+  p.sphere(0.07, C.red, x, h + 0.72, z, [1, 1, 1], 7);
+  if (level >= 7) m.band.cyl(0.17, 0.2, 0.06, 0x6fdcf5, x, h * 0.62, z, undefined, 10);
+}
+
+/** Chảo ra-đa góc sau bên kia sân từ cấp 5: chân thép, chảo trắng ngửa chếch lên trời. */
+function chaoRada(m: ToonModel, x: number, z: number, level: number): void {
+  const p = m.plain;
+  const h = 0.9 + (level - 5) * 0.08;
+  p.box(0.7, 0.1, 0.7, C.rockDark, x, 0.05, z);
+  p.cyl(0.06, 0.09, h, C.thep, x, h / 2, z, undefined, 6);
+  p.add(new THREE.SphereGeometry(0.5, 14, 6, 0, Math.PI * 2, 0, Math.PI / 2.6), C.thepSang, x, h + 0.25, z, [-0.9, 0.6, 0], [1, 0.5, 1]);
+  p.cyl(0.015, 0.015, 0.4, C.thepToi, x - 0.02, h + 0.45, z + 0.1, [-0.9, 0.6, 0], 4);
+}
 
 /** Bệ đá dưới tượng Vua Hùng (đế, thân, mặt bệ) và lư hương đồng nhỏ có hương cháy trước bệ. */
 function benTuong(m: ToonModel): void {

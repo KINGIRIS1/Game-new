@@ -13,6 +13,12 @@ export const C = {
   woodLight: 0xb98652,
   thatch: 0xd6a65a,
   thatchDark: 0xb98a48,
+  // Đất Việt 2350: công trình dựng bằng thép và tôn (`congTrinh/`, `buildings.ts` dùng thay gỗ, tranh).
+  thep: 0x7d8b95,
+  thepToi: 0x4a5761,
+  thepSang: 0xc8d2d8,
+  maiTon: 0x93a6b0,
+  maiTonToi: 0x71848f,
   bronze: 0xb88a3a,
   bronzeDark: 0x7d5a22,
   bronzeLight: 0xdcb065,

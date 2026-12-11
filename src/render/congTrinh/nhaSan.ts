@@ -67,11 +67,11 @@ export function makeNhaSan(level: number): THREE.Group {
   }
   if (level >= 2) {
     // Hiên trước, thang gỗ xuống sân.
-    p.box(1.0, 0.06, 0.34, C.wood, HX, floorY, frontZ + 0.15);
+    p.box(1.0, 0.06, 0.34, C.thep, HX, floorY, frontZ + 0.15);
     const steps = 3 + up;
     for (let i = 0; i < steps; i++) {
       const t = (i + 1) / (steps + 1);
-      n.plain.box(0.36, 0.05, 0.12, C.woodDark, HX, floorY - t * (floorY - 0.06), frontZ + 0.34 + t * 0.34);
+      n.plain.box(0.36, 0.05, 0.12, C.thepToi, HX, floorY - t * (floorY - 0.06), frontZ + 0.34 + t * 0.34);
     }
   }
   // Cây cau góc sau bên phải, cao dần theo cấp.

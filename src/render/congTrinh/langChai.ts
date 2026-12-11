@@ -60,12 +60,12 @@ function boardwalk(p: ShapeBuilder): void {
   const E = LANG_CHAI_LOT.zone('=');
   const z0 = E.z - E.d / 2 + 0.02;
   const z1 = 1.48;
-  p.box(E.w - 0.04, 0.07, z1 - z0, C.woodLight, E.x, DECK_Y - 0.035, (z0 + z1) / 2);
-  for (const t of [1 / 3, 2 / 3]) p.box(E.w - 0.04, 0.012, 0.015, C.wood, E.x, DECK_Y + 0.001, z0 + t * (z1 - z0));
-  for (const x of [-1.35, -0.85, -0.3, 0.35]) p.cyl(0.04, 0.045, 0.62, C.woodDark, x, -0.21, z1 - 0.03, undefined, 5);
+  p.box(E.w - 0.04, 0.07, z1 - z0, C.thepSang, E.x, DECK_Y - 0.035, (z0 + z1) / 2);
+  for (const t of [1 / 3, 2 / 3]) p.box(E.w - 0.04, 0.012, 0.015, C.thep, E.x, DECK_Y + 0.001, z0 + t * (z1 - z0));
+  for (const x of [-1.35, -0.85, -0.3, 0.35]) p.cyl(0.04, 0.045, 0.62, C.thepToi, x, -0.21, z1 - 0.03, undefined, 5);
   // Cầu ván ra nước.
-  p.box(0.36, 0.06, 0.5, C.wood, -0.6, DECK_Y - 0.03, 1.72);
-  for (const sx of [-1, 1]) p.cyl(0.035, 0.04, 0.6, C.woodDark, -0.6 + sx * 0.15, -0.2, 1.93, undefined, 5);
+  p.box(0.36, 0.06, 0.5, C.thep, -0.6, DECK_Y - 0.03, 1.72);
+  for (const sx of [-1, 1]) p.cyl(0.035, 0.04, 0.6, C.thepToi, -0.6 + sx * 0.15, -0.2, 1.93, undefined, 5);
 }
 
 /**
@@ -78,8 +78,8 @@ function home(m: ToonModel, level: number, roof: Roof): void {
   const up = above5(level);
   if (level < 4) {
     const h = 0.55;
-    for (const dx of [-0.55, 0.55]) for (const dz of [-0.32, 0.32]) p.cyl(0.04, 0.05, h, C.woodDark, N.x + dx, h / 2, N.z + dz, undefined, 5);
-    m.band.box(1.05, 0.42, 0.55, C.thatchDark, N.x, 0.23, N.z - 0.05);
+    for (const dx of [-0.55, 0.55]) for (const dz of [-0.32, 0.32]) p.cyl(0.04, 0.05, h, C.thepToi, N.x + dx, h / 2, N.z + dz, undefined, 5);
+    m.band.box(1.05, 0.42, 0.55, C.maiTonToi, N.x, 0.23, N.z - 0.05);
     boatRoof(m, roof, { length: 1.5, width: 1.05, lift: 0.16, drop: 0.34, thickness: 0.05 }, N.x, h + 0.32, N.z);
     return;
   }
@@ -98,13 +98,13 @@ function liftNet(p: ShapeBuilder, big = false): void {
   for (let i = 0; i < 4; i++) p.box(0.62, 0.012, 0.015, 0x6a8a3a, V.x - 0.05, DECK_Y + 0.065, V.z + 0.02 + i * 0.12);
   // Cột chống và cần vó qua đầu cột.
   const post: [number, number, number] = [V.x + 0.12, 0.62, V.z + 0.42];
-  rod(p, [V.x + 0.12, -0.3, V.z + 0.42], post, 0.035, C.woodDark, 5);
+  rod(p, [V.x + 0.12, -0.3, V.z + 0.42], post, 0.035, C.thepToi, 5);
   const butt: [number, number, number] = [V.x - 0.12, 0.32, V.z + 0.05];
   const tip: [number, number, number] = big ? [V.x + 0.24, 1.2, V.z + 1.78] : [V.x + 0.2, 0.95, V.z + 1.45];
   rod(p, butt, tip, big ? 0.034 : 0.028, C.bamboo, 5);
   if (big) {
-    rod(p, [V.x - 0.12, -0.3, V.z + 0.42], [V.x + 0.12, 0.66, V.z + 0.42], 0.03, C.woodDark, 5);
-    p.box(0.2, 0.04, 0.05, C.woodDark, V.x, 0.64, V.z + 0.42);
+    rod(p, [V.x - 0.12, -0.3, V.z + 0.42], [V.x + 0.12, 0.66, V.z + 0.42], 0.03, C.thepToi, 5);
+    p.box(0.2, 0.04, 0.05, C.thepToi, V.x, 0.64, V.z + 0.42);
     p.sphere(0.1, C.rockDark, butt[0], butt[1] - 0.05, butt[2] - 0.02, [1.1, 0.85, 1], 7);
   }
   // Khung vó: hai thanh tre bắt chéo cong, lưới vuông, bốn dây từ đầu cần xuống bốn góc.

@@ -91,11 +91,11 @@ function shed(m: ToonModel, level: number, roof: Roof): void {
   const zb = -1.38;
   const zf = -0.62;
   for (const x of [x0, (x0 + x1) / 2, x1]) {
-    p.cyl(0.045, 0.055, hb, C.woodDark, x, hb / 2, zb, undefined, 6);
-    p.cyl(0.045, 0.055, hf, C.woodDark, x, hf / 2, zf, undefined, 6);
+    p.cyl(0.045, 0.055, hb, C.thepToi, x, hb / 2, zb, undefined, 6);
+    p.cyl(0.045, 0.055, hf, C.thepToi, x, hf / 2, zf, undefined, 6);
   }
-  p.box(x1 - x0 + 0.08, 0.06, 0.06, C.wood, (x0 + x1) / 2, hb, zb);
-  p.box(x1 - x0 + 0.08, 0.06, 0.06, C.wood, (x0 + x1) / 2, hf, zf);
+  p.box(x1 - x0 + 0.08, 0.06, 0.06, C.thep, (x0 + x1) / 2, hb, zb);
+  p.box(x1 - x0 + 0.08, 0.06, 0.06, C.thep, (x0 + x1) / 2, hf, zf);
   // Mái một dốc qua hai xà, chìa ra trước và sau.
   const k = (hf - hb) / (zf - zb);
   const zr0 = -1.47;
@@ -135,7 +135,7 @@ export function makeLoRen(level: number): THREE.Group {
   // Đe sắt trên gốc gỗ trước lán, thanh sắt nung đỏ trên đe.
   const A = L.zone('A');
   const q = n.plain;
-  q.cyl(0.1, 0.12, 0.22, C.woodDark, A.x, 0.11, A.z + 0.05, undefined, 8);
+  q.cyl(0.1, 0.12, 0.22, C.thepToi, A.x, 0.11, A.z + 0.05, undefined, 8);
   q.box(0.3, 0.1, 0.14, C.iron, A.x, 0.27, A.z + 0.05);
   q.cone(0.05, 0.14, C.iron, A.x + 0.21, 0.29, A.z + 0.05, [0, 0, -Math.PI / 2], 6);
   n.glow.box(0.16, 0.025, 0.04, C.ember, A.x - 0.02, 0.335, A.z + 0.05);
