@@ -14,8 +14,9 @@ import { makeBoat, makeCrossbowStand, makeFighter, makeTradeBoat } from './model
 import { C } from './palette';
 import { ShapeBuilder, saddleRoof, seeded } from './shapes';
 import { bakeSoldier } from './soldier';
-import { repeatingCrossbow } from './weapons';
 import { ToonModel, inkThin, outlineOf, toon } from './toon';
+import { KINH, VANG, denBao, denLed } from './congTrinh/mayMoc';
+import { coPhanDoi, denPha, kheBan, vachCanhBao } from './congTrinh/phaoDai';
 
 /**
  * Kinh đô lớn: móng mỗi công trình nhiều ô to hơn mô hình một ô mỗi chiều (mô hình vẽ theo móng cũ, `w − 1` ô).
@@ -1606,114 +1607,108 @@ export function makeTraiNo(): THREE.Group {
 // ---------- Chòi canh ----------
 
 /**
- * Nỏ lớn gác qua lan can: chân xoay, báng gỗ dài, cánh nỏ đồng uốn chữ V, dây kéo về lẫy, mũi tên sắt lớn.
- * Chân nỏ ở (x, z) trên sàn cao `floor`, chĩa theo hướng `ry` (0 là ra trước, +z).
+ * Tháp súng nhỏ gác qua lan can (thay nỏ lớn; Đất Việt 2350): chân xoay, hộp nòng sọc vàng, nòng đôi có vòng cuộn dây
+ * sáng xanh. Chân ở (x, z) trên sàn cao `floor`, chĩa theo hướng `ry` (0 là ra trước, +z). `repeating`: súng liên
+ * thanh lớn (lầu nỏ cấp 3): ba nòng, hộp đạn tròn.
  */
 function bigCrossbow(x: number, floor: number, z: number, ry: number, repeating = false): THREE.Group {
   const g = new ToonModel();
   const p = g.plain;
-  const ny = 0.36;
-  p.cyl(0.05, 0.06, 0.3, C.thepToi, 0, 0.2, 0, undefined, 6);
-  if (repeating) {
-    // Nỏ liên châu lớn (lầu nỏ cấp 3): hộp tên đai đồng trên thân, cánh sừng bịt đồng, như nỏ của Cao Lỗ.
-    const k = 1.25;
-    const keep = g.plain.frame;
-    g.plain.frame = g.band.frame = new THREE.Matrix4().makeTranslation(0, ny, 0.12);
-    repeatingCrossbow(g, k);
-    g.plain.frame = g.band.frame = keep;
-    const c = g.group();
-    c.position.set(x, floor, z);
-    c.rotation.y = ry;
-    return c;
-  }
-  p.box(0.11, 0.09, 0.8, C.thep, 0, ny, 0.25);
-  for (const sx of [-1, 1]) {
-    p.box(0.46, 0.07, 0.07, C.bronze, sx * 0.21, ny + 0.02, 0.58, [0, sx * 0.4, 0]);
-    p.box(0.012, 0.012, 0.51, C.cream, sx * 0.21, ny + 0.05, 0.345, [0, sx * 0.966, 0]);
-  }
-  p.cyl(0.02, 0.02, 0.7, IRON_BLADE, 0, ny + 0.07, 0.4, [Math.PI / 2, 0, 0], 4);
-  p.cone(0.05, 0.14, IRON_BLADE, 0, ny + 0.07, 0.8, [Math.PI / 2, 0, 0], 4);
+  const ny = 0.34;
+  const k = repeating ? 1.2 : 1;
+  p.cyl(0.06 * k, 0.08 * k, 0.26, C.thepToi, 0, 0.15, 0, undefined, 8);
+  p.box(0.22 * k, 0.16 * k, 0.26 * k, C.thepPhao, 0, ny, 0.02);
+  p.box(0.23 * k, 0.04 * k, 0.1 * k, VANG, 0, ny + 0.06 * k, 0.02);
+  const nong = repeating ? [-0.06, 0, 0.06] : [-0.045, 0.045];
+  for (const dx of nong) p.cyl(0.022 * k, 0.022 * k, 0.6 * k, C.sonDen, dx * k, ny, 0.42 * k, [Math.PI / 2, 0, 0], 6);
+  for (const t of [0.26, 0.42, 0.58]) g.glow.cyl(0.075 * k, 0.075 * k, 0.025, KINH, 0, ny, t * k, [Math.PI / 2, 0, 0], 10);
+  if (repeating) p.cyl(0.1, 0.1, 0.1, C.xanhLinh, 0.17, ny, -0.02, [0, 0, Math.PI / 2], 10);
   const c = g.group();
   c.position.set(x, floor, z);
   c.rotation.y = ry;
   return c;
 }
 
+/**
+ * Chòi canh (Đất Việt 2350: tháp canh thép, kiểu Pháo đài): bốn chân thép giằng chéo, sàn thép có lan can tấm thép,
+ * xạ thủ đứng trên sàn. Cao thêm mỗi cấp.
+ * - Cấp 3: cabin mái phẳng trên bốn cột, đèn pha. Cấp 5: chảo radar nhỏ, còi.
+ * - Cấp 6: tầng giữa có lan can và một tháp súng; cấp 8 thêm một tháp súng. Cấp 10: tầng giữa có mái và hai tháp súng nữa.
+ * - Cấp 7: chân bê tông ba lớp có khe bắn, cờ phân đội trên nóc. Cấp 9: trụ bê tông ốp bốn góc chân.
+ */
 export function makeChoiCanh(level: number): THREE.Group {
   const m = new ToonModel();
   const p = m.plain;
   const roof = roofFor(level);
   const bows: THREE.Group[] = [];
-  // Cao thêm mỗi cấp, kể cả cấp 6–8 (móng một ô, chỉ cao lên).
   const h = 1.5 + Math.min(level, 8) * 0.25;
   if (level >= 7) {
-    // Lầu canh đá: chân lầu xây đá hộc thu nhỏ dần, ô cửa bắn.
     for (let i = 0; i < 3; i++) {
       const w = 0.98 - i * 0.08;
-      p.box(w, h * 0.18, w, i % 2 ? C.rockDark : C.rock, 0, h * 0.09 + i * h * 0.18, 0);
+      p.box(w, h * 0.18, w, i % 2 ? C.beTongToi : C.beTong, 0, h * 0.09 + i * h * 0.18, 0);
     }
-    p.box(0.16, 0.22, 0.04, 0x2a1d12, 0, h * 0.42, 0.42);
+    vachCanhBao(m, 0, h * 0.04, 0.5, 0.96, 0, 0.06);
+    kheBan(m, 0, h * 0.42, 0.42, 0.22);
   }
   if (level >= 9) {
-    // Cấp 9: ụ đá ốp bốn góc chân lầu, thu nhỏ dần lên trên, mũ đá sẫm.
     for (const sx of [-1, 1]) {
       for (const sz of [-1, 1]) {
-        p.box(0.32, h * 0.22, 0.32, C.rockDark, sx * 0.42, h * 0.11, sz * 0.42);
-        p.box(0.24, h * 0.14, 0.24, C.rock, sx * 0.4, h * 0.29, sz * 0.4);
-        p.box(0.27, 0.05, 0.27, C.rockDark, sx * 0.4, h * 0.36, sz * 0.4);
+        p.box(0.3, h * 0.36, 0.3, C.beTongToi, sx * 0.42, h * 0.18, sz * 0.42);
+        p.box(0.32, 0.05, 0.32, VANG, sx * 0.42, h * 0.3, sz * 0.42);
       }
     }
   }
+  // Bốn chân thép hơi choãi, thanh giằng chéo hai tầng.
   for (const x of [-0.32, 0.32]) {
-    for (const z of [-0.32, 0.32]) p.cyl(0.04, 0.05, h + 0.1, C.thepToi, x * 0.85, h / 2, z * 0.85, [z * 0.08, 0, -x * 0.08], 5);
+    for (const z of [-0.32, 0.32]) p.box(0.07, h + 0.1, 0.07, C.thepPhao, x * 0.85, h / 2, z * 0.85, [z * 0.08, 0, -x * 0.08]);
   }
   for (const y of [h * 0.35, h * 0.7]) {
-    p.box(0.62, 0.04, 0.04, C.thep, 0, y, 0.28);
-    p.box(0.62, 0.04, 0.04, C.thep, 0, y, -0.28);
+    for (const s of [-1, 1]) {
+      p.box(0.6, 0.035, 0.035, C.thepToi, 0, y, s * 0.27);
+      p.box(0.035, 0.035, 0.6, C.thepToi, s * 0.27, y, 0);
+      p.box(0.03, 0.62, 0.03, C.thepToi, 0, y - h * 0.17, s * 0.27, [0, 0, 0.75]);
+    }
   }
-  p.box(0.8, 0.07, 0.8, C.thep, 0, h, 0);
+  p.box(0.82, 0.08, 0.82, C.thepPhao, 0, h, 0);
+  vachCanhBao(m, 0, h - 0.02, 0.415, 0.8, 0, 0.05);
   if (level >= 2) {
     for (const s of [-1, 1]) {
-      p.box(0.8, 0.18, 0.04, C.thepSang, 0, h + 0.12, s * 0.38);
-      p.box(0.04, 0.18, 0.8, C.thepSang, s * 0.38, h + 0.12, 0);
+      p.box(0.8, 0.2, 0.04, C.thep, 0, h + 0.14, s * 0.38);
+      p.box(0.04, 0.2, 0.8, C.thep, s * 0.38, h + 0.14, 0);
     }
   }
   if (level >= 3) {
-    for (const x of [-0.36, 0.36]) for (const z of [-0.36, 0.36]) p.cyl(0.025, 0.025, 0.7, C.thepToi, x, h + 0.35, z, undefined, 5);
-    boatRoof(m, roof, { length: 1.1, width: 1.0, lift: 0.18, drop: 0.3, thickness: 0.05 }, 0, h + 0.85, 0);
-    p.box(0.25, 0.16, 0.02, C.red, 0.5, h + 0.95, 0.0);
+    for (const x of [-0.36, 0.36]) for (const z of [-0.36, 0.36]) p.box(0.045, 0.72, 0.045, C.thepPhao, x, h + 0.36, z);
+    p.box(0.92, 0.07, 0.92, roof.main, 0, h + 0.75, 0);
+    p.box(0.95, 0.04, 0.95, roof.dark, 0, h + 0.8, 0);
+    denPha(m, 0.3, 0.3, 0.08, Math.PI / 4, h + 0.82);
+    denLed(m, 0, h + 0.69, 0.46, 0.8);
   }
   if (level >= 5) {
-    if (roof.trim === null) p.box(0.7, 0.05, 0.14, C.bronzeLight, 0, h + 0.88, 0);
-    drum(m, -0.2, -0.2, 0.35, h + 0.03);
+    p.cyl(0.02, 0.03, 0.2, C.thepToi, -0.25, h + 0.92, -0.25, undefined, 5);
+    const chao = new THREE.SphereGeometry(0.2, 10, 5, 0, Math.PI * 2, 0, Math.PI * 0.32);
+    p.add(chao, C.thepSang, -0.25, h + 1.02, -0.22, [-1.0, 0.6, 0]);
+    for (const s of [-1, 1]) p.cone(0.06, 0.12, C.thepPhao, 0.42, h + 0.3, s * 0.15, [0, 0, -Math.PI / 2], 8);
   }
   if (level >= 6) {
-    // Tầng giữa có lan can: chòi thành hai tầng.
     const y = h * 0.58;
-    p.box(0.86, 0.06, 0.86, C.thep, 0, y, 0);
+    p.box(0.86, 0.06, 0.86, C.thepPhao, 0, y, 0);
     for (const s of [-1, 1]) {
-      p.box(0.86, 0.16, 0.04, C.thepSang, 0, y + 0.1, s * 0.41);
-      p.box(0.04, 0.16, 0.86, C.thepSang, s * 0.41, y + 0.1, 0);
+      p.box(0.86, 0.04, 0.04, VANG, 0, y + 0.18, s * 0.41);
+      p.box(0.04, 0.04, 0.86, VANG, s * 0.41, y + 0.18, 0);
     }
     bows.push(bigCrossbow(-0.17, h, 0.2, 0));
-    // Cấp 8: thêm một nỏ lớn nữa chĩa sang phải.
     if (level >= 8) bows.push(bigCrossbow(0.2, h, -0.1, Math.PI / 2));
     if (level >= 10) {
-      // Cấp 10: tầng giữa có mái hiên theo cấp và hai nỏ lớn nữa: lầu canh hai tầng nỏ.
-      boatRoof(m, { ...roof, lac: false }, { length: 1.2, width: 1.12, lift: 0.1, drop: 0.32, thickness: 0.05 }, 0, y + 0.66, 0);
+      p.box(0.96, 0.06, 0.96, roof.main, 0, y + 0.66, 0);
       bows.push(bigCrossbow(0.12, y, 0.22, 0));
       bows.push(bigCrossbow(-0.22, y, -0.12, -Math.PI / 2));
     }
   }
-  if (level >= 7) {
-    // Cờ đỏ cắm trên nóc lầu canh.
-    p.cyl(0.025, 0.025, 0.8, C.thepToi, 0, h + 1.35, 0, undefined, 5);
-    m.band.box(0.42, 0.28, 0.03, C.red, 0.22, h + 1.6, 0);
-  }
-  if (level >= 8 && !roof.lac) {
-    // Chim đồng hai đầu nóc (cấp 10 thay bằng chim Lạc của mái).
-    bird(m, 0.5, h + 1.05, 0, 1, 0.4);
-    bird(m, -0.5, h + 1.05, 0, -1, 0.4);
+  if (level >= 7) coPhanDoi(m, -0.36, 0.36, h + 1.5);
+  if (level >= 8) {
+    p.cyl(0.012, 0.016, 0.6, C.thepToi, 0.36, h + 1.12, -0.36, undefined, 4);
+    denBao(m, 0.36, h + 1.44, -0.36, undefined, 0.035);
   }
   const g = m.group();
   for (const b of bows) g.add(b);
@@ -1727,69 +1722,65 @@ export function makeChoiCanh(level: number): THREE.Group {
 // ---------- Lầu nỏ ----------
 
 /**
- * Lầu nỏ ghép từ hai chòi canh cấp 8: chân đất nện cao như thành Cổ Loa, có đai đồng và ô cửa bắn; lầu gỗ hai tầng,
- * sàn trên cùng có ba cây nỏ lớn chĩa ba hướng và ba lính nỏ; mái ngói ba tầng chồng nhau, chim đồng trên đỉnh.
- * Móng một ô như chòi canh, nhưng cao hơn hẳn để nhìn là biết. Mỗi cấp cao thêm một chút, mái theo cấp (cấp 1 như
- * chòi canh cấp 8, cấp 2 như cấp 9, cấp 3 như cấp 10):
- * - Cấp 2: lớp chân dưới cùng ốp đá hộc, bốn khiên đồng mặt trống treo quanh lan can tầng dưới.
- * - Cấp 3: cả chân ốp đá, đai đồng vàng; ba nỏ lớn thành nỏ liên châu có hộp tên; chim đồng trên đỉnh to hơn.
+ * Lầu nỏ (Đất Việt 2350: tháp pháo ray, kiểu Pháo đài) ghép từ hai chòi canh cấp 8: chân bê tông cao ba lớp có đai
+ * thép, khe bắn; hai tầng sàn thép lan can sọc vàng; sàn trên cùng ba tháp súng chĩa ba hướng và ba pháo thủ; nóc
+ * phẳng hai tầng, vòm radar, ăng-ten. Móng một ô như chòi canh, cao hơn hẳn. Mỗi cấp cao thêm một chút:
+ * - Cấp 2: lớp chân dưới cùng ốp thép tán đinh, bốn khiên năng lượng (đĩa thép vòng sáng) quanh lan can tầng dưới.
+ * - Cấp 3: cả chân ốp thép, đai vàng; ba tháp súng thành súng liên thanh lớn; vòm radar to hơn.
  */
 export function makeLauNo(level = 1): THREE.Group {
   const m = new ToonModel();
   const p = m.plain;
   const roof = roofFor(7 + level);
   const base = 1.85 + (level - 1) * 0.12;
-  // Chân đất nện thu nhỏ dần, đai đồng giữa các lớp, ô cửa bắn hai mặt trông ra. Cấp 2 lớp dưới ốp đá, cấp 3 cả ba.
   for (let i = 0; i < 3; i++) {
     const w = 1.0 - i * 0.09;
-    const stone = level >= 3 || (level >= 2 && i === 0);
-    const color = stone ? (i % 2 ? C.rockDark : C.rock) : i % 2 ? C.earthDark : C.earth;
+    const clad = level >= 3 || (level >= 2 && i === 0);
+    const color = clad ? (i % 2 ? C.thepToi : C.thepPhao) : i % 2 ? C.beTongToi : C.beTong;
     p.box(w, base / 3, w, color, 0, base / 6 + (i * base) / 3, 0);
-    if (i) p.box(w + 0.03, 0.05, w + 0.03, level >= 3 ? C.gold : C.bronze, 0, (i * base) / 3, 0);
+    if (i) p.box(w + 0.03, 0.05, w + 0.03, level >= 3 ? VANG : C.sonDen, 0, (i * base) / 3, 0);
   }
+  vachCanhBao(m, 0, 0.08, 0.505, 0.98, 0, 0.07);
   for (const y of [0.55, 1.2]) {
-    p.box(0.12, 0.2, 0.04, 0x2a1d12, 0, y, 0.47);
-    p.box(0.04, 0.2, 0.12, 0x2a1d12, 0.47, y, 0);
+    kheBan(m, 0, y, 0.47, 0.2);
+    kheBan(m, 0.47, y, 0, 0.2, Math.PI / 2);
   }
-  // Hai tầng lầu gỗ, mỗi tầng một vòng lan can đỏ.
   const f1 = base + 0.05;
   const f2 = f1 + 0.95;
-  for (const x of [-0.36, 0.36]) for (const z of [-0.36, 0.36]) p.cyl(0.045, 0.05, f2 - base + 0.75, C.thepToi, x, base + (f2 - base + 0.75) / 2, z, undefined, 6);
+  for (const x of [-0.36, 0.36]) for (const z of [-0.36, 0.36]) p.box(0.08, f2 - base + 0.75, 0.08, C.thepPhao, x, base + (f2 - base + 0.75) / 2, z);
   for (const [y, w] of [[f1, 0.9], [f2, 0.98]] as const) {
-    p.box(w, 0.07, w, C.thep, 0, y, 0);
+    p.box(w, 0.07, w, C.thepPhao, 0, y, 0);
     for (const sd of [-1, 1]) {
-      m.band.box(w, 0.16, 0.04, C.red, 0, y + 0.11, sd * (w / 2 - 0.02));
-      m.band.box(0.04, 0.16, w, C.red, sd * (w / 2 - 0.02), y + 0.11, 0);
+      p.box(w, 0.04, 0.04, VANG, 0, y + 0.2, sd * (w / 2 - 0.02));
+      p.box(0.04, 0.04, w, VANG, sd * (w / 2 - 0.02), y + 0.2, 0);
+      p.box(w, 0.06, 0.03, C.sonDen, 0, y + 0.06, sd * (w / 2 - 0.02));
+      p.box(0.03, 0.06, w, C.sonDen, sd * (w / 2 - 0.02), y + 0.06, 0);
     }
   }
   if (level >= 2) {
-    // Bốn khiên đồng mặt trống treo giữa bốn mặt lan can tầng dưới (dưới diềm mái, nhìn từ xa thấy rõ), viền đồng
-    // sẫm (cấp 3 viền vàng).
     const r = 0.14;
     const out = 0.9 / 2 + 0.01;
-    const rim = level >= 3 ? C.gold : C.bronzeDark;
     for (const s of [-1, 1]) {
-      // Mặt trước, mặt sau: trục khiên dọc z; mặt phải, mặt trái: trục khiên dọc x.
-      m.drum.cyl(r, r, 0.025, 0xffffff, 0, f1 + 0.13, s * (out + 0.012), [Math.PI / 2, 0, 0], 14);
-      p.cyl(r + 0.02, r + 0.02, 0.02, rim, 0, f1 + 0.13, s * out, [Math.PI / 2, 0, 0], 14);
-      m.drum.cyl(r, r, 0.025, 0xffffff, s * (out + 0.012), f1 + 0.13, 0, [0, 0, Math.PI / 2], 14);
-      p.cyl(r + 0.02, r + 0.02, 0.02, rim, s * out, f1 + 0.13, 0, [0, 0, Math.PI / 2], 14);
+      for (const [ax, az, rot] of [[0, s * out, [Math.PI / 2, 0, 0]], [s * out, 0, [0, 0, Math.PI / 2]]] as const) {
+        p.cyl(r + 0.02, r + 0.02, 0.02, C.thepToi, ax, f1 + 0.13, az, [...rot], 14);
+        m.glow.cyl(r - 0.03, r - 0.03, 0.026, KINH, ax * 1.03, f1 + 0.13, az * 1.03, [...rot], 14);
+        p.cyl(r - 0.07, r - 0.07, 0.03, C.thepPhao, ax * 1.05, f1 + 0.13, az * 1.05, [...rot], 10);
+      }
     }
   }
-  // Mái tầng dưới che tầng giữa.
-  boatRoof(m, roof, { length: 1.15, width: 1.05, lift: 0.2, drop: 0.28, thickness: 0.05 }, 0, f1 + 0.72, 0);
-  // Mái ba tầng chồng nhau trên cùng, xoay đổi hướng, sống mái bọc đồng, chim đồng dang cánh trên đỉnh.
-  boatRoof(m, roof, { length: 1.25, width: 1.15, lift: 0.25, drop: 0.34, thickness: 0.05 }, 0, f2 + 0.95, 0);
-  boatRoof(m, roof, { length: 0.9, width: 0.8, lift: 0.2, drop: 0.24, thickness: 0.05 }, 0, f2 + 1.32, 0, Math.PI / 2, true);
-  boatRoof(m, roof, { length: 0.55, width: 0.5, lift: 0.14, drop: 0.16, thickness: 0.04 }, 0, f2 + 1.6, 0);
-  birdSpread(m, 0, f2 + 1.68, 0, level >= 3 ? 0.95 : 0.75);
-  // Hai cờ đỏ cắm hai góc sau.
-  for (const x of [-0.42, 0.42]) {
-    p.cyl(0.02, 0.02, 0.9, C.thepToi, x, f2 + 0.6, -0.42, undefined, 5);
-    m.band.box(0.3, 0.2, 0.03, C.red, x + 0.16, f2 + 0.92, -0.42);
-  }
+  // Nóc tầng dưới che tầng giữa; nóc trên phẳng hai tầng, vòm radar, ăng-ten.
+  p.box(1.12, 0.07, 1.12, roof.main, 0, f1 + 0.72, 0);
+  p.box(1.2, 0.07, 1.2, roof.main, 0, f2 + 0.78, 0);
+  p.box(1.22, 0.04, 1.22, roof.dark, 0, f2 + 0.84, 0);
+  p.box(0.6, 0.2, 0.6, C.thepPhao, 0, f2 + 0.96, 0);
+  const rd = level >= 3 ? 0.36 : 0.3;
+  p.sphere(rd, C.thepSang, 0, f2 + 1.06, 0, [1, 1, 1], 12);
+  m.glow.box(rd * 2.02, 0.04, 0.04, KINH, 0, f2 + 1.14, 0);
+  p.cyl(0.015, 0.02, 0.7, C.thepToi, 0.42, f2 + 1.2, -0.42, undefined, 4);
+  denBao(m, 0.42, f2 + 1.56, -0.42, undefined, 0.035);
+  coPhanDoi(m, -0.46, -0.46, f2 + 1.6);
+  denLed(m, 0, f1 + 0.66, 0.57, 1.0);
   const g = m.group();
-  // Ba nỏ lớn chĩa ra trước, sang phải và sang trái, mỗi nỏ một lính nỏ đứng sau.
   const rep = level >= 3;
   g.add(bigCrossbow(0, f2, 0.12, 0, rep), bigCrossbow(0.12, f2, -0.05, Math.PI / 2, rep), bigCrossbow(-0.12, f2, -0.05, -Math.PI / 2, rep));
   for (const [x, z, ry] of [[0.18, -0.2, 0], [-0.25, 0.2, -Math.PI / 2], [0.25, 0.25, Math.PI / 2]] as const) {
@@ -1808,8 +1799,8 @@ export function makeLauNo(level = 1): THREE.Group {
 export const DOOR_OPEN = 2.95;
 
 /**
- * Một cánh cửa cổng: bản lề ở `hinge` (x), cánh chìa về phía giữa cổng. Gốc nhóm ở bản lề để World xoay cánh quanh
- * đó: `userData.door` là chiều mở (+1 cánh trái, −1 cánh phải). Cửa ở mặt trong cổng (phía Điện, nơi camera
+ * Một cánh cửa cổng (cửa thép): bản lề ở `hinge` (x), cánh chìa về phía giữa cổng. Gốc nhóm ở bản lề để World xoay cánh
+ * quanh đó: `userData.door` là chiều mở (+1 cánh trái, −1 cánh phải). Cửa ở mặt trong cổng (phía Điện, nơi camera
  * thường nhìn); mở thì cánh quay vào phía trong thành, áp sát mặt trong hai trụ, để lộ lòng cổng.
  */
 function gateLeaf(hinge: number, w: number, h: number, z: number, heavy: boolean): THREE.Group {
@@ -1817,11 +1808,11 @@ function gateLeaf(hinge: number, w: number, h: number, z: number, heavy: boolean
   const p = m.plain;
   const dir = -Math.sign(hinge);
   const cx = (dir * w) / 2;
-  // Ván dọc ghép, hai nẹp ngang ở mặt trong; cửa đất nện thì gỗ sẫm, đinh đồng.
-  const n = 3;
-  for (let i = 0; i < n; i++) p.box(w / n - 0.01, h, 0.05, i % 2 ? C.thep : C.thepSang, cx + dir * (-w / 2 + (w / n) * (i + 0.5)), h / 2, 0);
-  for (const y of [h * 0.25, h * 0.75]) p.box(w, 0.06, 0.04, heavy ? C.thepToi : C.thep, cx, y, -0.04);
-  if (heavy) for (const y of [h * 0.25, h * 0.5, h * 0.75]) for (const k of [0.25, 0.75]) p.sphere(0.022, C.bronzeLight, dir * w * k, y, -0.07, [1, 1, 1], 5);
+  // Tấm thép, nẹp ngang mặt trong, sọc vàng đen giữa cánh; cửa nặng thêm đinh tán.
+  p.box(w - 0.01, h, 0.05, C.thepPhao, cx, h / 2, 0);
+  for (const y of [h * 0.2, h * 0.8]) p.box(w, 0.06, 0.04, C.thepToi, cx, y, -0.04);
+  for (let i = 0; i < 3; i++) p.box(w / 3 - 0.005, 0.08, 0.02, i % 2 ? C.sonDen : VANG, cx + dir * (-w / 2 + (w / 3) * (i + 0.5)), h * 0.5, -0.03);
+  if (heavy) for (const y of [h * 0.2, h * 0.8]) for (const k of [0.2, 0.5, 0.8]) p.sphere(0.02, C.sonDen, dir * w * k, y, -0.07, [1, 1, 1], 5);
   const g = m.group();
   const pivot = new THREE.Group();
   pivot.add(g);
@@ -1832,12 +1823,12 @@ function gateLeaf(hinge: number, w: number, h: number, z: number, heavy: boolean
 }
 
 /**
- * Cổng thành một ô, mặt trước (+z) trông ra ngoài thành, đoạn tường hai bên chạy dọc trục x. Hai trụ chiếm hai mép ô
- * nối liền với đoạn lũy, đoạn thành kề bên; giữa là lối qua có hai cánh cửa; trên là lầu cổng có lính bắn. Cao hơn
- * đoạn tường hai bên để nhìn là biết.
- * - Cấp 1: hai trụ gỗ, cánh cửa gỗ, lầu tre mái tranh, một lính cung.
- * - Cấp 2: hai trụ đất nện, lầu gỗ hai tầng lan can đỏ, mái ngói, một lính nỏ.
- * - Cấp 3: vọng lâu mái ngói viền đồng vàng ba tầng mái, chim Lạc trên nóc, hai cờ đỏ, hai lính nỏ.
+ * Cổng thành một ô (Đất Việt 2350: cổng thép, kiểu Pháo đài), mặt trước (+z) trông ra ngoài thành, đoạn tường hai bên
+ * chạy dọc trục x. Hai trụ chiếm hai mép ô nối liền với đoạn lũy, đoạn thành kề bên; giữa là lối qua có hai cánh cửa
+ * thép; trên là lầu gác có lính bắn. Cao hơn đoạn tường hai bên để nhìn là biết.
+ * - Cấp 1: hai trụ khung thép chân bê tông, sàn gác thép lan can sọc vàng, cabin nhỏ, một xạ thủ.
+ * - Cấp 2: hai trụ bê tông, dầm bê tông, lầu gác hai tầng nóc phẳng, một pháo thủ.
+ * - Cấp 3: thêm tháp quan sát có vòm radar trên nóc, hai cờ phân đội, hai pháo thủ.
  */
 export function makeCongThanh(level: number): THREE.Group {
   const m = new ToonModel();
@@ -1847,82 +1838,84 @@ export function makeCongThanh(level: number): THREE.Group {
   const pillarH = level >= 2 ? 1.5 : 1.45;
   const leaves: THREE.Group[] = [];
   if (level === 1) {
-    // Trụ gỗ: bó ba cây gỗ tròn mỗi bên, chân kè đá, đầu vót.
+    // Trụ khung thép: hai cột chữ I mỗi bên, giằng chéo, chân bê tông.
     for (const s of [-1, 1]) {
-      p.box(0.27, 0.12, 0.84, C.rock, s * 0.37, 0.06, 0);
-      for (const z of [-0.26, 0, 0.26]) {
-        for (const x of [0.3, 0.42]) {
-          p.cyl(0.065, 0.075, pillarH, z === 0 ? C.thepToi : C.thep, s * x, pillarH / 2, z, undefined, 6);
-          p.cone(0.065, 0.14, C.thepSang, s * x, pillarH + 0.06, z, undefined, 6);
-        }
-      }
+      p.box(0.27, 0.18, 0.84, C.beTong, s * 0.37, 0.09, 0);
+      for (const z of [-0.3, 0.3]) for (const x of [0.3, 0.44]) p.box(0.07, pillarH, 0.09, C.thepPhao, s * x, pillarH / 2, z);
+      for (const z of [-0.3, 0.3]) p.box(0.03, 0.03, 0.2, C.thepToi, s * 0.37, pillarH * 0.5, z, [0, Math.PI / 2, 0.8]);
+      p.box(0.03, 0.03, 0.62, C.thepToi, s * 0.44, pillarH * 0.5, 0, [0.9, 0, 0]);
     }
-    // Xà ngang gác lầu.
-    for (const z of [-0.28, 0.28]) p.box(1.0, 0.09, 0.09, C.thepToi, 0, pillarH - 0.08, z);
+    for (const z of [-0.3, 0.3]) p.box(1.0, 0.1, 0.09, C.thepPhao, 0, pillarH - 0.08, z);
+    vachCanhBao(m, 0, pillarH - 0.08, 0.35, 0.98, 0, 0.06);
   } else {
-    // Trụ đất nện ba lớp thu nhỏ dần như thành Cổ Loa; cấp 3 có đai đồng giữa các lớp.
+    // Trụ bê tông ba lớp thu nhỏ dần; cấp 3 đai thép vàng giữa các lớp.
     for (const s of [-1, 1]) {
       for (let i = 0; i < 3; i++) {
         const w = 0.26 - i * 0.015;
         const d = 0.96 - i * 0.05;
-        p.box(w, pillarH / 3, d, i % 2 ? C.earth : C.earthDark, s * (0.5 - w / 2), pillarH / 6 + (i * pillarH) / 3, 0);
-        if (i && level >= 3) p.box(w + 0.02, 0.04, d + 0.02, C.bronze, s * (0.5 - w / 2), (i * pillarH) / 3, 0);
+        p.box(w, pillarH / 3, d, i % 2 ? C.beTong : C.beTongToi, s * (0.5 - w / 2), pillarH / 6 + (i * pillarH) / 3, 0);
+        if (i && level >= 3) p.box(w + 0.02, 0.04, d + 0.02, VANG, s * (0.5 - w / 2), (i * pillarH) / 3, 0);
       }
+      kheBan(m, s * 0.37, pillarH * 0.6, 0.49, 0.12);
     }
-    // Vòm đất nện bắc qua lối đi, xà gỗ dưới vòm.
-    p.box(0.52, 0.26, 0.9, C.earthDark, 0, pillarH - 0.13, 0);
-    p.box(0.5, 0.06, 0.92, C.thepToi, 0, pillarH - 0.29, 0);
+    p.box(0.52, 0.26, 0.9, C.beTong, 0, pillarH - 0.13, 0);
+    vachCanhBao(m, 0, pillarH - 0.2, 0.455, 0.5, 0, 0.08);
+    p.box(0.5, 0.06, 0.92, C.thepPhao, 0, pillarH - 0.29, 0);
   }
-  // Hai cánh cửa ở mặt trong lối qua.
   const leafH = pillarH - (level >= 2 ? 0.34 : 0.14);
   for (const s of [-1, 1]) leaves.push(gateLeaf(s * gap, gap, leafH, -0.51, level >= 2));
-  // Lòng cổng tối giữa lối qua, khung cửa gỗ hai mặt: nhìn từ trong hay ngoài thành đều thấy lối qua.
-  p.box(gap * 2, leafH, 0.04, 0x2a1d12, 0, leafH / 2, 0.12);
+  // Lòng cổng tối giữa lối qua, khung cửa thép hai mặt.
+  p.box(gap * 2, leafH, 0.04, C.sonDen, 0, leafH / 2, 0.12);
   for (const z of [-0.44, 0.44]) {
     for (const s of [-1, 1]) p.box(0.07, leafH, 0.06, C.thepToi, s * (gap + 0.02), leafH / 2, z);
     p.box(gap * 2 + 0.14, 0.08, 0.07, C.thepToi, 0, leafH + 0.02, z);
   }
+  denBao(m, 0, leafH + 0.1, 0.47, undefined, 0.035);
 
-  // Lầu cổng trên đầu trụ.
   const f1 = pillarH + 0.02;
   const archers: THREE.Group[] = [];
+  const lanCan = (y: number, w: number, d: number) => {
+    for (const sd of [-1, 1]) {
+      p.box(w, 0.04, 0.04, VANG, 0, y + 0.2, sd * (d / 2 - 0.02));
+      p.box(0.04, 0.04, d, VANG, sd * (w / 2 - 0.02), y + 0.2, 0);
+      p.box(w, 0.06, 0.03, C.sonDen, 0, y + 0.06, sd * (d / 2 - 0.02));
+    }
+  };
   if (level === 1) {
-    p.box(1.0, 0.06, 0.78, C.bamboo, 0, f1, 0);
-    for (const x of [-0.42, 0.42]) for (const z of [-0.32, 0.32]) p.cyl(0.035, 0.035, 0.74, C.bamboo, x, f1 + 0.37, z, undefined, 5);
-    // Lan can tre trước và sau.
-    for (const z of [-0.34, 0.34]) for (const y of [0.12, 0.22]) p.cyl(0.02, 0.02, 0.9, C.bamboo, 0, f1 + y, z, [0, 0, Math.PI / 2], 5);
-    boatRoof(m, roof, { length: 1.3, width: 1.04, lift: 0.22, drop: 0.3, thickness: 0.05 }, 0, f1 + 1.02, 0);
+    p.box(1.0, 0.07, 0.8, C.thepPhao, 0, f1, 0);
+    lanCan(f1, 1.0, 0.8);
+    p.box(0.34, 0.5, 0.36, C.thepPhao, -0.3, f1 + 0.28, -0.18);
+    kheBan(m, -0.3, f1 + 0.36, 0.005, 0.22);
+    p.box(0.4, 0.05, 0.42, roof.main, -0.3, f1 + 0.56, -0.18);
     archers.push(bakeSoldier('cung', 0, { act: 'fight' }));
   } else {
-    // Lầu gỗ hai tầng, mỗi tầng một vòng lan can đỏ.
     const f2 = f1 + 0.72;
-    for (const x of [-0.4, 0.4]) for (const z of [-0.34, 0.34]) p.cyl(0.04, 0.045, f2 - f1 + 0.72, C.thepToi, x, f1 + (f2 - f1 + 0.72) / 2, z, undefined, 6);
-    for (const [y, w, d] of [[f1, 1.0, 0.86], [f2, 0.92, 0.8]] as const) {
-      p.box(w, 0.07, d, C.thep, 0, y, 0);
-      for (const sd of [-1, 1]) {
-        m.band.box(w, 0.15, 0.04, C.red, 0, y + 0.11, sd * (d / 2 - 0.02));
-        m.band.box(0.04, 0.15, d, C.red, sd * (w / 2 - 0.02), y + 0.11, 0);
-      }
-    }
-    boatRoof(m, roof, { length: 1.22, width: 1.04, lift: 0.18, drop: 0.26, thickness: 0.05 }, 0, f1 + 0.66, 0);
-    boatRoof(m, roof, { length: 1.24, width: 1.0, lift: 0.24, drop: 0.3, thickness: 0.05 }, 0, f2 + 0.98, 0);
+    for (const x of [-0.4, 0.4]) for (const z of [-0.34, 0.34]) p.box(0.07, f2 - f1 + 0.72, 0.07, C.thepPhao, x, f1 + (f2 - f1 + 0.72) / 2, z);
+    p.box(1.0, 0.07, 0.86, C.thepPhao, 0, f1, 0);
+    p.box(0.86, 0.5, 0.72, C.beTong, 0, f1 + 0.29, 0);
+    kheBan(m, -0.2, f1 + 0.36, 0.365, 0.26);
+    kheBan(m, 0.2, f1 + 0.36, 0.365, 0.26);
+    p.box(0.92, 0.07, 0.8, C.thepPhao, 0, f2, 0);
+    lanCan(f2, 0.92, 0.8);
+    p.box(1.06, 0.06, 0.92, roof.main, 0, f1 + 0.58, 0);
+    p.box(1.06, 0.06, 0.92, roof.main, 0, f2 + 0.74, 0);
+    p.box(1.08, 0.03, 0.94, roof.dark, 0, f2 + 0.79, 0);
+    denPha(m, 0.42, 0.36, 0.1, 0.3, f2 + 0.78);
     if (level >= 3) {
-      // Vọng lâu: thêm tầng mái nhỏ xoay ngang trên cùng, chim Lạc dang cánh trên nóc, hai cờ đỏ hai bên lầu.
-      boatRoof(m, roof, { length: 0.62, width: 0.56, lift: 0.16, drop: 0.18, thickness: 0.04 }, 0, f2 + 1.28, 0, Math.PI / 2, true);
-      birdSpread(m, 0, f2 + 1.34, 0, 0.6);
-      for (const x of [-0.46, 0.46]) {
-        p.cyl(0.02, 0.02, 1.3, C.thepToi, x, f2 + 0.75, 0, undefined, 5);
-        m.band.box(0.3, 0.22, 0.03, C.red, x + Math.sign(x) * 0.16, f2 + 1.26, 0);
-      }
-    } else if (roof.trim === null) {
-      p.sphere(0.05, C.bronzeLight, 0, f2 + 1.07, 0, [1, 1, 1], 6);
+      // Tháp quan sát có vòm radar trên nóc, hai cờ phân đội hai bên lầu.
+      p.box(0.42, 0.34, 0.42, C.thepPhao, -0.15, f2 + 0.96, -0.1);
+      m.glow.box(0.3, 0.06, 0.02, KINH, -0.15, f2 + 1.0, 0.115);
+      p.sphere(0.2, C.thepSang, -0.15, f2 + 1.16, -0.1, [1, 1, 1], 10);
+      for (const x of [-0.46, 0.3]) coPhanDoi(m, x, 0, f2 + 1.3);
+    } else {
+      p.cyl(0.012, 0.016, 0.5, C.thepToi, -0.4, f2 + 1.02, -0.3, undefined, 4);
+      denBao(m, -0.4, f2 + 1.28, -0.3, undefined, 0.03);
     }
     archers.push(bakeSoldier('no', 0, { act: 'fight' }));
     if (level >= 3) archers.push(bakeSoldier('no', 0, { act: 'fight' }));
   }
   const g = m.group();
   for (const leaf of leaves) g.add(leaf);
-  // Lính trên lầu (tầng trên cùng) trông ra ngoài thành.
   const top = level >= 2 ? f1 + 0.72 : f1;
   archers.forEach((a, i) => {
     a.scale.setScalar(0.6);
@@ -1944,8 +1937,9 @@ export const PHAI_LIFT = 0.44;
  * lên bấy nhiêu khi mở), World kéo lên khi cống mở, thả xuống khi đóng.
  */
 /**
- * Bậc lên thành: bậc đất nện lát ván gỗ leo từ mặt đất ở mép -z lên mặt thành ở mép +z, cao `rise` (mặt thành Cổ
- * Loa, hay thành đất thấp hơn); hai bên cột gỗ, tay vịn tre chạy dọc dốc. World xoay mép +z về phía đoạn thành.
+ * Bậc lên thành (Đất Việt 2350: cầu thang bê tông, kiểu Pháo đài): bậc bê tông có mũi bậc thép sơn vàng leo từ mặt đất
+ * ở mép -z lên mặt thành ở mép +z, cao `rise` (mặt thành Khiên, hay tường bê tông thấp hơn); hai bên cột thép, tay vịn
+ * thép chạy dọc dốc. World xoay mép +z về phía đoạn thành.
  */
 export function makeBacThanh(rise = 1.39): THREE.Group {
   const m = new ToonModel();
@@ -1958,11 +1952,10 @@ export function makeBacThanh(rise = 1.39): THREE.Group {
   for (let i = 0; i < n; i++) {
     const h = (rise * (i + 1)) / n;
     const zc = z0 + dz * (i + 0.5);
-    p.box(w, h, dz, i % 2 ? C.earth : C.earthDark, 0, h / 2, zc);
-    p.box(w + 0.03, 0.035, dz * 0.86, i % 2 ? C.thep : C.thepSang, 0, h + 0.017, zc);
+    p.box(w, h, dz, i % 2 ? C.beTong : C.beTongToi, 0, h / 2, zc);
+    p.box(w + 0.03, 0.03, 0.05, VANG, 0, h + 0.015, zc - dz / 2 + 0.03);
   }
-  // Chân bậc đá kê, cột gỗ hai bên, tay vịn tre dọc dốc.
-  p.box(w + 0.1, 0.06, 0.14, C.rockDark, 0, 0.03, z0 - 0.02);
+  p.box(w + 0.1, 0.06, 0.14, C.beTongToi, 0, 0.03, z0 - 0.02);
   const lift = 0.34;
   for (const s of [-1, 1]) {
     const x = s * (w / 2 + 0.035);
@@ -1970,14 +1963,14 @@ export function makeBacThanh(rise = 1.39): THREE.Group {
     for (const t of ts) {
       const z = z0 + (z1 - z0) * t;
       const base = rise * Math.min(1, t + 0.5 / n);
-      p.cyl(0.024, 0.028, lift + 0.04, C.thepToi, x, base + lift / 2, z, undefined, 5);
+      p.box(0.035, lift + 0.04, 0.035, C.thepPhao, x, base + lift / 2, z);
     }
     const za = z0 + (z1 - z0) * ts[0];
     const zb = z0 + (z1 - z0) * ts[2];
     const ya = rise * Math.min(1, ts[0] + 0.5 / n) + lift;
     const yb = rise * Math.min(1, ts[2] + 0.5 / n) + lift;
     const ang = Math.atan2(yb - ya, zb - za);
-    p.cyl(0.02, 0.02, Math.hypot(zb - za, yb - ya) + 0.06, C.bamboo, x, (ya + yb) / 2, (za + zb) / 2, [Math.PI / 2 - ang, 0, 0], 5);
+    p.cyl(0.02, 0.02, Math.hypot(zb - za, yb - ya) + 0.06, C.thepPhao, x, (ya + yb) / 2, (za + zb) / 2, [Math.PI / 2 - ang, 0, 0], 5);
   }
   return m.group();
 }
@@ -2032,13 +2025,21 @@ export function makeCongDe(): THREE.Group {
 // ---------- Bẫy chông ----------
 
 export function makeBayChong(): THREE.Group {
+  // Đất Việt 2350: bãi chông thép (tấm thép viền sọc vàng, chín mũi chông thép nhọn).
   const b = new ShapeBuilder(false, true);
-  b.box(0.8, 0.03, 0.8, C.earthDark, 0, 0.015, 0);
+  b.box(0.8, 0.03, 0.8, C.thepToi, 0, 0.015, 0);
+  for (const s of [-1, 1]) {
+    for (let i = 0; i < 4; i++) {
+      const c = i % 2 ? C.sonDen : VANG;
+      b.box(0.2, 0.035, 0.03, c, -0.3 + i * 0.2, 0.02, s * 0.39);
+      b.box(0.03, 0.035, 0.2, c, s * 0.39, 0.02, -0.3 + i * 0.2);
+    }
+  }
   const rand = seeded(23);
   for (let i = 0; i < 9; i++) {
     const x = -0.24 + (i % 3) * 0.24 + (rand() - 0.5) * 0.06;
     const z = -0.24 + Math.floor(i / 3) * 0.24 + (rand() - 0.5) * 0.06;
-    b.cone(0.035, 0.32, C.bamboo, x, 0.16, z, [(rand() - 0.5) * 0.3, 0, (rand() - 0.5) * 0.3], 4);
+    b.cone(0.04, 0.3, C.thepSang, x, 0.17, z, [(rand() - 0.5) * 0.3, 0, (rand() - 0.5) * 0.3], 4);
   }
   const g = new THREE.Group();
   const mesh = b.mesh(toon);
