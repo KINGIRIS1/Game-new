@@ -9,7 +9,7 @@ import { vi } from '../text/vi';
 import { esc, fmt } from './format';
 import { dongYHtml, nhanTuoiHtml, TRANG_QRT } from './quyenRiengTu';
 
-const MUC = '#5a3b14';
+const MUC = '#13202b';
 const SANG = '#f7ecd4';
 
 const pt = (r: number, a: number) => `${(r * Math.cos(a)).toFixed(2)},${(r * Math.sin(a)).toFixed(2)}`;
@@ -83,9 +83,9 @@ export function trongDongSvg(): string {
   return `<svg class="mv-trong" viewBox="-100 -100 200 200" aria-hidden="true">
     <defs>
       <radialGradient id="mv-dong" cx="42%" cy="36%" r="70%">
-        <stop offset="0" stop-color="#f2cd7a"/>
-        <stop offset="0.55" stop-color="#c8963a"/>
-        <stop offset="1" stop-color="#8a6420"/>
+        <stop offset="0" stop-color="#eef4f8"/>
+        <stop offset="0.55" stop-color="#93a3b1"/>
+        <stop offset="1" stop-color="#3e4b57"/>
       </radialGradient>
     </defs>
     <circle r="97" fill="url(#mv-dong)" stroke="${MUC}" stroke-width="2.4"/>

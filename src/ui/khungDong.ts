@@ -61,15 +61,15 @@ const locNoi = (id: string, sang: string, vien: string, day: number, bong: numbe
 const doc = (id: string, stops: [number, string][], x2 = 0.3, y2 = 1) =>
   `<linearGradient id="${id}" x1="0" y1="0" x2="${x2}" y2="${y2}">${stops.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join('')}</linearGradient>`;
 
-/** Đồng thau trống Ngọc Lũ: cùng dải màu, cùng bộ lọc với bộ nút đồng. */
+/** Kim loại xước (Đất Việt 2350): thép sáng, nét khắc hoa văn trống đồng phát sáng xanh lam; cùng bộ lọc với bộ nút. */
 const VE: Ve = {
   defs:
-    doc('g', [[0, '#fbe6a6'], [0.45, '#d9a84a'], [1, '#8a5a14']]) +
-    doc('gb', [[0, '#f3d58c'], [0.5, '#c8963a'], [1, '#7a5420']], 0, 1) +
-    locNoi('f', '#fff2c4', '#4a2c08', 1.4, 0.55, 1.1),
-  net: '#5a3b14',
-  sang: '#fff0b8',
-  giua: '#c8963a',
+    doc('g', [[0, '#f1f6fa'], [0.45, '#9fb0be'], [1, '#46525e']]) +
+    doc('gb', [[0, '#e4ecf2'], [0.5, '#8a99a7'], [1, '#3c4752']], 0, 1) +
+    locNoi('f', '#eafcff', '#141c24', 1.4, 0.55, 1.1),
+  net: '#13202b',
+  sang: '#6fefff',
+  giua: '#8a99a7',
 };
 
 // ---------------------------------------------------------------------------------------------------------------

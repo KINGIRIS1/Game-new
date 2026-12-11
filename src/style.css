@@ -4226,8 +4226,8 @@ body.man-vao-on #hud > * {
 .man-vao {
   background: linear-gradient(
     90deg,
-    rgba(16, 10, 6, 0.96) 0%,
-    rgba(22, 14, 9, 0.88) 34%,
+    rgba(6, 12, 20, 0.96) 0%,
+    rgba(9, 16, 26, 0.88) 34%,
     rgba(0, 0, 0, 0.14) 55%,
     rgba(0, 0, 0, 0) 100%
   );
@@ -4239,11 +4239,11 @@ body.man-vao-on #hud > * {
 
 .mv-sidebar {
   width: min(430px, 100vw);
-  background: linear-gradient(180deg, #1f130c 0%, #140c07 100%);
-  border-right: 3px solid #e0ad49;
+  background: linear-gradient(180deg, #0e1823 0%, #070d14 100%);
+  border-right: 3px solid #6fdcf5;
   box-shadow:
     12px 0 36px rgba(0, 0, 0, 0.75),
-    inset -2px 0 0 #8c2318;
+    inset -2px 0 0 #1d6f8c;
   padding: calc(18px + var(--safe-top)) 28px calc(18px + var(--safe-bottom));
   display: flex;
   flex-direction: column;
@@ -4256,7 +4256,7 @@ body.man-vao-on #hud > * {
 }
 
 .mv-ornament {
-  color: #c8963a;
+  color: #7fb8cc;
   font-size: 12.5px;
   letter-spacing: 3px;
   opacity: 0.85;
@@ -4266,17 +4266,17 @@ body.man-vao-on #hud > * {
 .mv-logo {
   width: min(38vw, 24vh, 156px);
   padding: 5px;
-  background: radial-gradient(circle, #f3cf7a, #9e6b18);
+  background: radial-gradient(circle, #9ff0ff, #2e6e86);
   box-shadow:
-    0 0 0 3px #8c2318,
-    0 0 28px rgba(232, 185, 84, 0.45);
+    0 0 0 3px #1d6f8c,
+    0 0 28px rgba(111, 220, 245, 0.45);
 }
 
 .mv-title small {
   font-size: 12.5px;
   letter-spacing: 0.36em;
   margin-right: -0.36em;
-  color: #e8b954;
+  color: #9ff0ff;
   text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
 }
 
@@ -4284,7 +4284,7 @@ body.man-vao-on #hud > * {
   font-size: clamp(36px, 9vw, 50px);
   font-weight: 900;
   letter-spacing: 0.05em;
-  background: linear-gradient(180deg, #fff7d6 0%, #f0be52 55%, #b37718 100%);
+  background: linear-gradient(180deg, #ffffff 0%, #a9efff 55%, #3a8db0 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.85));
@@ -4292,9 +4292,9 @@ body.man-vao-on #hud > * {
 }
 
 .mv-tagline {
-  background: rgba(255, 232, 180, 0.08);
-  border: 1px solid rgba(224, 173, 73, 0.38);
-  color: #dec6a0;
+  background: rgba(190, 235, 255, 0.08);
+  border: 1px solid rgba(111, 220, 245, 0.38);
+  color: #c4d8e2;
   font-style: normal;
   font-size: 12.5px;
   padding: 5px 14px;
@@ -4306,8 +4306,8 @@ body.man-vao-on #hud > * {
 }
 
 .mv-card {
-  background: rgba(255, 232, 180, 0.06);
-  border: 1.5px solid rgba(224, 173, 73, 0.48);
+  background: rgba(190, 235, 255, 0.06);
+  border: 1.5px solid rgba(111, 220, 245, 0.48);
   border-radius: 14px;
   padding: 11px 13px;
   text-align: left;
@@ -4323,10 +4323,10 @@ body.man-vao-on #hud > * {
 .mv-ch-head {
   font-size: 11px;
   font-weight: 800;
-  color: #f3cf7a;
+  color: #9ff0ff;
   letter-spacing: 0.1em;
   margin-bottom: 8px;
-  border-bottom: 1px dashed rgba(224, 173, 73, 0.32);
+  border-bottom: 1px dashed rgba(111, 220, 245, 0.32);
   padding-bottom: 5px;
 }
 
@@ -4348,7 +4348,7 @@ body.man-vao-on #hud > * {
 
 .mv-stat-box span {
   font-size: 9.5px;
-  color: #b99e76;
+  color: #8fa9b8;
   font-weight: 700;
   letter-spacing: 0.04em;
 }
@@ -4363,7 +4363,7 @@ body.man-vao-on #hud > * {
 
 .mv-play.bronze {
   background: linear-gradient(180deg, #d63828 0%, #961d12 100%);
-  border: 2px solid #f3cf7a;
+  border: 2px solid #9ff0ff;
   color: #fff7df;
   box-shadow:
     0 4px 0 #570d06,
@@ -4376,23 +4376,23 @@ body.man-vao-on #hud > * {
 }
 
 .mv-tk-slot[data-cho='tren'] .mv-tk {
-  background: rgba(36, 22, 14, 0.95);
-  border-color: #e0ad49;
+  background: rgba(14, 26, 38, 0.95);
+  border-color: #6fdcf5;
 }
 
 .mv-google.btn.ghost {
-  background: rgba(255, 232, 180, 0.1);
-  border-color: rgba(224, 173, 73, 0.45);
+  background: rgba(190, 235, 255, 0.1);
+  border-color: rgba(111, 220, 245, 0.45);
   color: #f3e2c3;
   box-shadow: 0 2px 0 rgba(0, 0, 0, 0.4);
 }
 
 .mv-note {
-  color: #c7b08c;
+  color: #9fb6c4;
 }
 
 .mv-as {
-  color: #ffe49c;
+  color: #bff4ff;
 }
 
 .mv-why {
@@ -4400,9 +4400,9 @@ body.man-vao-on #hud > * {
 }
 
 .mv-sound {
-  background: rgba(24, 15, 10, 0.9);
-  border: 1.5px solid #e0ad49;
-  color: #ffe49c;
+  background: rgba(10, 18, 28, 0.9);
+  border: 1.5px solid #6fdcf5;
+  color: #bff4ff;
   z-index: 3;
 }
 
@@ -4417,9 +4417,9 @@ body.man-vao-on #hud > * {
 }
 
 .mv-feature {
-  background: rgba(24, 15, 10, 0.88);
+  background: rgba(10, 18, 28, 0.88);
   backdrop-filter: blur(8px);
-  border: 1.5px solid #e0ad49;
+  border: 1.5px solid #6fdcf5;
   border-radius: 12px;
   padding: 10px 15px;
   color: #f7ead0;
@@ -4430,12 +4430,12 @@ body.man-vao-on #hud > * {
 }
 
 .mv-feature b {
-  color: #f3cf7a;
+  color: #9ff0ff;
   font-size: 13px;
 }
 
 .mv-feature span {
-  color: #d6c09d;
+  color: #b4c9d6;
   font-size: 12px;
 }
 
@@ -7276,14 +7276,14 @@ body.man-vao-on #hud > * {
   --kd-gb: clamp(22px, 7vh, 38px);
   --kd-h: clamp(30px, 9.5vh, 50px);
   /* Màu đồng: viền bảng, chỉ sáng trong viền, đầu bảng, nút đóng, thẻ đang chọn. */
-  --kd-vien: #8a5a14;
-  --kd-vien2: #f3cf7a;
-  --kd-dau: linear-gradient(180deg, #f3d58c, #c8963a 55%, #8a5a14);
-  --kd-dau-chu: #3a2208;
-  --kd-dau-bong: 0 1px 0 rgba(255, 240, 190, 0.7);
-  --kd-x: rgba(90, 59, 20, 0.2);
-  --kd-chon: linear-gradient(180deg, #c8963a, #8a5a14);
-  --kd-chon-vien: #6b4410;
+  --kd-vien: #46525e;
+  --kd-vien2: #7fe9ff;
+  --kd-dau: linear-gradient(180deg, #e4ecf2, #8a99a7 55%, #46525e);
+  --kd-dau-chu: #0e1a24;
+  --kd-dau-bong: 0 1px 0 rgba(220, 250, 255, 0.7);
+  --kd-x: rgba(19, 32, 43, 0.2);
+  --kd-chon: linear-gradient(180deg, #5f7282, #2c3844);
+  --kd-chon-vien: #1c252e;
   /* Lề trái, phải của bảng trượt: đặt giữa, lọt giữa đôi hươu và chim Lạc, không hẹp hơn cột Dock. */
   --kd-le: max(98px, calc(var(--kd-c) * 1.6 + 6px));
 }
@@ -7571,4 +7571,18 @@ body.man-vao-on #hud > * {
   :root[data-khung] .sheet.tg-the {
     height: min(300px, calc(100vh - 2 * var(--kd-v) - var(--kd-h) / 2 - 56px - var(--safe-top) - var(--safe-bottom)));
   }
+}
+
+/* Đất Việt 2350: ảnh đồng đúc của khung (mặt trời góc, rồng) đổi sang kim loại xước, nét sáng xanh lam như mạch điện.
+   SVG của khung đã dựng sẵn màu thép (`VE` ở ui/khungDong.ts); bộ lọc này chỉ làm ảnh Meshy cùng tông và thêm quầng. */
+:root[data-khung] #hud > .khung-ngoai,
+:root[data-khung] #hud > .campaign::after,
+#hud > .khung-rong,
+:root[data-khung] .sheet-head::before,
+:root[data-khung] .sheet-head::after {
+  filter: grayscale(1) contrast(1.12) brightness(1.06) drop-shadow(0 0 2px rgba(111, 239, 255, 0.55));
+}
+
+.mv-trong {
+  filter: drop-shadow(0 0 10px rgba(111, 239, 255, 0.45));
 }
