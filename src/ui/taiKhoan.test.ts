@@ -143,7 +143,7 @@ describe('khối tài khoản ở màn hình vào game', () => {
     const lech = { ...tk, google: { email: null }, lech: { dien: 7, luc: '21:05 ngày 9/11' } };
     const html = mv.tkHtml(cu, lech, false);
     expect(acts(html)).toEqual(['load']);
-    expect(html).toContain('Điện cấp 7');
+    expect(html).toContain('Tháp chỉ huy cấp 7');
     expect(html).not.toContain(v.manVao.cloudLoadConfirm);
     expect(mv.tkHtml(cu, lech, true)).toContain(v.manVao.cloudLoadConfirm);
   });
