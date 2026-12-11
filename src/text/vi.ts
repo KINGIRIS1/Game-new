@@ -1703,8 +1703,8 @@ export const vi = {
       giacSap: (ten: string) => `${ten} sắp tới thành phố`,
       giacDang: (ten: string) => `${ten} đang đánh thành phố`,
       dangDanh: 'đang đánh',
-      thuyen: 'Thuyền buôn cập bến',
-      thuyenDang: 'Thuyền buôn đang đậu, rời bến sau',
+      thuyen: 'Xuồng hàng cập bến',
+      thuyenDang: 'Xuồng hàng đang đậu, rời bến sau',
       tet: 'Tết mở (lùi lại khi đang có trận)',
       tetDang: 'Tết đang mở, đóng sau',
       bua: 'Lượt nạp bạn đồng hành sau',
@@ -1764,7 +1764,7 @@ export const vi = {
       5: 'Thành Lam',
     } satisfies Record<Chapter, string>,
     hetTruyen: 'Đã hết truyện',
-    dien: (level: number) => `Tháp chỉ huy cấp ${level}`,
+    dien: (level: number) => `Cấp ${level}`,
     dan: (n: string) => `${n} dân`,
     vang: (ms: number) => {
       if (ms < 60_000) return 'Vừa chơi lúc nãy';
@@ -2866,7 +2866,7 @@ export const vi = {
     /** Lạc hầu gợi ý một lần khi mở công trình mới (`NEW_HINTS`). */
     newHint: {
       xuongMoc:
-        '📜 Sao Mai: Thưa Trạm trưởng, xưởng tre ép đã chạy. Máy ép tre thành tấm để mai sau đóng thuyền, dựng cổng khiên; tre ép thừa thì đổi với thuyền buôn.',
+        '📜 Sao Mai: Thưa Trạm trưởng, xưởng tre ép đã chạy. Máy ép tre thành tấm để mai sau đóng thuyền, dựng cổng khiên; tre ép thừa thì đổi với xuồng hàng.',
       langChai:
         '📜 Sao Mai: Thưa Trạm trưởng, dân ven sông xin lập làng chài. Đóng thuyền máy bằng tre ép của xưởng, dân và lính có cá ăn thì bớt được gạo.',
       benKhoi:
@@ -2960,9 +2960,9 @@ export const vi = {
     danTitle: (dan: number, room: number, free: number) => `Dân ${dan}/${room} chỗ ở, ${free} người rảnh`,
     upkeep: 'Gạo ăn',
     starving: 'Thiếu gạo! Mọi việc chậm một nửa, dân không về thêm.',
-    merchantHere: (s: number) => `Thuyền buôn cập bến, còn ${s} giây`,
+    merchantHere: (s: number) => `Xuồng hàng cập bến, còn ${s} giây`,
     merchantOpen: 'Xem hàng',
-    merchantTitle: 'Thuyền buôn',
+    merchantTitle: 'Xuồng hàng',
     merchantHint: 'Thuyền chỉ đậu một lúc. Mỗi món chỉ đổi được một lần.',
     trade: 'Đổi',
     traded: 'Đã đổi',
