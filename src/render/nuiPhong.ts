@@ -7,7 +7,7 @@
 
 import * as THREE from 'three';
 import { GRID, RIVER_END, RIVER_START } from '../game/map';
-import { seeded } from './shapes';
+import { ShapeBuilder, seeded } from './shapes';
 
 /** Ô ngoài lưới bắt đầu có núi (rừng ngoài lưới sâu 10 ô, rồi đồng cỏ, rồi chân núi). */
 const CHAN = 26;
@@ -235,11 +235,52 @@ export function buildNuiPhong(wx: (x: number) => number, wz: (z: number) => numb
     m.updateMatrix();
   }
   group.add(nui, mayMesh, thac, manMesh, hoiMesh);
+  // Đất Việt 2350: hàng tháp điện gió cũ thời trước Đại Thủy trên đồng cỏ chân núi phía bắc, cánh quạt quay chậm;
+  // vài tháp gãy cánh, nghiêng, đứng im. Vẽ nhẹ: không bóng, không viền mực.
+  const quat: { canh: THREE.Object3D; toc: number }[] = [];
+  const canhTru = new ShapeBuilder();
+  canhTru.box(0.16, 3.4, 0.05, 0xdfe6ea, 0, 1.75, 0);
+  canhTru.sphere(0.22, 0xc3ccd2, 0, 0, 0);
+  const canhGeo = canhTru.geometry();
+  const randGio = seeded(2350);
+  for (let x = -CHAN + 4; x < GRID + 18; x += 9 + randGio() * 6) {
+    if (x > RIVER_START - 10 && x < RIVER_END + 10) continue;
+    const z = -CHAN + 2 + randGio() * 5;
+    const gay = randGio() < 0.3;
+    const cao = 7 + randGio() * 2.5;
+    const y0 = groundY(Math.max(0, Math.min(GRID - 1, Math.round(x))), 0);
+    const nghieng = gay ? (randGio() - 0.5) * 0.18 : 0;
+    const thap = new ShapeBuilder();
+    thap.cyl(0.14, 0.3, cao, 0xd6dde2, 0, cao / 2, 0, undefined, 8);
+    thap.box(0.5, 0.42, 0.9, 0xc9d1d7, 0, cao + 0.1, 0.25);
+    thap.box(0.52, 0.06, 0.92, 0x6fdcf5, 0, cao - 0.12, 0.25);
+    const goc = new THREE.Group();
+    goc.position.set(wx(x), y0, wz(z));
+    goc.rotation.set(nghieng, randGio() * 0.6 - 0.3, nghieng * 0.6);
+    goc.add(thap.mesh(mat));
+    const canh = new THREE.Group();
+    canh.position.set(0, cao + 0.1, 0.75);
+    const soCanh = gay ? 1 + Math.floor(randGio() * 2) : 3;
+    for (let k = 0; k < soCanh; k++) {
+      const m = new THREE.Mesh(canhGeo, mat);
+      m.rotation.z = (k * Math.PI * 2) / 3;
+      canh.add(m);
+    }
+    canh.rotation.z = randGio() * Math.PI;
+    goc.add(canh);
+    if (!gay) quat.push({ canh, toc: 0.35 + randGio() * 0.25 });
+    goc.traverse((o) => {
+      o.castShadow = false;
+      o.receiveShadow = false;
+    });
+    group.add(goc);
+  }
   const phai = new THREE.Vector3();
   const len = new THREE.Vector3();
   return {
     group,
     update: (t, cam) => {
+      for (const q of quat) q.canh.rotation.z = t * q.toc;
       tex.offset.y = t * 0.55;
       tex2.offset.y = t * 0.95;
       tex2.offset.x = Math.sin(t * 0.7) * 0.05;
