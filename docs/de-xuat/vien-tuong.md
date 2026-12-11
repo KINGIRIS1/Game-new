@@ -1,179 +1,208 @@
-# Thiết kế hướng D: khoa học viễn tưởng (đề xuất)
+# Thiết kế: Việt Nam tương lai (Đất Việt 2350)
 
-Trạng thái: **chủ dự án đã chọn hướng D (11/12/2026). Các tên, truyện, dáng dưới đây là đề xuất, chờ duyệt.** Duyệt xong thì chép vào `docs/thiet-ke.md` rồi mới làm code.
+Trạng thái: **chủ dự án đã duyệt (11/12/2026)**: chọn hướng khoa học viễn tưởng, bối cảnh Việt Nam ở tương lai; tên truyện, tên nhân vật do Claude đặt. Tóm tắt ở `docs/thiet-ke.md` mục Kế hoạch: đổi sang Việt Nam tương lai.
 
-Lý do đổi: truyện dựa trên lịch sử thật có thể gặp vấn đề pháp lý (xem `doi-cot-truyen.md`). Thế giới mới hoàn toàn hư cấu: không người thật, nước thật, nơi chốn thật, bản đồ thật, vị thần được thờ thật.
+Lý do đổi: truyện dựa trên lịch sử thật có thể gặp vấn đề pháp lý (xem `doi-cot-truyen.md`).
 
-## 1. Nguyên tắc
+## 1. Ranh giới
 
-- **Giữ luật chơi, số cân bằng, mã định danh** (`dien`, `giong`, `gao`, `han`…) trong code, bản lưu, máy chủ. Chỉ đổi chữ hiển thị (`src/text/vi.ts`) và hình (`src/render/`). Bản lưu cũ chơi tiếp được; test cân bằng giữ nguyên. Mã cũ chỉ còn trong code, người chơi không thấy.
-- **Giữ cách vẽ:** dựng bằng code, tô hoạt hình 3 dải sáng, viền mực, người chibi đầu to. Thay hoa văn trống đồng bằng **hoa văn mạch sáng**.
-- **Không dùng tên Việt cổ** gợi nhân vật hay truyền thuyết thật (Lạc, Hồng, Hùng, Thục, Trưng…).
-- **Truyện giữ khung năm chương** để luật từng chương (lũ, vòng thành, phản bội, hai tướng một trận) dùng lại được. Nội dung viết mới, không kể lại sự kiện lịch sử nào.
+Được dùng:
 
-## 2. Tên game
+- **Địa lý thật:** sông Thao, sông Đà, biển Đông, 34 tỉnh, Hoàng Sa, Trường Sa.
+  - Bản đồ giữ đúng nguồn, không vẽ lại ranh giới.
+  - Hai quần đảo luôn thuộc Việt Nam như hiện nay.
+- **Văn hóa sống:** Tết, bánh chưng, nhà sàn, tiếng Việt, tên người Việt.
+- **Hoa văn trống đồng, chim Lạc:** dùng làm họa tiết trang trí, không gắn với truyện lịch sử.
 
-Đề xuất (chủ dự án chọn một, hoặc tự đặt):
+Không dùng:
 
-1. **Trạm Tinh Hà** (em chọn: ngắn, dễ nhớ);
-2. Kỷ nguyên Aurin;
-3. Hành tinh Hy Vọng.
+- **Người có thật:** nhân vật lịch sử, nhân vật truyền thuyết được thờ (Vua Hùng, Gióng, Sơn Tinh, Lạc Long Quân…), người đang sống.
+- **Nước thật làm phe giặc:** mọi kẻ thù là hải tặc, tập đoàn tư nhân, máy nổi loạn, quái vật.
+- **Cơ quan nhà nước thật:** người chơi là trạm trưởng một thành phố mới, không giữ chức nhà nước có thật.
+- **Sự kiện lịch sử, kể cả kể lại trá hình.** Truyện dùng lại khung luật năm chương, nhưng tình tiết là của tương lai.
 
-## 3. Thế giới
+## 2. Giữ gì trong code
 
-- **Hành tinh Aurin:** có sông, rừng, biển như Trái Đất, nhưng cây phát quang về đêm và trời có **hai mặt trăng**.
-- **Người chơi:** Chỉ huy trưởng của tàu thuộc địa **Hy Vọng**. Tàu hạ cánh bên ngã ba hai con sông, lõi tàu thành trạm chỉ huy.
-- **Lạc hầu → LUMI**, trí tuệ nhân tạo của tàu: hướng dẫn, nhắc việc, giữ Sổ (Sổ LUMI).
-- **Hai con sông:** sông Thao → **sông Bạc**, sông Đà → **sông Hổ Phách**.
-- **Biển và hai quần đảo:** Hoàng Sa, Trường Sa → **quần đảo Lam Ngọc**, **quần đảo Hổ Phách**. Thay hẳn tên, không còn dính chủ quyền thật.
-- **Bản đồ Việt Nam 34 tỉnh → bản đồ lục địa Aurin, 34 vùng hư cấu.** Giữ số vùng và mã vùng nên luật, máy chủ không đổi. Chỉ thay tệp hình (dựng bằng script từ nhiễu, có biển, sông, đảo) và tên vùng. Chức Bồ chính → **Điều phối viên**.
+Giữ luật chơi, số cân bằng, **mã định danh** (`dien`, `giong`, `gao`, `han`…) trong code, bản lưu, máy chủ. Chỉ đổi chữ hiển thị (`src/text/vi.ts`, `loiDan.ts`, `cauDo.ts`) và hình (`src/render/`). Bản lưu cũ chơi tiếp được, test cân bằng giữ nguyên, máy chủ chỉ đổi tên hiển thị.
 
-## 4. Tài nguyên
+## 3. Tên game
+
+**Đất Việt 2350.**
+
+## 4. Thế giới
+
+- **Năm 2350.** Hai trăm năm trước, **Đại Thủy** xảy ra: nước biển dâng, bão từ mặt trời làm sập mạng lưới điện và liên lạc. Các thành phố ven biển chìm, các tỉnh mất liên lạc với nhau.
+- **Người chơi:** **Trạm trưởng**. Dựng một thành phố mới trên đất cao ở ngã ba sông Thao, sông Đà, từ một trạm năng lượng cũ còn sót lại.
+- **Lạc hầu → Sao Mai,** trí tuệ nhân tạo của trạm: hướng dẫn, nhắc việc, giữ **Sổ Sao Mai**.
+- **Thành phố đổi tên theo chương** (thay `kinhDoCua`): **Trạm Ngã Ba** (chương 1–2), **Thành Khiên** (chương 3–4), **Thành Lam** (chương 5).
+- **Người ngồi ghế chỉ huy** (thay `ngaiCua`): người chơi, rồi Tổng chỉ huy Vân Phong, rồi bỏ trống, rồi Lam Hoa.
+- **Bản đồ Việt Nam:** giữ 34 tỉnh, hình và mã như cũ. Chức Bồ chính đổi thành **Điều phối viên**: Điều phối lương thực, năng lượng, phòng thủ, hải trình…
+  - Mạch "đưa các tỉnh phía Nam về" đổi thành **nối lại liên lạc** với các tỉnh bị cắt từ thời Đại Thủy. Luật kết giao giữ nguyên.
+- **Hoàng Sa, Trường Sa:** giữ tên. Đồn đảo thành **trạm đảo**, giữ biển trước hạm đội máy.
+
+## 5. Tài nguyên
 
 | Mã | Cũ | Mới |
 |---|---|---|
-| `gao` | Gạo | **Lương thực** (tảo, ngũ cốc thủy canh) |
+| `gao` | Gạo | **Gạo** (lúa tự động) |
 | `voOc` | Vỏ ốc | **Tín chỉ** |
-| `datDa` | Đất đá | **Khoáng chất** |
+| `datDa` | Đất đá | **Vật liệu** |
 | `sat` | Sắt | **Hợp kim** |
-| `go` | Gỗ | **Sợi sinh học** (từ rừng phát quang) |
-| cá | Cá | **Đạm biển** (vẫn đỡ phần ăn) |
-| huân công | Huân công | **Điểm công trạng** |
+| `go` | Gỗ | **Tre ép** |
+| cá | Cá | **Cá** (vẫn đỡ gạo ăn) |
+| huân công | Huân công | **Công trạng** |
 
-## 5. Luật cũ mang tên mới
+## 6. Luật cũ mang tên mới
 
 | Cũ | Mới |
 |---|---|
-| Kinh đô, cấp Điện | Trạm, cấp **Lõi chỉ huy** |
-| Lũ, mùa lũ | **Triều đôi trăng**: hai trăng thẳng hàng thì nước sông dâng |
-| Đê, cống đê, phù sa | Đê chắn triều, cửa xả, **khoáng phù sa** |
-| Đêm yêu tinh | **Đêm bão từ**: sinh vật phát quang lên bờ |
-| Phát rừng theo khoảnh | **Khai hoang** theo ô 5×5 |
-| Cây dại, tảng đá | Bụi tinh thể, khối thiên thạch |
-| Hội Tết, bánh chưng bánh giầy | **Ngày Hạ cánh**, bánh khẩu phần lễ hội |
-| Đố sử | **Đố khoa học** (kiến thức khoa học thật: thiên văn, vật lý, sinh học; hợp nhãn 12+) |
+| Kinh đô, cấp Điện | Thành phố, cấp **Tháp chỉ huy** |
+| Lũ, mùa lũ | **Nước dâng**: đập thượng nguồn do máy THỦY-X điều khiển xả nước |
+| Đê, cống đê, phù sa | Đê, cửa xả, phù sa |
+| Đêm yêu tinh | **Đêm bão từ**: sinh vật phát quang lên bờ, máy móc chập chờn |
+| Phát rừng theo khoảnh | **Khai hoang** |
+| Cây dại, tảng đá | Bụi cây đột biến, khối bê tông đổ nát |
+| Hội Tết | **Tết** (giữ), thôi kể truyện Lang Liêu; cây nêu có đèn |
+| Đố sử | **Đố khoa học và địa lý Việt Nam** (giữ mã câu, thay nội dung) |
 | Phó bản | **Chiến dịch** |
-| Thử thách | Thử thách chiến dịch |
 | Dã ngoại | **Thám hiểm**, 10 vùng |
 | Lôi đài | **Đấu trường mô phỏng**, 50 tầng |
-| Đấu thành | **Đột kích trạm** |
-| Giặc chung | **Hạm đội xâm lược** |
+| Đấu thành | **Đột kích thành** |
+| Giặc chung | **Hạm đội Vô Cực đánh tỉnh** |
 | Trừ yêu | **Săn quái vương** |
-| Thần thú | **Bạn đồng hành** (máy và sinh vật) |
+| Thần thú | **Bạn đồng hành** (máy) |
 | Rèn binh khí | **Nâng cấp vũ khí** |
 | Doanh trại, doanh | Căn cứ, **phân đội** |
-| Dân gánh hàng | Robot vận chuyển và công nhân đẩy xe hàng |
-| Nhà thuốc nam, thương binh | Trạm y tế, người bị thương |
+| Dân gánh hàng | Dân đẩy xe hàng, robot vận chuyển |
+| Nhà thuốc nam | **Trạm y tế** |
 
-## 6. Truyện năm chương
+## 7. Truyện năm chương
 
-Mỗi chương giữ luật như cũ, truyện viết mới.
+1. **Trạm Ngã Ba.** Hải tặc sông **Quạ Đen** tới cướp lõi năng lượng của trạm. Trong kho cũ, robot chiến đấu **T-07**, dân gọi là **Bé Sắt**, tỉnh dậy. Được nạp thêm hợp kim, Bé Sắt lớn dần thành người máy khổng lồ, cưỡi xe chiến phun lửa, đánh tan Quạ Đen. *(Luật chương 1.)*
+2. **Nước dâng.** Máy điều khiển đập thượng nguồn **THỦY-X** nổi loạn. Nó xả nước đòi thành phố nộp lõi năng lượng, kèm quái đột biến dưới sông. Kỹ sư địa chất **Vũ Sơn** dùng máy địa chấn nâng khối đất, cùng dân đắp đê. Sau cùng anh vào tận đập tắt THỦY-X. *(Luật chương 2: lũ, đê, thủy quái, lễ vật thành "linh kiện cho máy địa chấn".)*
+3. **Thành Khiên.** Tập đoàn khai khoáng **Hắc Diệu** muốn chiếm mỏ dưới thành phố. Tổng chỉ huy phòng thủ **Vân Phong** dựng ba vòng tường khiên xoắn ốc. Kỹ sư vũ khí **Lãm** chế pháo hạt **Kim Quang** từ lõi cổ dưới hồ, nơi rùa máy cổ **Kim Quy-0** canh giữ. *(Luật chương 3: vòng thành, nỏ thần, đêm bão từ.)*
+4. **Mã khóa.** Kỹ sư trẻ **Kael** của Hắc Diệu giả làm người tị nạn, kết thân với **Vân Nhi**, con gái Tổng chỉ huy. Anh ta tráo mã khóa pháo Kim Quang. Pháo câm, Thành Khiên thất thủ. Vân Phong đưa dân chạy ra biển trên tàu Kim Quy-0. *(Luật chương 4: lầu nỏ, thủy binh, màn cầm cự.)*
+5. **Thành Lam.** Hai chị em phi công **Lam Hoa**, **Lam Nguyệt** lái hai cỗ máy bốn chân, gọi dân quân khắp vùng giành lại thành phố. Lúc ấy **Quân đoàn máy Vô Cực**, mạng máy chiến tranh tự trị còn sót từ trước Đại Thủy, thức dậy. Nó đem hạm đội và chỉ huy **VARN-9** tới. *(Luật chương 5.)*
 
-1. **Đổ bộ.** Tàu Hy Vọng hạ cánh. Hải tặc **Quạ Đen** tới cướp lõi năng lượng. Trong khoang hàng, robot chiến đấu cũ **T-07** tỉnh dậy, nhận thêm hợp kim thì lớn dần thành người máy khổng lồ, cưỡi xe chiến lửa đẩy lùi hải tặc. *(Luật chương 1, Gióng lớn ba dáng.)*
-2. **Triều đôi trăng.** Hai trăng thẳng hàng, nước dâng. Trí tuệ máy **THỦY-X** chiếm trạm điều triều dưới biển, dâng nước đòi trạm nộp lõi. Kỹ sư địa chất **Sơn Vũ** nâng khối đất bằng máy địa chấn, dựng đê chắn. *(Luật chương 2: lũ, đê, thủy quái, lễ vật.)*
-3. **Khiên ba vòng.** Thống đốc **Vân Phong** về trạm, dựng ba vòng tường khiên xoắn ốc. Kỹ sư vũ khí **Lãm** chế pháo hạt **Kim Quang** từ mảnh lõi cổ dưới hồ (hồ có rùa máy cổ canh giữ). Tập đoàn khai khoáng **Hắc Diệu** đem quân tới. *(Luật chương 3: thành Cổ Loa, nỏ thần, quân Triệu.)*
-4. **Mã khóa bị tráo.** Điệp viên Hắc Diệu **Kael** lấy lòng con gái thống đốc **Vân Nhi**, tráo mã khóa pháo Kim Quang. Pháo câm, trạm thất thủ. Thống đốc bay xuống biển trên tàu rùa. *(Luật chương 4: lầu nỏ, thủy binh, màn cầm cự.)* Chủ dự án có thể đổi đoạn này cho khác hẳn khung cũ.
-5. **Song sinh Lam.** Hai chị em phi công **Lam Hoa**, **Lam Nguyệt** lái hai cỗ máy bốn chân, kêu gọi dân trạm nổi dậy giành lại trạm. **Đế chế Vô Cực** đem hạm đội và Đô đốc **Varn** tới. *(Luật chương 5: hai tướng một trận, Hiệu triệu, lâu thuyền.)*
+Hết truyện: thành phố yên ổn, mở Thám hiểm, Đấu trường, bản đồ Việt Nam như hiện nay.
 
-Hết truyện: trạm yên ổn, mở Thám hiểm, Đấu trường, Đột kích trạm như hiện nay.
+## 8. Nhân vật
 
-## 7. Nhân vật
+### Tướng truyện
 
-### Tướng truyện (`HERO_TRUYEN`, `lacTuong`)
+| Mã | Mới | Dáng | Kỹ năng (luật giữ, đổi tên và hiệu ứng) |
+|---|---|---|---|
+| `lacTuong` | **Đội trưởng Khang** | giáp nhẹ, súng trường, mũ có hoa văn trống đồng | Trống trận → **Lệnh xung phong** |
+| `giong` | **Bé Sắt (T-07)** | robot nhỏ → thiếu niên máy → người máy khổng lồ, cưỡi xe chiến bánh xích phun lửa | Quét tre → **Quét plasma** |
+| `sonTinh` | **Kỹ sư Vũ Sơn** | áo bảo hộ, gậy địa chấn | Dời non → **Nâng khối đất**; Bốc đồi → **Khối đá rơi** |
+| `anDuong` | **Tổng chỉ huy Vân Phong** | áo choàng chỉ huy, súng Kim Quang | Nỏ thần → **Pháo Kim Quang**; Rùa Vàng → **Khiên Kim Quy** |
+| `caoLo` | **Kỹ sư Lãm** | kính bảo hộ, súng liên thanh | Nỏ liên châu → **Đạn liên thanh**; Lệnh bắn |
+| `trungTrac`, `trungNhi` | **Lam Hoa, Lam Nguyệt** | lái cỗ máy bốn chân | Voi xung trận → **Xung kích**; Hiệu triệu → **Gọi dân quân** |
 
-| Mã | Cũ | Mới | Dáng | Kỹ năng (luật giữ, đổi tên và hiệu ứng) |
-|---|---|---|---|---|
-| `lacTuong` | Lạc tướng | **Đội trưởng Kha** | giáp nhẹ, súng trường | như cũ |
-| `giong` | Thánh Gióng | **T-07** | robot nhỏ → người máy khổng lồ, cưỡi xe chiến bánh xích phun lửa | Quét tre → **Quét plasma** |
-| `sonTinh` | Sơn Tinh | **Kỹ sư Sơn Vũ** | áo bảo hộ, gậy địa chấn | Dời non → **Nâng khối đất**; Bốc đồi → **Khối đá rơi** |
-| `anDuong` | An Dương Vương | **Thống đốc Vân Phong** | áo choàng chỉ huy, súng Kim Quang | Nỏ thần → **Pháo Kim Quang** |
-| `caoLo` | Cao Lỗ | **Kỹ sư Lãm** | kính bảo hộ, súng liên thanh | Nỏ liên châu → **Đạn liên thanh**; Lệnh bắn |
-| `trungTrac`, `trungNhi` | Hai Bà Trưng | **Lam Hoa, Lam Nguyệt** | lái cỗ máy bốn chân (thay voi trận) | Voi xung trận → **Xung kích**; Hiệu triệu → **Kêu gọi dân quân** |
+Phe đối địch trong truyện: THỦY-X, Kael, Vân Nhi (không ra trận), chỉ huy Hắc Diệu **Đốc công Krell**, chỉ huy quân Vô Cực **K-7** (thay Tô Định, bỏ chạy như cũ), **VARN-9** (thay Mã Viện).
 
-### Bốn sĩ quan (thay bốn nữ tướng, `NU_TUONG_IDS`)
+### Bốn sĩ quan (thay bốn nữ tướng)
 
-Sĩ quan **Mira** (bộ binh), **Thảo Vy** (xạ thủ), **Juno** (cỗ máy), **Hạ Linh** (pháo thủ). Đứng cầm cờ hiệu sau hàng quân như cũ.
+**Mai Anh** (lính khiên), **Thảo Vy** (xạ thủ), **Hà Linh** (cỗ máy), **Bảo Ngọc** (pháo thủ).
 
-### Năm tướng Thám hiểm (`TUONG_DA_IDS`)
-
-| Mã | Mới | Kỹ năng |
-|---|---|---|
-| `baTrieu` | **Rhea**, cưỡi thú một sừng trắng | Chém cá kình → **Lưỡi chém sóng** |
-| `trieuQuangPhuc` | **Bóng Đêm**, trinh sát tàng hình | Ngày ẩn đêm ra → **Áo tàng hình** |
-| `maiThucLoan` | **Gánh Đá**, thợ mỏ vạm vỡ, búa máy | Hắc Đế dấy binh → **Hô hào thợ mỏ** |
-| `ngoQuyen` | **Thuyền trưởng Hải**, cưỡi mô tô bay | Cọc Bạch Đằng → **Bãi cọc từ** |
-| `lyThuongKiet` | **Giáo sư Orin**, áo choàng, trượng sóng âm | Nam quốc sơn hà → **Bài ca trạm** (hồi máu quân ta, giặc yếu đi) |
-
-### Sáu tướng huyền thoại (`TUONG_TT_IDS`, về qua Đấu trường)
-
-Không dùng nhân vật cổ tích nữa:
+### Năm tướng Thám hiểm
 
 | Mã | Mới | Kỹ năng |
 |---|---|---|
-| `thachSanh` | **Thợ săn Kiro** | Đàn thần → **Sóng âm ru ngủ** |
-| `coTam` | **Cô bé Sẻ**, nuôi chim máy | Chim vàng anh → **Chim máy** |
-| `chuDongTu` | **Lão Ngư** | Gậy thần → **Gậy hồi sinh** |
-| `lieuHanh` | **Nữ y sĩ Selene** | Quạt tiên → **Quạt gió từ** |
-| `lacLongQuan` | **Long Vệ**, người máy hình rồng biển | Diệt Ngư Tinh → **Diệt quái biển** |
-| `auCo` | **Phượng Vệ**, người máy hình chim lửa | Bọc trăm trứng → **Trăm mầm máy** |
+| `baTrieu` | **Hạ Vy**, cưỡi báo máy trắng | **Lưỡi chém sóng** |
+| `trieuQuangPhuc` | **Bóng**, trinh sát tàng hình | **Áo tàng hình** |
+| `maiThucLoan` | **Thợ mỏ Cường**, búa máy | **Hô hào thợ mỏ** |
+| `ngoQuyen` | **Thuyền trưởng Hải**, cưỡi mô tô nước | **Bãi cọc từ** |
+| `lyThuongKiet` | **Giáo sư Minh Triết**, trượng sóng âm | **Bài ca thành phố** (hồi máu quân ta, giặc yếu đi) |
 
-### Quân ta (`UnitType`)
+### Sáu anh hùng mô phỏng (thay tướng truyền thuyết, về qua Đấu trường)
 
-| Mã | Cũ | Mới |
+| Mã | Mới | Kỹ năng |
 |---|---|---|
-| `giao` | Giáo binh | **Lính khiên** (khiên năng lượng, dùi cui điện) |
-| `cung` | Cung thủ | **Xạ thủ** (súng laser) |
-| `voi` | Voi chiến | **Cỗ máy bốn chân** |
-| `no` | Lính nỏ | **Pháo thủ** (súng ray, quỳ một gối khi bắn như cũ) |
-| nghĩa binh | Nghĩa binh | **Dân quân** |
+| `thachSanh` | **Thợ săn Khôi** | **Sóng âm ru ngủ** |
+| `coTam` | **Bé Sẻ**, nuôi chim máy | **Đàn chim máy** |
+| `chuDongTu` | **Lão Ngư** | **Gậy hồi sinh** |
+| `lieuHanh` | **Y sĩ Thanh Lam** | **Quạt gió từ** |
+| `lacLongQuan` | **Long Vệ**, người máy hình rồng | **Diệt quái biển** |
+| `auCo` | **Phượng Vệ**, người máy hình phượng | **Trăm mầm máy** |
 
-### Giặc (`Foe`)
-
-| Mã | Cũ | Mới |
-|---|---|---|
-| `an` | Giặc Ân | **Hải tặc Quạ Đen** (áo đen, mặt nạ quạ, xe trượt) |
-| `thuy` | Thủy quái | **Quái triều** (cua giáp, cá phun axit, lươn điện) |
-| `yeu` | Yêu tinh | **Sinh vật bão từ** |
-| `trieu`, `thuyBinh` | Quân Triệu, thủy binh | **Tập đoàn Hắc Diệu**: lính đánh thuê, tàu đổ bộ |
-| `han`, `thuyHan` | Quân Hán, thủy quân | **Đế chế Vô Cực**: lính giáp trắng đỏ, hạm đội, tàu mẹ nổi (thay lâu thuyền) |
-| Tô Định, Mã Viện | | **Tổng đốc Krell**, **Đô đốc Varn** |
-
-Giặc ở 10 vùng Thám hiểm: thay quân Ngô, Lương, Đường, Nam Hán, Tống bằng năm phe hư cấu (người máy hoang, băng săn trộm, giáo phái bão, hải tặc băng, quân phản loạn). Mười bốn thú rừng giữ được, đổi thành thú ngoài hành tinh (thêm mai, sừng, đốm phát quang).
-
-### Bạn đồng hành (thay thần thú)
+### Quân ta
 
 | Mã | Mới |
 |---|---|
-| `thuLac` | **Chim máy Sẻ Lam** |
-| `thuNgua` | **Ngựa máy** |
-| `thuGa` | **Gà chọi bản địa** lông phát quang |
-| `thuRua` | **Rùa máy cổ** |
-| `thuRong` | **Rồng sinh học** |
+| `giao` | **Lính khiên** (khiên năng lượng, dùi điện) |
+| `cung` | **Xạ thủ** (súng laser) |
+| `voi` | **Cỗ máy bốn chân** |
+| `no` | **Pháo thủ** (súng ray, quỳ một gối khi bắn) |
+| nghĩa binh | **Dân quân** |
 
-### Năm quái vương (Săn quái vương, thay Trừ yêu)
+### Giặc
 
-Chằn tinh → **Rắn nham thạch**; đại bàng tinh → **Bằng điện**; ngư tinh → **Cá voi bọc giáp**; hồ ly → **Cáo ảo ảnh**; mộc tinh → **Cây cổ thụ bão**. Luật giữ y như cũ.
+| Mã | Mới |
+|---|---|
+| `an` | **Hải tặc Quạ Đen** (áo đen, mặt nạ quạ, xuồng máy) |
+| `thuy` | **Quái đột biến** (cua giáp, cá phun axit, lươn điện) |
+| `yeu` | **Sinh vật bão từ** |
+| `trieu`, `thuyBinh` | **Tập đoàn Hắc Diệu**: lính đánh thuê, tàu đổ bộ |
+| `han`, `thuyHan` | **Quân đoàn máy Vô Cực**: người máy giáp trắng đỏ, hạm đội, tàu mẹ (thay lâu thuyền) |
 
-## 8. Công trình
+Giặc các vùng Thám hiểm (thay quân Ngô, Lương, Đường, Nam Hán, Tống): người máy hoang, băng săn trộm, giáo phái Bão, hải tặc biển, tàn quân Hắc Diệu. Mười bốn thú rừng giữ, thêm nét đột biến (đốm phát quang, giáp).
 
-Mỗi loại vẫn một dáng riêng. Dáng chung: khung mô-đun trắng ngà, cột thép xám, cửa kính lam, đèn mạch sáng.
+### Bạn đồng hành (thay thần thú)
+
+`thuLac` **Chim Lạc máy**, `thuNgua` **Ngựa máy**, `thuGa` **Gà chọi máy**, `thuRua` **Rùa máy**, `thuRong` **Rồng máy**.
+
+### Năm quái vương (thay Trừ yêu)
+
+Chằn tinh → **Trăn nham thạch**; đại bàng tinh → **Đại bàng điện**; ngư tinh → **Cá voi giáp**; hồ ly → **Cáo ảo ảnh**; mộc tinh → **Cây đột biến**. Luật giữ y như cũ.
+
+## 9. Nơi chốn
+
+- **Mười vùng Thám hiểm**, thay tên nơi có trận lịch sử:
+  1. Rừng Tre Cũ;
+  2. Bãi Phế Liệu;
+  3. Đồi Ăng-ten;
+  4. Hang Đá Vôi;
+  5. Đầm Lầy Xanh;
+  6. Rừng Tinh Thể (thay Núi Nưa);
+  7. Đầm Phát Quang (thay Dạ Trạch);
+  8. Cao Nguyên Gió (thay Núi Vệ);
+  9. Cửa Sông Sắt (thay Bạch Đằng);
+  10. Thành Phố Chìm (thay Như Nguyệt).
+
+  Mỗi vùng giữ luật, chỉ đổi tên và dáng.
+- **Nền bãi chiến:** đổi tên theo chỗ trong truyện mới:
+  - Hát Môn → Bến Cũ;
+  - Luy Lâu → Thành Hắc Diệu;
+  - Lãng Bạc → Đầm Sương;
+  - Cấm Khê → Khe Núi Cuối;
+  - Mộ Dạ → Mũi Biển.
+
+## 10. Công trình
+
+Dáng chung "Đông Sơn tương lai":
+- mái cong hình thuyền như nhà sàn, nhưng bằng kim loại và pin mặt trời;
+- hoa văn trống đồng phát sáng trên tường;
+- cột thép, cửa kính lam.
+
+Mỗi loại vẫn một dáng riêng.
 
 | Mã | Cũ | Mới |
 |---|---|---|
-| `dien` | Điện | **Lõi chỉ huy** (lõi tàu Hy Vọng cắm đất, tháp ăng-ten) |
-| `ruong` | Ruộng lúa | **Trang trại thủy canh** |
-| `ruongNep` | Ruộng nếp | **Ruộng ngũ cốc lễ hội** |
-| `vuon` | Vườn đậu lá dong | **Vườn tảo** |
-| `chuongLon` | Chuồng lợn | **Trại nuôi thú bản địa** |
-| `bep` | Bếp gói bánh | **Bếp lễ hội** |
-| `ben` | Bến chợ thuyền | **Cảng hàng** (tàu hàng thay thuyền buôn) |
-| `nhaSan` | Nhà sàn | **Khu nhà ở mô-đun** |
-| `baiDa` | Bãi đất đá | **Mỏ khoáng** (máy khoan) |
+| `dien` | Điện | **Tháp chỉ huy** (trạm năng lượng cũ, tháp ăng-ten, sân chỉ huy có ghế chỉ huy) |
+| `ruong` | Ruộng lúa | **Ruộng lúa tự động** |
+| `ruongNep` | Ruộng nếp | **Ruộng nếp** |
+| `vuon` | Vườn đậu lá dong | **Vườn đậu lá dong thủy canh** |
+| `chuongLon` | Chuồng lợn | **Trại chăn nuôi** |
+| `bep` | Bếp gói bánh | **Bếp bánh Tết** |
+| `ben` | Bến chợ thuyền | **Bến hàng** (xuồng máy chở hàng) |
+| `nhaSan` | Nhà sàn | **Nhà sàn mô-đun** (chống nước dâng) |
+| `baiDa` | Bãi đất đá | **Bãi tái chế vật liệu** |
 | `loRen` | Lò rèn | **Xưởng hợp kim** |
-| `xuongMoc` | Xưởng mộc | **Xưởng sợi sinh học** |
-| `kho` | Kho | **Kho chứa** (silo tròn) |
-| `langChai` | Làng chài | **Trạm nuôi đạm biển** |
-| `benKhoi` | Bến thuyền khơi | **Cảng biển khơi** |
+| `xuongMoc` | Xưởng mộc | **Xưởng tre ép** |
+| `kho` | Kho | **Kho silo** |
+| `langChai` | Làng chài | **Làng chài** (thuyền máy) |
+| `benKhoi` | Bến thuyền khơi | **Cảng tàu khơi** |
 | `thoHo` | Nhà thợ hồ | **Xưởng robot xây dựng** |
 | `nhaThuoc` | Nhà thuốc nam | **Trạm y tế** |
 | `doanhTrai` | Doanh trại | **Căn cứ** |
@@ -185,49 +214,60 @@ Mỗi loại vẫn một dáng riêng. Dáng chung: khung mô-đun trắng ngà,
 | `thanh` | Thành Cổ Loa | **Tường khiên** |
 | `congThanh` | Cổng thành | **Cổng khiên** |
 | `bacThanh` | Bậc lên thành | **Thang lên tường** |
-| `de`, `congDe` | Đê, cống đê | **Đê chắn triều, cửa xả** |
+| `de`, `congDe` | Đê, cống đê | **Đê, cửa xả** |
 | `cau`, `cauSongDa`, `cauSongThao` | Cầu | **Cầu thép** |
 | `donBien` | Đồn biên | **Tiền đồn** |
-| `banLang` | Bản làng bên kia sông | **Làng người bản địa** |
-| `denPhuDong`, `denTanVien`, `denCoLoa`, `denCuong`, `denHatMon`, `denRongTien` | Sáu đền | **Sáu đài tưởng niệm** (T-07, Sơn Vũ, pháo Kim Quang, Kỹ sư Lãm, Song sinh Lam, Tàu Hy Vọng). Đài tưởng niệm, không phải nơi thờ cúng. Luật cộng thưởng giữ nguyên |
-| `hoKimQuy` | Hồ Kim Quy | **Hồ Lõi Lam** (rùa máy cổ bơi quanh) |
-| Đường đất, sỏi, đá, gạch | | Đường đất, sỏi, **bê tông, thép lát** |
-| Đồ trang trí (`cayDa`, `gieng`, `ao`, `sanTrong`, `hoa`, `co`, `rom`) | | Cây phát quang, giếng bơm, hồ, **đĩa radar**, hoa phát quang, cờ hiệu, thùng hàng |
-| Đồn đảo | | **Trạm đảo** |
+| `banLang` | Bản làng | **Bản làng** (người sống sót bên kia sông) |
+| `denPhuDong` | Đền Phù Đổng | **Đài Bé Sắt** |
+| `denTanVien` | Đền Tản Viên | **Đài Vũ Sơn** |
+| `denCoLoa` | Đền Cổ Loa | **Đài Kim Quang** |
+| `denCuong` | Đền Cuông | **Đài Kỹ sư Lãm** |
+| `denHatMon` | Đền Hát Môn | **Đài Song sinh** |
+| `denRongTien` | Đền Rồng Tiên | **Đài Đại Thủy** (tưởng nhớ người mất trong Đại Thủy) |
 
-**Mái theo cấp → mô-đun theo cấp:** cấp 1–5 mái tôn, mỗi cấp thêm khối; cấp 6 viền đèn đỏ; cấp 7 mái kính; cấp 8 viền vàng; cấp 9 dải đèn mạch sáng; cấp 10 vòng năng lượng quanh nóc. Cấp 6–10 vẫn to dần mà không tràn ô như cũ.
+Sáu đài là **đài tưởng niệm, không phải nơi thờ cúng**. Luật cộng thưởng giữ nguyên.
 
-## 9. Cảnh và giao diện
+| Mã | Cũ | Mới |
+|---|---|---|
+| `hoKimQuy` | Hồ Kim Quy | **Hồ Kim Quy-0** (rùa máy cổ bơi quanh) |
+| Đường đất, sỏi, đá, gạch | | Đường đất, sỏi, **bê tông, gạch lát** |
+| Trang trí | Cây đa, giếng, ao, sân trống đồng, hoa, cờ, đống rơm | **Giữ**: cây đa, giếng bơm, ao, **sân trống đồng phát sáng**, hoa, cờ, đống rơm |
 
-- **Màu:** đất nâu đỏ, cỏ lam lục, cây phát quang ban đêm (lam, tím), nước xanh ngọc. Bảng màu ở `palette.ts`.
-- **Rừng:** cây nấm khổng lồ, cây tinh thể, dương xỉ cao. Vẽ lại mẫu cây, chạy `anh-rung.mjs`.
-- **Núi phông nền:** núi đá đỏ, hai mặt trăng trên trời, đêm có cực quang.
-- **Ngày đêm:** đuốc → đèn đường, đèn trạm (dùng lại hệ thống `duoc.ts`).
-- **Khung giao diện:** khung đồng thau → **khung kim loại xước có đèn mạch**. Rồng, chim Lạc, mặt trời trống đồng → huy hiệu tàu Hy Vọng. Biểu tượng `nutNoi.ts` đổi sang kim loại.
-- **Màn hình vào game:** mặt trống đồng có chim Lạc → hành tinh Aurin quay, tàu Hy Vọng bay vòng.
-- **Ảnh chiêu, ảnh khung** đang vẽ bằng AI: vẽ lại theo chủ đề mới.
+**Mái theo cấp:**
+- cấp 1–5: mái tôn cong hình thuyền;
+- cấp 6: viền đèn đỏ;
+- cấp 7: mái pin mặt trời;
+- cấp 8: viền vàng;
+- cấp 9: dải hoa văn trống đồng phát sáng;
+- cấp 10: chim Lạc máy đầu nóc.
 
-## 10. Thứ tự làm
+Cấp 6–10 vẫn to dần mà không tràn ô.
 
-Rủi ro nằm chủ yếu ở **tên và chữ**, nên làm chữ trước. Xong giai đoạn 1 thì trong game không còn tên người, nơi chốn thật, dù hình còn dáng Đông Sơn.
+## 11. Cảnh và giao diện
+
+- **Màu:** giữ cỏ, sông, rừng nhiệt đới như hiện nay; thêm đèn, kính lam, kim loại. Ban đêm thành phố sáng đèn (dùng lại `duoc.ts`, đuốc thành đèn đường).
+- **Rừng:** giữ rừng hiện có, xen cây đột biến phát quang ban đêm.
+- **Núi phông nền:** giữ dãy núi đá vôi, thêm tháp điện gió đổ, thành phố chìm xa xa ngoài biển.
+- **Người:** giữ chibi đầu to.
+  - Mũ lông chim → mũ bảo hộ, tai nghe.
+  - Miện lá của các tướng → mũ chỉ huy có hoa văn trống đồng.
+  - Dân ăn mặc theo nghề kiểu tương lai: áo bảo hộ, áo chàm có đèn.
+- **Khung giao diện:** khung đồng thau giữ dáng, đổi thành kim loại xước có hoa văn trống đồng phát sáng. Rồng ở mép trên đổi thành rồng máy.
+- **Màn hình vào game:** mặt trống đồng quay, chim Lạc máy bay vòng, tên **Đất Việt 2350**.
+- **Ảnh chiêu, ảnh khung** vẽ bằng AI: vẽ lại theo chủ đề mới.
+
+## 12. Thứ tự làm
+
+Rủi ro nằm ở tên và chữ, nên làm chữ trước. Xong giai đoạn 1 thì trong game không còn tên người, sự kiện lịch sử, dù hình chưa đổi.
 
 | Giai đoạn | Việc | PR |
 |---|---|---|
-| 0 | Chủ dự án duyệt bản này, chép vào `docs/thiet-ke.md` | 1 |
-| 1. Chữ | Đổi toàn bộ `vi.ts`, `loiDan.ts`; đố sử → đố khoa học (`cauDo.ts`, giữ mã câu); tên game | 2–3 |
-| 2. Bản đồ | Lục địa Aurin 34 vùng, quần đảo đổi tên; máy chủ mở mùa thi đua mới | 1–2 |
-| 3. Cảnh chung | Màu, đất, rừng, núi, trời, trăng, đèn, khung giao diện, biểu tượng | 3–4 |
-| 4. Công trình | Vẽ lại theo nhóm: (a) Lõi chỉ huy, nhà ở, kho; (b) nông nghiệp; (c) sản xuất; (d) quân sự, tường, tháp; (e) đài tưởng niệm, hồ; (f) cảng, đảo, cầu; chạy `anh-cong-trinh.mjs` | 6 |
-| 5. Nhân vật | (a) dân, công nhân; (b) quân ta; (c) giặc theo phe; (d) tướng truyện; (e) tướng Thám hiểm, huyền thoại, sĩ quan; (f) bạn đồng hành, quái, quái vương; chạy `anh-do.mjs`, `anh-thu.mjs` | 6–8 |
-| 6. Hiệu ứng | 22 hiệu ứng kỹ năng, bãi chiến, vật cản, ảnh chiêu | 2–3 |
-| 7. Dọn | Tìm tên thật còn sót (chữ, tên ảnh, cảnh chụp, tài liệu); `CLAUDE.md`, chính sách quyền riêng tư, trang GitHub Pages | 1 |
+| 0 | Thiết kế (bản này), tóm tắt vào `docs/thiet-ke.md` | 1 (đã làm) |
+| 1. Chữ | Đổi toàn bộ `vi.ts` theo nhóm (giao diện chung và tài nguyên; truyện chương 1–5; tướng, kỹ năng, đồ; dã ngoại, Lôi đài, Việt Nam, Trừ yêu), `loiDan.ts`, `cauDo.ts` (giữ mã câu), tên game, trang quyền riêng tư | 4–5 |
+| 2. Cảnh chung | Màu, đèn, núi, khung giao diện, biểu tượng, màn hình vào game | 3 |
+| 3. Công trình | Vẽ lại theo nhóm: (a) Tháp chỉ huy, nhà ở, kho; (b) nông nghiệp, Tết; (c) sản xuất; (d) quân sự, tường, tháp; (e) sáu đài, hồ; (f) bến, cảng, đảo, cầu; chạy `anh-cong-trinh.mjs` | 6 |
+| 4. Nhân vật | (a) dân; (b) quân ta; (c) giặc theo phe; (d) tướng truyện; (e) tướng Thám hiểm, anh hùng mô phỏng, sĩ quan; (f) bạn đồng hành, quái, quái vương; chạy `anh-do.mjs`, `anh-thu.mjs` | 6–8 |
+| 5. Hiệu ứng | 22 hiệu ứng kỹ năng, bãi chiến, vật cản, ảnh chiêu | 2–3 |
+| 6. Dọn | Tìm tên thật còn sót (chữ, tên tệp ảnh, tài liệu, `CLAUDE.md`); sửa `docs/thiet-ke.md` theo thế giới mới | 1 |
 
-Tổng chừng 22–28 PR. Mỗi PR chạy đủ test và build, sửa hình thì chụp kiểm tra.
-
-## 11. Chủ dự án cần duyệt
-
-1. **Tên game:** Trạm Tinh Hà, hay tên khác?
-2. **Tên nhân vật, phe, nơi chốn** ở mục 3, 6, 7: duyệt cả, hay sửa tên nào?
-3. **Chương 4 (mã khóa bị tráo):** giữ, hay đổi cho khác hẳn khung cũ?
-4. **Phần chơi qua máy chủ:** giữ chạy trong lúc đổi, hay tắt tạm tới khi hỏi rõ giấy phép?
-5. **Bắt đầu từ giai đoạn 1 (chữ)** ngay sau khi duyệt?
+Tổng chừng 23–27 PR. Mỗi PR chạy đủ test và build; sửa hình thì chụp kiểm tra. Phần chơi qua máy chủ giữ chạy trong lúc đổi (chủ dự án không yêu cầu tắt).
