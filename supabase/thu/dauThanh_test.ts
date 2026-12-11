@@ -50,7 +50,10 @@ Deno.test({
       for (const name of files.sort()) await sql.unsafe(await Deno.readTextFile(new URL(`../migrations/${name}`, import.meta.url)));
       await sql`insert into auth.users (id) values (${A}), (${B}), (${C}), (${D}), (${E})`;
 
-      let now = Date.UTC(2026, 10, 9, 12);
+      // Giờ giả bám theo giờ thật (lùi về cùng thứ, cùng giờ theo bước 4 tuần): hàm dọn `don_dau_thanh` so với `now()`
+      // thật của Postgres, giờ giả cách quá 30 ngày thì bản chụp vừa ghi bị dọn mất.
+      const GOC = Date.UTC(2026, 10, 9, 12), BUOC = 28 * 864e5;
+      let now = GOC + Math.max(0, Math.floor((Date.now() - GOC) / BUOC)) * BUOC;
       const r = 0.1;
       // Người gọi lấy từ header `x-thu`; có `x-google` thì coi như đã gắn Google (không còn ẩn danh).
       const nguoiDung = (req: Request) => {
