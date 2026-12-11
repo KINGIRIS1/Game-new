@@ -1,6 +1,6 @@
 # Đề xuất: đổi sang thế giới hư cấu, thay cốt truyện, nhân vật, công trình
 
-Trạng thái: **chờ chủ dự án chọn hướng.** Chưa đổi code, chưa đổi `docs/thiet-ke.md`.
+Trạng thái: **chủ dự án đã chọn hướng D (khoa học viễn tưởng), thiết kế chi tiết ở `vien-tuong.md`.** Chưa đổi code, chưa đổi `docs/thiet-ke.md`.
 
 **Lý do đổi (chủ dự án):** truyện dựa trên lịch sử có thể gặp vấn đề pháp lý, nên đổi sang thế giới khác, không dựa vào lịch sử thật.
 
