@@ -3,6 +3,7 @@
 // (world.ts dựng tướng ở `courtSlot`), cờ, trống, voi đá, lầu trống, cổng tứ trụ. Bản vẽ ở docs/bo-cuc-cong-trinh.md.
 
 import * as THREE from 'three';
+import { DEN_DO, KINH, bon, denBao, mayLanh, ongGap, pin } from './mayMoc';
 import type { NuTuongId, TuongId, TuongTtId } from '../../game/defs';
 import { above5, banner, bird, birdSpread, boatRoof, drum, drumTower, type Roof, roofFor, stiltHall } from '../buildings';
 import type { NgaiAi } from '../../game/kinhDo';
@@ -628,6 +629,17 @@ export function makeDien(level: number, ngai: NgaiAi = 'vuaHung'): THREE.Group {
   scaled(m, 0, KHOI_Z, KHOI_K, () => palaceBlock(m, level));
   thapAnten(m, -4.45, -2.6, level);
   if (level >= 5) chaoRada(m, 4.45, -2.6, level);
+  // Máy phát, tủ điện bên chân tháp ăng-ten; ống cáp chạy vào nhà chính.
+  if (level >= 2) {
+    p.box(0.7, 0.42, 0.45, C.thepSang, -4.45, 0.21, -1.6);
+    for (let i = 0; i < 4; i++) p.box(0.02, 0.32, 0.46, C.thep, -4.7 + i * 0.16, 0.22, -1.6);
+    mayLanh(m, -4.45, 0.3, -1.36, 1.1, 0);
+    denBao(m, -4.2, 0.46, -1.6, level >= 5 ? KINH : DEN_DO, 0.035);
+    ongGap(m, [[-4.1, 0.15, -1.6], [-3.3, 0.15, -1.6], [-3.3, 0.15, -2.2]], 0.045);
+  }
+  // Hàng pin mặt trời bên chảo ra-đa từ cấp 6.
+  if (level >= 6) for (let i = 0; i < 2; i++) pin(m, 4.4, 0.32, -1.5 + i * 0.75, 0.9, 0.55, 0.5, -Math.PI / 2);
+  if (level >= 8) for (const sx of [-1, 1]) bon(m, sx * 4.4, -3.9, 0.28, 0.6, { dai: 2 });
 
   // Lối Thần Đạo giữa sân từ chân bệ ngai ra cổng: đất nện viền gỗ tới cấp 3, lát đá xanh viền đồng/đỏ từ cấp 4.
   const v = L.zone('V');

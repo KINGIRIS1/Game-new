@@ -1,13 +1,14 @@
-// Kho thóc 3×3: một vựa to góc sau bên trái, sân phơi thóc trước bên phải, cót thóc thấp mái tranh góc sau bên phải
-// từ cấp 5 (giản lược kiểu 2: một mái chính, xem docs/thiet-ke.md mục Giản lược công trình).
+// Kho silo 3×3 (Đất Việt 2350): silo thép to góc sau bên trái, sân phơi thóc trước bên phải, silo phụ góc sau bên phải
+// từ cấp 5.
 // Bản vẽ ở docs/bo-cuc-cong-trinh.md.
 
 import type * as THREE from 'three';
-import { above5, BRICK, coneRoof, granary } from '../buildings';
+import { above5, BRICK, lacBird } from '../buildings';
 import { Lot } from '../lot';
 import { C } from '../palette';
 import { ToonModel } from '../toon';
-import { type CongTrinh, type LotSpot, MAI_TRANH, maiGon, partScale, yard } from './chung';
+import { type CongTrinh, type LotSpot, maiGon, partScale, yard } from './chung';
+import { DEN_DO, KINH, bangChuyen, bon, denBao, denLed, ong } from './mayMoc';
 
 export const KHO_LOT = new Lot(3, [
   'VVVV66',
@@ -42,29 +43,32 @@ export function makeKho(level: number): THREE.Group {
   const path = KHO_LOT.zone(',');
   p.box(0.4, 0.03, path.d - 0.05, C.earth, path.x, 0.055, path.z - 0.025);
 
-  // Vựa chính trên nền đá, to dần tới cấp 5 (chóp đồng); cấp 9 trở lên mái hai tầng, chim Lạc (cấp 10) trên tầng trên.
+  // Đất Việt 2350: silo thép thân gân, nắp vòm, thang leo; vít tải nghiêng đổ thóc xuống sân phơi. Silo to, cao dần theo
+  // cấp; từ cấp 5 thêm silo phụ góc sau bên phải, cấp 7 băng chuyền nối hai silo, cấp 9 dải đèn quanh thân.
   const vs = 1.65 * partScale(level);
-  p.cyl(0.5 * vs, 0.53 * vs, 0.1, C.rock, VX, 0.06, VZ, undefined, 12);
-  granary(m, VX, VZ, vs, level >= 5, level >= 9 ? { ...roof, lac: false } : roof, tall);
-  if (level >= 9) {
-    const neck = 0.8 * vs + tall + 1.0 * vs;
-    m.band.cyl(0.17 * vs, 0.2 * vs, 0.2 * vs, C.thepSang, VX, neck + 0.1 * vs, VZ, undefined, 10);
-    coneRoof(m, roof, 0.36 * vs, 0.42 * vs, VX, neck + 0.2 * vs + 0.19 * vs, VZ, 12);
-  }
+  const r = 0.46 * vs;
+  const h = 0.9 * vs + tall * 2;
+  const top = bon(m, VX, VZ, r, h, { thang: Math.PI / 4, nap: level >= 6 ? 'non' : 'vom' });
+  if (roof.trim !== null) p.cyl(r * 1.04, r * 1.04, 0.05, roof.trim, VX, top - 0.02, VZ, undefined, 16);
+  if (roof.lac) lacBird(m, VX, top + r * 0.55, VZ, 0, 0.35);
+  // Vít tải nghiêng từ đỉnh silo xuống phễu ở mép sân phơi.
+  ong(m, [VX + r * 0.5, top - 0.05, VZ + r * 0.5], [0.32, 0.38, 0.32], 0.05, C.thep);
+  p.cyl(0.1, 0.04, 0.14, C.thepToi, 0.32, 0.29, 0.32, undefined, 8);
+  denBao(m, VX + r * 0.72, 0.5, VZ + r * 0.72, level >= 5 ? KINH : DEN_DO, 0.035);
+  if (level >= 9) denLed(m, VX, top - h * 0.4, VZ + r + 0.01, r * 1.4);
   // Sân phơi thóc trước bên phải: thóc vàng trải đều; cấp 7 lát gạch.
   if (level >= 2) {
     const w = 1.3;
     p.box(w, 0.04, w, level >= 7 ? BRICK : DRY_YARD, 0.7, 0.06, 0.7);
     p.box(w - 0.24, 0.03, w - 0.24, C.ripe, 0.7, 0.085, 0.7);
   }
-  // Cót thóc thấp mái tranh góc sau bên phải, cao dần ở cấp 6–8.
+  // Silo phụ góc sau bên phải, cao dần ở cấp 6–8.
   if (level >= 5) {
     const cx = 0.95;
     const cz = -0.95;
-    const ch = 0.5 + 0.08 * up;
-    p.cyl(0.4, 0.42, 0.08, C.rock, cx, 0.08, cz, undefined, 12);
-    m.band.cyl(0.35, 0.37, ch, C.maiTon, cx, 0.12 + ch / 2, cz, undefined, 12);
-    coneRoof(m, MAI_TRANH, 0.46, 0.32, cx, 0.12 + ch + 0.14, cz, 10);
+    const ch = 0.6 + 0.1 * up;
+    bon(m, cx, cz, 0.3, ch, { mau: C.thep, dai: 2 });
+    if (level >= 7) bangChuyen(m, VX + r, VZ - 0.05, cx - 0.32, cz + 0.05, 0.42, 0.16);
   }
   return m.group();
 }
