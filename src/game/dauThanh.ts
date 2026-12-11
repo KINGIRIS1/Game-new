@@ -397,7 +397,7 @@ export function validateSnapshot(snap: Snapshot): string | null {
   if (UNIT_TYPES.some((k) => snap.arms[k] > ARMS.length)) return 'binh khí quá bậc';
   if (HUAN_BRANCHES.some((k) => snap.huan[k] > HUAN_COST.length)) return 'huân công quá bậc';
   if (snap.bonus > TEMPLE_BONUS + TET_TROI_BONUS + 1e-9) return 'Đền cộng quá mức';
-  if (snap.crossbows && !count.get('denCoLoa')) return 'không có Đền Cổ Loa';
+  if (snap.crossbows && !count.get('denCoLoa')) return 'không có Đài Kim Quang';
   if (snap.walls && !count.get('hoKimQuy')) return 'không có Hồ Kim Quy';
   for (const t of snap.tt ?? []) if ((BO_TT_CHUONG[t] ?? 5) > snap.chapter) return `${t} chưa về được ở chương ${snap.chapter}`;
   const doLoi = kiemDoChup(snap);
