@@ -11,6 +11,7 @@ import { BEP } from './bep';
 import type { CongTrinh, LotOpts } from './chung';
 import { CHUONG_LON } from './chuongLon';
 import { CHUONG_VOI } from './chuongVoi';
+import { DAI_BE_SAT, DAI_KIM_QUANG, DAI_KY_SU, DAI_VU_SON } from './dai';
 import { DEN_HAT_MON } from './denHatMon';
 import { DEN_RONG_TIEN } from './denRongTien';
 import { DIEN } from './dien';
@@ -51,6 +52,10 @@ export const CONG_TRINH: Partial<Record<BuildingType, CongTrinh>> = {
   hoKimQuy: HO_KIM_QUY,
   benKhoi: BEN_KHOI,
   denHatMon: DEN_HAT_MON,
+  denPhuDong: DAI_BE_SAT,
+  denTanVien: DAI_VU_SON,
+  denCoLoa: DAI_KIM_QUANG,
+  denCuong: DAI_KY_SU,
   denRongTien: DEN_RONG_TIEN,
   sanTrong: SAN_TRONG,
   thoHo: THO_HO,
