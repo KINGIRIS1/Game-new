@@ -115,13 +115,13 @@ function nhaDai(m: ToonModel, cx: number, cz: number, length: number, depth: num
   const bays = Math.max(2, Math.round(length / 1.1));
   for (let i = 0; i <= bays; i++) {
     const u = -length / 2 + (i * length) / bays;
-    for (const v of [-depth / 2, depth / 2]) p.cyl(0.055, 0.065, postH, C.woodDark, ...pos(at(u, v), postH / 2), undefined, 6);
+    for (const v of [-depth / 2, depth / 2]) p.cyl(0.055, 0.065, postH, C.thepToi, ...pos(at(u, v), postH / 2), undefined, 6);
   }
   // Sàn ván thấp và dầm sàn.
   const [fw, fd] = dims(length + 0.1, depth + 0.12);
-  p.box(fw, 0.08, fd, C.wood, cx, 0.13, cz);
+  p.box(fw, 0.08, fd, C.thep, cx, 0.13, cz);
   const [ew, ed] = dims(length + 0.14, 0.06);
-  for (const v of [-1, 1]) p.box(ew, 0.1, ed, C.woodDark, ...pos(at(0, (v * (depth + 0.12)) / 2), 0.1));
+  for (const v of [-1, 1]) p.box(ew, 0.1, ed, C.thepToi, ...pos(at(0, (v * (depth + 0.12)) / 2), 0.1));
   // Chiếu ngủ, mỗi gian một chiếu, chăn cuộn đầu chiếu.
   for (let i = 0; i < bays; i++) {
     const u = -length / 2 + ((i + 0.5) * length) / bays;
@@ -152,7 +152,7 @@ function tuongDat(m: ToonModel, gate: boolean): void {
     const cx = (a + b) / 2;
     p.box(len, 0.06, 0.38, C.rockDark, cx, 0.03, 0);
     p.box(len, 0.46, 0.3, C.earth, cx, 0.29, 0);
-    m.band.add(saddleRoof({ length: len + 0.06, width: 0.5, lift: 0, drop: 0.12, thickness: 0.05 }), C.thatch, cx, 0.64, 0);
+    m.band.add(saddleRoof({ length: len + 0.06, width: 0.5, lift: 0, drop: 0.12, thickness: 0.05 }), C.maiTon, cx, 0.64, 0);
   }
 }
 
@@ -160,14 +160,14 @@ function tuongDat(m: ToonModel, gate: boolean): void {
 function choiTrong(m: ToonModel, x: number, z: number, roof: Roof): void {
   const p = m.plain;
   const fy = 1.25;
-  for (const ox of [-0.27, 0.27]) for (const oz of [-0.27, 0.27]) p.cyl(0.045, 0.055, fy, C.woodDark, x + ox, fy / 2, z + oz, undefined, 6);
-  p.box(0.72, 0.07, 0.72, C.wood, x, fy, z);
+  for (const ox of [-0.27, 0.27]) for (const oz of [-0.27, 0.27]) p.cyl(0.045, 0.055, fy, C.thepToi, x + ox, fy / 2, z + oz, undefined, 6);
+  p.box(0.72, 0.07, 0.72, C.thep, x, fy, z);
   for (const s of [-1, 1]) {
     m.band.box(0.72, 0.12, 0.04, C.red, x, fy + 0.1, z + s * 0.34);
     m.band.box(0.04, 0.12, 0.72, C.red, x + s * 0.34, fy + 0.1, z);
   }
   drum(m, x, z, 0.72, fy + 0.04);
-  for (const ox of [-0.29, 0.29]) for (const oz of [-0.29, 0.29]) p.cyl(0.025, 0.025, 0.55, C.woodDark, x + ox, fy + 0.31, z + oz, undefined, 5);
+  for (const ox of [-0.29, 0.29]) for (const oz of [-0.29, 0.29]) p.cyl(0.025, 0.025, 0.55, C.thepToi, x + ox, fy + 0.31, z + oz, undefined, 5);
   coneRoof(m, roof, 0.56, 0.48, x, fy + 0.8, z, 8, true);
   for (const oz of [-0.1, 0.1]) p.cyl(0.018, 0.018, 1.4, C.bamboo, x + 0.55, fy / 2, z + oz, [0, 0, 0.33], 4);
   for (let i = 1; i <= 4; i++) p.box(0.03, 0.025, 0.22, C.bamboo, x + 0.78 - i * 0.09, (i * fy) / 5, z);
@@ -178,7 +178,7 @@ function cotCo(m: ToonModel, x: number, z: number): void {
   const p = m.plain;
   const h = 3.2;
   p.cyl(0.16, 0.2, 0.16, C.rock, x, 0.08, z, undefined, 8);
-  p.cyl(0.04, 0.05, h, C.woodDark, x, h / 2, z, undefined, 6);
+  p.cyl(0.04, 0.05, h, C.thepToi, x, h / 2, z, undefined, 6);
   p.sphere(0.07, C.bronzeLight, x, h + 0.04, z, [1, 1, 1], 6);
   m.band.box(0.72, 0.5, 0.03, C.red, x + 0.38, h - 0.32, z);
   p.box(0.74, 0.04, 0.035, C.gold, x + 0.38, h - 0.58, z);
@@ -187,11 +187,11 @@ function cotCo(m: ToonModel, x: number, z: number): void {
 /** Giá nỏ nhỏ (chương 4 có lính nỏ): hai cột, xà ngang, hai cây nỏ treo dựng báng xuống. */
 function giaNo(m: ToonModel, x: number, z: number): void {
   const p = m.plain;
-  for (const s of [-1, 1]) p.cyl(0.03, 0.034, 0.9, C.woodDark, x + s * 0.27, 0.45, z - 0.09, undefined, 6);
-  p.box(0.62, 0.05, 0.05, C.woodDark, x, 0.86, z - 0.09);
+  for (const s of [-1, 1]) p.cyl(0.03, 0.034, 0.9, C.thepToi, x + s * 0.27, 0.45, z - 0.09, undefined, 6);
+  p.box(0.62, 0.05, 0.05, C.thepToi, x, 0.86, z - 0.09);
   for (const dx of [-0.12, 0.12]) {
-    p.box(0.05, 0.46, 0.04, C.woodDark, x + dx, 0.6, z - 0.04);
-    p.add(new THREE.TorusGeometry(0.15, 0.013, 3, 8, Math.PI), C.wood, x + dx, 0.72, z - 0.03);
+    p.box(0.05, 0.46, 0.04, C.thepToi, x + dx, 0.6, z - 0.04);
+    p.add(new THREE.TorusGeometry(0.15, 0.013, 3, 8, Math.PI), C.thep, x + dx, 0.72, z - 0.03);
   }
 }
 
@@ -299,10 +299,10 @@ export function makeDoanhTrai(level: number, opts: LotOpts = {}): THREE.Group {
     const d = L.zone('D');
     p.box(d.w, 0.08, d.d, C.rock, d.x, 0.04, d.z);
     p.box(d.w - 0.06, DAI_TOP - 0.08, d.d - 0.06, C.earthDark, d.x, 0.08 + (DAI_TOP - 0.08) / 2, d.z);
-    p.box(d.w, 0.05, d.d, C.wood, d.x, DAI_TOP, d.z);
-    for (let x = d.x - d.w / 2 + 0.5; x < d.x + d.w / 2 - 0.1; x += 0.5) p.box(0.025, 0.012, d.d - 0.04, C.woodDark, x, DAI_TOP + 0.026, d.z);
+    p.box(d.w, 0.05, d.d, C.thep, d.x, DAI_TOP, d.z);
+    for (let x = d.x - d.w / 2 + 0.5; x < d.x + d.w / 2 - 0.1; x += 0.5) p.box(0.025, 0.012, d.d - 0.04, C.thepToi, x, DAI_TOP + 0.026, d.z);
     for (const x of Object.values(DAI_X)) {
-      p.box(0.62, 0.02, 0.95, C.thatchDark, x, DAI_TOP + 0.035, d.z + 0.1);
+      p.box(0.62, 0.02, 0.95, C.maiTonToi, x, DAI_TOP + 0.035, d.z + 0.1);
       m.band.box(0.62, 0.022, 0.06, C.red, x, DAI_TOP + 0.036, d.z + 0.1 + 0.475);
     }
     m.band.box(d.w, 0.14, 0.04, C.red, d.x, DAI_TOP + 0.1, d.z - d.d / 2 + 0.02);

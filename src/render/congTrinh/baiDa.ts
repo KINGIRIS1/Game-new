@@ -86,7 +86,7 @@ export function makeBaiDa(level: number): THREE.Group {
     const lw = 0.55 * k;
     const ld = 0.62 * k;
     const h = 0.75 + 0.08 * up;
-    for (const dx of [-lw / 2, lw / 2]) for (const dz of [-ld / 2, ld / 2]) p.cyl(0.045, 0.052, h, C.woodDark, T.x + dx, h / 2, T.z + dz, undefined, 5);
+    for (const dx of [-lw / 2, lw / 2]) for (const dz of [-ld / 2, ld / 2]) p.cyl(0.045, 0.052, h, C.thepToi, T.x + dx, h / 2, T.z + dz, undefined, 5);
     boatRoof(m, roof, { length: lw + 0.3, width: ld + 0.24, lift: 0.14, drop: 0.18, thickness: 0.05 }, T.x, h + 0.2, T.z);
     // Khối đá xẻ chất dưới lán.
     p.box(0.3, 0.2, 0.26, CUT, T.x, 0.15, T.z);

@@ -31,7 +31,7 @@ function lanNgoi(m: ToonModel, x: number, z: number, w: number, d: number): void
   const p = m.plain;
   const postH = 1.15;
   for (const px of [x - w / 2 + 0.1, x, x + w / 2 - 0.1]) {
-    for (const pz of [z - d / 2 + 0.08, z + d / 2 - 0.08]) p.cyl(0.05, 0.06, postH, C.woodDark, px, postH / 2, pz, undefined, 6);
+    for (const pz of [z - d / 2 + 0.08, z + d / 2 - 0.08]) p.cyl(0.05, 0.06, postH, C.thepToi, px, postH / 2, pz, undefined, 6);
   }
   p.box(w - 0.1, 0.06, d - 0.1, C.earthDark, x, 0.08, z);
   const width = d + 0.4;
@@ -39,19 +39,19 @@ function lanNgoi(m: ToonModel, x: number, z: number, w: number, d: number): void
   boatRoof(m, { main: TILE, dark: TILE_DARK, trim: null }, { length: w + 0.35, width, lift: 0.2, drop, thickness: 0.07 }, x, postH + drop - 0.04, z);
   // Giá treo nỏ dọc vách sau.
   const rz = z - d / 2 + 0.16;
-  p.box(w - 0.4, 0.045, 0.05, C.woodDark, x, 0.76, rz);
+  p.box(w - 0.4, 0.045, 0.05, C.thepToi, x, 0.76, rz);
   for (let i = 0; i < 4; i++) {
     const nx = x - 0.75 + i * 0.5;
-    p.box(0.05, 0.05, 0.4, C.woodDark, nx, 0.64, rz + 0.08, [0.6, 0, 0]);
-    p.add(new THREE.TorusGeometry(0.17, 0.014, 3, 8, Math.PI), C.wood, nx, 0.7, rz + 0.17, [0.6, 0, 0]);
+    p.box(0.05, 0.05, 0.4, C.thepToi, nx, 0.64, rz + 0.08, [0.6, 0, 0]);
+    p.add(new THREE.TorusGeometry(0.17, 0.014, 3, 8, Math.PI), C.thep, nx, 0.7, rz + 0.17, [0.6, 0, 0]);
   }
 }
 
 /** Bia gỗ vuông dựng trên hai cột, mặt vẽ vòng tròn đỏ trắng quay sang phải (+x), mấy mũi tên nỏ găm vào. */
 function biaGo(m: ToonModel, x: number, z: number): void {
   const p = m.plain;
-  for (const s of [-1, 1]) p.cyl(0.03, 0.035, 0.85, C.woodDark, x - 0.04, 0.43, z + s * 0.24, undefined, 5);
-  p.box(0.05, 0.58, 0.58, C.woodLight, x, 0.66, z);
+  for (const s of [-1, 1]) p.cyl(0.03, 0.035, 0.85, C.thepToi, x - 0.04, 0.43, z + s * 0.24, undefined, 5);
+  p.box(0.05, 0.58, 0.58, C.thepSang, x, 0.66, z);
   m.band.cyl(0.2, 0.2, 0.02, C.cream, x + 0.03, 0.66, z, [0, 0, Math.PI / 2], 14);
   m.band.cyl(0.11, 0.11, 0.022, C.red, x + 0.04, 0.66, z, [0, 0, Math.PI / 2], 12);
   for (const [dy, dz] of [[0.05, -0.06], [-0.08, 0.1], [0.14, 0.12]] as const) p.cyl(0.008, 0.008, 0.26, C.iron, x + 0.15, 0.66 + dy, z + dz, [0, 0, Math.PI / 2], 3);
@@ -77,7 +77,7 @@ export function makeTraiNo(tier = 0): THREE.Group {
   const B = L.zone('B');
   biaGo(m, B.x + 0.05, B.z);
   const s = L.zone('s');
-  p.box(0.3, 0.14, 0.2, C.wood, s.x + 0.15, 0.13, s.z + 0.45);
+  p.box(0.3, 0.14, 0.2, C.thep, s.x + 0.15, 0.13, s.z + 0.45);
   for (let i = 0; i < 4; i++) p.cyl(0.008, 0.008, 0.32, C.iron, s.x + 0.06 + i * 0.06, 0.24, s.z + 0.45, [Math.PI / 2, 0, 0], 3);
 
   // Ụ đất tập lên dây: nền đất đắp viền đá thấp, mặt đất nện.

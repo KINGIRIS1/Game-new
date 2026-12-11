@@ -40,8 +40,8 @@ export function raoCocNhon(m: ToonModel, half: number, gate: number, o: { step?:
   for (let i = 0; i <= n; i++) stakes.push([at(i), -half]);
   for (let i = 1; i <= n; i++) stakes.push([-half, at(i)], [half, at(i)]);
   for (let i = 1; i < n; i++) if (Math.abs(at(i)) > gate / 2 + step * 0.4) stakes.push([at(i), half]);
-  for (const [x, z] of stakes) p.cone(r, h, C.wood, x, h / 2 + 0.02, z, undefined, 4);
-  const railC = o.railColor ?? C.woodDark;
+  for (const [x, z] of stakes) p.cone(r, h, C.thep, x, h / 2 + 0.02, z, undefined, 4);
+  const railC = o.railColor ?? C.thepToi;
   const side = half - gate / 2;
   for (const y of rails) {
     p.box(2 * half, 0.04, 0.04, railC, 0, y, -half);
@@ -54,8 +54,8 @@ export function raoCocNhon(m: ToonModel, half: number, gate: number, o: { step?:
   for (const s of [-1, 1]) {
     const x = (s * gate) / 2;
     const gh = h * 1.3;
-    p.cyl(r * 1.05, r * 1.2, gh - 0.14, C.woodDark, x, (gh - 0.14) / 2 + 0.02, half, undefined, 6);
-    p.cone(r * 1.05, 0.16, C.woodDark, x, gh - 0.04, half, undefined, 6);
+    p.cyl(r * 1.05, r * 1.2, gh - 0.14, C.thepToi, x, (gh - 0.14) / 2 + 0.02, half, undefined, 6);
+    p.cone(r * 1.05, 0.16, C.thepToi, x, gh - 0.04, half, undefined, 6);
     m.band.box(0.13, 0.12, 0.13, C.red, x, gh - 0.3, half);
   }
 }
@@ -63,12 +63,12 @@ export function raoCocNhon(m: ToonModel, half: number, gate: number, o: { step?:
 /** Giá giáo dựng dọc trục x: hai cột, xà ngang, giáo dựa xà ngả về sau, mũi đồng lớn (cỡ như dáng cũ). */
 export function giaGiao(m: ToonModel, x: number, z: number, w: number, count: number): void {
   const p = m.plain;
-  for (const s of [-1, 1]) p.cyl(0.033, 0.038, 0.9, C.woodDark, x + (s * w) / 2, 0.45, z - 0.09, undefined, 6);
-  p.box(w + 0.08, 0.06, 0.06, C.woodDark, x, 0.86, z - 0.09);
+  for (const s of [-1, 1]) p.cyl(0.033, 0.038, 0.9, C.thepToi, x + (s * w) / 2, 0.45, z - 0.09, undefined, 6);
+  p.box(w + 0.08, 0.06, 0.06, C.thepToi, x, 0.86, z - 0.09);
   const tilt = 0.18;
   for (let i = 0; i < count; i++) {
     const sx = x - w / 2 + 0.08 + (i * (w - 0.16)) / (count - 1);
-    p.cyl(0.015, 0.015, 1.19, C.woodDark, sx, 0.59, z, [-tilt, 0, 0], 5);
+    p.cyl(0.015, 0.015, 1.19, C.thepToi, sx, 0.59, z, [-tilt, 0, 0], 5);
     p.cone(0.048, 0.19, C.bronze, sx, 0.59 + 0.69 * Math.cos(tilt), z - 0.69 * Math.sin(tilt), [-tilt, 0, 0], 4);
   }
 }
@@ -78,17 +78,17 @@ export function giaGiao(m: ToonModel, x: number, z: number, w: number, count: nu
  * thanh ngang làm vai, nắm rơm làm đầu.
  */
 export function cocRom(p: ToonModel['plain'], x: number, z: number): void {
-  p.cyl(0.026, 0.026, 0.68, C.woodDark, x, 0.39, z, undefined, 5);
-  p.cyl(0.11, 0.11, 0.31, C.thatch, x, 0.42, z, undefined, 7);
-  p.box(0.043, 0.043, 0.34, C.woodDark, x, 0.62, z);
-  p.cyl(0.055, 0.065, 0.12, C.thatch, x, 0.73, z, undefined, 5);
+  p.cyl(0.026, 0.026, 0.68, C.thepToi, x, 0.39, z, undefined, 5);
+  p.cyl(0.11, 0.11, 0.31, C.maiTon, x, 0.42, z, undefined, 7);
+  p.box(0.043, 0.043, 0.34, C.thepToi, x, 0.62, z);
+  p.cyl(0.055, 0.065, 0.12, C.maiTon, x, 0.73, z, undefined, 5);
 }
 
 /** Bao tên đan dựng đứng, mấy mũi tên thò lên. */
 export function quiver(p: ToonModel['plain'], x: number, z: number, y = 0.05): void {
   p.cyl(0.055, 0.048, 0.32, C.earthDark, x, y + 0.16, z, undefined, 7);
   p.cyl(0.058, 0.058, 0.04, C.red, x, y + 0.26, z, undefined, 7);
-  for (const d of [-0.022, 0.022]) p.cyl(0.007, 0.007, 0.2, C.woodLight, x + d, y + 0.4, z + d * 0.5, undefined, 3);
+  for (const d of [-0.022, 0.022]) p.cyl(0.007, 0.007, 0.2, C.thepSang, x + d, y + 0.4, z + d * 0.5, undefined, 3);
 }
 
 /** Vẽ trong khung riêng ở (x, z) xoay `ry`, phóng `s`, rồi trả khung cũ. */
@@ -109,11 +109,11 @@ export function inFrame(m: ToonModel, x: number, z: number, ry: number, draw: ()
 export function congTre(m: ToonModel): void {
   const p = m.plain;
   for (const sx of [-1, 1]) {
-    p.cyl(0.06, 0.07, 1.6, C.woodDark, sx * GATE_HALF, 0.8, 0, undefined, 6);
-    p.cone(0.075, 0.16, C.wood, sx * GATE_HALF, 1.68, 0, undefined, 6);
+    p.cyl(0.06, 0.07, 1.6, C.thepToi, sx * GATE_HALF, 0.8, 0, undefined, 6);
+    p.cone(0.075, 0.16, C.thep, sx * GATE_HALF, 1.68, 0, undefined, 6);
     m.band.box(0.03, 0.34, 0.22, C.red, sx * GATE_HALF, 1.46, -0.14);
   }
-  p.box(1.16, 0.09, 0.12, C.wood, 0, 1.45, 0);
+  p.box(1.16, 0.09, 0.12, C.thep, 0, 1.45, 0);
   m.band.box(0.6, 0.22, 0.04, C.red, 0, 1.28, 0.05);
 }
 
@@ -124,17 +124,17 @@ export function congTre(m: ToonModel): void {
 export function lauCong(m: ToonModel, roof: Roof): void {
   const p = m.plain;
   for (const x of [-GATE_HALF, GATE_HALF]) {
-    for (const z of [-0.22, 0.22]) p.cyl(0.055, 0.065, LAU_Y, C.woodDark, x, LAU_Y / 2, z, undefined, 6);
+    for (const z of [-0.22, 0.22]) p.cyl(0.055, 0.065, LAU_Y, C.thepToi, x, LAU_Y / 2, z, undefined, 6);
     // Giằng chéo hai cột mỗi bên cửa.
-    p.box(0.04, 0.04, 0.5, C.wood, x, 0.5, 0, [0.9, 0, 0]);
+    p.box(0.04, 0.04, 0.5, C.thep, x, 0.5, 0, [0.9, 0, 0]);
   }
-  for (const z of [-0.22, 0.22]) p.box(2 * GATE_HALF + 0.14, 0.08, 0.08, C.wood, 0, LAU_Y - 0.12, z);
-  p.box(1.34, 0.07, 0.66, C.wood, 0, LAU_Y, 0);
+  for (const z of [-0.22, 0.22]) p.box(2 * GATE_HALF + 0.14, 0.08, 0.08, C.thep, 0, LAU_Y - 0.12, z);
+  p.box(1.34, 0.07, 0.66, C.thep, 0, LAU_Y, 0);
   for (const s of [-1, 1]) {
     m.band.box(1.34, 0.12, 0.04, C.red, 0, LAU_Y + 0.1, s * 0.31);
     m.band.box(0.04, 0.12, 0.66, C.red, s * 0.65, LAU_Y + 0.1, 0);
   }
-  for (const x of [-0.58, 0.58]) for (const z of [-0.27, 0.27]) p.cyl(0.026, 0.026, 0.52, C.woodDark, x, LAU_Y + 0.27, z, undefined, 5);
+  for (const x of [-0.58, 0.58]) for (const z of [-0.27, 0.27]) p.cyl(0.026, 0.026, 0.52, C.thepToi, x, LAU_Y + 0.27, z, undefined, 5);
   boatRoof(m, roof, { length: 1.55, width: 0.92, lift: 0.22, drop: 0.92 * 0.4, thickness: 0.07 }, 0, LAU_Y + 0.88, 0);
   // Cờ đuôi nheo trên cột tre cắm góc lầu, bay cao hơn nóc.
   const fx = -0.62;

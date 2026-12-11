@@ -65,18 +65,18 @@ function log(p: ShapeBuilder, x: number, y: number, z: number, r: number, len: n
 function sawPit(p: ShapeBuilder): void {
   const { x, logY, logR, z0, z1, bladeZ, handleLo, handleHi } = SAW;
   for (const z of [z0 + 0.1, z1 - 0.1]) {
-    for (const s of [-1, 1]) rod(p, [x + s * 0.3, 0, z], [x, logY - logR, z], 0.03, C.woodDark, 5);
-    p.box(0.42, 0.05, 0.05, C.wood, x, 0.34, z);
+    for (const s of [-1, 1]) rod(p, [x + s * 0.3, 0, z], [x, logY - logR, z], 0.03, C.thepToi, 5);
+    p.box(0.42, 0.05, 0.05, C.thep, x, 0.34, z);
   }
   log(p, x, logY, 0, logR, z1 - z0, 'z');
   // Vết cưa dọc thân gỗ từ đầu trước tới lưỡi cưa.
   p.box(0.012, 0.012, z1 - bladeZ, C.ink, x, logY + logR + 0.002, (bladeZ + z1) / 2);
   // Tấm ván trên cây gỗ cho thợ xẻ đứng.
-  p.box(0.24, 0.03, 0.4, C.woodLight, x, logY + logR + 0.015, -0.18);
+  p.box(0.24, 0.03, 0.4, C.thepSang, x, logY + logR + 0.015, -0.18);
   // Lưỡi cưa đứng (răng cưa sẫm một bên), hai tay cưa ngang.
   p.box(0.016, handleHi - handleLo, 0.1, BLADE, x, (handleLo + handleHi) / 2, bladeZ);
   p.box(0.02, handleHi - handleLo - 0.06, 0.02, C.iron, x, (handleLo + handleHi) / 2, bladeZ + 0.055);
-  for (const y of [handleLo, handleHi]) p.box(0.34, 0.04, 0.04, C.woodDark, x, y, bladeZ);
+  for (const y of [handleLo, handleHi]) p.box(0.34, 0.04, 0.04, C.thepToi, x, y, bladeZ);
 }
 
 export function makeXuongMoc(level: number): THREE.Group {
@@ -96,7 +96,7 @@ export function makeXuongMoc(level: number): THREE.Group {
   const r = 0.11;
   const rows = level >= 5 ? [3, 2] : level >= 3 ? [2, 1] : [2];
   for (const [row, count] of rows.entries()) {
-    for (let i = 0; i < count; i++) log(p, 0.75 + (i - (count - 1) / 2) * 2 * r, 0.06 + r + row * r * 1.7, LAN.z - 0.05, r, 0.7, 'z', i % 2 ? C.woodDark : LOG);
+    for (let i = 0; i < count; i++) log(p, 0.75 + (i - (count - 1) / 2) * 2 * r, 0.06 + r + row * r * 1.7, LAN.z - 0.05, r, 0.7, 'z', i % 2 ? C.thepToi : LOG);
   }
 
   // Giá cưa xẻ bên trái.

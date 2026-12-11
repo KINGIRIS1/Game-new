@@ -65,7 +65,7 @@ function nhaLangY(m: ToonModel, level: number): void {
   const fz = z + d / 2;
   for (let i = 0; i < 4; i++) {
     const t = (i + 1) / 5;
-    m.plain.box(0.34, 0.04, 0.1, C.woodDark, x + 0.35, postH - t * (postH - 0.06), fz + 0.06 + t * 0.32);
+    m.plain.box(0.34, 0.04, 0.1, C.thepToi, x + 0.35, postH - t * (postH - 0.06), fz + 0.06 + t * 0.32);
   }
 }
 
@@ -75,7 +75,7 @@ function thuongBinh(p: ShapeBuilder, x: number, y: number, z: number, i: number)
   p.sphere(0.075, DA, x + 0.25, y + 0.08, z, [1, 0.9, 1], 7);
   if (i % 2) p.cyl(0.08, 0.08, 0.04, BANG, x + 0.25, y + 0.12, z, [0, 0, Math.PI / 2], 8);
   else p.box(0.12, 0.05, 0.17, BANG, x + 0.06, y + 0.11, z);
-  p.box(0.3, 0.04, 0.18, C.thatchDark, x - 0.15, y + 0.11, z);
+  p.box(0.3, 0.04, 0.18, C.maiTonToi, x - 0.15, y + 0.11, z);
 }
 
 /**
@@ -101,7 +101,7 @@ function lanChong(m: ToonModel, level: number, nam: number): void {
   m.band.box(x1 - x0 + 0.3, 0.05, slope, roof.main, Cz.x, h - 0.1, (zb + zm) / 2, [Math.atan2(0.22, deep), 0, 0]);
   if (roof.trim !== null) p.box(x1 - x0 + 0.32, 0.04, 0.04, roof.trim, Cz.x, h - 0.22, zm + 0.1);
   // Vách phên sau lán.
-  p.box(x1 - x0, h * 0.55, 0.025, C.thatchDark, Cz.x, h * 0.3, zb - 0.02);
+  p.box(x1 - x0, h * 0.55, 0.025, C.maiTonToi, Cz.x, h * 0.3, zb - 0.02);
   const n = soChong(level);
   const cols = Math.ceil(n / 2);
   for (let i = 0; i < n; i++) {
@@ -110,7 +110,7 @@ function lanChong(m: ToonModel, level: number, nam: number): void {
     const cx = x0 + 0.32 + c * ((x1 - x0 - 0.64) / Math.max(1, cols - 1 || 1));
     const x = cols === 1 ? Cz.x : cx;
     const z = row ? Cz.z + 0.22 : Cz.z - 0.22;
-    for (const dx of [-0.24, 0.24]) for (const dz of [-0.08, 0.08]) p.cyl(0.015, 0.015, 0.16, C.woodDark, x + dx, 0.13, z + dz, undefined, 4);
+    for (const dx of [-0.24, 0.24]) for (const dz of [-0.08, 0.08]) p.cyl(0.015, 0.015, 0.16, C.thepToi, x + dx, 0.13, z + dz, undefined, 4);
     p.box(0.58, 0.03, 0.22, C.bamboo, x, 0.22, z);
     if (i < nam) {
       thuongBinh(p, x, 0.24, z, i);
@@ -125,8 +125,8 @@ function coiGia(p: ShapeBuilder): void {
   p.cyl(0.14, 0.11, 0.2, C.rock, G.x, 0.15, G.z - 0.12, undefined, 9);
   p.cyl(0.1, 0.1, 0.02, C.rockDark, G.x, 0.25, G.z - 0.12, undefined, 9);
   p.sphere(0.06, LA, G.x, 0.25, G.z - 0.12, [1.2, 0.3, 1.2], 6);
-  rod(p, [G.x + 0.12, 0.06, G.z - 0.3], [G.x + 0.02, 0.62, G.z - 0.16], 0.02, C.wood, 5);
-  p.cyl(0.18, 0.18, 0.02, C.thatch, G.x + 0.3, 0.09, G.z + 0.15, undefined, 10);
+  rod(p, [G.x + 0.12, 0.06, G.z - 0.3], [G.x + 0.02, 0.62, G.z - 0.16], 0.02, C.thep, 5);
+  p.cyl(0.18, 0.18, 0.02, C.maiTon, G.x + 0.3, 0.09, G.z + 0.15, undefined, 10);
   for (let i = 0; i < 4; i++) p.sphere(0.05, i % 2 ? LA_HEO : LA, G.x + 0.27 + (i - 1.5) * 0.06, 0.11, G.z + 0.15 + (i % 2 ? 0.05 : -0.04), [1.3, 0.3, 0.8], 5);
 }
 

@@ -211,8 +211,8 @@ function shrine(m: ToonModel): void {
       p.cyl(0.05, 0.058, colH, C.red, x + cx, BASE_Y + colH / 2, z + cz, undefined, 8);
     }
   }
-  p.box(w + 0.06, 0.06, d + 0.06, C.wood, x, BASE_Y + 0.05, z);
-  m.band.box(w - 0.24, colH - 0.1, d - 0.22, C.woodLight, x, BASE_Y + colH / 2 + 0.03, z);
+  p.box(w + 0.06, 0.06, d + 0.06, C.thep, x, BASE_Y + 0.05, z);
+  m.band.box(w - 0.24, colH - 0.1, d - 0.22, C.thepSang, x, BASE_Y + colH / 2 + 0.03, z);
   // Cửa giữa tối, mặt trống đồng trên trán cửa.
   p.box(0.32, 0.36, 0.03, 0x22140c, x, BASE_Y + 0.26, z + d / 2 - 0.1);
   m.drum.cyl(0.11, 0.11, 0.03, 0xffffff, x, BASE_Y + colH - 0.06, z + d / 2 - 0.1, [Math.PI / 2, 0, 0], 14);
@@ -228,7 +228,7 @@ function shrine(m: ToonModel): void {
   }
   m.glow.sphere(0.025, 0xffd04d, x, BASE_Y + 0.25, fz, [1, 1, 1], 6);
   for (const sx of [-1, 1]) {
-    p.cyl(0.018, 0.02, 0.9, C.woodDark, x + sx * (w / 2 + 0.12), BASE_Y + 0.45, z + d / 2 + 0.06, undefined, 5);
+    p.cyl(0.018, 0.02, 0.9, C.thepToi, x + sx * (w / 2 + 0.12), BASE_Y + 0.45, z + d / 2 + 0.06, undefined, 5);
     m.band.box(0.03, 0.42, 0.18, sx < 0 ? C.red : C.gold, x + sx * (w / 2 + 0.12), BASE_Y + 0.66, z + d / 2 + 0.16);
   }
 }
@@ -248,7 +248,7 @@ function bridge(p: ShapeBuilder): void {
     const a = deckAt(i / n);
     const b = deckAt((i + 1) / n);
     const tilt = Math.atan2(b.y - a.y, b.z - a.z);
-    p.box(half * 2, 0.04, Math.hypot(b.z - a.z, b.y - a.y) + 0.01, i % 2 ? C.woodLight : C.wood, x, (a.y + b.y) / 2, (a.z + b.z) / 2, [-tilt, 0, 0]);
+    p.box(half * 2, 0.04, Math.hypot(b.z - a.z, b.y - a.y) + 0.01, i % 2 ? C.thepSang : C.thep, x, (a.y + b.y) / 2, (a.z + b.z) / 2, [-tilt, 0, 0]);
   }
   // Cột chống và lan can hai bên.
   for (const sx of [-1, 1]) {
@@ -258,7 +258,7 @@ function bridge(p: ShapeBuilder): void {
       const a = deckAt(t);
       rail.push(new THREE.Vector3(x + sx * half, a.y + 0.2, a.z));
       p.cyl(0.018, 0.02, 0.22, C.red, x + sx * half, a.y + 0.1, a.z, undefined, 5);
-      if (i > 0 && i < 6) rod(p, [x + sx * (half - 0.04), a.y - 0.02, a.z], [x + sx * (half - 0.04), LAKE_WATER_Y - 0.05, a.z], 0.025, C.woodDark, 5);
+      if (i > 0 && i < 6) rod(p, [x + sx * (half - 0.04), a.y - 0.02, a.z], [x + sx * (half - 0.04), LAKE_WATER_Y - 0.05, a.z], 0.025, C.thepToi, 5);
     }
     p.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rail), 16, 0.018, 5), C.red, 0, 0, 0);
   }
@@ -281,7 +281,7 @@ export function gate(m: ToonModel, lot: Lot = HO_KIM_QUY_LOT): void {
   const h = 1.15;
   for (const g of posts) {
     p.cyl(0.08, 0.1, 0.08, C.rockDark, g.x, 0.08, g.z, undefined, 8);
-    p.cyl(0.06, 0.07, h, C.woodDark, g.x, h / 2 + 0.08, g.z, undefined, 8);
+    p.cyl(0.06, 0.07, h, C.thepToi, g.x, h / 2 + 0.08, g.z, undefined, 8);
     for (const y of [0.4, 0.8]) p.cyl(0.072, 0.072, 0.05, C.bronze, g.x, y, g.z, undefined, 8);
     lacBird(m, g.x, h + 0.1, g.z, 0, 0.36);
   }
@@ -289,7 +289,7 @@ export function gate(m: ToonModel, lot: Lot = HO_KIM_QUY_LOT): void {
   const span = Math.abs(b.x - a.x);
   p.box(span + 0.2, 0.07, 0.09, C.red, (a.x + b.x) / 2, h - 0.08, a.z);
   // Biển gỗ giữa xà, mặt trống đồng nhỏ.
-  p.box(0.4, 0.22, 0.04, C.wood, (a.x + b.x) / 2, h - 0.25, a.z + 0.02);
+  p.box(0.4, 0.22, 0.04, C.thep, (a.x + b.x) / 2, h - 0.25, a.z + 0.02);
   m.drum.cyl(0.07, 0.07, 0.02, 0xffffff, (a.x + b.x) / 2, h - 0.25, a.z + 0.05, [Math.PI / 2, 0, 0], 12);
 }
 
@@ -379,8 +379,8 @@ export function makeHoKimQuy(): THREE.Group {
   lotus(p);
   for (const D of HO_KIM_QUY_LOT.groups('D')) {
     // Trống đồng trên giá gỗ thấp.
-    for (const dx of [-0.26, 0.26]) p.box(0.06, 0.24, 0.06, C.woodDark, D.x + dx, 0.12, D.z);
-    p.box(0.66, 0.05, 0.14, C.wood, D.x, 0.22, D.z);
+    for (const dx of [-0.26, 0.26]) p.box(0.06, 0.24, 0.06, C.thepToi, D.x + dx, 0.12, D.z);
+    p.box(0.66, 0.05, 0.14, C.thep, D.x, 0.22, D.z);
     drum(m, D.x, D.z, 0.85, 0.24);
   }
   const flags = HO_KIM_QUY_LOT.groups('F');

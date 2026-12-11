@@ -122,7 +122,7 @@ function lacPosts(m: ToonModel): void {
   for (const c of SAN_TRONG_LOT.groups('C')) {
     p.box(0.3, 0.1, 0.3, STONE_DARK, c.x, 0.09, c.z);
     p.box(0.22, 0.06, 0.22, STONE, c.x, 0.17, c.z);
-    p.cyl(0.05, 0.07, H, C.woodDark, c.x, 0.2 + H / 2, c.z, undefined, 8);
+    p.cyl(0.05, 0.07, H, C.thepToi, c.x, 0.2 + H / 2, c.z, undefined, 8);
     for (const h of [0.34, 0.72]) p.cyl(0.076, 0.076, 0.035, C.bronze, c.x, 0.2 + h, c.z, undefined, 10);
     m.band.cyl(0.066, 0.066, 0.3, C.red, c.x, 0.2 + H - 0.42, c.z, undefined, 10);
     p.cyl(0.085, 0.06, 0.05, C.bronzeLight, c.x, 0.2 + H, c.z, undefined, 10);
@@ -145,7 +145,7 @@ function fireBowls(m: ToonModel, extras: THREE.Object3D[]): void {
     }
     p.sphere(0.16, C.bronze, l.x, 0.45, l.z, [1, 0.62, 1], 10);
     m.band.cyl(0.165, 0.165, 0.06, C.bronzeLight, l.x, 0.52, l.z, undefined, 12);
-    p.cyl(0.14, 0.14, 0.02, C.woodDark, l.x, 0.55, l.z, undefined, 10);
+    p.cyl(0.14, 0.14, 0.02, C.thepToi, l.x, 0.55, l.z, undefined, 10);
     m.glow.cone(0.055, 0.16, C.ember, l.x, 0.63, l.z, undefined, 6);
     const lua = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.24, 7), new THREE.MeshBasicMaterial({ color: C.fire }));
     lua.position.set(l.x, 0.67, l.z);
@@ -159,12 +159,12 @@ function fireBowls(m: ToonModel, extras: THREE.Object3D[]): void {
 function malletRack(p: ShapeBuilder): void {
   const d = SAN_TRONG_LOT.zone('d');
   const y = FLOOR_Y;
-  for (const s of [-1, 1]) p.box(0.04, 0.2, 0.05, C.woodDark, d.x + s * 0.19, y + 0.1, d.z);
-  p.box(0.44, 0.03, 0.05, C.wood, d.x, y + 0.2, d.z);
+  for (const s of [-1, 1]) p.box(0.04, 0.2, 0.05, C.thepToi, d.x + s * 0.19, y + 0.1, d.z);
+  p.box(0.44, 0.03, 0.05, C.thep, d.x, y + 0.2, d.z);
   for (const s of [-1, 1]) {
     const z = d.z + s * 0.012;
     const x = d.x + s * 0.05;
-    rod(p, [x - 0.24, y + 0.3, z], [x + 0.2, y + 0.24, z], 0.012, C.woodLight, 5);
+    rod(p, [x - 0.24, y + 0.3, z], [x + 0.2, y + 0.24, z], 0.012, C.thepSang, 5);
     p.sphere(0.042, C.red, x - 0.26, y + 0.305, z, [1.3, 1, 1], 6);
   }
 }

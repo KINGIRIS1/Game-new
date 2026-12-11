@@ -53,8 +53,8 @@ function choi(m: ToonModel, x: number, z: number, y0: number, level: number, roo
   const p = m.plain;
   const up = above5(level);
   const ph = 0.55 + 0.18 * up;
-  for (const dx of [-0.26, 0.26]) for (const dz of [-0.26, 0.26]) p.cyl(0.035, 0.042, ph + 0.4, C.woodDark, x + dx, y0 + (ph + 0.4) / 2, z + dz, undefined, 5);
-  p.box(0.7, 0.07, 0.7, C.wood, x, y0 + ph, z);
+  for (const dx of [-0.26, 0.26]) for (const dz of [-0.26, 0.26]) p.cyl(0.035, 0.042, ph + 0.4, C.thepToi, x + dx, y0 + (ph + 0.4) / 2, z + dz, undefined, 5);
+  p.box(0.7, 0.07, 0.7, C.thep, x, y0 + ph, z);
   const rh = 0.4 + 0.06 * up;
   coneRoof(m, roof, 0.56, rh, x, y0 + ph + 0.4 + rh / 2 - 0.02, z, 6);
 }

@@ -158,7 +158,7 @@ function tuongSanHo(m: ToonModel, gate: boolean, seed: number): void {
 function duoc(m: ToonModel, extras: THREE.Object3D[], x: number, y: number, z: number, h = 1.05): void {
   const p = m.plain;
   p.cyl(0.025, 0.03, h, C.bamboo, x, y + h / 2, z, undefined, 5);
-  p.cyl(0.05, 0.035, 0.1, C.woodDark, x, y + h + 0.03, z, undefined, 6);
+  p.cyl(0.05, 0.035, 0.1, C.thepToi, x, y + h + 0.03, z, undefined, 6);
   const lua = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.18, 6), new THREE.MeshBasicMaterial({ color: C.fire }));
   lua.position.set(x, y + h + 0.16, z);
   lua.userData.flame = true;
@@ -177,15 +177,15 @@ function nhaSan(m: ToonModel, roof: Roof): void {
   if (roof.lac) for (const s of [-1, 1]) lacBird(m, H.x + s * (w / 2 + 0.2), postH + 1.3, H.z, s > 0 ? 0 : Math.PI, 0.6);
   // Thang gỗ lên sàn ở giữa mặt trước.
   const front = H.z + d / 2;
-  for (const dx of [-0.13, 0.13]) rod(p, [H.x + dx, 0, front + 0.4], [H.x + dx, postH, front], 0.02, C.woodDark, 4);
-  for (let i = 1; i <= 3; i++) p.box(0.28, 0.025, 0.04, C.wood, H.x, (i * postH) / 4, front + 0.4 - (i * 0.4) / 4);
+  for (const dx of [-0.13, 0.13]) rod(p, [H.x + dx, 0, front + 0.4], [H.x + dx, postH, front], 0.02, C.thepToi, 4);
+  for (let i = 1; i <= 3; i++) p.box(0.28, 0.025, 0.04, C.thep, H.x, (i * postH) / 4, front + 0.4 - (i * 0.4) / 4);
   // Giá giáo dựng bên phải trước nhà.
   const gx = H.x + w / 2 - 0.2;
   const gz = front + 0.45;
-  p.box(0.62, 0.04, 0.04, C.woodDark, gx, 0.55, gz);
+  p.box(0.62, 0.04, 0.04, C.thepToi, gx, 0.55, gz);
   for (let i = 0; i < 4; i++) {
     const sx = gx - 0.24 + i * 0.16;
-    p.cyl(0.013, 0.013, 1.0, C.woodDark, sx, 0.5, gz + 0.05, [-0.12, 0, 0], 4);
+    p.cyl(0.013, 0.013, 1.0, C.thepToi, sx, 0.5, gz + 0.05, [-0.12, 0, 0], 4);
     p.cone(0.04, 0.15, C.bronze, sx, 1.07, gz - 0.02, [-0.12, 0, 0], 4);
   }
 }
@@ -196,12 +196,12 @@ function kho(p: ShapeBuilder): void {
   for (const [dx, dz, s] of [[-0.18, -0.45, 1], [0.2, -0.32, 0.85], [-0.12, -0.05, 0.9]] as const) {
     p.cyl(0.15 * s, 0.11 * s, 0.34 * s, C.soil, K.x + dx, 0.17 * s, K.z + dz, undefined, 9);
     p.cyl(0.1 * s, 0.13 * s, 0.04, C.earthDark, K.x + dx, 0.345 * s, K.z + dz, undefined, 9);
-    p.cyl(0.13 * s, 0.13 * s, 0.025, C.thatchDark, K.x + dx, 0.37 * s, K.z + dz, undefined, 9);
+    p.cyl(0.13 * s, 0.13 * s, 0.025, C.maiTonToi, K.x + dx, 0.37 * s, K.z + dz, undefined, 9);
   }
   // Đống củi xếp ngang.
   for (let r = 0; r < 3; r++) {
     for (let i = 0; i < 4 - r; i++) {
-      p.cyl(0.045, 0.045, 0.6, r % 2 ? C.wood : C.woodDark, K.x - 0.15 + (i + r * 0.5) * 0.1, 0.05 + r * 0.085, K.z + 0.35, [0, 0, Math.PI / 2], 5);
+      p.cyl(0.045, 0.045, 0.6, r % 2 ? C.thep : C.thepToi, K.x - 0.15 + (i + r * 0.5) * 0.1, 0.05 + r * 0.085, K.z + 0.35, [0, 0, Math.PI / 2], 5);
     }
   }
   // Dừa khô chất đống.
@@ -215,7 +215,7 @@ function cotCo(m: ToonModel): void {
   const h = 3.4;
   p.cyl(0.24, 0.3, 0.14, SAN_HO_DARK, F.x, 0.07, F.z, undefined, 9);
   p.cyl(0.16, 0.2, 0.12, SAN_HO, F.x, 0.2, F.z, undefined, 9);
-  p.cyl(0.04, 0.05, h, C.woodDark, F.x, h / 2, F.z, undefined, 6);
+  p.cyl(0.04, 0.05, h, C.thepToi, F.x, h / 2, F.z, undefined, 6);
   p.sphere(0.07, C.bronzeLight, F.x, h + 0.04, F.z, [1, 1, 1], 6);
   m.band.box(0.78, 0.52, 0.03, C.red, F.x + 0.41, h - 0.32, F.z);
   p.box(0.8, 0.04, 0.035, C.gold, F.x + 0.41, h - 0.6, F.z);
@@ -236,7 +236,7 @@ function luaHieu(m: ToonModel, cap: number, lit: boolean, extras: THREE.Object3D
     }
     for (let i = 0; i < 6; i++) {
       const a = (i / 6) * Math.PI * 2;
-      rod(p, [T.x + Math.cos(a) * 0.24, 0.02, T.z + Math.sin(a) * 0.24], [T.x + Math.cos(a) * 0.03, 0.46, T.z + Math.sin(a) * 0.03], 0.028, i % 2 ? C.wood : C.woodDark, 4);
+      rod(p, [T.x + Math.cos(a) * 0.24, 0.02, T.z + Math.sin(a) * 0.24], [T.x + Math.cos(a) * 0.03, 0.46, T.z + Math.sin(a) * 0.03], 0.028, i % 2 ? C.thep : C.thepToi, 4);
     }
     y = 0.12;
   } else {
@@ -249,12 +249,12 @@ function luaHieu(m: ToonModel, cap: number, lit: boolean, extras: THREE.Object3D
         p.box(0.025, 0.025, 0.4 * s, C.bamboo, T.x + v * 0.2 * s, CHOI_Y * k, T.z);
       }
     }
-    p.box(0.6, 0.06, 0.6, C.wood, T.x, CHOI_Y, T.z);
+    p.box(0.6, 0.06, 0.6, C.thep, T.x, CHOI_Y, T.z);
     p.cyl(0.2, 0.13, 0.16, C.bronze, T.x, CHOI_Y + 0.11, T.z, undefined, 10);
     m.band.cyl(0.205, 0.205, 0.05, C.bronzeLight, T.x, CHOI_Y + 0.17, T.z, undefined, 10);
     for (let i = 0; i < 5; i++) {
       const a = (i / 5) * Math.PI * 2;
-      rod(p, [T.x + Math.cos(a) * 0.15, CHOI_Y + 0.16, T.z + Math.sin(a) * 0.15], [T.x + Math.cos(a) * 0.02, CHOI_Y + 0.38, T.z + Math.sin(a) * 0.02], 0.022, i % 2 ? C.wood : C.woodDark, 4);
+      rod(p, [T.x + Math.cos(a) * 0.15, CHOI_Y + 0.16, T.z + Math.sin(a) * 0.15], [T.x + Math.cos(a) * 0.02, CHOI_Y + 0.38, T.z + Math.sin(a) * 0.02], 0.022, i % 2 ? C.thep : C.thepToi, 4);
     }
     // Thang tre dựa mặt trước.
     for (const dx of [-0.1, 0.1]) rod(p, [T.x + dx, 0, T.z + 0.6], [T.x + dx, CHOI_Y, T.z + 0.3], 0.016, C.bamboo, 4);
@@ -292,11 +292,11 @@ function gieng(p: ShapeBuilder): void {
   p.cyl(0.27, 0.27, 0.02, C.sea, g.x, 0.24, g.z, undefined, 12);
   // Cần vọt: cột chạc, cần tre dài, đá đối trọng một đầu, gàu đầu kia.
   const px = g.x + 0.5;
-  p.cyl(0.035, 0.04, 0.8, C.woodDark, px, 0.4, g.z, undefined, 5);
+  p.cyl(0.035, 0.04, 0.8, C.thepToi, px, 0.4, g.z, undefined, 5);
   rod(p, [px + 0.55, 0.45, g.z], [g.x - 0.05, 1.05, g.z], 0.02, C.bamboo, 4);
   p.sphere(0.09, C.rockDark, px + 0.55, 0.42, g.z, [1, 0.8, 1], 6);
-  rod(p, [g.x - 0.05, 1.03, g.z], [g.x - 0.05, 0.42, g.z], 0.007, C.thatchDark, 3);
-  p.cyl(0.07, 0.055, 0.1, C.wood, g.x - 0.05, 0.38, g.z, undefined, 7);
+  rod(p, [g.x - 0.05, 1.03, g.z], [g.x - 0.05, 0.42, g.z], 0.007, C.maiTonToi, 3);
+  p.cyl(0.07, 0.055, 0.1, C.thep, g.x - 0.05, 0.38, g.z, undefined, 7);
 }
 
 /**
@@ -310,24 +310,24 @@ function lauCanh(m: ToonModel, roof: Roof): void {
   for (const dx of [-0.32, 0.32]) {
     for (const dz of [-0.32, 0.32]) {
       p.box(0.14, 0.08, 0.14, SAN_HO_DARK, L.x + dx, 0.04, L.z + dz);
-      p.cyl(0.05, 0.06, y, C.woodDark, L.x + dx, y / 2, L.z + dz, undefined, 6);
+      p.cyl(0.05, 0.06, y, C.thepToi, L.x + dx, y / 2, L.z + dz, undefined, 6);
     }
-    rod(p, [L.x + dx, 0.15, L.z - 0.32], [L.x + dx, y - 0.2, L.z + 0.32], 0.02, C.wood, 4);
+    rod(p, [L.x + dx, 0.15, L.z - 0.32], [L.x + dx, y - 0.2, L.z + 0.32], 0.02, C.thep, 4);
   }
-  rod(p, [L.x - 0.32, 0.15, L.z + 0.32], [L.x + 0.32, y - 0.2, L.z + 0.32], 0.02, C.wood, 4);
-  p.box(0.86, 0.07, 0.86, C.wood, L.x, y, L.z);
+  rod(p, [L.x - 0.32, 0.15, L.z + 0.32], [L.x + 0.32, y - 0.2, L.z + 0.32], 0.02, C.thep, 4);
+  p.box(0.86, 0.07, 0.86, C.thep, L.x, y, L.z);
   for (const s of [-1, 1]) {
     m.band.box(0.86, 0.13, 0.04, C.red, L.x, y + 0.1, L.z + s * 0.41);
     m.band.box(0.04, 0.13, 0.86, C.red, L.x + s * 0.41, y + 0.1, L.z);
   }
-  for (const dx of [-0.38, 0.38]) for (const dz of [-0.38, 0.38]) p.cyl(0.025, 0.025, 0.6, C.woodDark, L.x + dx, y + 0.33, L.z + dz, undefined, 5);
+  for (const dx of [-0.38, 0.38]) for (const dz of [-0.38, 0.38]) p.cyl(0.025, 0.025, 0.6, C.thepToi, L.x + dx, y + 0.33, L.z + dz, undefined, 5);
   boatRoof(m, roof, { length: 1.15, width: 1.0, lift: 0.2, drop: 0.4, thickness: 0.06 }, L.x, y + 1.03, L.z);
   if (roof.lac) for (const s of [-1, 1]) lacBird(m, L.x + s * 0.55, y + 1.25, L.z, s > 0 ? 0 : Math.PI, 0.5);
   // Trống đồng nhỏ treo góc sàn.
   m.drum.cyl(0.11, 0.11, 0.08, C.bronze, L.x - 0.2, y + 0.3, L.z - 0.2, [Math.PI / 2, 0, 0], 12);
   // Thang gỗ dựa mặt sau, lên từ trong sân.
-  for (const dx of [-0.11, 0.11]) rod(p, [L.x + dx - 0.15, 0, L.z - 0.85], [L.x + dx - 0.15, y, L.z - 0.4], 0.018, C.woodDark, 4);
-  for (let i = 1; i <= 6; i++) p.box(0.24, 0.022, 0.03, C.wood, L.x - 0.15, (i * y) / 7, L.z - 0.85 + (i * 0.45) / 7);
+  for (const dx of [-0.11, 0.11]) rod(p, [L.x + dx - 0.15, 0, L.z - 0.85], [L.x + dx - 0.15, y, L.z - 0.4], 0.018, C.thepToi, 4);
+  for (let i = 1; i <= 6; i++) p.box(0.24, 0.022, 0.03, C.thep, L.x - 0.15, (i * y) / 7, L.z - 0.85 + (i * 0.45) / 7);
 }
 
 /** Bia đá (cấp 3): rùa đá đội bia, mặt bia khắc hàng chữ, đầu bia tròn có hoa văn mặt trời. */
@@ -358,7 +358,7 @@ function mieu(m: ToonModel, roof: Roof): void {
   const z = M.z - 0.2;
   p.box(1.15, 0.12, 0.95, SAN_HO_DARK, x, 0.06, z);
   p.box(0.95, 0.12, 0.78, SAN_HO, x, 0.18, z);
-  m.band.box(0.7, 0.48, 0.52, C.woodLight, x, 0.48, z);
+  m.band.box(0.7, 0.48, 0.52, C.thepSang, x, 0.48, z);
   p.box(0.2, 0.3, 0.02, C.red, x, 0.4, z + 0.265);
   boatRoof(m, roof, { length: 1.1, width: 0.82, lift: 0.2, drop: 0.24, thickness: 0.05 }, x, 0.92, z);
   if (roof.lac) for (const s of [-1, 1]) lacBird(m, x + s * 0.5, 1.12, z, s > 0 ? 0 : Math.PI, 0.6);
@@ -402,7 +402,7 @@ function cauVan(m: ToonModel, cau: NonNullable<DonDaoOpts['cau']>, extras: THREE
     const ya = deckY(Math.max(0, ta));
     const yb = deckY(Math.max(0, tb));
     const l = Math.hypot(tb - ta, yb - ya);
-    p.box(0.72, 0.05, l + 0.01, i % 2 ? C.woodLight : C.wood, 0, (ya + yb) / 2 - 0.025, z0 + 0.25 + (ta + tb) / 2, [Math.atan2(ya - yb, tb - ta), 0, 0]);
+    p.box(0.72, 0.05, l + 0.01, i % 2 ? C.thepSang : C.thep, 0, (ya + yb) / 2 - 0.025, z0 + 0.25 + (ta + tb) / 2, [Math.atan2(ya - yb, tb - ta), 0, 0]);
   }
   // Cọc hai bên mỗi nửa ô, lan can dây trên cọc mỗi một ô.
   for (let t = 0.25; t <= len - 0.2; t += 0.5) {
@@ -410,20 +410,20 @@ function cauVan(m: ToonModel, cau: NonNullable<DonDaoOpts['cau']>, extras: THREE
     const g = ground(t);
     const foot = g === null ? CAU_NUOC - 0.35 : g;
     for (const sx of [-1, 1]) {
-      p.cyl(0.035, 0.04, y - foot, C.woodDark, sx * 0.34, (y + foot) / 2, EDGE + t, undefined, 5);
-      p.cyl(0.025, 0.025, 0.36, C.woodDark, sx * 0.34, y + 0.18, EDGE + t, undefined, 5);
+      p.cyl(0.035, 0.04, y - foot, C.thepToi, sx * 0.34, (y + foot) / 2, EDGE + t, undefined, 5);
+      p.cyl(0.025, 0.025, 0.36, C.thepToi, sx * 0.34, y + 0.18, EDGE + t, undefined, 5);
     }
   }
   for (const sx of [-1, 1]) {
-    for (let t = 0.25; t + 0.5 <= len - 0.2; t += 0.5) rod(p, [sx * 0.34, deckY(t) + 0.3, EDGE + t], [sx * 0.34, deckY(t + 0.5) + 0.3, EDGE + t + 0.5], 0.01, C.thatchDark, 3);
+    for (let t = 0.25; t + 0.5 <= len - 0.2; t += 0.5) rod(p, [sx * 0.34, deckY(t) + 0.3, EDGE + t], [sx * 0.34, deckY(t + 0.5) + 0.3, EDGE + t + 0.5], 0.01, C.maiTonToi, 3);
   }
   // Đầu cầu: sàn rộng, hai cột neo bọc đồng, đuốc ở góc.
   const ye = deckY(len);
   const ze = EDGE + len - 0.3;
-  p.box(1.5, 0.07, 0.7, C.wood, 0, ye - 0.035, ze);
-  for (const sx of [-0.62, 0, 0.62]) for (const dz of [-0.28, 0.28]) p.cyl(0.04, 0.045, ye - CAU_NUOC + 0.35, C.woodDark, sx, (ye + CAU_NUOC - 0.35) / 2, ze + dz, undefined, 5);
+  p.box(1.5, 0.07, 0.7, C.thep, 0, ye - 0.035, ze);
+  for (const sx of [-0.62, 0, 0.62]) for (const dz of [-0.28, 0.28]) p.cyl(0.04, 0.045, ye - CAU_NUOC + 0.35, C.thepToi, sx, (ye + CAU_NUOC - 0.35) / 2, ze + dz, undefined, 5);
   for (const sx of [-0.62, 0.62]) {
-    p.cyl(0.05, 0.055, 0.22, C.woodDark, sx, ye + 0.11, ze + 0.25, undefined, 6);
+    p.cyl(0.05, 0.055, 0.22, C.thepToi, sx, ye + 0.11, ze + 0.25, undefined, 6);
     p.sphere(0.06, C.bronze, sx, ye + 0.24, ze + 0.25, [1, 0.8, 1], 6);
   }
   duoc(m, extras, -0.66, ye, ze - 0.25, 0.85);

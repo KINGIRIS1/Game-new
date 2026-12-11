@@ -40,12 +40,12 @@ function leuPhoi(m: ToonModel, x: number, z: number): void {
   const p = m.plain;
   const w = 1.0;
   const d = 0.66;
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) p.cyl(0.028, 0.034, 0.82, C.woodDark, x + (sx * w) / 2, 0.41, z + (sz * d) / 2, undefined, 5);
-  m.band.add(saddleRoof({ length: w + 0.3, width: d + 0.3, lift: 0.12, drop: 0.22, thickness: 0.04 }), C.thatch, x, 1.02, z);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) p.cyl(0.028, 0.034, 0.82, C.thepToi, x + (sx * w) / 2, 0.41, z + (sz * d) / 2, undefined, 5);
+  m.band.add(saddleRoof({ length: w + 0.3, width: d + 0.3, lift: 0.12, drop: 0.22, thickness: 0.04 }), C.maiTon, x, 1.02, z);
   // Giá tre ngang tầm hông, hai nong đậu tròn.
   p.box(w - 0.1, 0.03, d - 0.16, C.bamboo, x, 0.3, z);
   for (const dx of [-0.24, 0.24]) {
-    p.cyl(0.2, 0.2, 0.03, C.thatch, x + dx, 0.33, z, undefined, 14);
+    p.cyl(0.2, 0.2, 0.03, C.maiTon, x + dx, 0.33, z, undefined, 14);
     p.cyl(0.17, 0.17, 0.02, DAU_POD, x + dx, 0.35, z, undefined, 14);
   }
 }
