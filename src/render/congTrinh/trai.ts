@@ -1,15 +1,17 @@
-// Phần dùng chung của doanh trại và bốn nơi ở (trại giáo, trại cung, chuồng voi, trại nỏ): rào cọc vót nhọn, cổng tre,
-// lầu cổng, giá giáo, cọc rơm, bao tên, cỡ lính. Doanh trại và nơi ở cùng một kiểu khuôn viên: rào hay tường quanh mép,
+// Phần dùng chung của doanh trại và bốn nơi ở (trại giáo, trại cung, chuồng voi, trại nỏ), kiểu Pháo đài công nghiệp
+// (Đất Việt 2350): rào thép trụ bê tông, cổng chắn, tháp gác cổng, giá khiên, người máy tập, hòm đạn, bia điện tử, cỡ lính. Doanh trại và nơi ở cùng một kiểu khuôn viên: rào hay tường quanh mép,
 // lầu cổng giữa mặt trước, sân tập ở giữa (mục Kế hoạch: một doanh trại lớn trong docs/thiet-ke.md).
 
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { boatRoof, roofFor, type Roof } from '../buildings';
+import { roofFor, type Roof } from '../buildings';
 import { C } from '../palette';
 import type { Act } from '../rig';
 import { bakeSoldier, type SoldierKind } from '../soldier';
 import { ToonModel } from '../toon';
 import { type LotSpot, yard } from './chung';
+import { DEN_DO, KINH, VANG, denBao } from './mayMoc';
+import { coPhanDoi, denPha, kheBan, vachCanhBao } from './phaoDai';
 
 /** Lính đứng trong doanh trại, nơi ở giữ cỡ như dáng cũ (0,72 lần, cả mô hình cũ thu 0,95). */
 export const LINH = 0.72 * 0.95;
@@ -23,124 +25,150 @@ export const RAO = 1.93;
 const LAU_NOI_O = 0.85;
 
 /**
- * Rào cọc vót nhọn quanh mép móng (nửa cạnh `half`), cùng kiểu rào doanh trại (cọc cao 0,62, cách 0,3, hai đai
- * buộc ngang), để ba nơi ở dựng sát doanh trại nhìn ra một cụm quân; chừa cổng rộng `gate` giữa mặt trước, hai cọc cổng
- * to, cao hơn buộc vải đỏ. `step`: khoảng cách cọc; `h`: cao cọc; `rails`: độ cao các đai (chuồng voi dùng cọc thưa,
- * cao hơn và hai thanh rào ngang cao hơn).
+ * Rào thép quanh mép móng (nửa cạnh `half`; Đất Việt 2350, kiểu Pháo đài): trụ bê tông, thanh thép ngang, dây thép gai
+ * trên đỉnh; chừa cổng rộng `gate` giữa mặt trước, hai trụ cổng bê tông to hơn sơn sọc vàng đen, đèn đỏ trên đỉnh.
+ * `step`: khoảng cách trụ (mỗi hai bước một trụ); `h`: cao rào; `rails`: độ cao các thanh ngang.
  */
 export function raoCocNhon(m: ToonModel, half: number, gate: number, o: { step?: number; h?: number; r?: number; rails?: number[]; railColor?: number } = {}): void {
   const p = m.plain;
-  const step = o.step ?? 0.3;
-  const h = o.h ?? 0.62;
-  const r = o.r ?? 0.05;
-  const rails = o.rails ?? [0.16, 0.36];
+  const step = (o.step ?? 0.3) * 2;
+  const h = (o.h ?? 0.62) * 1.05;
+  const rails = [...(o.rails ?? [0.16, 0.36]), h - 0.08];
   const n = Math.round((2 * half) / step);
   const at = (i: number) => -half + (i * 2 * half) / n;
-  const stakes: [number, number][] = [];
-  for (let i = 0; i <= n; i++) stakes.push([at(i), -half]);
-  for (let i = 1; i <= n; i++) stakes.push([-half, at(i)], [half, at(i)]);
-  for (let i = 1; i < n; i++) if (Math.abs(at(i)) > gate / 2 + step * 0.4) stakes.push([at(i), half]);
-  for (const [x, z] of stakes) p.cone(r, h, C.thep, x, h / 2 + 0.02, z, undefined, 4);
-  const railC = o.railColor ?? C.thepToi;
-  const side = half - gate / 2;
-  for (const y of rails) {
-    p.box(2 * half, 0.04, 0.04, railC, 0, y, -half);
-    for (const s of [-1, 1]) {
-      p.box(0.04, 0.04, 2 * half, railC, s * half, y, 0);
-      p.box(side, 0.04, 0.04, railC, s * (gate / 2 + side / 2), y, half);
-    }
+  const posts: [number, number][] = [];
+  for (let i = 0; i <= n; i++) posts.push([at(i), -half]);
+  for (let i = 1; i <= n; i++) posts.push([-half, at(i)], [half, at(i)]);
+  for (let i = 1; i < n; i++) if (Math.abs(at(i)) > gate / 2 + step * 0.3) posts.push([at(i), half]);
+  for (const [x, z] of posts) {
+    p.box(0.08, h, 0.08, C.beTong, x, h / 2 + 0.02, z);
+    p.box(0.1, 0.03, 0.1, C.beTongToi, x, h + 0.035, z);
   }
-  // Hai cọc cổng to, cao hơn, buộc vải đỏ.
+  const railC = o.railColor ?? C.thepPhao;
+  const side = half - gate / 2;
+  const ray = (y: number, r: number, c: number) => {
+    p.box(2 * half, r, r, c, 0, y, -half);
+    for (const s of [-1, 1]) {
+      p.box(r, r, 2 * half, c, s * half, y, 0);
+      p.box(side, r, r, c, s * (gate / 2 + side / 2), y, half);
+    }
+  };
+  for (const y of rails) ray(y, 0.03, railC);
+  // Dây thép gai: hai sợi sẫm chạy sát nhau trên đỉnh rào.
+  ray(h + 0.08, 0.018, C.sonDen);
+  ray(h + 0.13, 0.014, C.thepToi);
+  // Hai trụ cổng bê tông to, sọc cảnh báo, đèn đỏ.
   for (const s of [-1, 1]) {
     const x = (s * gate) / 2;
-    const gh = h * 1.3;
-    p.cyl(r * 1.05, r * 1.2, gh - 0.14, C.thepToi, x, (gh - 0.14) / 2 + 0.02, half, undefined, 6);
-    p.cone(r * 1.05, 0.16, C.thepToi, x, gh - 0.04, half, undefined, 6);
-    m.band.box(0.13, 0.12, 0.13, C.red, x, gh - 0.3, half);
+    const gh = h * 1.35;
+    p.box(0.16, gh, 0.16, C.beTong, x, gh / 2 + 0.02, half);
+    for (const y of [0.25, 0.45]) p.box(0.17, 0.08, 0.17, y === 0.25 ? VANG : C.sonDen, x, y, half);
+    p.box(0.2, 0.05, 0.2, C.beTongToi, x, gh + 0.04, half);
+    denBao(m, x, gh + 0.11, half, undefined, 0.04);
   }
 }
 
-/** Giá giáo dựng dọc trục x: hai cột, xà ngang, giáo dựa xà ngả về sau, mũi đồng lớn (cỡ như dáng cũ). */
+/** Giá khiên dọc trục x: hai cột thép, xà ngang, khiên chống bạo động dựa xà, dùi cui gác trên. */
 export function giaGiao(m: ToonModel, x: number, z: number, w: number, count: number): void {
   const p = m.plain;
-  for (const s of [-1, 1]) p.cyl(0.033, 0.038, 0.9, C.thepToi, x + (s * w) / 2, 0.45, z - 0.09, undefined, 6);
-  p.box(w + 0.08, 0.06, 0.06, C.thepToi, x, 0.86, z - 0.09);
-  const tilt = 0.18;
+  for (const s of [-1, 1]) p.box(0.05, 0.8, 0.05, C.thepPhao, x + (s * w) / 2, 0.4, z - 0.1);
+  p.box(w + 0.08, 0.05, 0.05, C.thepPhao, x, 0.72, z - 0.1);
+  p.box(w + 0.08, 0.04, 0.2, C.thepToi, x, 0.08, z);
   for (let i = 0; i < count; i++) {
-    const sx = x - w / 2 + 0.08 + (i * (w - 0.16)) / (count - 1);
-    p.cyl(0.015, 0.015, 1.19, C.thepToi, sx, 0.59, z, [-tilt, 0, 0], 5);
-    p.cone(0.048, 0.19, C.bronze, sx, 0.59 + 0.69 * Math.cos(tilt), z - 0.69 * Math.sin(tilt), [-tilt, 0, 0], 4);
+    const sx = x - w / 2 + 0.09 + (i * (w - 0.18)) / Math.max(1, count - 1);
+    p.box(0.15, 0.5, 0.03, C.thepSang, sx, 0.36, z - 0.03, [-0.18, 0, 0]);
+    m.glow.box(0.11, 0.025, 0.02, KINH, sx, 0.5, z - 0.005, [-0.18, 0, 0]);
+    p.cyl(0.015, 0.015, 0.36, C.sonDen, sx, 0.82, z - 0.1, [0, 0, Math.PI / 2], 4);
   }
 }
 
-/**
- * Cọc rơm tập đâm (cỡ như `strawDummy` cũ): cọc gỗ, bó rơm làm thân hạ thấp ngang tầm mũi giáo của lính đứng thế thủ,
- * thanh ngang làm vai, nắm rơm làm đầu.
- */
-export function cocRom(p: ToonModel['plain'], x: number, z: number): void {
-  p.cyl(0.026, 0.026, 0.68, C.thepToi, x, 0.39, z, undefined, 5);
-  p.cyl(0.11, 0.11, 0.31, C.maiTon, x, 0.42, z, undefined, 7);
-  p.box(0.043, 0.043, 0.34, C.thepToi, x, 0.62, z);
-  p.cyl(0.055, 0.065, 0.12, C.maiTon, x, 0.73, z, undefined, 5);
+/** Người máy tập (thay cọc rơm): cột thép, thân hộp, vai, đầu có mắt đỏ sáng. */
+export function cocRom(p: ToonModel['plain'], x: number, z: number, glow?: ToonModel['glow']): void {
+  p.cyl(0.03, 0.04, 0.4, C.thepToi, x, 0.25, z, undefined, 6);
+  p.box(0.2, 0.26, 0.14, C.thepPhao, x, 0.55, z);
+  p.box(0.34, 0.07, 0.1, C.sonDen, x, 0.66, z);
+  p.box(0.12, 0.12, 0.12, C.thepSang, x, 0.77, z);
+  p.box(0.14, 0.05, 0.02, VANG, x, 0.5, z + 0.075);
+  glow?.box(0.09, 0.025, 0.02, DEN_DO, x, 0.78, z + 0.065);
 }
 
-/** Bao tên đan dựng đứng, mấy mũi tên thò lên. */
+/** Hòm đạn nhỏ (thay bao tên). */
 export function quiver(p: ToonModel['plain'], x: number, z: number, y = 0.05): void {
-  p.cyl(0.055, 0.048, 0.32, C.earthDark, x, y + 0.16, z, undefined, 7);
-  p.cyl(0.058, 0.058, 0.04, C.red, x, y + 0.26, z, undefined, 7);
-  for (const d of [-0.022, 0.022]) p.cyl(0.007, 0.007, 0.2, C.thepSang, x + d, y + 0.4, z + d * 0.5, undefined, 3);
+  p.box(0.2, 0.13, 0.13, C.xanhLinh, x, y + 0.065, z);
+  p.box(0.21, 0.025, 0.14, C.sonDen, x, y + 0.14, z);
+  p.box(0.04, 0.03, 0.145, VANG, x, y + 0.14, z);
+}
+
+/** Bia điện tử: khung thép trên hai chân, mặt bia vòng sáng xanh, tâm đỏ, quay về hướng `ry`. */
+export function biaDien(m: ToonModel, x: number, z: number, ry: number): void {
+  const p = m.plain;
+  const fx = Math.sin(ry);
+  const fz = Math.cos(ry);
+  const sx = Math.cos(ry);
+  const sz = -Math.sin(ry);
+  for (const s of [-1, 1]) p.box(0.04, 0.6, 0.04, C.thepPhao, x + sx * s * 0.22 - fx * 0.04, 0.32, z + sz * s * 0.22 - fz * 0.04);
+  p.box(0.56, 0.56, 0.05, C.sonDen, x, 0.72, z, [0, ry, 0]);
+  m.glow.cyl(0.2, 0.2, 0.01, KINH, x + fx * 0.03, 0.72, z + fz * 0.03, [Math.PI / 2, ry, 0], 16);
+  p.cyl(0.15, 0.15, 0.012, C.sonDen, x + fx * 0.033, 0.72, z + fz * 0.033, [Math.PI / 2, ry, 0], 16);
+  m.glow.cyl(0.07, 0.07, 0.014, DEN_DO, x + fx * 0.036, 0.72, z + fz * 0.036, [Math.PI / 2, ry, 0], 12);
 }
 
 /** Vẽ trong khung riêng ở (x, z) xoay `ry`, phóng `s`, rồi trả khung cũ. */
 export function inFrame(m: ToonModel, x: number, z: number, ry: number, draw: () => void, s = 1): void {
   const f = new THREE.Matrix4().compose(new THREE.Vector3(x, 0, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, ry, 0)), new THREE.Vector3(s, s, s));
-  const keep = [m.plain.frame, m.band.frame, m.drum.frame] as const;
+  const keep = [m.plain.frame, m.band.frame, m.drum.frame, m.glow.frame] as const;
   m.plain.frame = f;
   m.band.frame = f;
   m.drum.frame = f;
+  m.glow.frame = f;
   draw();
-  [m.plain.frame, m.band.frame, m.drum.frame] = keep;
+  [m.plain.frame, m.band.frame, m.drum.frame, m.glow.frame] = keep;
 }
 
 /**
- * Cổng tre (cấp 1, trong khung cổng: gốc giữa cổng trên đường rào, +z ra ngoài): hai cột đầu vót, xà ngang, vải đỏ,
- * cờ đuôi nheo đỏ trên đầu cột.
+ * Cổng chắn (cấp 1, trong khung cổng: gốc giữa cổng trên đường rào, +z ra ngoài): hai trụ bê tông, thanh chắn sọc đỏ
+ * trắng, xà biển hiệu có dải đèn xanh.
  */
 export function congTre(m: ToonModel): void {
   const p = m.plain;
   for (const sx of [-1, 1]) {
-    p.cyl(0.06, 0.07, 1.6, C.thepToi, sx * GATE_HALF, 0.8, 0, undefined, 6);
-    p.cone(0.075, 0.16, C.thep, sx * GATE_HALF, 1.68, 0, undefined, 6);
-    m.band.box(0.03, 0.34, 0.22, C.red, sx * GATE_HALF, 1.46, -0.14);
+    p.box(0.16, 1.55, 0.16, C.beTong, sx * GATE_HALF, 0.78, 0);
+    p.box(0.17, 0.1, 0.17, VANG, sx * GATE_HALF, 0.3, 0);
   }
-  p.box(1.16, 0.09, 0.12, C.thep, 0, 1.45, 0);
-  m.band.box(0.6, 0.22, 0.04, C.red, 0, 1.28, 0.05);
+  p.box(1.2, 0.16, 0.12, C.thepPhao, 0, 1.5, 0);
+  m.glow.box(0.8, 0.05, 0.02, KINH, 0, 1.5, 0.07);
+  // Thanh chắn hạ ngang, sọc đỏ trắng, đầu gắn hộp mô-tơ.
+  p.box(0.18, 0.22, 0.2, C.thepPhao, -GATE_HALF + 0.14, 0.42, 0.14);
+  for (let i = 0; i < 5; i++) p.box(0.17, 0.05, 0.05, i % 2 ? C.cream : C.red, -GATE_HALF + 0.24 + i * 0.17, 0.46, 0.14);
+  denBao(m, GATE_HALF, 1.62, 0, undefined, 0.04);
 }
 
 /**
- * Lầu cổng (trong khung cổng): bốn cột chân đứng hai bên cửa, sàn lầu có lan can đỏ, chòi tre mái tranh cong, cờ đuôi
- * nheo đỏ cắm góc lầu.
+ * Tháp gác cổng (trong khung cổng): bốn chân thép giằng chéo hai bên cửa, sàn thép, lan can bê tông, cabin gác bên trái
+ * có khe nhìn sáng cam, nóc phẳng `roof.main` có đèn pha, ăng-ten, cờ phân đội; lính gác đứng bên phải sàn.
  */
 export function lauCong(m: ToonModel, roof: Roof): void {
   const p = m.plain;
   for (const x of [-GATE_HALF, GATE_HALF]) {
-    for (const z of [-0.22, 0.22]) p.cyl(0.055, 0.065, LAU_Y, C.thepToi, x, LAU_Y / 2, z, undefined, 6);
-    // Giằng chéo hai cột mỗi bên cửa.
-    p.box(0.04, 0.04, 0.5, C.thep, x, 0.5, 0, [0.9, 0, 0]);
+    for (const z of [-0.22, 0.22]) p.box(0.09, LAU_Y, 0.09, C.thepPhao, x, LAU_Y / 2, z);
+    p.box(0.04, 0.04, 0.5, C.thepToi, x, 0.5, 0, [0.9, 0, 0]);
+    p.box(0.04, 0.04, 0.5, C.thepToi, x, 0.5, 0, [-0.9, 0, 0]);
   }
-  for (const z of [-0.22, 0.22]) p.box(2 * GATE_HALF + 0.14, 0.08, 0.08, C.thep, 0, LAU_Y - 0.12, z);
-  p.box(1.34, 0.07, 0.66, C.thep, 0, LAU_Y, 0);
-  for (const s of [-1, 1]) {
-    m.band.box(1.34, 0.12, 0.04, C.red, 0, LAU_Y + 0.1, s * 0.31);
-    m.band.box(0.04, 0.12, 0.66, C.red, s * 0.65, LAU_Y + 0.1, 0);
-  }
-  for (const x of [-0.58, 0.58]) for (const z of [-0.27, 0.27]) p.cyl(0.026, 0.026, 0.52, C.thepToi, x, LAU_Y + 0.27, z, undefined, 5);
-  boatRoof(m, roof, { length: 1.55, width: 0.92, lift: 0.22, drop: 0.92 * 0.4, thickness: 0.07 }, 0, LAU_Y + 0.88, 0);
-  // Cờ đuôi nheo trên cột tre cắm góc lầu, bay cao hơn nóc.
-  const fx = -0.62;
-  p.cyl(0.018, 0.018, 1.25, C.bamboo, fx, LAU_Y + 0.62, 0.26, undefined, 4);
-  m.band.box(0.36, 0.2, 0.025, C.red, fx + 0.19, LAU_Y + 1.1, 0.26);
-  m.band.box(0.18, 0.1, 0.025, C.red, fx + 0.42, LAU_Y + 1.06, 0.26, [0, 0, -0.35]);
+  for (const z of [-0.22, 0.22]) p.box(2 * GATE_HALF + 0.14, 0.08, 0.08, C.thepToi, 0, LAU_Y - 0.12, z);
+  p.box(1.34, 0.08, 0.66, C.thepPhao, 0, LAU_Y, 0);
+  vachCanhBao(m, 0, LAU_Y - 0.02, 0.335, 1.3, 0, 0.06);
+  // Lan can bê tông thấp ba mặt (sau, phải, trước), cabin chiếm nửa trái.
+  p.box(0.7, 0.26, 0.06, C.beTong, 0.3, LAU_Y + 0.17, 0.3);
+  p.box(0.7, 0.26, 0.06, C.beTong, 0.3, LAU_Y + 0.17, -0.3);
+  p.box(0.06, 0.26, 0.66, C.beTong, 0.64, LAU_Y + 0.17, 0);
+  p.box(0.6, 0.62, 0.62, C.thepPhao, -0.33, LAU_Y + 0.35, 0);
+  kheBan(m, -0.33, LAU_Y + 0.46, 0.315, 0.42);
+  kheBan(m, -0.635, LAU_Y + 0.46, 0, 0.36, -Math.PI / 2);
+  p.box(0.7, 0.07, 0.72, roof.main, -0.33, LAU_Y + 0.7, 0);
+  denPha(m, -0.5, 0.1, 0.18, 0.3, LAU_Y + 0.73);
+  p.cyl(0.012, 0.016, 0.6, C.thepToi, -0.15, LAU_Y + 1.03, -0.2, undefined, 4);
+  denBao(m, -0.15, LAU_Y + 1.34, -0.2, undefined, 0.03);
+  coPhanDoi(m, 0.6, -0.26, LAU_Y + 1.0);
 }
 
 /** Một lính đứng trong doanh trại hay nơi ở: binh chủng, bậc binh khí, chỗ đứng (tọa độ móng), góc quay, tư thế. */
@@ -210,7 +238,8 @@ export function khuonVien(m: ToonModel, rao: Parameters<typeof raoCocNhon>[3] = 
   yard(m, 4);
   raoCocNhon(m, RAO, 2 * GATE_HALF, rao);
   inFrame(m, 0, RAO, 0, () => lauCong(m, roofFor(1)), LAU_NOI_O);
-  m.plain.box(0.8, 0.03, 0.7, C.earth, 0, 0.055, RAO - 0.5);
+  m.plain.box(0.8, 0.03, 0.7, C.beTong, 0, 0.055, RAO - 0.5);
+  vachCanhBao(m, 0, 0.075, RAO - 0.16, 0.76, 0, 0.02);
 }
 
 /** Lính gác đứng trên sàn lầu cổng nơi ở, nhìn ra ngoài. */
