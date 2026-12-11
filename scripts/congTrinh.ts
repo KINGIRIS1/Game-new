@@ -36,6 +36,7 @@ import { C } from '../src/render/palette';
 import { makeWorker } from '../src/render/people';
 import { vi } from '../src/text/vi';
 import type { Poser } from '../src/render/rig';
+import { cumMau, type MauThu } from '../src/render/congTrinh/mauThu';
 
 /** Người trong kinh đô cao chừng này lần dáng gốc (như dân ở công trình cấp 5 trong game). */
 export const PERSON = 0.85 * 1.05;
@@ -438,6 +439,32 @@ export function chupRieng(loai: string): AnhNhan[][] {
       row.push({ nhan, src: render(renderer, scene, w, h, half, new THREE.Vector3(0, 0.5, 0)) });
     }
     rows.push(row);
+  } else if (loai === 'mau3') {
+    // Ba mẫu phong cách công trình thử (`mauThu.ts`): ban ngày và ban đêm (ánh sáng tối, đèn kính sáng).
+    const half = 6.2;
+    const px = 60;
+    const h = Math.round(2 * half * px);
+    const w = Math.round(h * 1.25);
+    const ten: Record<MauThu, string> = { neon: '1. Phố neon', xanh: '2. Xanh sinh thái', phaoDai: '3. Pháo đài công nghiệp' };
+    for (const dem of [false, true]) {
+      const row: AnhNhan[] = [];
+      for (const mau of ['neon', 'xanh', 'phaoDai'] as MauThu[]) {
+        const scene = newScene(14);
+        const dat = new THREE.Mesh(new THREE.BoxGeometry(13, 0.2, 13), new THREE.MeshLambertMaterial({ color: dem ? 0x3a4a3a : 0x9fae68 }));
+        dat.position.y = -0.1;
+        dat.receiveShadow = true;
+        scene.add(dat, cumMau(mau));
+        if (dem) {
+          scene.background = new THREE.Color(0x1a2233);
+          scene.traverse((o) => {
+            const l = o as THREE.Light;
+            if (l.isLight) l.intensity *= 0.28;
+          });
+        }
+        row.push({ nhan: `${ten[mau]}${dem ? ', ban đêm' : ''}`, src: render(renderer, scene, w, h, half, new THREE.Vector3(0, 1.8, 0)) });
+      }
+      rows.push(row);
+    }
   } else if (loai === 'ngai') {
     // Sân chầu Điện nhìn gần: ngai và tượng đồng Vua Hùng theo đời (`ngaiCua` ở `kinhDo.ts`); người ngồi ngai không phải
     // Vua Hùng World đặt riêng ở `ngaiCho`, ở đây đặt theo cùng chỗ.

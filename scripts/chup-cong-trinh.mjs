@@ -41,10 +41,10 @@ try {
   await mkdir(path.join(ROOT, 'chup'), { recursive: true });
   for (const m of muc) {
     let html;
-    if (m === 'donDao' || m === 'thuyenChien' || m === 'ngai') {
+    if (m === 'donDao' || m === 'thuyenChien' || m === 'ngai' || m === 'mau3') {
       const rows = await page.evaluate(async (m) => (await import('/scripts/congTrinh.ts')).chupRieng(m), m);
       const tieu =
-        m === 'donDao' ? 'Đồn đảo 8×8 trên nền cát, biển trước cổng cho cầu ván' : m === 'ngai' ? 'Sân chầu Điện: ngai vàng và tượng Vua Hùng theo đời' : 'Thuyền chiến trống đồng';
+        m === 'mau3' ? 'Ba mẫu phong cách công trình: Tháp chỉ huy 5×5 giữa, hai nhà ở 3×3' : m === 'donDao' ? 'Đồn đảo 8×8 trên nền cát, biển trước cổng cho cầu ván' : m === 'ngai' ? 'Sân chầu Điện: ngai vàng và tượng Vua Hùng theo đời' : 'Thuyền chiến trống đồng';
       html = `<body style="${css}"><div style="font-size:20px;margin-bottom:8px">${tieu}</div>
         ${rows.map((r) => `<div style="display:flex;gap:10px;margin-bottom:10px">${r.map((a) => cell(a.src, a.nhan)).join('')}</div>`).join('')}</body>`;
     } else if (m === 'canh') {
