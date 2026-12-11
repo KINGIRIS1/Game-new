@@ -2,13 +2,14 @@
 // chìa cần ra sông (giản lược kiểu 2: một mái chính, xem docs/thiet-ke.md mục Giản lược công trình). Bản vẽ ở docs/bo-cuc-cong-trinh.md.
 // Mặt trước (+z) quay ra sông như bến: mép móng z = +1,5 là mép nước; vó, đáy và thuyền chìa ra quá mép này.
 
-import type * as THREE from 'three';
-import { above5, boatRoof, stiltHall, type Roof } from '../buildings';
+import * as THREE from 'three';
+import { above5, type Roof } from '../buildings';
 import { Lot } from '../lot';
 import { C } from '../palette';
 import type { ShapeBuilder } from '../shapes';
 import { ToonModel } from '../toon';
 import { type CongTrinh, type Dock, type LotSpot, maiGon, rod, yard } from './chung';
+import { TRANG, TRANG_TOI, nhaVom, tuaBin } from './xanhSinhThai';
 
 export const LANG_CHAI_LOT = new Lot(3, [
   'NNN...',
@@ -69,22 +70,25 @@ function boardwalk(p: ShapeBuilder): void {
 }
 
 /**
- * Lều chài mái tranh thấp, lưới treo dưới hiên (cấp 1–3); từ cấp 4 thành nhà sàn ngư dân mái thuyền, cột cao dần ở
- * cấp 6–8, lưới phơi trên lan can sàn.
+ * Nhà ngư dân kiểu Xanh sinh thái (Đất Việt 2350): cấp 1–3 nhà vòm trắng mái cỏ thấp, lưới phơi trên sào trắng bên
+ * cạnh; từ cấp 4 nhà vòm lớn trên bệ trắng chống nước, chỏm mái theo cấp, tua-bin gió nhỏ; cấp 6–8 bệ cao dần.
  */
 function home(m: ToonModel, level: number, roof: Roof): void {
   const p = m.plain;
   const N = LANG_CHAI_LOT.zone('N');
   const up = above5(level);
   if (level < 4) {
-    const h = 0.55;
-    for (const dx of [-0.55, 0.55]) for (const dz of [-0.32, 0.32]) p.cyl(0.04, 0.05, h, C.thepToi, N.x + dx, h / 2, N.z + dz, undefined, 5);
-    m.band.box(1.05, 0.42, 0.55, C.maiTonToi, N.x, 0.23, N.z - 0.05);
-    boatRoof(m, roof, { length: 1.5, width: 1.05, lift: 0.16, drop: 0.34, thickness: 0.05 }, N.x, h + 0.32, N.z);
+    nhaVom(m, N.x, N.z, 0.62, 0.42, 0.62);
+    for (const dx of [0.75, 1.15]) p.cyl(0.02, 0.02, 0.7, TRANG, N.x + dx, 0.35, N.z, undefined, 5);
+    p.box(0.45, 0.3, 0.01, NET, N.x + 0.95, 0.5, N.z);
     return;
   }
-  const postH = 0.5 + 0.1 * up;
-  stiltHall(m, { x: N.x, z: N.z - 0.05, w: 1.45, d: 0.9, postH, roofL: 1.75, roofW: 1.15, lift: 0.32, roof });
+  const be = 0.25 + 0.1 * up;
+  p.box(1.5, be, 0.95, TRANG_TOI, N.x, be / 2, N.z - 0.05);
+  nhaVom(m, N.x, N.z - 0.05, 0.75, 0.48, 0.8, { y0: be });
+  p.add(new THREE.SphereGeometry(0.2, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), roof.main, N.x, be + 0.78, N.z - 0.05, [0, 0, 0], [1, 0.5, 1]);
+  for (let i = 0; i < 3; i++) p.box(0.34, 0.04, 0.1, TRANG, N.x + 0.35, be - (i + 1) * (be / 4), N.z + 0.5 + i * 0.1);
+  tuaBin(m, N.x - 0.72, N.z - 0.45, 0.9 + 0.1 * up);
 }
 
 /**
