@@ -146,12 +146,16 @@ const CONG_TRUOC: Partial<Record<BuildingType, { x: number; z: number }[]>> = {
 
 // ---------- Hình và chất liệu dùng chung ----------
 
-/** Cán tre, đai buộc và bầu đuốc quấn vỏ dầu. Gốc ở chân cán. */
+/**
+ * Cột đèn đường (Đất Việt 2350; trước là đuốc tre): thân thép, đai sáng giữa thân, chụp đèn úp trên đỉnh. Cột thụt
+ * dưới đất ban ngày, chiều tà mới nâng lên. Gốc ở chân cột.
+ */
 const POLE = (() => {
   const b = new ShapeBuilder();
-  b.cyl(0.022, 0.026, DUOC_H, C.bamboo, 0, DUOC_H / 2, 0, undefined, 5);
-  b.cyl(0.03, 0.03, 0.03, C.woodDark, 0, DUOC_H * 0.55, 0, undefined, 6);
-  b.cyl(0.045, 0.03, 0.09, C.woodDark, 0, DUOC_H + 0.02, 0, undefined, 6);
+  b.cyl(0.05, 0.06, 0.05, C.iron, 0, 0.025, 0, undefined, 6);
+  b.cyl(0.018, 0.022, DUOC_H, C.iron, 0, DUOC_H / 2, 0, undefined, 6);
+  b.cyl(0.026, 0.026, 0.025, 0x7fe9ff, 0, DUOC_H * 0.55, 0, undefined, 6);
+  b.cyl(0.03, 0.07, 0.05, C.iron, 0, DUOC_H + 0.12, 0, undefined, 6);
   const mesh = b.mesh(toon);
   return { geo: mesh.geometry, ink: outlineOf(mesh.geometry, inkThin) };
 })();
@@ -166,8 +170,8 @@ const FLAME_GEO = (() => {
     g.setAttribute('color', new THREE.Float32BufferAttribute(Array.from({ length: n * 3 }, (_, i) => [c.r, c.g, c.b][i % 3]), 3));
     return g.toNonIndexed();
   };
-  const a = paint(outer, C.fire);
-  const b = paint(inner, C.ember);
+  const a = paint(outer, 0x9fe9ff);
+  const b = paint(inner, 0xf4fdff);
   const pos = [...(a.getAttribute('position').array as Float32Array), ...(b.getAttribute('position').array as Float32Array)];
   const col = [...(a.getAttribute('color').array as Float32Array), ...(b.getAttribute('color').array as Float32Array)];
   const g = new THREE.BufferGeometry();
@@ -192,7 +196,7 @@ const LIT_GLSL = /* glsl */ `
     #endif
   }
   float litOf(float sang, float seed) { return clamp((sang - seed * 0.35) / 0.3, 0.0, 1.0); }
-  float flickOf(float t, float seed) { return 0.86 + 0.14 * sin(t * 9.0 + seed * 40.0) * sin(t * 5.3 + seed * 17.0); }
+  float flickOf(float t, float seed) { return 0.97 + 0.03 * sin(t * 9.0 + seed * 40.0) * sin(t * 5.3 + seed * 17.0); }
 `;
 export function litOf(sang: number, seed: number): number {
   return Math.min(1, Math.max(0, (sang - seed * 0.35) / 0.3));
@@ -324,8 +328,11 @@ export class DuocLayer {
   readonly group = new THREE.Group();
   private readonly shared: Uniforms = { uSang: { value: 0 }, uTime: { value: 0 } };
   private readonly flameMat = flameMaterial(this.shared);
-  private readonly haloMat = glowMaterial(0xffa048, 0.55, 0.0, true, this.shared);
-  private readonly poolMat = glowMaterial(0xff9440, 0.32, 0.0, false, this.shared);
+  // Đèn đường sáng trắng xanh; lửa sẵn có trong công trình (bếp, bát lửa) vẫn quầng ấm.
+  private readonly haloMat = glowMaterial(0xbdeeff, 0.55, 0.0, true, this.shared);
+  private readonly poolMat = glowMaterial(0xcff3ff, 0.32, 0.0, false, this.shared);
+  private readonly haloAm = glowMaterial(0xffa048, 0.55, 0.0, true, this.shared);
+  private readonly poolAm = glowMaterial(0xff9440, 0.32, 0.0, false, this.shared);
   private poles?: THREE.InstancedMesh;
   private poleInk?: THREE.InstancedMesh;
   private parts: THREE.InstancedMesh[] = [];
@@ -345,13 +352,18 @@ export class DuocLayer {
     this.poles = instanced(POLE.geo, toon, cot.length, 0);
     this.poleInk = instanced(POLE.ink.geometry, POLE.ink.material as THREE.Material, cot.length, 0);
     const flames = instanced(FLAME_GEO, this.flameMat, cot.length, 0);
-    const halos = instanced(QUAD, this.haloMat, spots.length, 3);
-    const pools = instanced(DISC, this.poolMat, spots.length, 1);
+    const lua = spots.filter((s) => s.kind !== 'cot');
+    const halos = instanced(QUAD, this.haloMat, cot.length, 3);
+    const pools = instanced(DISC, this.poolMat, cot.length, 1);
+    const halosAm = instanced(QUAD, this.haloAm, lua.length, 3);
+    const poolsAm = instanced(DISC, this.poolAm, lua.length, 1);
     cot.forEach((s, i) => {
-      flames.setMatrixAt(i, tmpM.makeTranslation(s.x, s.y + DUOC_H + 0.06, s.z));
+      // Bóng đèn treo dưới chụp đèn, thu nhỏ cho ra quả đèn thay ngọn lửa.
+      tmpM.compose(tmpP.set(s.x, s.y + DUOC_H + 0.02, s.z), tmpQ.identity(), tmpS.set(0.75, 0.55, 0.75));
+      flames.setMatrixAt(i, tmpM);
       flames.setColorAt(i, tmpC.setRGB(s.seed, 0, 0));
     });
-    spots.forEach((s, i) => {
+    const dat = (s: DuocSpot, i: number, halos: THREE.InstancedMesh, pools: THREE.InstancedMesh) => {
       const top = s.kind === 'cot' ? DUOC_H + 0.12 : 0;
       tmpM.compose(tmpP.set(s.x, s.y + top, s.z), tmpQ.identity(), tmpS.setScalar(s.kind === 'cot' ? 0.62 : 0.5));
       halos.setMatrixAt(i, tmpM);
@@ -361,8 +373,10 @@ export class DuocLayer {
       tmpM.compose(tmpP.set(s.x, ground, s.z), tmpQ.identity(), tmpS.setScalar(s.kind === 'cot' ? 0.85 : s.dat !== undefined ? 0.7 : 0.55));
       pools.setMatrixAt(i, tmpM);
       pools.setColorAt(i, tmpC.setRGB(s.seed, 0, 0));
-    });
-    this.parts = [flames, halos, pools];
+    };
+    cot.forEach((s, i) => dat(s, i, halos, pools));
+    lua.forEach((s, i) => dat(s, i, halosAm, poolsAm));
+    this.parts = [flames, halos, pools, halosAm, poolsAm];
     this.group.add(this.poles, this.poleInk, ...this.parts);
     this.poleSang = -1;
   }

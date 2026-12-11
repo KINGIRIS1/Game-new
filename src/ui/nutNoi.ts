@@ -51,8 +51,8 @@ export type NutNoi =
 
 /** Màu thân (dải đồng), nét khắc, vệt sáng nét khắc. */
 const F = 'url(#g)';
-const E = '#5a3b14';
-const L = '#fff0b8';
+const E = '#13202b';
+const L = '#6fefff';
 
 /** Nét khắc chìm: một vệt sáng lệch xuống dưới phải, rồi nét sẫm đè lên. */
 const khac = (d: string, w = 3) =>
@@ -342,17 +342,17 @@ const HINH: Record<NutNoi, () => string> = {
 /** Dải màu đồng và bộ lọc nổi khối: ánh sáng chiếu chếch trên trái, viền nâu đồng cũ, bóng đổ dưới chân. */
 const DEFS = `<defs>
   <linearGradient id="g" x1="0" y1="0" x2="0.3" y2="1">
-    <stop offset="0" stop-color="#fbe6a6"/><stop offset=".45" stop-color="#d9a84a"/><stop offset="1" stop-color="#8a5a14"/>
+    <stop offset="0" stop-color="#f1f6fa"/><stop offset=".45" stop-color="#9fb0be"/><stop offset="1" stop-color="#46525e"/>
   </linearGradient>
   <filter id="f" x="-30%" y="-30%" width="160%" height="170%">
     <feGaussianBlur in="SourceAlpha" stdDeviation="2" result="b"/>
-    <feSpecularLighting in="b" surfaceScale="5" specularConstant="1.1" specularExponent="22" lighting-color="#fff2c4" result="s">
+    <feSpecularLighting in="b" surfaceScale="5" specularConstant="1.1" specularExponent="22" lighting-color="#eafcff" result="s">
       <fePointLight x="-40" y="-60" z="130"/>
     </feSpecularLighting>
     <feComposite in="s" in2="SourceAlpha" operator="in" result="s2"/>
     <feComposite in="SourceGraphic" in2="s2" operator="arithmetic" k2="1" k3=".7" result="lit"/>
     <feMorphology in="SourceAlpha" operator="dilate" radius="1.6" result="d"/>
-    <feFlood flood-color="#4a2c08"/>
+    <feFlood flood-color="#141c24"/>
     <feComposite in2="d" operator="in" result="vien"/>
     <feGaussianBlur in="SourceAlpha" stdDeviation="3" result="sb"/>
     <feOffset in="sb" dx="1" dy="4" result="so"/>
