@@ -1,4 +1,4 @@
-// Bến chợ thuyền 3×3: nhà chợ mở suốt phía sau, lối chợ ra sàn bến và cầu tàu (giản lược kiểu 2: một mái chính, xem
+// Bến chợ thuyền 3×3 (Đất Việt 2350, kiểu Phố neon: biển neon, đèn LED, cột đèn): nhà chợ mở suốt phía sau, lối chợ ra sàn bến và cầu tàu (giản lược kiểu 2: một mái chính, xem
 // docs/thiet-ke.md mục Giản lược công trình). Bản vẽ ở docs/bo-cuc-cong-trinh.md.
 // Mặt trước (+z) quay ra sông: mép móng z = +1,5 là mép nước, cầu tàu và thuyền chìa ra quá mép này.
 
@@ -8,6 +8,8 @@ import { Lot } from '../lot';
 import { C } from '../palette';
 import { ToonModel } from '../toon';
 import { type CongTrinh, type Dock, type LotSpot, lanMo, maiGon, yard } from './chung';
+import { KINH, denLed } from './mayMoc';
+import { AM, HONG, TIM, bienDoc, bienNgang } from './phoNeon';
 
 export const BEN_LOT = new Lot(3, [
   'KKKKK.',
@@ -111,10 +113,22 @@ export function makeBen(level: number): THREE.Group {
   const hx = -1.35 + w / 2;
   const hz = -0.95;
   lanMo(m, hx, hz, w, 0.8, 0.92 + 0.1 * up, roof, 0.24, 0.05);
-  for (const [dx, c] of [[-0.35, C.red], [0.35, C.indigo]] as const) {
+  for (const [dx, c] of [[-0.35, HONG], [0.35, TIM]] as const) {
     p.box(0.55, 0.3, 0.42, C.thep, hx + dx * (w / 1.5), 0.2, hz);
-    p.box(0.52, 0.06, 0.4, c, hx + dx * (w / 1.5), 0.38, hz);
+    p.box(0.52, 0.06, 0.4, c === HONG ? C.red : C.indigo, hx + dx * (w / 1.5), 0.38, hz);
+    m.glow.box(0.5, 0.03, 0.02, c, hx + dx * (w / 1.5), 0.31, hz + 0.22);
   }
+  // Kiểu Phố neon: biển neon ngang trên diềm chợ, dây đèn LED dưới xà trước, hai cột đèn neon dọc sàn bến; cấp 5 thêm
+  // biển dọc cuối chợ, cấp 7 dây đèn màu chăng sang cầu tàu.
+  const hh = 0.92 + 0.1 * up;
+  bienNgang(m, hx, hh + 0.62, hz + 0.52, Math.min(1.4, w * 0.8), level >= 5 ? TIM : HONG, KINH);
+  denLed(m, hx, hh - 0.06, hz + 0.43, w, 0, AM);
+  for (const x of [-1.2, 1.2]) {
+    p.cyl(0.025, 0.03, 0.9, C.thepToi, x, DECK_Y + 0.45, 1.25, undefined, 6);
+    m.glow.box(0.05, 0.22, 0.05, x < 0 ? HONG : KINH, x, DECK_Y + 0.85, 1.25);
+  }
+  if (level >= 5) bienDoc(m, hx + w / 2 + 0.06, hh * 0.6, hz + 0.3, hh * 0.7, KINH, -Math.PI / 2);
+  if (level >= 7) for (const [x, c] of [[-0.3, HONG], [0, AM], [0.3, TIM]] as const) m.glow.sphere(0.035, c, x, DECK_Y + 0.75, 1.3 + Math.abs(x) * 0.2, [1, 1, 1], 6);
   return m.group();
 }
 
