@@ -4983,6 +4983,16 @@ Tầng thứ i trong 10 tầng của mỗi chương:
 
 Mỗi PR chơi được, có test, chụp kiểm tra; đổi luật thì sửa mục này (ghi số cuối) và `CLAUDE.md`.
 
+## Kế hoạch: đổi sang Việt Nam tương lai (chủ dự án đã duyệt, chưa làm)
+
+Chủ dự án quyết định (11/12/2026): truyện dựa trên lịch sử thật có thể gặp vấn đề pháp lý, nên đổi cả game sang **khoa học viễn tưởng, bối cảnh Việt Nam năm 2350**; tên truyện, tên nhân vật do Claude đặt. Bản đầy đủ (bảng đổi mọi tướng, quân, giặc, công trình theo mã, truyện năm chương, thứ tự làm): `docs/de-xuat/vien-tuong.md`. Khi bản ấy và mục này lệch nhau thì mục này đúng.
+
+- Tên game mới **Đất Việt 2350**. Thế giới: hai trăm năm sau **Đại Thủy** (nước biển dâng, bão từ làm sập mạng lưới), người chơi là **Trạm trưởng** dựng thành phố mới ở ngã ba sông Thao, sông Đà; Lạc hầu thành trí tuệ nhân tạo **Sao Mai**.
+- **Ranh giới**: dùng địa lý thật (sông, biển, 34 tỉnh giữ đúng hình, Hoàng Sa, Trường Sa giữ tên), văn hóa sống (Tết, bánh chưng, nhà sàn, hoa văn trống đồng làm họa tiết). Không dùng người có thật, nhân vật lịch sử, truyền thuyết được thờ, nước thật làm phe giặc, cơ quan nhà nước thật, sự kiện lịch sử kể lại trá hình. Kẻ thù: hải tặc Quạ Đen, quái đột biến, sinh vật bão từ, tập đoàn Hắc Diệu, Quân đoàn máy Vô Cực.
+- **Giữ luật chơi, số cân bằng, mã định danh** trong code, bản lưu, máy chủ; chỉ đổi chữ hiển thị và hình. Bản lưu cũ chơi tiếp, test cân bằng giữ nguyên.
+- Phong cách **"Đông Sơn tương lai"**: giữ tô hoạt hình, viền mực, người chibi; mái cong hình thuyền bằng kim loại, hoa văn trống đồng phát sáng.
+- Thứ tự: chữ trước (rủi ro nằm ở tên), rồi cảnh chung, công trình, nhân vật, hiệu ứng, dọn; chừng 23–27 PR. Trong lúc đổi, các mục khác của tài liệu này vẫn tả game cũ; giai đoạn dọn sửa lại cả tài liệu.
+
 ## Lời dân trò chuyện (chủ dự án chọn, đã làm)
 
 Chủ dự án muốn dân trong kinh đô (nông dân, thợ rèn…) có lời thoại ngắn kiểu chuyện trò thường ngày. Chỉ để nhìn: không luật nào đọc tới, bản lưu không đổi, máy chủ Đấu thành không đổi. Bong bóng là chữ trên lớp giao diện, không thêm hình 3D.
@@ -5091,4 +5101,5 @@ Chủ dự án muốn dân trong kinh đô (nông dân, thợ rèn…) có lời
 27. **Nhà thuốc nam** (chủ dự án đã duyệt, đã làm; xem Kế hoạch cùng tên): cứu một phần lính ngã sau mỗi trận, chữa dần theo giờ; hai người đi hái thuốc.
 28. **Bản đồ Việt Nam** (chủ dự án đã duyệt, đã làm PR 1: bản đồ 2D, chọn tỉnh, chọn chức; PR 2: máy chủ điểm tỉnh, góp của, bảng thi đua; PR 3: giặc chung; xem Kế hoạch cùng tên): 34 tỉnh ghép thành nước, mỗi người chơi chọn tỉnh và giữ một chức Bồ chính, cùng chống giặc chung, thi đua theo mùa, đưa các tỉnh phía Nam về bằng kết giao.
 29. **Liên kết tướng, kiểu trận Lôi đài, tướng truyền thuyết** (chủ dự án yêu cầu và chọn hướng; đề xuất chi tiết chờ duyệt; xem Kế hoạch cùng tên): mười ba liên kết lên ba cấp theo trận thắng, bật ở Lôi đài, dã ngoại, phó bản và giữ kinh đô; năm kiểu trận mới xen vào 50 tầng Lôi đài (xa luân chiến, hộ giá, thiên thời, tốc chiến, thử tài) và trùm hai giai đoạn; sáu tướng truyền thuyết về qua tầng Thử tài; anh hùng đời sau đi cùng dã ngoại map 11–15 về sau.
-30. **Để sau**: nhạc nền.
+30. **Đổi sang Việt Nam tương lai** (chủ dự án đã duyệt, chưa làm; xem Kế hoạch cùng tên): đổi truyện, tên, hình sang khoa học viễn tưởng, giữ luật chơi và bản lưu.
+31. **Để sau**: nhạc nền.
