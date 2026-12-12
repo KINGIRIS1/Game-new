@@ -7,7 +7,7 @@ import { DEN_DO, KINH, bon, denBao, mayLanh, ongGap, pin } from './mayMoc';
 import type { NuTuongId, TuongId, TuongTtId } from '../../game/defs';
 import { banner, drum } from '../buildings';
 import type { NgaiAi } from '../../game/kinhDo';
-import { bakeVuaHung, bakeVuaHungTuong, VUA_SEAT } from '../heroes';
+import { bakeVuaHungTuong, VUA_SEAT } from '../heroes';
 import { Lot, type Zone } from '../lot';
 import { C } from '../palette';
 import { ToonModel } from '../toon';
@@ -227,7 +227,7 @@ function daisTop(v: Zone, level: number): { y: number; z: number } {
 const NGAI_SEAT = 0.37;
 
 /**
- * Chỗ đặt người ngồi ngai (gốc người: giữa hai bàn chân lúc đứng, như `bakeVuaHung`) trong tọa độ móng Điện: World đặt
+ * Chỗ đặt người ngồi ngai (gốc người: giữa hai bàn chân lúc đứng, như dáng ngồi `bakeNgoiNgai`) trong tọa độ móng Điện: World đặt
  * An Dương Vương, Trưng Trắc ngồi ngai ở đây (`ngaiCua`), để chạm vào được như tướng đứng chầu.
  */
 export function ngaiCho(level: number): { y: number; z: number } {
@@ -312,7 +312,7 @@ export function stoneElephant(m: ToonModel, x: number, z: number, level: number)
 
 /**
  * Điện cấp `level`. `ngai`: người ngồi ngai (`ngaiCua` ở `kinhDo.ts`); không truyền thì là Vua Hùng (ảnh công trình, chụp thử).
- * Vua Hùng thì ngồi sẵn trong mô hình; người khác World đặt riêng (`ngaiCho`) cho chạm được, ngai bỏ trống thì không ai.
+ * Đời Vua Hùng và lúc bỏ trống thì không có ghế (chủ dự án bỏ); người ngồi ghế World đặt riêng (`ngaiCho`) cho chạm được.
  * Từ khi Vua Hùng thôi ngồi ngai, tượng đồng Vua Hùng ngồi trên bệ đá bên ngai, lư hương nhỏ trước bệ.
  */
 export function makeDien(level: number, ngai: NgaiAi = 'vuaHung'): THREE.Group {
@@ -378,12 +378,15 @@ export function makeDien(level: number, ngai: NgaiAi = 'vuaHung'): THREE.Group {
     }
   }
 
-  // Bệ ngai, ngai vàng, lọng, quạt lông chim. Vua Hùng ngồi trên ngai (thêm vào sau, xem cuối hàm).
+  // Bệ ở đầu sân. Ghế chỉ huy, tán kính, màn hình nổi chỉ có khi có người ngồi (An Dương Vương, Trưng Trắc; World đặt ở
+  // `ngaiCho`); đời Vua Hùng và lúc ghế bỏ trống thì bệ để trống (chủ dự án bỏ ghế, 12/12).
   const dais = throneDais(m, v, level);
   const tz = dais.z - 0.05;
-  const seat = throne(m, dais.y, tz, level);
-  if (level >= 3) parasol(m, dais.y, tz - 0.42, level);
-  if (level >= 5) featherFans(m, dais.y, tz - 0.3);
+  if (ngai === 'anDuong' || ngai === 'trungTrac') {
+    throne(m, dais.y, tz, level);
+    if (level >= 3) parasol(m, dais.y, tz - 0.42, level);
+    if (level >= 5) featherFans(m, dais.y, tz - 0.3);
+  }
   const tuong = ngai !== 'vuaHung';
   if (tuong) benTuong(m);
 
@@ -413,11 +416,6 @@ export function makeDien(level: number, ngai: NgaiAi = 'vuaHung'): THREE.Group {
   }
 
   const g = m.group();
-  if (ngai === 'vuaHung') {
-    const king = bakeVuaHung();
-    king.position.set(0, seat - VUA_SEAT, tz + 0.08);
-    g.add(king);
-  }
   if (tuong) {
     // Tượng ngồi trên mặt bệ đá (`benTuong`), hai bàn chân buông trước mặt bệ.
     const statue = bakeVuaHungTuong();
