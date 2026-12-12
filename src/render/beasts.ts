@@ -10,11 +10,11 @@ import { HUMAN, beginPose, featherCrown, hairCap, headband, humanBody, humanHead
 import { Clay, ellipsoid } from './nan';
 import { armor, bun, chestDisc, diadem, hairDown, necklace, pauldrons } from './nanDo';
 import { clayPiece, figure, type Piece } from './nanNguoi';
-import { gaChoiBody, ruaThanBody, bearBody, boarBody, buffaloBody, deerBody, dholeBody, gaurBody, otterBody, rhinoBody, elephantBody, elephantDrape, horseBody, horseDrape, leopardBody, roosterBody, tigerBody, turtleBody, turtleDrum } from './nanThu';
+import { gaChoiBody, ruaThanBody, bearBody, boarBody, buffaloBody, deerBody, dholeBody, gaurBody, otterBody, rhinoBody, elephantBody, horseBody, horseDrape, leopardBody, roosterBody, tigerBody, turtleBody, turtleDrum } from './nanThu';
 import { C } from './palette';
 import { RigBuilder, bakeRig, moveBones, resetBones, shapeFor, skinRig, type Act, type BoneDef, type Bones, type Poser, type RigShape, type RigSlot, type RigSlots } from './rig';
 import { drawRider, poseRider, riderBones, riderHasSkill, type RiderKind } from './soldier';
-import { IRON, IRON_DARK, coLac } from './weapons';
+import { coLac } from './weapons';
 
 type Defs = Record<string, BoneDef<string>>;
 type Rig = RigBuilder<string>;
@@ -169,58 +169,13 @@ const ELEPHANT: Defs = {
 };
 
 /**
- * Voi chiến. `tier`: bậc giáp đã rèn: bậc 1 giáp trán sắt và giáp sườn sắt viền đồng; bậc 2 thêm ngà dài bịt đồng,
- * bành gỗ quây quanh chỗ ngồi và lọng đỏ; bậc 3 giáp trán đồng vàng có núm mặt trời, chuông đồng đeo cổ, lọng hai
- * tầng có chóp vàng.
- */
-function drawElephant(r: Rig, tier: number, look: { pad?: number | null; tusks?: boolean; skin?: number } = {}): void {
-  const body = r.on('qBody');
-  const p = body.plain;
-  elephantBody(r, { skin: look.skin ?? C.elephant });
-  // Voi trận (`makeVoiTran`) tự vẽ đệm và ngà riêng.
-  if (look.pad !== null) elephantDrape(r, { color: look.pad ?? C.red, z0: -0.4, z1: 0.32, half: 1.0, pattern: true });
-  const head = r.on('qHead').plain;
-  if (look.tusks !== false) for (const s of [-1, 1]) head.cone(0.03, 0.26, C.cream, s * 0.1, 0.72, 0.68, [1.2, 0, 0], 5);
-  if (tier >= 1) {
-    head.box(0.34, 0.26, 0.05, tier >= 3 ? C.gold : IRON, 0, 1.02, 0.7, [-0.35, 0, 0]);
-    head.box(0.36, 0.04, 0.06, tier >= 3 ? C.bronzeDark : C.bronze, 0, 1.15, 0.66, [-0.35, 0, 0]);
-    for (const s of [-1, 1]) {
-      p.box(0.04, 0.3, 0.6, IRON_DARK, s * 0.35, 0.86, -0.05, [0, 0, s * 0.2]);
-      for (const y of [0.72, 1.0]) p.box(0.05, 0.04, 0.62, C.bronze, s * (0.32 + (1.0 - y) * 0.2), y, -0.05, [0, 0, s * 0.2]);
-      for (const dz of [-0.2, 0, 0.2]) p.sphere(0.028, C.bronzeLight, s * 0.38, 0.86, -0.05 + dz, [1, 1, 1], 5);
-    }
-  }
-  if (tier >= 2) {
-    for (const s of [-1, 1]) {
-      head.cone(0.045, 0.42, C.cream, s * 0.12, 0.66, 0.78, [1.25, 0, 0], 6);
-      head.cyl(0.05, 0.05, 0.06, C.bronze, s * 0.12, 0.7, 0.72, [1.25, 0, 0], 6);
-      p.box(0.04, 0.16, 0.6, C.woodDark, s * 0.3, 1.18, -0.1);
-      p.box(0.6, 0.16, 0.04, C.woodDark, 0, 1.18, -0.1 + s * 0.3);
-    }
-    // Lọng che trên bành: cán gỗ, tán đỏ viền đồng.
-    p.cyl(0.02, 0.02, 0.95, C.woodDark, 0, 2.02, -0.35, undefined, 5);
-    body.band.cone(0.42, 0.2, C.red, 0, 2.55, -0.35, undefined, 12);
-    p.cyl(0.43, 0.43, 0.04, C.bronze, 0, 2.45, -0.35, undefined, 12);
-  }
-  if (tier >= 3) {
-    // Núm mặt trời giữa giáp trán vàng; chuông đồng đeo cổ; lọng thêm tầng trên chóp vàng, viền tầng dưới vàng.
-    head.sphere(0.05, C.bronzeLight, 0, 1.03, 0.72, [1, 1, 0.5], 8);
-    for (const s of [-1, 1]) head.sphere(0.05, C.gold, s * 0.16, 0.7, 0.55, [1, 1.15, 1], 6);
-    p.cyl(0.43, 0.43, 0.045, C.gold, 0, 2.45, -0.35, undefined, 12);
-    body.band.cone(0.24, 0.16, C.red, 0, 2.72, -0.35, undefined, 10);
-    p.cone(0.06, 0.16, C.gold, 0, 2.86, -0.35, undefined, 6);
-  }
-}
-
-/**
  * Cỗ máy bốn chân (Đất Việt 2350, thay voi chiến; dùng chung khung xương và động tác của voi): thân hộp giáp xanh xám có
  * dải đèn, bốn chân máy (đùi, khớp gối, cẳng, bàn chân), đầu cảm biến có kính sáng, hai tấm ra-đa (tai), nòng pháo
  * (vòi) giơ lên khi bắn, cần ăng-ten (đuôi). Người lái đứng trên sàn lưng. Bậc 1 thêm giáp sườn, bậc 2 hai ống tên lửa
  * và lan can sàn, bậc 3 viền vàng và vòng khiên sáng trên đỉnh.
  */
-function drawCoMay(r: Rig, tier: number): void {
-  const MAY = 0x74886a;
-  const MAY_TOI = 0x4f6046;
+function drawCoMay(r: Rig, tier: number, mau: [number, number] = [0x74886a, 0x4f6046]): void {
+  const [MAY, MAY_TOI] = mau;
   const SAT = 0x2a2e33;
   const SANG = 0x7fe9ff;
   const vien = tier >= 3 ? C.gold : SAT;
@@ -385,58 +340,43 @@ export interface VoiTranRider {
  */
 function drawVoiTran(r: Rig, look: VoiTranLook): void {
   r.place([0, 0, 0], K_VOI_TRAN, () => {
-    drawElephant(r, 0, { pad: null, tusks: false, ...(look.skin !== undefined ? { skin: look.skin } : {}) });
+    // Đất Việt 2350: cỗ máy bốn chân của Lam Hoa, Lam Nguyệt (mã cũ voi trận), màu theo `skin` (trắng cho Hạ Vy). Bệ
+    // thép nâng bành lên khỏi sàn máy; mặt trống đồng gắn hai bên sườn.
+    const mau: [number, number] = look.skin !== undefined ? [look.skin, 0xb8c0c8] : [0x8a7a6a, 0x5a4e44];
+    drawCoMay(r, 0, mau);
     const body = r.on('qBody');
     const p = body.plain;
-    // Đệm vòm trùm lưng như tấm phủ ngựa vua, viền và tua quanh mép.
-    const cap = Math.PI * 0.42;
-    const pad: V3 = [0.374, 0.352, 0.53];
-    const padY = 0.72;
-    const padZ = -0.03;
-    body.band.add(new THREE.SphereGeometry(1, 18, 7, 0, Math.PI * 2, 0, cap), look.pad, 0, padY, padZ, [0, 0, 0], pad);
-    const rimY = padY + pad[1] * Math.cos(cap);
-    const rx = pad[0] * Math.sin(cap);
-    const rz = pad[2] * Math.sin(cap);
-    p.add(new THREE.TorusGeometry(1, 0.035, 5, 24), look.trim, 0, rimY, padZ, [Math.PI / 2, 0, 0], [rx, rz, 1]);
-    for (let i = 0; i < 16; i++) {
-      const a = ((i + 0.5) / 16) * Math.PI * 2;
-      p.cone(0.03, 0.09, look.trim, Math.sin(a) * rx, rimY - 0.05, padZ + Math.cos(a) * rz, [Math.PI, 0, 0], 5);
-    }
+    p.box(0.46, 0.24, 0.56, mau[1], 0, 0.97, -0.1);
+    p.box(0.42, 0.05, 0.5, look.pad, 0, 0.865, -0.1);
     if (look.drum) {
-      const th = Math.PI * 0.3;
-      const tilt = Math.atan2(Math.sin(th) / pad[0], Math.cos(th) / pad[1]);
       for (const s of [-1, 1]) {
-        const x = s * (pad[0] * Math.sin(th) + 0.012);
-        const y = padY + pad[1] * Math.cos(th) + 0.01;
-        body.drum.cyl(0.13, 0.13, 0.024, C.gold, x, y, padZ, [0, 0, -s * tilt], 16);
-        p.cyl(0.148, 0.148, 0.014, C.bronzeDark, x, y, padZ, [0, 0, -s * tilt], 16);
+        body.drum.cyl(0.12, 0.12, 0.02, C.gold, s * 0.322, 0.68, -0.02, [0, 0, Math.PI / 2], 16);
+        p.cyl(0.135, 0.135, 0.012, C.bronzeDark, s * 0.316, 0.68, -0.02, [0, 0, Math.PI / 2], 16);
       }
     }
     // Bành gỗ: sàn, thành hai bên và trước thấp, thành sau cao, cột góc bịt đồng, nệm.
-    p.box(0.5, 0.05, 0.6, C.woodDark, 0, 1.09, -0.1);
+    p.box(0.5, 0.05, 0.6, C.hanIronDark, 0, 1.09, -0.1);
     for (const s of [-1, 1]) {
-      body.band.box(0.035, 0.12, 0.6, C.woodLight, s * 0.25, 1.17, -0.1);
-      p.box(0.045, 0.025, 0.62, C.bronze, s * 0.25, 1.235, -0.1);
+      body.band.box(0.035, 0.12, 0.6, C.hanIron, s * 0.25, 1.17, -0.1);
+      p.box(0.045, 0.025, 0.62, look.trim, s * 0.25, 1.235, -0.1);
     }
-    body.band.box(0.5, 0.08, 0.035, C.woodLight, 0, 1.15, 0.2);
-    p.box(0.52, 0.025, 0.045, C.bronze, 0, 1.195, 0.2);
-    body.band.box(0.5, 0.18, 0.035, C.woodLight, 0, 1.2, -0.4);
-    p.box(0.52, 0.025, 0.045, C.bronze, 0, 1.295, -0.4);
+    body.band.box(0.5, 0.08, 0.035, C.hanIron, 0, 1.15, 0.2);
+    p.box(0.52, 0.025, 0.045, look.trim, 0, 1.195, 0.2);
+    body.band.box(0.5, 0.18, 0.035, C.hanIron, 0, 1.2, -0.4);
+    p.box(0.52, 0.025, 0.045, look.trim, 0, 1.295, -0.4);
     for (const [x, z, h] of [
       [-0.25, 0.2, 0.15],
       [0.25, 0.2, 0.15],
       [-0.25, -0.4, 0.25],
       [0.25, -0.4, 0.25],
     ] as const) {
-      p.cyl(0.026, 0.026, h, C.woodDark, x, 1.09 + h / 2, z, undefined, 6);
-      p.sphere(0.034, C.bronzeLight, x, 1.09 + h, z, [1, 1, 1], 6);
+      p.cyl(0.026, 0.026, h, C.hanIronDark, x, 1.09 + h / 2, z, undefined, 6);
+      body.glow.sphere(0.03, 0x7fe9ff, x, 1.09 + h, z, [1, 1, 1], 6);
     }
     p.box(0.42, 0.05, 0.5, look.trim, 0, CUSHION_TOP - 0.025, -0.08);
     // Ngà dài bọc đồng: khâu đồng ở gốc, dải đồng hoa văn, vòng đồng, mũi bịt đồng nhọn. Voi một ngà (voi trắng của
     // Bà Triệu): một ngà mọc giữa trán, xuyên giữa giáp trán, chĩa ra trước hơi vểnh lên.
-    const nga: [V3, V3][] = look.motNga
-      ? [[[0, 1.0, 0.74], [1.12, 0, 0]]]
-      : [-1, 1].map((s): [V3, V3] => [[s * 0.115, 0.6, 0.6], [1.3, 0, -s * 0.12]]);
+    const nga: [V3, V3][] = look.motNga ? [[[0, 0.93, 0.74], [1.12, 0, 0]]] : [];
     for (const [at, rot] of nga) {
       r.local('qHead', at, rot, (t) => {
         if (look.motNga) {
@@ -454,26 +394,12 @@ function drawVoiTran(r: Rig, look: VoiTranLook): void {
         t.plain.cone(0.02, 0.15, C.bronzeLight, 0, 0.46, 0, undefined, 6);
       });
     }
-    // Giáp trán đồng có núm vàng và chùm lông đỏ.
-    const head = r.on('qHead');
-    head.band.box(0.3, 0.26, 0.05, C.bronze, 0, 1.02, 0.7, [-0.35, 0, 0]);
-    head.plain.box(0.32, 0.035, 0.06, C.gold, 0, 1.15, 0.66, [-0.35, 0, 0]);
-    // Voi một ngà: ngà giữa trán thay cho núm vàng.
-    if (!look.motNga) head.plain.sphere(0.05, C.gold, 0, 1.03, 0.725, [1, 1, 0.55], 8);
-    head.plain.cone(0.05, 0.2, C.red, 0, 1.24, 0.6, [-0.25, 0, 0], 6);
-    // Vòng đồng cổ chân.
-    for (const [b, x, z] of [
-      ['qFL', -0.2, 0.28],
-      ['qFR', 0.2, 0.28],
-      ['qBL', -0.2, -0.28],
-      ['qBR', 0.2, -0.28],
-    ] as const) {
-      r.on(b).band.cyl(0.125, 0.13, 0.07, C.bronze, x, 0.14, z, undefined, 10);
-    }
+    // Huy hiệu mặt trời vàng trên nóc đầu máy.
+    r.on('qHead').plain.cyl(0.07, 0.07, 0.02, C.gold, 0, 0.955, 0.64, undefined, 12);
     // Lọng hai tầng cắm sau thành sau: cán gỗ kẹp đồng, tán dưới viền, tán trên, chóp vàng, tua rủ quanh vành.
     if (look.parasol === undefined) return;
     const [px, py, pz] = PARASOL_FOOT;
-    p.cyl(0.022, 0.022, PARASOL_TOP - py, C.woodDark, px, (py + PARASOL_TOP) / 2, pz, undefined, 6);
+    p.cyl(0.022, 0.022, PARASOL_TOP - py, C.hanIronDark, px, (py + PARASOL_TOP) / 2, pz, undefined, 6);
     p.cyl(0.036, 0.036, 0.1, C.bronze, px, 1.25, pz, undefined, 6);
     body.band.cone(0.5, 0.2, look.parasol, px, PARASOL_TOP, pz, undefined, 14);
     p.cyl(0.51, 0.51, 0.045, look.trim, px, PARASOL_TOP - 0.1, pz, undefined, 14);

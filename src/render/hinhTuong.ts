@@ -75,7 +75,7 @@ export function hinhTuongModel(hero: HeroKind, mac: MacTuong): THREE.Group {
     if (v.cho === 'thu') {
       // Thú cưỡi đứng sau lưng tướng, chếch sang phải, nhỏ hơn thật cho tướng vẫn là chính.
       const g = vuaKhung(v.rieng(), 1.05 * k);
-      g.position.set(0.2 * k, 0, -0.75 * k);
+      g.position.set(0.16 * k, 0, -0.75 * k);
       g.rotation.y = 0.5;
       root.add(g);
     } else if (v.cho === 'bay') {

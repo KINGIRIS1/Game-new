@@ -42,7 +42,6 @@ import {
   hat,
   helmet,
   khan,
-  leafSkirt,
   mien,
   necklace,
   pauldrons,
@@ -94,7 +93,6 @@ import {
   guomNuiNua,
   hornTrumpet,
   quiver,
-  repeatingCrossbow,
   spear,
   type Parts,
 } from './weapons';
@@ -124,6 +122,35 @@ const BAMBOO_LIGHT = 0xe8c96b;
 const BAMBOO_NODE = 0x926b22;
 const IRON_LIGHT = 0x9aa9bc;
 const FLAME_CORE = 0xfff0a8;
+/**
+ * Súng trường năng lượng (Đất Việt 2350): thân dài dọc +y như cán giáo cũ, báng, ống ngắm, nòng có vòng sáng; `than` là
+ * màu thân (vàng cho súng Kim Quang của Vân Phong).
+ */
+function sungKimQuang(s: Parts, k: number, than: number = C.gold): void {
+  const p = s.plain;
+  p.box(0.06 * k, 0.5 * k, 0.08 * k, than, 0, 0.12 * k, 0);
+  p.box(0.05 * k, 0.16 * k, 0.1 * k, 0x2a2e33, 0, -0.16 * k, -0.01 * k);
+  p.cyl(0.025 * k, 0.025 * k, 0.36 * k, 0x2a2e33, 0, 0.53 * k, 0.01 * k, undefined, 6);
+  p.cyl(0.02 * k, 0.02 * k, 0.14 * k, 0x2a2e33, 0, 0.22 * k, 0.07 * k, undefined, 6);
+  s.glow.cyl(0.032 * k, 0.032 * k, 0.03 * k, 0xffe27a, 0, 0.66 * k, 0.01 * k, undefined, 8);
+  s.glow.box(0.065 * k, 0.24 * k, 0.012 * k, 0xffe27a, 0, 0.14 * k, 0.045 * k);
+}
+
+/** Súng liên thanh của Kỹ sư Lãm: thân thép, cụm nòng xoay, hộp đạn, dải sáng cam. */
+function sungLienThanh(s: Parts, k: number): void {
+  const p = s.plain;
+  p.box(0.08 * k, 0.4 * k, 0.1 * k, C.hanIron, 0, 0.1 * k, 0);
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * Math.PI * 2;
+    p.cyl(0.014 * k, 0.014 * k, 0.4 * k, 0x2a2e33, Math.cos(a) * 0.035 * k, 0.48 * k, Math.sin(a) * 0.035 * k, undefined, 5);
+  }
+  p.box(0.12 * k, 0.12 * k, 0.1 * k, 0x5a5a3a, 0.08 * k, 0.05 * k, 0);
+  s.glow.box(0.085 * k, 0.2 * k, 0.012 * k, 0xffa040, 0, 0.12 * k, 0.055 * k);
+}
+
+/** Bé Sắt (T-07, mã cũ Gióng): vỏ kim loại bạc xanh, mắt kính sáng xanh (Đất Việt 2350). */
+const VO_SAT = 0xb8c6d0;
+const MAT_SAT = 0x7fe9ff;
 
 /** Dáng chung của miện lá (chủ dự án chốt ở mẫu Vua Hùng): lá nhỏ, ít xòe, nửa mặt trời trống đồng mọc trên vành. */
 export const MIEN = { fan: 0.28, around: 0.36, discHalf: true, discV: 0.045 } as const;
@@ -604,6 +631,7 @@ export function giongWeapon(s: Parts, bamboo: boolean): void {
  */
 function drawGiongRider(r: HumanRig, bamboo: boolean, thay: ThayDo = {}): void {
   humanBody(r, {
+    skin: VO_SAT,
     cloth: C.red,
     pattern: true,
     hem: C.gold,
@@ -623,8 +651,8 @@ function drawGiongRider(r: HumanRig, bamboo: boolean, thay: ThayDo = {}): void {
   }
   // Hai dải đai lưng đỏ buông sau lưng.
   for (const s of [-1, 1]) streamer(r, { from: [s * 0.03, 0.42, -0.12], dir: [s * 0.3, -1, -0.3], len: 0.22, width: 0.055, color: C.red, bone: 'hips' });
-  humanHead(r, { brows: true, blush: true });
-  hairCap(r);
+  humanHead(r, { brows: true, skin: VO_SAT });
+  r.on('head').glow.box(0.22, 0.035, 0.02, MAT_SAT, 0, 0.75, 0.215);
   if (!thay.dau) {
     helmet(r, { color: IRON, band: C.bronze, bandH: 0.05, bandPattern: true, ridge: C.gold, neck: 0.14, cheek: 0.1, guard: IRON, guardTrim: C.gold, gem: C.red });
     // Miện lá sắt khảm đỏ son, nan vàng, dựng trên vành mũ.
@@ -712,7 +740,7 @@ function drawChild(r: Rig): void {
 
 /** Thân cậu bé nặn liền khối: bụng tròn, chân duỗi trước, tay mũm mĩm, đầu to má phúng phính; yếm, kiềng, vòng. */
 function childPieces(detail: number): Piece[] {
-  const body = new Clay(C.skin);
+  const body = new Clay(VO_SAT);
   body.add('cChest', ellipsoid([0, 0.215, 0], [0.142, 0.16, 0.125]), { k: 0 });
   body.add('cChest', ellipsoid([0, 0.17, 0.03], [0.138, 0.12, 0.118]), { k: 0.05 });
   body.add('cChest', cone([0, 0.3, -0.005], [0, 0.4, 0], 0.075, 0.062), { k: 0.04 });
@@ -755,7 +783,7 @@ function childPieces(detail: number): Piece[] {
     out.push(prim(a, C.gold, 'cHips'));
   }
   // Đầu to tròn, má phúng phính, mắt to có đốm sáng, má hồng, miệng chúm.
-  const head = new Clay(C.skin);
+  const head = new Clay(VO_SAT);
   head.add('cHead', ellipsoid([0, 0.585, 0], [0.24, 0.228, 0.226]), { k: 0 });
   for (const s of [-1, 1]) head.add('cHead', ellipsoid([s * 0.11, 0.515, 0.12], [0.075, 0.062, 0.07]), { k: 0.06 });
   head.add('cHead', ellipsoid([0, 0.55, 0.21], [0.022, 0.02, 0.016]), { k: 0.02 });
@@ -772,7 +800,7 @@ function childPieces(detail: number): Piece[] {
     const ear = new THREE.SphereGeometry(0.036, 8, 6);
     ear.scale(0.55, 1, 0.9);
     ear.translate(s * 0.232, 0.57, 0);
-    out.push(prim(ear, C.skin, 'cHead'));
+    out.push(prim(ear, VO_SAT, 'cHead'));
   }
   out.push(...tuftsPieces({ color: C.hair, front: [0, 0.8, 0.07], side: [0.15, 0.745, -0.02], size: 0.08 }, detail, 'cHead'));
   return out;
@@ -801,11 +829,12 @@ function drawTeen(r: Rig): void {
   base.sphere(0.11, C.cream, -0.42, 0.26, 0.08, [1, 0.6, 1], 8);
 
   drawBig(r, [0, 0, 0], K_TEEN, (h) => {
-    humanBody(h, { cloth: C.red, pattern: true, belt: C.bronze, armband: C.bronze });
+    humanBody(h, { cloth: C.red, pattern: true, belt: C.bronze, armband: C.bronze, skin: VO_SAT });
     yem(h, { color: C.red, pattern: true, disc: C.gold, top: 0.575, bottom: 0.415 });
     necklace(h, { color: C.gold, r: 0.068, y: 0.575, z: 0.01, tilt: 0.15, thick: 0.01 });
-    humanHead(h);
-    tufts(h, { color: C.hair, front: [0, 0.955, 0.055], side: [0.13, 0.89, -0.02], size: 0.068 });
+    humanHead(h, { skin: VO_SAT });
+    h.on('head').glow.box(0.2, 0.03, 0.02, MAT_SAT, 0, 0.75, 0.215);
+    tufts(h, { color: IRON, front: [0, 0.955, 0.055], side: [0.13, 0.89, -0.02], size: 0.068 });
     h.local('handL', GRIP_L, null, (s) => {
       s.band.cyl(0.15, 0.088, 0.11, C.bronze, 0, 0.03, 0.06, undefined, 12);
       s.plain.sphere(0.138, C.cream, 0, 0.095, 0.06, [1, 0.8, 1], 10);
@@ -946,12 +975,16 @@ function chuoiGo(p: Parts['plain']): void {
 }
 
 /** Sơn Tinh, chúa vùng non cao: giáp đồng chạm trống đồng, vai đắp đá núi Ba Vì, váy thổ cẩm và lá rừng, mũ Sơn Vương. */
+/** Kỹ sư Vũ Sơn (mã cũ Sơn Tinh): đồ bảo hộ cam sọc phản quang, giáp thép, mũ bảo hộ vàng đèn trán (Đất Việt 2350). */
+const BAO_HO = 0xe8792b;
+const MU_VANG = 0xffc23a;
+
 function drawSon(h: HumanRig, thay: ThayDo = {}): void {
   humanBody(h, {
-    cloth: C.mountainCloak,
-    pattern: true,
-    flaps: true,
-    top: C.bronze,
+    legs: 0x3f4a3a,
+    cloth: BAO_HO,
+    pattern: false,
+    top: C.hanIron,
     belt: C.bronzeDark,
     armband: C.gold,
     greaves: C.bronzeDark,
@@ -962,14 +995,13 @@ function drawSon(h: HumanRig, thay: ThayDo = {}): void {
   });
   // Đai lưng Sơn Vương khảm ngọc xanh, váy lá rừng, phiến đá che hông.
   buckle(h, { color: C.gold, gem: JADE, glow: true });
-  leafSkirt(h, { colors: C.leaf, n: 10, to: 0.21 });
-  if (!thay.than) skirtArmor(h, { color: C.rockDark, trim: C.gold, rows: 1, to: 0.23, panels: [0, Math.PI], half: 0.45 });
+  if (!thay.than) skirtArmor(h, { color: C.rockDark, trim: MU_VANG, rows: 1, to: 0.23, panels: [0, Math.PI], half: 0.45 });
   // Giáp ngực Đông Sơn, hộ tâm mặt trống đồng, áo choàng rừng già viền đồng.
   if (!thay.than) {
-    armor(h, { color: C.bronze, trim: C.gold, pattern: true, y0: 0.395, y1: 0.6 });
-    chestDisc(h, { color: C.gold, drum: true, r: 0.072, rim: C.bronzeDark, thick: 0.02 });
+    armor(h, { color: C.hanIron, trim: MU_VANG, y0: 0.395, y1: 0.6 });
+    chestDisc(h, { color: C.gold, drum: true, r: 0.072, rim: C.hanIronDark, thick: 0.02 });
   }
-  if (!thay.lung) cloak(h, { color: C.mountainCloak, trim: C.bronze, clasp: C.gold, hem: 0.14 });
+  if (!thay.lung) cloak(h, { color: 0x3f4a3a, trim: MU_VANG, clasp: C.gold, hem: 0.14 });
   // Giáp vai đá núi Ba Vì: lớp giáp viền vàng, trên đắp khối đá có chóp và mầm cây.
   if (!thay.than) {
     pauldrons(h, { color: C.rockDark, trim: C.gold, size: 1.05 });
@@ -979,13 +1011,12 @@ function drawSon(h: HumanRig, thay: ThayDo = {}): void {
   // Khuôn mặt uy nghi có râu ngắn, vành miện đồng khảm ngọc núi, hai sừng vàng, miện lá đồng khảm xanh rừng
   humanHead(h, { brows: true, mustache: C.hair, beard: C.hair, beardLen: 0.1 });
   hairCap(h);
+  // Mũ bảo hộ vàng vành rộng, đèn trán, mặt trời trống đồng trên đỉnh mũ.
   if (!thay.dau) {
-    diadem(h, { color: IRON_DARK, y: 0.8, h: 0.026, puff: 0.014 });
-    diadem(h, { color: C.bronze, pattern: true, y: 0.824, h: 0.06, puff: 0.01, edge: C.gold, gem: JADE, glow: true, horns: { color: C.gold, len: 0.085, r: 0.02, out: 1.3 } });
+    helmet(h, { color: MU_VANG, rim: 0.8, lift: 0.02, band: C.hanIronDark, bandH: 0.03, ridge: MU_VANG, brow: C.hanIronDark });
+    h.on('head').glow.sphere(0.035, 0xfff2c0, 0, 0.86, 0.22, [1, 1, 0.6], 8);
+    mien(h, { ...MIEN, color: C.hanIron, inlay: JADE, bar: MU_VANG, count: 3, disc: C.gold, discRim: C.hanIronDark, h: 0.18, w: 0.07, y: 0.92, discR: 0.08 });
   }
-  // Búi tóc buộc dây ngọc; vòng sắt, vành đồng; miện lá đồng khảm xanh rừng, nan ngọc.
-  bun(h, { color: C.hair, at: [0, 0.985, -0.03], size: 0.085, tie: JADE });
-  if (!thay.dau) mien(h, { ...MIEN, color: C.bronzeLight, inlay: C.leaf[2], bar: JADE, disc: C.gold, discRim: C.bronzeDark, h: 0.28, w: 0.085, y: 0.87, discR: 0.095 });
   if (!thay.tay) h.vuKhi(() => h.local('hand', GRIP_R, null, sonStaff));
 }
 
@@ -1144,8 +1175,9 @@ function drawThuy(r: Rig): void {
     // Giáp vai vây thuồng luồng, gai vây cong vút.
     pauldrons(h, { color: C.serpent, trim: C.gold, layers: 2, size: 1.1, spike: C.gold });
 
-    // Khuôn mặt Long Vương, râu rong biển chẻ hai chòm, mão đồng vàng vây rồng khảm thủy châu, hai sừng giao long.
-    humanHead(h, { brows: true, mustache: C.serpent, beard: C.serpent, beardLen: 0.24, beardSplit: true });
+    // THỦY-X (mã cũ Thủy Tinh): trí máy điều khiển nước, mặt kim loại xanh biển, dải mắt sáng, mão vây rồng thép.
+    humanHead(h, { blush: false, skin: 0x6f9aa8 });
+    h.on('head').glow.box(0.24, 0.035, 0.02, C.ghost, 0, 0.75, 0.215);
     helmet(h, { color: C.bronze, rim: 0.81, band: C.gold, bandH: 0.04, chevron: C.gold, gem: C.ghost, glow: true, horns: { color: C.gold, len: 0.17, r: 0.03 } });
     plumes(h, [C.sea, C.foam, C.gold], { count: 7, len: 0.38, spread: 0.26, y: 0.97, z: -0.06 });
     h.local('hand', GRIP_R, null, trident);
@@ -1239,13 +1271,16 @@ export function royalAxe(s: Parts): void {
 }
 
 /** An Dương Vương: hoàng bào đỏ son, giáp đồng vàng chạm mặt trống đồng, giáp vai Kim Quy, miện lá vàng khảm đỏ son của vua Âu Lạc. */
+/** Tổng chỉ huy Vân Phong (mã cũ An Dương Vương): quân phục chỉ huy trắng ngà viền vàng, giáp thép trắng, áo choàng đỏ. */
+const CHI_HUY = 0xe9e4d6;
+
 function drawAdv(h: HumanRig, crossbow: boolean, thay: ThayDo = {}): void {
   humanBody(h, {
-    legs: C.bronzeDark,
-    cloth: C.red,
+    legs: 0x3a3f46,
+    cloth: CHI_HUY,
     long: true,
-    pattern: true,
-    top: C.bronze,
+    pattern: false,
+    top: CHI_HUY,
     sleeves: C.red,
     belt: C.gold,
     armband: C.gold,
@@ -1257,13 +1292,13 @@ function drawAdv(h: HumanRig, crossbow: boolean, thay: ThayDo = {}): void {
   });
   // Đai vàng đế vương, vạt lễ phục thêu hoa văn trước bụng, phiến giáp đùi mạ vàng.
   buckle(h, { color: C.gold, gem: C.red });
-  apron(h, { color: C.gold, to: 0.13, half: 0.38, pattern: true, trim: C.goldDark });
+  apron(h, { color: C.red, to: 0.13, half: 0.38, pattern: false, trim: C.gold });
   // Giáp ngực hoàng gia, gương hộ tâm mặt trống đồng vàng ròng, giáp vai hai tầng, đại hồng bào viền vàng.
   if (!thay.than) {
-    skirtArmor(h, { color: C.bronze, trim: C.gold, rows: 2, to: 0.2, panels: [0, Math.PI], half: 0.5 });
-    armor(h, { color: C.bronze, trim: C.gold, pattern: true, y0: 0.395, y1: 0.6 });
+    skirtArmor(h, { color: 0xf4f2ec, trim: C.gold, rows: 2, to: 0.2, panels: [0, Math.PI], half: 0.5 });
+    armor(h, { color: 0xf4f2ec, trim: C.gold, y0: 0.395, y1: 0.6 });
     chestDisc(h, { color: C.gold, drum: true, r: 0.078, rim: C.goldDark, thick: 0.02 });
-    pauldrons(h, { color: C.bronzeLight, trim: C.gold, layers: 2, size: 1.15, spike: C.gold });
+    pauldrons(h, { color: 0xf4f2ec, trim: C.gold, layers: 2, size: 1.15 });
   }
   if (!thay.lung) cloak(h, { color: C.red, trim: C.gold, clasp: C.gold, hem: 0.1 });
 
@@ -1273,9 +1308,9 @@ function drawAdv(h: HumanRig, crossbow: boolean, thay: ThayDo = {}): void {
   hairCap(h);
   // Miện lá vàng khảm đỏ son của vua Âu Lạc: để lộ tóc, vòng sắt, vành vàng, có chóp bậc và tai xoắn.
   if (!thay.dau) {
-    diadem(h, { color: IRON_DARK, y: 0.8, h: 0.03, puff: 0.014 });
-    diadem(h, { color: C.gold, pattern: true, y: 0.828, h: 0.07, puff: 0.01, edge: C.goldDark, gem: C.red });
-    mien(h, { ...MIEN, color: C.gold, inlay: C.red, bar: C.ember, disc: C.gold, discRim: C.goldDark, finial: C.gold, curls: C.gold, h: 0.3, w: 0.085, y: 0.885, discR: 0.1 });
+    diadem(h, { color: 0x3a3f46, y: 0.8, h: 0.03, puff: 0.014 });
+    diadem(h, { color: C.gold, y: 0.828, h: 0.07, puff: 0.01, edge: C.goldDark, gem: 0xffe27a, glow: true });
+    mien(h, { ...MIEN, color: C.gold, inlay: 0xffe27a, bar: C.ember, disc: C.gold, discRim: C.goldDark, finial: C.gold, curls: C.gold, h: 0.3, w: 0.085, y: 0.885, discR: 0.1 });
   }
 
   if (crossbow) {
@@ -1295,7 +1330,7 @@ function drawAdv(h: HumanRig, crossbow: boolean, thay: ThayDo = {}): void {
         s.glow.cone(0.024, 0.075, C.fire, dx, 0.35, dz, undefined, 4);
       }
     });
-    if (!thay.tay) h.vuKhi(() => h.local('hand', GRIP_R, null, (s) => crossbowParts(s, true, 1.15 / K_ADV)));
+    if (!thay.tay) h.vuKhi(() => h.local('hand', GRIP_R, null, (s) => sungKimQuang(s, 1.15 / K_ADV)));
   } else if (!thay.tay) h.vuKhi(() => h.local('hand', GRIP_R, [0, Math.PI / 2, 0], royalAxe));
 }
 
@@ -1383,11 +1418,12 @@ export function baoTenDong(s: Parts): void {
  * Cao Lỗ, tướng giỏi chế nỏ: tóc búi cài trâm đồng, râu đen, giáp da khảm đồng có hộ tâm mặt trống đồng, váy chàm
  * hoa văn, miện lá đồng của tướng, bao tên đồng sau lưng, tù và sừng trâu đeo hông, tay phải cầm nỏ liên châu.
  */
+/** Kỹ sư Lãm (mã cũ Cao Lỗ): áo kỹ sư chàm, giáp da kaki, kính bảo hộ sáng cam trên trán, súng liên thanh. */
 function drawCaoLo(h: HumanRig, thay: ThayDo = {}): void {
   humanBody(h, {
+    legs: 0x3a3f46,
     cloth: C.indigo,
-    pattern: true,
-    flaps: true,
+    pattern: false,
     top: LEATHER,
     belt: C.bronzeDark,
     armband: C.bronze,
@@ -1419,7 +1455,12 @@ function drawCaoLo(h: HumanRig, thay: ThayDo = {}): void {
     diadem(h, { color: IRON_DARK, y: 0.8, h: 0.026, puff: 0.014 });
     diadem(h, { color: C.bronze, pattern: true, y: 0.824, h: 0.043, puff: 0.01 });
   }
-  bun(h, { color: C.hair, at: [0, 0.985, -0.01], size: 0.08, tie: C.bronze, pin: { color: C.bronzeLight, len: 0.26, tilt: 0.15 } });
+  bun(h, { color: C.hair, at: [0, 0.985, -0.01], size: 0.08, tie: C.bronze });
+  // Kính bảo hộ đẩy lên trán: gọng thép, hai mắt kính sáng cam.
+  for (const sx of [-1, 1]) {
+    h.on('head').plain.cyl(0.05, 0.05, 0.03, C.hanIronDark, sx * 0.065, 0.86, 0.19, [Math.PI / 2 - 0.3, 0, 0], 10);
+    h.on('head').glow.cyl(0.04, 0.04, 0.032, 0xffa040, sx * 0.065, 0.86, 0.195, [Math.PI / 2 - 0.3, 0, 0], 10);
+  }
   // Miện lá đồng của tướng: thấp hơn miện vua, không chóp.
   if (!thay.dau) mien(h, { ...MIEN, color: C.bronze, inlay: C.bronzeDark, bar: C.bronzeLight, disc: C.gold, discRim: C.bronzeDark, curls: C.bronze, h: 0.25, w: 0.08, y: 0.852, discR: 0.085 });
 
@@ -1429,7 +1470,7 @@ function drawCaoLo(h: HumanRig, thay: ThayDo = {}): void {
     s.plain.box(0.012, 0.09, 0.012, LEATHER_DARK, 0, 0.05, 0.02);
   });
   if (!thay.hinh) h.local('handL', GRIP_L, null, (s) => hornTrumpet(s, 1.0));
-  if (!thay.tay) h.vuKhi(() => h.local('hand', GRIP_R, null, (s) => repeatingCrossbow(s, 1.05 / K_CAO)));
+  if (!thay.tay) h.vuKhi(() => h.local('hand', GRIP_R, null, (s) => sungLienThanh(s, 1.05 / K_CAO)));
 }
 
 /** Năm lần bật dây của nỏ liên châu trong kỹ năng (tiến trình). */
@@ -1527,7 +1568,8 @@ const onSeat = (v: V3): V3 => [SEAT_BA[0] + v[0] * K_BA, SEAT_BA[1] + v[1] * K_B
 
 /** Áo dài tới chân (`cloth`), quần cùng màu, cổ áo giao lĩnh viền (`trim`), kiềng vàng, đai vàng, vòng tay vàng. */
 function drawBaBody(h: HumanRig, cloth: number, trim: number, extra: Partial<BodyLook> = {}): void {
-  humanBody(h, { legs: cloth, cloth, long: true, pattern: true, top: cloth, sleeves: cloth, belt: C.gold, armband: C.gold, collar: trim, ...extra });
+  // Lam Hoa, Lam Nguyệt (mã cũ Hai Bà): đồ phi công liền thân, quần sẫm (Đất Việt 2350).
+  humanBody(h, { legs: 0x2f3440, cloth, long: false, pattern: false, top: cloth, sleeves: cloth, belt: C.gold, armband: C.gold, collar: trim, ...extra });
   necklace(h, { color: C.gold, r: 0.068, y: 0.578, tilt: 0.25 });
 }
 
@@ -1552,9 +1594,9 @@ function drawBaHead(h: HumanRig, inlay: number, crown = true): void {
 function drawTrungTrac(h: HumanRig, thay: ThayDo = {}): void {
   drawBaBody(h, C.trungRed, C.gold);
   if (!thay.than) {
-    armor(h, { color: C.bronze, trim: C.gold, pattern: true, y0: 0.392, y1: 0.59, thick: 0.012 });
+    armor(h, { color: 0xe9e4d6, trim: C.gold, y0: 0.392, y1: 0.59, thick: 0.012 });
     chestDisc(h, { color: C.gold, drum: true, r: 0.058, thick: 0.016 });
-    pauldrons(h, { color: C.bronzeLight, trim: C.gold, size: 0.9 });
+    pauldrons(h, { color: 0xe9e4d6, trim: C.gold, size: 0.9 });
   }
   drawBaHead(h, C.trungRed, !thay.dau);
   if (!thay.tay) h.vuKhi(() => h.local('hand', GRIP_R, null, guomDong));
@@ -2544,17 +2586,16 @@ export function makeDrummer(): THREE.Group {
 const K_LAC = 1.3;
 
 /** Lạc tướng đứng chầu: khố đỏ hoa văn, giáp đồng có gương hộ tâm, áo choàng đỏ, búi tóc, miện ba lá đồng khảm đỏ, giáo mũi sắt, khiên mặt trống. */
+/** Đội trưởng Khang (mã cũ Lạc tướng): quân phục xanh, giáp nhẹ, mũ trụ có hoa văn trống đồng và kính sáng, súng trường. */
 function drawLacTuong(h: HumanRig): void {
-  humanBody(h, { cloth: C.red, top: C.bronze, belt: C.bronze, armband: C.bronze, greaves: C.bronze, drumPlate: true });
+  humanBody(h, { legs: 0x2f3a2f, cloth: 0x4f6a4a, pattern: false, top: 0x3a4430, belt: C.bronze, armband: C.red, greaves: 0x2a2e33, drumPlate: true });
   cloak(h, { color: C.red, trim: C.bronzeDark, hem: 0.16 });
-  pauldrons(h, { color: C.bronze, size: 0.85 });
+  pauldrons(h, { color: 0x3a4430, trim: C.bronze, size: 0.85 });
   humanHead(h, { brows: true, mustache: C.hair });
-  hairCap(h);
-  diadem(h, { color: IRON_DARK, y: 0.8, h: 0.024, puff: 0.014 });
-  diadem(h, { color: C.red, y: 0.822, h: 0.036, puff: 0.01 });
-  bun(h, { color: C.hair, at: [0, 0.98, -0.03], size: 0.075, tie: C.red });
-  mien(h, { ...MIEN, color: C.bronze, inlay: C.red, bar: C.bronzeLight, count: 3, disc: C.gold, discRim: C.bronzeDark, h: 0.22, w: 0.08, y: 0.843, discR: 0.08 });
-  h.local('hand', GRIP_R, null, (s) => spear(s, 1, 1.45));
+  helmet(h, { color: 0x3a4430, rim: 0.8, band: C.bronze, bandH: 0.04, bandPattern: true, neck: 0.06 });
+  h.on('head').glow.box(0.22, 0.03, 0.02, 0x7fe9ff, 0, 0.75, 0.215);
+  mien(h, { ...MIEN, color: C.bronze, inlay: C.red, bar: C.bronzeLight, count: 3, disc: C.gold, discRim: C.bronzeDark, h: 0.18, w: 0.07, y: 0.9, discR: 0.075 });
+  h.local('hand', GRIP_R, null, (s) => sungKimQuang(s, 0.85, 0x3a3f46));
   h.local('armL', [-0.2, 0.39, 0.06], null, (s) => drumShield(s, false, 0.17));
 }
 

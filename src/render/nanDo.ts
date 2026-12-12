@@ -913,12 +913,12 @@ function mienPieces(o: MienOpts, detail: number): Piece[] {
   const out: Piece[] = [];
   const up = new THREE.Vector3(0, 1, 0);
   /** Khối dày `depth` từ đường viền (u, v) trong khung lá: u theo bề ngang, v theo chiều cao, bề dày chia đôi hai mặt. */
-  const solid = (m: THREE.Matrix4, pts: [number, number][], depth: number, color: number) => {
+  const solid = (m: THREE.Matrix4, pts: [number, number][], depth: number, color: number, slot: 'plain' | 'glow' = 'plain') => {
     const sh = new THREE.Shape(pts.map(([u, v]) => new THREE.Vector2(u, v)));
     const g = new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: false });
     g.translate(0, 0, -depth / 2);
     g.applyMatrix4(m);
-    out.push(prim(g, color, 'head'));
+    out.push(prim(g, color, 'head', slot));
   };
   const box = (m: THREE.Matrix4, w: number, h: number, depth: number, u: number, v: number, color: number) => {
     const g = new THREE.BoxGeometry(w, h, depth);
@@ -945,7 +945,8 @@ function mienPieces(o: MienOpts, detail: number): Piece[] {
     if (i === 0) front = m;
     const h = H * (1 - (o.drop ?? 0.2) * k) + 0.03;
     const w0 = W * (k ? 0.9 : 1);
-    const w1 = w0 * (o.flare ?? 1.42);
+    // Đất Việt 2350: lá thành vây kim loại thuôn nhọn (đầu hẹp hơn chân), không xòe như lá đồng xưa.
+    const w1 = w0 * 0.72;
     const hs = h * (k ? 0.8 : 0.84);
     // Lá bên vát chéo: đỉnh lệch về phía lá giữa, vai ngoài thấp hơn.
     const tip = k ? -Math.sign(i) * w1 * 0.34 : 0;
@@ -958,18 +959,11 @@ function mienPieces(o: MienOpts, detail: number): Piece[] {
       [-w1 / 2, hs - (drop < 0 ? h * 0.1 : 0)],
     ];
     solid(m, pts, thick, o.color);
-    // Lòng lá khảm sẫm (thu vào quanh tâm lá), nổi cả hai mặt.
+    // Dải sáng màu `inlay` chạy dọc lòng vây (đèn năng lượng), nổi cả hai mặt; lá giữa thêm vạch ngang `bar`.
     const cu = tip * 0.25;
     const cv = h * 0.5;
-    solid(m, pts.map(([u, v]) => [cu + (u - cu) * 0.66, cv + (v - cv) * 0.7] as [number, number]), thick + 0.007, o.inlay);
-    // Nan ngang trong lòng lá; lá giữa thêm sống dọc.
-    const bars = o.rib ? 0 : k ? 3 : 4;
-    for (let b = 0; b < bars; b++) {
-      const v = h * (0.3 + (0.42 * b) / (bars - 1));
-      const wb = (w0 + ((w1 - w0) * v) / hs) * 0.56;
-      box(m, wb, h * 0.045, thick + 0.013, cu * (v / h), v, o.bar ?? o.color);
-    }
-    if (!k || o.rib) box(m, w0 * (o.rib ? 0.2 : 0.14), h * 0.5, thick + 0.013, cu * 0.5, h * 0.5, o.bar ?? o.color);
+    solid(m, pts.map(([u, v]) => [cu + (u - cu) * 0.28, cv + (v - cv) * 0.74] as [number, number]), thick + 0.007, o.inlay, 'glow');
+    if (!k && !o.rib) box(m, w0 * 0.7, h * 0.05, thick + 0.013, 0, h * 0.32, o.bar ?? o.color);
     // Chóp ba bậc trên đỉnh lá giữa.
     if (!k && o.finial !== undefined) {
       box(m, w0 * 0.62, h * 0.075, thick, 0, h * 0.99, o.finial);
