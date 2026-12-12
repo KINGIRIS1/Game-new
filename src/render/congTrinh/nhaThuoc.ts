@@ -1,16 +1,18 @@
-// Nhà thuốc nam 4×4: nhà sàn lang y mái thuyền suốt phía sau; giữa là lán chõng tre mái tranh cho thương binh nằm
+// Nhà thuốc nam 4×4 (Đất Việt 2350, kiểu Xanh sinh thái): trạm y tế trắng mái cỏ suốt phía sau; giữa là lán chõng mái kính cho thương binh nằm
 // (số chõng có người theo số thương binh) và cối giã thuốc; phía trước luống thuốc nam phẳng, lối giữa (giản lược kiểu
 // 2: một mái chính, xem docs/thiet-ke.md mục Giản lược công trình). Hai người hái thuốc làm ở luống, thay phiên lên
 // rừng hái lá (World, `tuyenHai`).
 // Bản vẽ ở docs/bo-cuc-cong-trinh.md.
 
 import type * as THREE from 'three';
-import { above5, stiltHall } from '../buildings';
+import { above5 } from '../buildings';
 import { Lot } from '../lot';
 import { C } from '../palette';
 import type { ShapeBuilder } from '../shapes';
 import { ToonModel, inkThin } from '../toon';
-import { type CongTrinh, type LotOpts, type LotSpot, MAI_TRANH, maiGon, rod, yard } from './chung';
+import { type CongTrinh, type LotOpts, type LotSpot, rod, yard } from './chung';
+import { pin } from './mayMoc';
+import { KINH_XANH, LA as LA_XANH, SANG_LA, TRANG, TRANG_TOI, ongTuoi } from './xanhSinhThai';
 
 export const NHA_THUOC_LOT = new Lot(4, [
   'LLLLLLLL',
@@ -53,19 +55,35 @@ export function nhaThuocSpots(): LotSpot[] {
   ];
 }
 
-/** Nhà sàn lang y mái thuyền theo cấp suốt phía sau, thang gỗ xuống sân; cấp 6–8 cột cao dần. */
+/**
+ * Trạm y tế kiểu Xanh sinh thái (Đất Việt 2350; thay nhà sàn lang y): khối dài trắng bo tròn hai đầu trên bệ, mái cỏ,
+ * dải cửa kính, biển chữ thập xanh lá sáng, tấm pin trên mái; bậc lên cửa. Cấp 6–8 bệ cao dần.
+ */
 function nhaLangY(m: ToonModel, level: number): void {
+  const p = m.plain;
   const L = NHA_THUOC_LOT.zone('L');
   const tall = 0.08 * above5(level);
   const x = L.x - 0.1;
   const z = L.z - 0.05;
-  const d = 1.05;
-  const postH = 0.62 + tall;
-  stiltHall(m, { x, z, w: 2.9, d, postH, roofL: 3.4, roofW: 1.45, lift: 0.4 + 0.08 * above5(level), roof: maiGon(level) });
-  const fz = z + d / 2;
+  const w = 2.6;
+  const d = 1.0;
+  const be = 0.3 + tall;
+  const h = 0.75;
+  p.box(w + 0.2, be, d + 0.15, TRANG_TOI, x, be / 2, z);
+  p.box(w - d, h, d, TRANG, x, be + h / 2, z);
+  for (const s of [-1, 1]) p.cyl(d / 2, d / 2, h, TRANG, x + s * (w - d) / 2, be + h / 2, z, undefined, 16);
+  p.box(w - d, 0.1, d + 0.06, LA_XANH, x, be + h + 0.05, z);
+  for (const s of [-1, 1]) p.cyl(d / 2 + 0.03, d / 2 + 0.03, 0.1, LA_XANH, x + s * (w - d) / 2, be + h + 0.05, z, undefined, 16);
+  m.glow.box(w - d - 0.2, h * 0.42, 0.02, KINH_XANH, x, be + h * 0.55, z + d / 2 + 0.01);
+  for (let i = 1; i < 4; i++) p.box(0.03, h * 0.42, 0.03, TRANG_TOI, x - (w - d) / 2 + ((w - d) * i) / 4, be + h * 0.55, z + d / 2 + 0.02);
+  // Chữ thập sáng trên mái trước.
+  m.glow.box(0.32, 0.1, 0.04, SANG_LA, x + 0.85, be + h + 0.32, z + d / 2 - 0.05);
+  m.glow.box(0.1, 0.32, 0.04, SANG_LA, x + 0.85, be + h + 0.32, z + d / 2 - 0.05);
+  p.box(0.4, 0.4, 0.03, TRANG, x + 0.85, be + h + 0.32, z + d / 2 - 0.08);
+  pin(m, x - 0.6, be + h + 0.12, z - 0.15, 0.8, 0.45, 0.35, 0, false);
   for (let i = 0; i < 4; i++) {
     const t = (i + 1) / 5;
-    m.plain.box(0.34, 0.04, 0.1, C.thepToi, x + 0.35, postH - t * (postH - 0.06), fz + 0.06 + t * 0.32);
+    p.box(0.34, 0.04, 0.1, TRANG_TOI, x + 0.35, be - t * (be - 0.06), z + d / 2 + 0.1 + t * 0.32);
   }
 }
 
@@ -92,16 +110,17 @@ function lanChong(m: ToonModel, level: number, nam: number): void {
   const h = 0.95 + 0.06 * above5(level);
   const zm = Cz.z + 0.05;
   for (const x of [x0, x1, (x0 + x1) / 2]) {
-    p.cyl(0.03, 0.035, h, C.bamboo, x, h / 2, zb, undefined, 5);
-    p.cyl(0.03, 0.035, h - 0.22, C.bamboo, x, (h - 0.22) / 2, zm, undefined, 5);
+    p.cyl(0.03, 0.035, h, TRANG, x, h / 2, zb, undefined, 5);
+    p.cyl(0.03, 0.035, h - 0.22, TRANG, x, (h - 0.22) / 2, zm, undefined, 5);
   }
-  const roof = MAI_TRANH;
+  // Mái kính xanh nhạt khung trắng (thay mái tranh).
+  const roof = { main: KINH_XANH, trim: TRANG as number | null };
   const deep = zm - zb + 0.2;
   const slope = Math.hypot(deep, 0.22);
   m.band.box(x1 - x0 + 0.3, 0.05, slope, roof.main, Cz.x, h - 0.1, (zb + zm) / 2, [Math.atan2(0.22, deep), 0, 0]);
   if (roof.trim !== null) p.box(x1 - x0 + 0.32, 0.04, 0.04, roof.trim, Cz.x, h - 0.22, zm + 0.1);
   // Vách phên sau lán.
-  p.box(x1 - x0, h * 0.55, 0.025, C.maiTonToi, Cz.x, h * 0.3, zb - 0.02);
+  p.box(x1 - x0, h * 0.55, 0.025, TRANG_TOI, Cz.x, h * 0.3, zb - 0.02);
   const n = soChong(level);
   const cols = Math.ceil(n / 2);
   for (let i = 0; i < n; i++) {
@@ -151,6 +170,8 @@ export function makeNhaThuoc(level: number, opts: LotOpts = {}): THREE.Group {
   lanChong(m, level, Math.min(soChong(level), opts.thuong ?? 1));
   coiGia(n.plain);
   vuonThuoc(la.plain);
+  const V = NHA_THUOC_LOT.zone('V');
+  for (let r = 0; r < 3; r++) ongTuoi(m, V.x - V.w / 2 + 0.2, V.z - 0.6 + r * 0.45, V.x + V.w / 2 - 0.2, V.z - 0.6 + r * 0.45, 0.13);
   const g = m.group();
   for (const c of n.group().children.slice()) g.add(c);
   const lg = la.group();
