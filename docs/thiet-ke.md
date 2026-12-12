@@ -4983,7 +4983,7 @@ Tầng thứ i trong 10 tầng của mỗi chương:
 
 Mỗi PR chơi được, có test, chụp kiểm tra; đổi luật thì sửa mục này (ghi số cuối) và `CLAUDE.md`.
 
-## Kế hoạch: đổi sang Việt Nam tương lai (chủ dự án đã duyệt, chưa làm)
+## Kế hoạch: đổi sang Việt Nam tương lai (chủ dự án đã duyệt, đang làm)
 
 Chủ dự án quyết định (11/12/2026): truyện dựa trên lịch sử thật có thể gặp vấn đề pháp lý, nên đổi cả game sang **khoa học viễn tưởng, bối cảnh Việt Nam năm 2350**; tên truyện, tên nhân vật do Claude đặt. Bản đầy đủ (bảng đổi mọi tướng, quân, giặc, công trình theo mã, truyện năm chương, thứ tự làm): `docs/de-xuat/vien-tuong.md`. Khi bản ấy và mục này lệch nhau thì mục này đúng.
 
@@ -4993,6 +4993,12 @@ Chủ dự án quyết định (11/12/2026): truyện dựa trên lịch sử th
 - Phong cách **"Đông Sơn tương lai"**: giữ tô hoạt hình, viền mực, người chibi; mái cong hình thuyền bằng kim loại, hoa văn trống đồng phát sáng.
 - **Ba kiểu công trình theo công dụng** (chủ dự án chọn sau khi xem ba mẫu thử ở PR #184): **Pháo đài công nghiệp** (bê tông, thép tán đinh, vạch cảnh báo vàng đen, khe bắn, đèn pha) cho công trình quân sự: doanh trại, bốn nơi ở binh chủng, chòi canh, lầu nỏ, lũy, thành, cổng, đồn; **Phố neon** (khối hộp chồng lệch, cửa kính sáng, biển đèn hồng tím, máy lạnh, dây điện) cho dân sinh, buôn bán, sản xuất: nhà ở, kho, bến, chợ, xưởng, lò rèn, nhà thợ hồ; **Xanh sinh thái** (trụ trắng bo tròn, vòm kính, mái cỏ, dây leo, tua-bin gió nhỏ) cho nông nghiệp, chữa bệnh, thờ tự: ruộng, vườn, chuồng, làng chài, nhà thuốc, các đền, Hồ Kim Quy. Tháp chỉ huy (Điện) trộn cả ba: chân pháo đài, thân neon, đỉnh vườn kính. Mỗi công trình vẽ một bộ; sau này có thể thêm chi tiết đổi theo cấp Tháp chỉ huy. Không cho người chơi tự chọn kiểu (gấp ba công vẽ).
 - Thứ tự: chữ trước (rủi ro nằm ở tên), rồi cảnh chung, công trình, nhân vật, hiệu ứng, dọn; chừng 23–27 PR. Trong lúc đổi, các mục khác của tài liệu này vẫn tả game cũ; giai đoạn dọn sửa lại cả tài liệu.
+- Tiến độ (12/12/2026):
+  - Đã gộp: giai đoạn 1 chữ (#180; chữ hiển thị không còn tên người thật, nhân vật lịch sử, truyền thuyết được thờ), 2 cảnh chung, 3 công trình (#185–#193), 4a dân (#194).
+  - PR chờ gộp theo chuỗi: #190 → #191 → #192 → #193 (công trình); #195 → #196 → #197 → #198 → #199 → #200 → #201 (quân ta, giặc theo phe, trùm, quái đột biến, tướng truyện, tướng Thám hiểm, anh hùng mô phỏng, bạn đồng hành, hiệu ứng).
+  - Quyết định thêm của chủ dự án: bốn đền cũ thành bốn đài, mỗi đài một phong cách riêng và tượng chính là tướng liên quan (Bé Sắt, Vũ Sơn, Vân Phong, Lãm); Đài Song sinh có tượng Lam Hoa, Lam Nguyệt; Tháp chỉ huy không có người ngồi, không ghế khi bệ trống.
+  - Miện lá của mọi tướng thành vây kim loại có dải sáng (`mien` ở `nanDo.ts`); voi trận thành cỗ máy bốn chân (`drawCoMay` ở `beasts.ts`).
+  - Còn lại: vẽ lại bằng AI các ảnh chiêu (`public/anh-ky-nang/`) và ảnh khung (`public/anh-khung/`) theo chủ đề mới (tốn tín dụng Meshy, chờ chủ dự án đồng ý); sửa các mục khác của tài liệu này và `CLAUDE.md` (hiện còn tả bằng tên cũ, vì tên cũ vẫn là mã trong code).
 
 ## Lời dân trò chuyện (chủ dự án chọn, đã làm)
 
