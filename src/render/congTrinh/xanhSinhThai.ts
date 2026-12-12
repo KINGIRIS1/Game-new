@@ -55,9 +55,9 @@ export function tuaBin(m: ToonModel, x: number, z: number, h: number, y0 = 0): v
 }
 
 /** Cây tròn: thân gỗ, tán cầu xanh. */
-export function cayTron(m: ToonModel, x: number, z: number, r: number, h: number, mau = LA): void {
-  m.plain.cyl(r * 0.12, r * 0.16, h, GO, x, h / 2, z, undefined, 6);
-  m.plain.sphere(r, mau, x, h + r * 0.6, z, [1, 0.9, 1], 10);
+export function cayTron(m: ToonModel, x: number, z: number, r: number, h: number, mau = LA, y0 = 0): void {
+  m.plain.cyl(r * 0.12, r * 0.16, h, GO, x, y0 + h / 2, z, undefined, 6);
+  m.plain.sphere(r, mau, x, y0 + h + r * 0.6, z, [1, 0.9, 1], 10);
 }
 
 /** Ống tưới nhỏ giọt trắng nằm từ (x0, z0) tới (x1, z1) ở độ cao `y`, đầu phun nhỏ cách quãng. */
