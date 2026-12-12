@@ -117,24 +117,24 @@ export const C = {
   hanRedDark: 0x8e2a1c,
   hanIron: 0x8a9096,
   hanIronDark: 0x5a6066,
-  // Quân Ngô (map dã ngoại Núi Nưa): áo xanh chàm, khác quân Hán đỏ son.
-  ngo: 0x2f5c7e,
-  ngoDark: 0x1d3a54,
+  // Người máy hoang (map dã ngoại Núi Nưa; mã cũ quân Ngô): vỏ sắt gỉ nâu cam.
+  ngo: 0x8a5a3a,
+  ngoDark: 0x5a3a2a,
   // Thú rừng Núi Nưa: gấu ngựa lông đen mõm nâu nhạt, voi rừng da xám nâu.
-  // Quân Lương (map dã ngoại Đầm Dạ Trạch): áo vàng đất, giáp da nâu sẫm.
-  luong: 0xb98a3c,
-  luongDark: 0x6e4a24,
-  // Quân Đường (map dã ngoại Núi Vệ): áo lục sẫm, giáp sắt sáng có hộ tâm.
-  duongQuan: 0x3e6a4c,
-  duongQuanDark: 0x24402e,
-  // Thủy quân Nam Hán (map dã ngoại Bạch Đằng): áo tím than, viền đỏ sẫm.
-  namHan: 0x4b3a5e,
-  namHanDark: 0x2b2036,
-  namHanRed: 0x8c2f2f,
-  // Quân Tống (map dã ngoại sông Như Nguyệt): áo xám tro, giáp da đen, khăn đỏ thẫm; ngựa hồng của Quách Quỳ.
-  tong: 0x8a8d90,
-  tongDark: 0x2e2f33,
-  tongRed: 0x9e2a24,
+  // Băng săn trộm (map dã ngoại Đầm Dạ Trạch; mã cũ quân Lương): đồ rằn ri xanh rêu, giáp da nâu.
+  luong: 0x6f7a44,
+  luongDark: 0x4a4a2a,
+  // Giáo phái Bão (map dã ngoại Núi Vệ; mã cũ quân Đường): áo choàng xanh bão, giáp sắt có hộ tâm.
+  duongQuan: 0x2f4472,
+  duongQuanDark: 0x1a2448,
+  // Hải tặc biển (map dã ngoại Bạch Đằng; mã cũ thủy quân Nam Hán): áo xanh biển sẫm, viền cam.
+  namHan: 0x2f5a6a,
+  namHanDark: 0x1e3a44,
+  namHanRed: 0xe8792b,
+  // Tàn quân Hắc Diệu (map dã ngoại sông Như Nguyệt; mã cũ quân Tống): áo xám tím, giáp đen, dải tím; ngựa hồng của trùm.
+  tong: 0x5a5466,
+  tongDark: 0x2e2838,
+  tongRed: 0x8a4ad0,
   horseRed: 0x9a4a2a,
   // Thú bờ sông Như Nguyệt: nai lông nâu vàng gạc màu sừng, bò tót đen nâu chân trắng trán xám.
   deer: 0xa0703e,

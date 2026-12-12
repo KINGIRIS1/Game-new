@@ -12,7 +12,7 @@ import { RigBuilder, resetBones, skinRig, type BoneDef, type Poser } from './rig
 import { ShapeBuilder, batchTemplates, instanceTemplates, seeded, type Placement } from './shapes';
 import { bakeSoldier, isSoldier } from './soldier';
 import { ToonModel, inkThin, outlineOf, toon } from './toon';
-import { LEATHER, crossbowParts } from './weapons';
+import { crossbowParts } from './weapons';
 
 /** Một chỗ mọc cây, tọa độ thế giới. `seed` giữ cho mỗi cây khác nhau nhưng không đổi giữa các lần vẽ. */
 export interface TreeSpot {
@@ -1268,60 +1268,41 @@ export function makeCrossbowStand(): THREE.Group {
 // ---------- Chương 4: lính nỏ, thủy binh Triệu, thuyền giặc, ụ nỏ ----------
 
 /**
- * Thuyền chở lính giặc cập bờ, dài 1,6, rộng 0,5, dài theo trục z (mũi ra trước, +z), gốc ở mặt nước giữa thân.
- * - `trieu`: thuyền thủy binh Triệu, thân đen dài, mũi cong vểnh lên như móc câu, cột buồm và buồm đỏ.
- * - `han`: thuyền thủy quân Hán, thân gỗ nâu sẫm, mạn sơn đỏ son, mũi vuông vểnh, mui cói che phía đuôi, cờ đen viền
- *   đỏ son cắm đuôi thuyền. Giữa thuyền để trống cho lính đứng.
+ * Xuồng đổ bộ của giặc (Đất Việt 2350): `trieu` xuồng máy Hắc Diệu thân xám tím, sọc tím, cabin kính, máy đuôi;
+ * `han` xuồng tàu Vô Cực thân trắng góc cạnh, sọc đỏ, động cơ phản lực đôi. Không buồm, không chèo.
  */
 export function makeEnemyBoat(style: 'trieu' | 'han' = 'trieu'): THREE.Group {
-  if (style === 'han') return hanBoat();
+  const han = style === 'han';
+  const than = han ? 0xe6e8ea : 0x433a52;
+  const toi = han ? 0x9aa2aa : 0x2e2838;
+  const soc = han ? 0xd8343a : 0xb06bff;
   const m = new ToonModel(inkThin);
   const p = m.plain;
-  p.box(0.5, 0.22, 1.6, C.trieuCloth, 0, 0.11, 0);
-  // Sàn gỗ sẫm, viền mạn đỏ chạy dọc hai bên.
-  p.box(0.4, 0.02, 1.5, C.woodDark, 0, 0.225, 0);
-  for (const sx of [-1, 1]) p.box(0.05, 0.06, 1.62, C.trieuRed, sx * 0.25, 0.24, 0);
-  // Mũi cong vểnh như móc câu, đuôi vát lên.
-  p.box(0.36, 0.12, 0.5, C.trieuCloth, 0, 0.28, 0.95, [-0.6, 0, 0]);
-  p.cone(0.08, 0.34, C.trieuCloth, 0, 0.6, 1.16, [-0.2, 0, 0], 5);
-  p.box(0.36, 0.12, 0.4, C.trieuCloth, 0, 0.24, -0.92, [0.5, 0, 0]);
-  // Cột buồm và buồm đỏ hình chữ nhật có nẹp tre.
-  p.cyl(0.03, 0.035, 1.5, C.woodDark, 0, 0.95, 0.15, undefined, 6);
-  m.band.box(0.86, 0.8, 0.03, C.trieuRed, 0, 1.15, 0.12);
-  for (const y of [0.85, 1.15, 1.45]) p.box(0.9, 0.025, 0.04, C.woodDark, 0, y, 0.12);
-  // Mái chèo hai bên mạn.
-  for (const s of [-1, 1]) for (const z of [-0.4, 0.3]) p.box(0.04, 0.04, 0.6, C.woodDark, s * 0.4, 0.12, z, [0, s * 0.9, s * 0.4]);
-  return m.group();
-}
-
-/** Thuyền chở lính Hán (xem `makeEnemyBoat`). */
-function hanBoat(): THREE.Group {
-  const m = new ToonModel(inkThin);
-  const p = m.plain;
-  p.box(0.5, 0.22, 1.6, C.hanWood, 0, 0.11, 0);
-  p.box(0.4, 0.02, 1.5, C.hanWoodLight, 0, 0.225, 0);
-  // Mạn đỏ son, dải đen dưới mạn.
-  for (const sx of [-1, 1]) {
-    p.box(0.05, 0.07, 1.62, C.hanRed, sx * 0.25, 0.235, 0);
-    p.box(0.035, 0.03, 1.58, C.hanBlack, sx * 0.255, 0.1, 0);
+  // Thân xuồng, sàn, sọc mạn.
+  p.box(0.52, 0.22, 1.5, than, 0, 0.11, -0.05);
+  p.box(0.42, 0.02, 1.4, toi, 0, 0.225, -0.05);
+  for (const sx of [-1, 1]) p.box(0.04, 0.05, 1.52, soc, sx * 0.26, 0.18, -0.05);
+  // Mũi nhọn vát lên.
+  p.add(frustumGeo(0.52, 0.5, 0.06, 0.1, 0.22), than, 0, 0.13, 0.92, [0.25, 0, 0]);
+  // Cabin kính phía sau giữa thân.
+  p.box(0.34, 0.22, 0.36, toi, 0, 0.35, -0.3);
+  m.glow.box(0.3, 0.08, 0.02, han ? 0xff6a6a : 0xc79bff, 0, 0.4, -0.11);
+  p.box(0.38, 0.03, 0.42, than, 0, 0.475, -0.3);
+  // Cột ăng-ten có đèn.
+  p.cyl(0.012, 0.012, 0.5, toi, 0.1, 0.74, -0.38, undefined, 4);
+  m.glow.sphere(0.03, soc, 0.1, 1.0, -0.38, [1, 1, 1], 6);
+  // Máy đuôi: một máy treo (Hắc Diệu) hay hai ống phản lực (Vô Cực).
+  if (han) {
+    for (const sx of [-0.14, 0.14]) {
+      p.cyl(0.07, 0.08, 0.26, toi, sx, 0.16, -0.86, [Math.PI / 2, 0, 0], 8);
+      m.glow.cyl(0.05, 0.05, 0.02, 0x8fe0ff, sx, 0.16, -1.0, [Math.PI / 2, 0, 0], 8);
+    }
+  } else {
+    p.box(0.14, 0.24, 0.16, toi, 0, 0.26, -0.86);
+    p.box(0.06, 0.22, 0.06, toi, 0, 0.06, -0.88);
   }
-  // Mũi vuông vểnh lên, ván mũi đỏ son; đuôi vát lên.
-  p.box(0.46, 0.13, 0.36, C.hanWood, 0, 0.27, 0.86, [-0.45, 0, 0]);
-  p.box(0.42, 0.11, 0.03, C.hanRed, 0, 0.36, 1.03, [-0.45, 0, 0]);
-  p.box(0.44, 0.13, 0.34, C.hanWood, 0, 0.26, -0.86, [0.42, 0, 0]);
-  // Mui cói khum che phía đuôi, hai vành gỗ.
-  const mui = (r: number, len: number) => new THREE.CylinderGeometry(r, r, len, 8, 1, false, -Math.PI / 2, Math.PI);
-  p.add(mui(0.21, 0.42), C.thatchDark, 0, 0.23, -0.5, [-Math.PI / 2, 0, 0]);
-  for (const z of [-0.33, -0.67]) p.add(mui(0.225, 0.035), C.hanWood, 0, 0.23, z, [-Math.PI / 2, 0, 0]);
-  // Cờ đen viền đỏ son cắm sau mui.
-  p.cyl(0.022, 0.026, 1.1, C.hanBlack, 0, 0.75, -0.8, undefined, 6);
-  p.cone(0.035, 0.1, C.gold, 0, 1.35, -0.8, undefined, 5);
-  p.box(0.02, 0.36, 0.44, C.hanBlack, 0, 1.08, -1.04);
-  p.box(0.026, 0.04, 0.44, C.hanRed, 0, 1.25, -1.04);
-  p.box(0.026, 0.04, 0.44, C.hanRed, 0, 0.91, -1.04);
-  p.box(0.026, 0.36, 0.04, C.hanRed, 0, 1.08, -1.25);
-  // Mái chèo hai bên mạn.
-  for (const s of [-1, 1]) for (const z of [-0.1, 0.45]) p.box(0.04, 0.04, 0.6, C.hanWoodLight, s * 0.4, 0.12, z, [0, s * 0.9, s * 0.4]);
+  // Đèn pha mũi.
+  m.glow.sphere(0.035, 0xfff2c0, 0, 0.27, 0.76, [1, 1, 1], 6);
   return m.group();
 }
 
@@ -1392,16 +1373,23 @@ const LAU_BONES = (() => {
 })();
 
 /** Lan can đỏ từ (x0, z0) tới (x1, z1) trên sàn cao `y`: cột con, tay vịn trên, thanh giữa. */
+// Chiến hạm Vô Cực (mã cũ lâu thuyền Hán): thân trắng, sàn xám, sọc đỏ, mái các tầng xám thép.
+const VC_THAN = 0xe6e8ea;
+const VC_SAN = 0xb8bec4;
+const VC_MAI = 0x9aa2aa;
+const VC_TOI = 0x2a2e33;
+const VC_DO_ = 0xd8343a;
+
 function lanCan(p: ShapeBuilder, x0: number, z0: number, x1: number, z1: number, y: number, h = 0.14): void {
   const len = Math.hypot(x1 - x0, z1 - z0);
   const n = Math.max(1, Math.round(len / 0.32));
   const yaw = Math.atan2(x1 - x0, z1 - z0);
   for (let i = 0; i <= n; i++) {
     const k = i / n;
-    p.box(0.026, h, 0.026, C.hanRed, x0 + (x1 - x0) * k, y + h / 2, z0 + (z1 - z0) * k);
+    p.box(0.026, h, 0.026, VC_DO_, x0 + (x1 - x0) * k, y + h / 2, z0 + (z1 - z0) * k);
   }
-  p.box(0.034, 0.026, len + 0.03, C.hanRed, (x0 + x1) / 2, y + h, (z0 + z1) / 2, [0, yaw, 0]);
-  p.box(0.018, 0.018, len, C.hanRedDark, (x0 + x1) / 2, y + h * 0.5, (z0 + z1) / 2, [0, yaw, 0]);
+  p.box(0.034, 0.026, len + 0.03, VC_DO_, (x0 + x1) / 2, y + h, (z0 + z1) / 2, [0, yaw, 0]);
+  p.box(0.018, 0.018, len, VC_DO_, (x0 + x1) / 2, y + h * 0.5, (z0 + z1) / 2, [0, yaw, 0]);
 }
 
 /** Một tầng lầu: vách gỗ, cột đỏ ở góc và giữa, ô cửa nỏ đen hai bên; mái chái ngói đen (trừ tầng trên cùng). */
@@ -1409,51 +1397,51 @@ function lauTang(p: ShapeBuilder, t: LauTang, top: boolean): void {
   const len = t.z1 - t.z0;
   const zc = (t.z0 + t.z1) / 2;
   const wall = top ? t.h : t.h - 0.04;
-  p.box(t.hw * 2, wall, len, C.woodLight, 0, t.y + wall / 2, zc);
+  p.box(t.hw * 2, wall, len, VC_MAI, 0, t.y + wall / 2, zc);
   const cols = Math.max(1, Math.round(len / 0.45));
   for (let i = 0; i <= cols; i++) {
     const z = t.z0 + (len * i) / cols;
-    for (const sx of [-1, 1]) p.cyl(0.032, 0.032, wall, C.hanRed, sx * t.hw, t.y + wall / 2, z, undefined, 6);
+    for (const sx of [-1, 1]) p.cyl(0.032, 0.032, wall, VC_DO_, sx * t.hw, t.y + wall / 2, z, undefined, 6);
     if (i === cols) continue;
     // Ô cửa nỏ giữa hai cột.
-    for (const sx of [-1, 1]) p.box(0.016, 0.12, 0.14, C.hanBlack, sx * (t.hw + 0.006), t.y + wall * 0.58, z + len / cols / 2);
+    for (const sx of [-1, 1]) p.box(0.016, 0.12, 0.14, VC_TOI, sx * (t.hw + 0.006), t.y + wall * 0.58, z + len / cols / 2);
   }
   if (top) return;
   // Mái chái: dốc từ chân tầng trên ra ngoài vách, ván diềm đỏ sẫm, bốn góc vểnh lên.
   const e = LAU_EAVE;
-  p.add(frustumGeo((t.hw + e) * 2, len + e * 2, t.hw * 2, len, 0.1), C.hanTile, 0, t.y + t.h - 0.03, zc);
-  p.add(frustumGeo((t.hw + e) * 2 + 0.02, len + e * 2 + 0.02, (t.hw + e) * 2 + 0.02, len + e * 2 + 0.02, 0.025), C.hanRedDark, 0, t.y + t.h - 0.085, zc);
+  p.add(frustumGeo((t.hw + e) * 2, len + e * 2, t.hw * 2, len, 0.1), VC_MAI, 0, t.y + t.h - 0.03, zc);
+  p.add(frustumGeo((t.hw + e) * 2 + 0.02, len + e * 2 + 0.02, (t.hw + e) * 2 + 0.02, len + e * 2 + 0.02, 0.025), VC_DO_, 0, t.y + t.h - 0.085, zc);
   for (const sx of [-1, 1]) {
     for (const [z, sz] of [
       [t.z0 - e, -1],
       [t.z1 + e, 1],
     ] as const) {
-      p.cone(0.028, 0.13, C.hanTile, sx * (t.hw + e - 0.01), t.y + t.h - 0.03, z - sz * 0.01, [sz * 0.75, 0, -sx * 0.75], 4);
+      p.cone(0.028, 0.13, VC_MAI, sx * (t.hw + e - 0.01), t.y + t.h - 0.03, z - sz * 0.01, [sz * 0.75, 0, -sx * 0.75], 4);
     }
   }
 }
 
-/** Lính nỏ Hán gọn (cao chừng 0,44) đứng trên sàn cao `y` ở (x, z), nhìn ra mạn `sx`; nỏ vẽ trên xương `bone`. */
+/** Người máy súng Vô Cực gọn (mã cũ lính nỏ Hán) (cao chừng 0,44) đứng trên sàn cao `y` ở (x, z), nhìn ra mạn `sx`; nỏ vẽ trên xương `bone`. */
 function lauCrew(r: RigBuilder<string>, bone: string, x: number, y: number, z: number, sx: number): void {
   const p = r.on('hull').plain;
   // Áo dài đỏ son tới chân, giáp da che ngực.
-  p.cyl(0.046, 0.066, 0.2, C.hanRed, x, y + 0.1, z, undefined, 6);
-  p.cyl(0.054, 0.048, 0.1, LEATHER, x, y + 0.245, z, undefined, 6);
+  p.cyl(0.046, 0.066, 0.2, VC_DO_, x, y + 0.1, z, undefined, 6);
+  p.cyl(0.054, 0.048, 0.1, VC_MAI, x, y + 0.245, z, undefined, 6);
   // Đầu to, khăn đen viền đỏ, hai mắt nhìn ra mạn.
-  p.sphere(0.07, C.skin, x, y + 0.36, z, [1, 0.95, 0.95], 7);
-  p.sphere(0.073, C.hanBlack, x - sx * 0.01, y + 0.385, z, [1, 0.62, 1], 7);
-  p.cyl(0.074, 0.074, 0.013, C.hanRed, x - sx * 0.01, y + 0.37, z, undefined, 6);
+  p.sphere(0.07, VC_MAI, x, y + 0.36, z, [1, 0.95, 0.95], 7);
+  p.sphere(0.073, VC_TOI, x - sx * 0.01, y + 0.385, z, [1, 0.62, 1], 7);
+  p.cyl(0.074, 0.074, 0.013, VC_DO_, x - sx * 0.01, y + 0.37, z, undefined, 6);
   for (const s of [-1, 1]) p.box(0.012, 0.02, 0.013, C.ink, x + sx * 0.066, y + 0.355, z + s * 0.025);
   // Hai tay đưa ra trước đỡ nỏ.
-  for (const s of [-1, 1]) p.cyl(0.018, 0.018, 0.1, C.hanRed, x + sx * 0.05, y + 0.265, z + s * 0.042, [0, 0, Math.PI / 2], 5);
+  for (const s of [-1, 1]) p.cyl(0.018, 0.018, 0.1, VC_DO_, x + sx * 0.05, y + 0.265, z + s * 0.042, [0, 0, Math.PI / 2], 5);
   // Nỏ: báng gỗ dọc hướng bắn, cánh nỏ ngang, dây, lẫy đồng, mũi tên lắp sẵn.
   r.local(bone, [x + sx * 0.1, y + 0.265, z], [0, (sx * Math.PI) / 2, 0], (s) => {
     const q = s.plain;
-    q.box(0.026, 0.026, 0.2, C.wood, 0, 0, 0.02);
-    for (const k of [-1, 1]) q.box(0.12, 0.02, 0.02, C.woodDark, k * 0.058, 0.004, 0.105, [0, k * 0.28, 0]);
-    q.box(0.19, 0.006, 0.006, C.cream, 0, 0.006, 0.075);
-    q.box(0.02, 0.034, 0.032, C.bronze, 0, -0.022, -0.02);
-    q.box(0.008, 0.008, 0.13, C.arrow, 0, 0.018, 0.07);
+    q.box(0.026, 0.026, 0.2, VC_TOI, 0, 0, 0.02);
+    for (const k of [-1, 1]) q.box(0.12, 0.02, 0.02, VC_TOI, k * 0.058, 0.004, 0.105, [0, k * 0.28, 0]);
+    q.box(0.19, 0.006, 0.006, 0x8fe0ff, 0, 0.006, 0.075);
+    q.box(0.02, 0.034, 0.032, VC_DO_, 0, -0.022, -0.02);
+    q.box(0.008, 0.008, 0.13, 0x8fe0ff, 0, 0.018, 0.07);
   });
 }
 
@@ -1465,15 +1453,15 @@ function drawLauThuyen(r: RigBuilder<string>): void {
   const bottom = LAU_BEAM - LAU_FLARE * hullH;
   const tilt = Math.atan(LAU_FLARE);
   // Thân gỗ nâu sẫm loe lên, sàn gỗ sáng hơn.
-  p.add(frustumGeo(bottom * 2, 3.0, LAU_BEAM * 2, 3.45, hullH), C.hanWood, 0, LAU_KEEL + hullH / 2, -0.1);
-  p.box(LAU_BEAM * 2 - 0.08, 0.02, 3.3, C.hanWoodLight, 0, deck + 0.005, -0.1);
+  p.add(frustumGeo(bottom * 2, 3.0, LAU_BEAM * 2, 3.45, hullH), VC_THAN, 0, LAU_KEEL + hullH / 2, -0.1);
+  p.box(LAU_BEAM * 2 - 0.08, 0.02, 3.3, VC_SAN, 0, deck + 0.005, -0.1);
   // Mạn: dải đỏ son dưới mép sàn, dải đen sát nước, lỗ chèo đen, mắt thuyền hai bên mũi.
   const sideX = (y: number) => bottom + LAU_FLARE * (y - LAU_KEEL);
   for (const sx of [-1, 1]) {
-    p.box(0.03, 0.07, 3.4, C.hanRed, sx * (sideX(0.36) + 0.012), 0.36, -0.1, [0, 0, -sx * tilt]);
-    p.box(0.03, 0.04, 3.1, C.hanBlack, sx * (sideX(0.06) + 0.012), 0.06, -0.1, [0, 0, -sx * tilt]);
-    for (const z of LAU_OARS) p.box(0.03, 0.07, 0.07, C.hanBlack, sx * (sideX(LAU_OAR_Y) + 0.008), LAU_OAR_Y, z, [0, 0, -sx * tilt]);
-    p.cyl(0.075, 0.075, 0.02, C.cream, sx * (sideX(0.24) + 0.02), 0.24, 1.42, [0, 0, Math.PI / 2], 10);
+    p.box(0.03, 0.07, 3.4, VC_DO_, sx * (sideX(0.36) + 0.012), 0.36, -0.1, [0, 0, -sx * tilt]);
+    p.box(0.03, 0.04, 3.1, VC_TOI, sx * (sideX(0.06) + 0.012), 0.06, -0.1, [0, 0, -sx * tilt]);
+    for (const z of LAU_OARS) p.box(0.03, 0.07, 0.07, VC_TOI, sx * (sideX(LAU_OAR_Y) + 0.008), LAU_OAR_Y, z, [0, 0, -sx * tilt]);
+    p.cyl(0.075, 0.075, 0.02, 0x8fe0ff, sx * (sideX(0.24) + 0.02), 0.24, 1.42, [0, 0, Math.PI / 2], 10);
     p.cyl(0.04, 0.04, 0.022, C.ink, sx * (sideX(0.24) + 0.026), 0.24, 1.44, [0, 0, Math.PI / 2], 8);
   }
   // Mũi, đuôi: sàn cao hơn sàn chính, mặt vát ra ngoài, ván ngang đỏ son, lan can đỏ; đuôi có bánh lái lớn.
@@ -1483,15 +1471,15 @@ function drawLauThuyen(r: RigBuilder<string>): void {
   ] as const) {
     const h = 0.62;
     const y = deck + 0.2 - h / 2;
-    p.add(frustumGeo(LAU_BEAM * 2 - 0.3, len - 0.2, LAU_BEAM * 2 - 0.04, len + 0.24, h), C.hanWood, 0, y, zc);
-    p.box(LAU_BEAM * 2 - 0.12, 0.02, len + 0.16, C.hanWoodLight, 0, deck + 0.205, zc);
-    p.box(LAU_BEAM * 2 - 0.2, 0.06, 0.03, C.hanRed, 0, deck + 0.12, zc + sz * (len / 2 + 0.1), [-sz * 0.6, 0, 0]);
-    p.box(LAU_BEAM * 2 - 0.26, 0.035, 0.03, C.hanBlack, 0, deck - 0.02, zc + sz * (len / 2 + 0.03), [-sz * 0.6, 0, 0]);
+    p.add(frustumGeo(LAU_BEAM * 2 - 0.3, len - 0.2, LAU_BEAM * 2 - 0.04, len + 0.24, h), VC_THAN, 0, y, zc);
+    p.box(LAU_BEAM * 2 - 0.12, 0.02, len + 0.16, VC_SAN, 0, deck + 0.205, zc);
+    p.box(LAU_BEAM * 2 - 0.2, 0.06, 0.03, VC_DO_, 0, deck + 0.12, zc + sz * (len / 2 + 0.1), [-sz * 0.6, 0, 0]);
+    p.box(LAU_BEAM * 2 - 0.26, 0.035, 0.03, VC_TOI, 0, deck - 0.02, zc + sz * (len / 2 + 0.03), [-sz * 0.6, 0, 0]);
     const z1 = zc + sz * (len / 2 + 0.04);
     lanCan(p, -(LAU_BEAM - 0.08), z1, LAU_BEAM - 0.08, z1, deck + 0.2, 0.12);
   }
-  p.box(0.05, 0.6, 0.32, C.hanWood, 0, 0.05, -2.2);
-  p.cyl(0.03, 0.03, 0.62, C.hanWood, 0, 0.72, -2.12, [0.55, 0, 0], 6);
+  p.box(0.05, 0.6, 0.32, VC_THAN, 0, 0.05, -2.2);
+  p.cyl(0.03, 0.03, 0.62, VC_THAN, 0, 0.72, -2.12, [0.55, 0, 0], 6);
   // Lan can đỏ quanh sàn chính và quanh sân thượng mỗi tầng.
   for (const sx of [-1, 1]) lanCan(p, sx * (LAU_BEAM - 0.03), -1.5, sx * (LAU_BEAM - 0.03), 1.38, deck);
   for (let i = 1; i < LAU_TANG.length; i++) {
@@ -1508,19 +1496,19 @@ function drawLauThuyen(r: RigBuilder<string>): void {
   const len = top.z1 - top.z0;
   const zc = (top.z0 + top.z1) / 2;
   const e = 0.14;
-  p.add(frustumGeo((top.hw + e) * 2, len + e * 2, 0.06, len * 0.6, 0.3), C.hanTile, 0, roofY + 0.15, zc);
-  p.add(frustumGeo((top.hw + e) * 2 + 0.02, len + e * 2 + 0.02, (top.hw + e) * 2 + 0.02, len + e * 2 + 0.02, 0.025), C.hanRedDark, 0, roofY + 0.012, zc);
-  p.box(0.07, 0.05, len * 0.7, C.hanBlack, 0, roofY + 0.32, zc);
-  for (const sz of [-1, 1]) p.cone(0.035, 0.16, C.hanBlack, 0, roofY + 0.38, zc + sz * len * 0.35, [sz * 0.55, 0, 0], 5);
+  p.add(frustumGeo((top.hw + e) * 2, len + e * 2, 0.06, len * 0.6, 0.3), VC_MAI, 0, roofY + 0.15, zc);
+  p.add(frustumGeo((top.hw + e) * 2 + 0.02, len + e * 2 + 0.02, (top.hw + e) * 2 + 0.02, len + e * 2 + 0.02, 0.025), VC_DO_, 0, roofY + 0.012, zc);
+  p.box(0.07, 0.05, len * 0.7, VC_TOI, 0, roofY + 0.32, zc);
+  for (const sz of [-1, 1]) p.cone(0.035, 0.16, VC_TOI, 0, roofY + 0.38, zc + sz * len * 0.35, [sz * 0.55, 0, 0], 5);
   for (const sx of [-1, 1]) {
     for (const sz of [-1, 1]) {
-      p.cone(0.03, 0.16, C.hanTile, sx * (top.hw + e - 0.01), roofY + 0.03, zc + sz * (len / 2 + e - 0.01), [sz * 0.8, 0, -sx * 0.8], 4);
+      p.cone(0.03, 0.16, VC_MAI, sx * (top.hw + e - 0.01), roofY + 0.03, zc + sz * (len / 2 + e - 0.01), [sz * 0.8, 0, -sx * 0.8], 4);
     }
   }
   // Cột cờ trên nóc: cán đen, chóp vàng, tua đỏ; lá cờ đen lớn viền đỏ son hai khúc bay về đuôi, giữa thêu vòng đỏ.
-  p.cyl(0.026, 0.032, LAU_POLE.y1 - LAU_POLE.y0 + 0.05, C.hanBlack, 0, (LAU_POLE.y0 + LAU_POLE.y1) / 2, LAU_POLE.z, undefined, 6);
-  p.cone(0.045, 0.14, C.gold, 0, LAU_POLE.y1 + 0.07, LAU_POLE.z, undefined, 5);
-  p.cone(0.05, 0.1, C.hanRed, 0, LAU_POLE.y1 - 0.02, LAU_POLE.z, [Math.PI, 0, 0], 6);
+  p.cyl(0.026, 0.032, LAU_POLE.y1 - LAU_POLE.y0 + 0.05, VC_TOI, 0, (LAU_POLE.y0 + LAU_POLE.y1) / 2, LAU_POLE.z, undefined, 6);
+  p.cone(0.045, 0.14, VC_DO_, 0, LAU_POLE.y1 + 0.07, LAU_POLE.z, undefined, 5);
+  p.cone(0.05, 0.1, VC_DO_, 0, LAU_POLE.y1 - 0.02, LAU_POLE.z, [Math.PI, 0, 0], 6);
   const fy = LAU_POLE.y1 - 0.06;
   for (const [bone, z0] of [
     ['co', LAU_POLE.z],
@@ -1528,22 +1516,22 @@ function drawLauThuyen(r: RigBuilder<string>): void {
   ] as const) {
     const q = r.on(bone).plain;
     const zm = z0 - LAU_FLAG_W / 2;
-    q.box(0.018, LAU_FLAG_H, LAU_FLAG_W + 0.01, C.hanBlack, 0, fy - LAU_FLAG_H / 2, zm);
-    q.box(0.026, 0.045, LAU_FLAG_W + 0.01, C.hanRed, 0, fy - 0.022, zm);
-    q.box(0.026, 0.045, LAU_FLAG_W + 0.01, C.hanRed, 0, fy - LAU_FLAG_H + 0.022, zm);
+    q.box(0.018, LAU_FLAG_H, LAU_FLAG_W + 0.01, VC_TOI, 0, fy - LAU_FLAG_H / 2, zm);
+    q.box(0.026, 0.045, LAU_FLAG_W + 0.01, VC_DO_, 0, fy - 0.022, zm);
+    q.box(0.026, 0.045, LAU_FLAG_W + 0.01, VC_DO_, 0, fy - LAU_FLAG_H + 0.022, zm);
   }
   const end = r.on('co2').plain;
   const zEnd = LAU_POLE.z - LAU_FLAG_W * 2;
-  end.box(0.026, LAU_FLAG_H, 0.045, C.hanRed, 0, fy - LAU_FLAG_H / 2, zEnd + 0.02);
-  for (const y of [fy - 0.06, fy - LAU_FLAG_H / 2, fy - LAU_FLAG_H + 0.06]) end.cone(0.028, 0.1, C.hanRed, 0, y, zEnd - 0.04, [-Math.PI / 2, 0, 0], 5);
-  for (const sx of [-1, 1]) r.on('co').plain.cyl(0.12, 0.12, 0.006, C.hanRed, sx * 0.011, fy - LAU_FLAG_H / 2, LAU_POLE.z - LAU_FLAG_W, [0, 0, Math.PI / 2], 12);
+  end.box(0.026, LAU_FLAG_H, 0.045, VC_DO_, 0, fy - LAU_FLAG_H / 2, zEnd + 0.02);
+  for (const y of [fy - 0.06, fy - LAU_FLAG_H / 2, fy - LAU_FLAG_H + 0.06]) end.cone(0.028, 0.1, VC_DO_, 0, y, zEnd - 0.04, [-Math.PI / 2, 0, 0], 5);
+  for (const sx of [-1, 1]) r.on('co').plain.cyl(0.12, 0.12, 0.006, VC_DO_, sx * 0.011, fy - LAU_FLAG_H / 2, LAU_POLE.z - LAU_FLAG_W, [0, 0, Math.PI / 2], 12);
   // Mái chèo: cán gỗ, bản chèo dựng đứng; vẽ chúc xuống nước từ trục chèo.
   for (const sx of [-1, 1]) {
     const roll = Math.atan2(-sx * Math.cos(LAU_OAR_DIP), -Math.sin(LAU_OAR_DIP));
     LAU_OARS.forEach((z, i) => {
       r.local(`oar${sx}_${i}`, [sx * (LAU_BEAM - 0.02), LAU_OAR_Y, z], [0, 0, roll], (s) => {
-        s.plain.cyl(0.017, 0.017, 1.0, C.wood, 0, 0.32, 0, undefined, 5);
-        s.plain.box(0.075, 0.24, 0.02, C.woodLight, 0, 0.9, 0);
+        s.plain.cyl(0.017, 0.017, 1.0, VC_TOI, 0, 0.32, 0, undefined, 5);
+        s.plain.box(0.075, 0.24, 0.02, VC_MAI, 0, 0.9, 0);
       });
     });
   }
@@ -1554,7 +1542,8 @@ function drawLauThuyen(r: RigBuilder<string>): void {
 const smoothK = THREE.MathUtils.smoothstep;
 
 /**
- * Lâu thuyền Hán: thuyền chiến lớn ba tầng lầu, thân dài chừng 4,3 (đuôi z ≈ −2,2, mũi z ≈ 2,15; bánh lái chìa tới
+ * Chiến hạm Vô Cực (mã cũ lâu thuyền Hán; Đất Việt 2350: thân trắng, sọc đỏ, tháp ba tầng mái thép, người máy súng):
+ * thuyền chiến lớn ba tầng, thân dài chừng 4,3 (đuôi z ≈ −2,2, mũi z ≈ 2,15; bánh lái chìa tới
  * −2,36), rộng 1,2 ở mặt sàn (mái chèo chìa ra chừng 1,35 mỗi bên khi chèo, 1,2 khi gác xuôi lúc đậu), cao chừng 3,65
  * tới chóp cột cờ.
  * - Trục: dài theo z, mũi ra trước (+z) như mọi lính và `makeEnemyBoat`; hai mạn nhìn ra ±x, mạn nào cũng có lính nỏ.

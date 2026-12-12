@@ -59,6 +59,25 @@ const HORSE_LEG = 0.62;
 function drawHorse(r: Rig, color: number, saddle: number | null, mane: number = C.ink): void {
   horseBody(r, { coat: color, mane });
   if (saddle) horseDrape(r, { color: saddle, z0: -0.22, z1: 0.16, half: 0.95, pattern: true });
+  nguaMay(r, saddle ?? C.enemyRed);
+}
+
+/**
+ * Ngựa máy (Đất Việt 2350): giáp thép che mặt có dải mắt sáng, giáp cổ, hai tấm giáp sườn, ống xả sau mông; `mau` là
+ * màu phe tô viền giáp.
+ */
+function nguaMay(r: Rig, mau: number): void {
+  const head = r.on('qHead');
+  head.plain.box(0.1, 0.22, 0.32, C.hanIronDark, 0, 1.3, 0.74, [0.4, 0, 0]);
+  head.glow.box(0.2, 0.03, 0.05, 0xff4a3a, 0, 1.36, 0.7, [0.4, 0, 0]);
+  const neck = r.on('qNeck').plain;
+  neck.box(0.16, 0.24, 0.1, C.hanIron, 0, 1.02, 0.52, [-0.6, 0, 0]);
+  const body = r.on('qBody');
+  for (const sx of [-1, 1]) {
+    body.plain.box(0.03, 0.16, 0.34, C.hanIron, sx * 0.24, 0.84, 0.22);
+    body.plain.box(0.035, 0.025, 0.35, mau, sx * 0.245, 0.76, 0.22);
+    body.plain.cyl(0.03, 0.035, 0.14, C.hanIronDark, sx * 0.1, 0.98, -0.42, [Math.PI / 2 + 0.4, 0, 0], 6);
+  }
 }
 
 /**
@@ -117,16 +136,19 @@ function drawChariot(r: Rig): void {
     ['wheelR', 0.38],
   ] as const) {
     const p = r.on(b).plain;
-    p.add(new THREE.TorusGeometry(0.33, 0.035, 5, 16), C.woodDark, x, 0.36, -0.15, [0, Math.PI / 2, 0]);
-    for (let i = 0; i < 4; i++) p.box(0.025, 0.64, 0.025, C.wood, x, 0.36, -0.15, [(i * Math.PI) / 4, 0, 0]);
-    p.cyl(0.07, 0.07, 0.12, C.bronze, x, 0.36, -0.15, [0, 0, Math.PI / 2], 6);
+    // Bánh xe thép lốp đen, may-ơ sáng (xe thép hải tặc; mã cũ chiến xa).
+    p.add(new THREE.TorusGeometry(0.31, 0.06, 6, 16), 0x24262a, x, 0.36, -0.15, [0, Math.PI / 2, 0]);
+    for (let i = 0; i < 3; i++) p.box(0.03, 0.56, 0.03, C.hanIron, x, 0.36, -0.15, [(i * Math.PI) / 3, 0, 0]);
+    p.cyl(0.08, 0.08, 0.12, C.hanIronDark, x, 0.36, -0.15, [0, 0, Math.PI / 2], 6);
+    r.on(b).glow.cyl(0.035, 0.035, 0.13, 0xff4a3a, x, 0.36, -0.15, [0, 0, Math.PI / 2], 6);
   }
   const cart = r.on('cart');
-  cart.plain.cyl(0.03, 0.03, 0.86, C.woodDark, 0, 0.36, -0.15, [0, 0, Math.PI / 2], 5);
-  cart.band.box(0.62, 0.26, 0.46, C.enemyRed, 0, 0.55, -0.15);
-  cart.plain.box(0.66, 0.04, 0.5, C.bronzeDark, 0, 0.69, -0.15);
-  cart.plain.cyl(0.025, 0.025, 1.0, C.woodDark, 0, 0.45, 0.4, [Math.PI / 2, 0, 0], 5);
-  cart.plain.box(0.4, 0.04, 0.05, C.woodDark, 0, 0.62, 0.86);
+  cart.plain.cyl(0.035, 0.035, 0.86, C.hanIronDark, 0, 0.36, -0.15, [0, 0, Math.PI / 2], 5);
+  cart.band.box(0.62, 0.26, 0.46, C.hanIronDark, 0, 0.55, -0.15);
+  cart.plain.box(0.66, 0.04, 0.5, C.enemyRed, 0, 0.69, -0.15);
+  cart.glow.box(0.5, 0.025, 0.02, 0xff4a3a, 0, 0.58, 0.085);
+  cart.plain.cyl(0.03, 0.03, 1.0, C.hanIronDark, 0, 0.45, 0.4, [Math.PI / 2, 0, 0], 5);
+  cart.plain.box(0.4, 0.04, 0.05, C.hanIronDark, 0, 0.62, 0.86);
   r.place([0, 0, 0.95], 0.78, () => drawHorse(r, C.horse, null));
 }
 
