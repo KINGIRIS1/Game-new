@@ -5,14 +5,17 @@
 import * as THREE from 'three';
 import { DEN_DO, KINH, bon, denBao, mayLanh, ongGap, pin } from './mayMoc';
 import type { NuTuongId, TuongId, TuongTtId } from '../../game/defs';
-import { banner, bird, birdSpread, boatRoof, drum, drumTower, type Roof, roofFor } from '../buildings';
+import { banner, drum } from '../buildings';
 import type { NgaiAi } from '../../game/kinhDo';
 import { bakeVuaHung, bakeVuaHungTuong, VUA_SEAT } from '../heroes';
 import { Lot, type Zone } from '../lot';
 import { C } from '../palette';
 import { ToonModel } from '../toon';
 import { thapChiHuy } from './thapChiHuy';
-import { type CongTrinh, type LotSpot, postFence, rod, yard } from './chung';
+import { kheBan, vachCanhBao } from './phaoDai';
+import { bienNgang, HONG, TIM } from './phoNeon';
+import { SANG_LA, TRANG, TRANG_TOI } from './xanhSinhThai';
+import { type CongTrinh, type LotSpot, rod, yard } from './chung';
 
 export const DIEN_LOT = new Lot(10, [
   '...7............7...',
@@ -138,32 +141,20 @@ export function royalCenser(m: ToonModel, x: number, y0: number, z: number, s = 
   m.glow.sphere(0.055 * s, 0xff9a2e, x, y0 + 0.3 * s, z, [1.2, 0.55, 1.2], 7);
 }
 
-/**
- * Cấp 10: cổng thành hai tầng thay Cổng Nghi Môn gỗ: hai trụ đất nện ốp đá, cửa vòm giữa, lầu cổng sơn son có lan can
- * và hai tầng mái theo cấp. Lối giữa vẫn rộng như lối đá.
- */
-function gateTower(m: ToonModel, gz: number, roof: Roof): void {
+/** Cổng cấp 10: hai trụ bê tông cao viền neon, cầu kính nối trên đỉnh có dải LED, tia quét sáng giữa cổng. */
+function gateTower(m: ToonModel, gz: number): void {
   const p = m.plain;
   for (const sx of [-1, 1]) {
-    p.box(0.42, 1.16, 0.52, C.earth, sx * 0.72, 0.58, gz);
-    m.band.box(0.44, 0.34, 0.54, C.rockDark, sx * 0.72, 0.17, gz);
-    p.box(0.46, 0.06, 0.56, C.rock, sx * 0.72, 1.17, gz);
+    p.box(0.46, 1.9, 0.56, C.beTong, sx * 0.74, 0.95, gz);
+    p.box(0.52, 0.12, 0.62, C.beTongToi, sx * 0.74, 0.06, gz);
+    m.glow.box(0.04, 1.6, 0.02, sx < 0 ? HONG : TIM, sx * 0.74 + sx * 0.12, 0.95, gz + 0.29);
+    kheBan(m, sx * 0.74, 1.45, gz + 0.285, 0.2);
   }
-  // Xà cửa vòm và mặt tường trên vòm.
-  p.box(1.06, 0.24, 0.5, C.earth, 0, 1.06, gz);
-  // Vòm cửa: nửa vòng đá ốp hai mặt trước, sau.
-  for (const sz of [-1, 1]) p.add(new THREE.TorusGeometry(0.47, 0.05, 5, 12, Math.PI), C.rockDark, 0, 0.46, gz + sz * 0.26);
-  p.box(1.9, 0.08, 0.6, C.thep, 0, 1.22, gz);
-  // Lầu cổng: vách son có hoa văn, lan can thếp vàng, hoành phi.
-  m.band.box(1.3, 0.42, 0.36, C.red, 0, 1.47, gz);
-  for (const sz of [-1, 1]) {
-    p.box(1.78, 0.12, 0.04, C.red, 0, 1.33, gz + sz * 0.28);
-    p.box(1.8, 0.03, 0.06, C.gold, 0, 1.4, gz + sz * 0.28);
-  }
-  p.box(0.62, 0.2, 0.05, C.gold, 0, 1.5, gz + 0.2);
-  m.band.box(0.56, 0.15, 0.06, C.red, 0, 1.5, gz + 0.205);
-  boatRoof(m, roof, { length: 2.1, width: 0.78, lift: 0.28, drop: 0.24, thickness: 0.055 }, 0, 1.92, gz);
-  boatRoof(m, roof, { length: 1.3, width: 0.52, lift: 0.22, drop: 0.16, thickness: 0.045 }, 0, 2.24, gz, 0, true);
+  p.box(1.98, 0.3, 0.6, TRANG, 0, 1.75, gz);
+  m.band.box(1.9, 0.18, 0.62, KINH, 0, 1.75, gz);
+  m.glow.box(1.6, 0.04, 0.03, SANG_LA, 0, 1.58, gz + 0.31);
+  bienNgang(m, 0, 2.08, gz + 0.1, 0.9, TIM, KINH);
+  m.glow.box(1.0, 0.02, 0.02, 0xff4a3a, 0, 1.2, gz + 0.3);
 }
 
 /**
@@ -176,47 +167,42 @@ export function palaceBlock(m: ToonModel, level: number): void {
 }
 
 /**
- * Cổng Nghi Môn tứ trụ (gốc ở giữa cổng, trước khi phóng `CONG_K`): hai trụ son đai vàng, hai trụ biểu, xà, hoành phi,
- * mái thuyền (cấp 6 hai tầng mái, cấp 8 chim đồng); cấp 10 thay bằng cổng thành hai tầng.
+ * Cổng sân (gốc ở giữa cổng, trước khi phóng `CONG_K`): hai trụ trắng thon có dải neon, xà thép, biển LED giữa xà; cấp 6
+ * thêm xà thứ hai, cấp 8 vòng sáng trên đầu trụ; cấp 10 thay bằng cổng trụ bê tông có cầu kính (`gateTower`).
  */
-export function nghiMon(m: ToonModel, level: number, roof: Roof): void {
+export function nghiMon(m: ToonModel, level: number): void {
   const p = m.plain;
   if (level >= 10) {
-    gateTower(m, 0, roof);
+    gateTower(m, 0);
     return;
   }
   for (const sx of [-1, 1]) {
-    p.cyl(0.095, 0.115, 0.12, C.rockDark, sx * 0.56, 0.06, 0, undefined, 8);
-    p.cyl(0.072, 0.085, 1.52, C.red, sx * 0.56, 0.78, 0, undefined, 8);
-    p.cyl(0.092, 0.092, 0.07, C.gold, sx * 0.56, 1.12, 0, undefined, 8);
-    // Trụ biểu phụ hai bên cổng
-    p.cyl(0.055, 0.065, 1.18, C.thepToi, sx * 0.92, 0.59, 0, undefined, 6);
-    p.sphere(0.075, C.bronze, sx * 0.92, 1.22, 0, [1, 1.2, 1], 6);
+    p.box(0.22, 0.12, 0.22, C.beTongToi, sx * 0.58, 0.06, 0);
+    p.cyl(0.075, 0.095, 1.56, TRANG, sx * 0.58, 0.8, 0, undefined, 10);
+    m.glow.box(0.025, 1.3, 0.025, sx < 0 ? HONG : TIM, sx * 0.58, 0.8, 0.09);
+    p.cyl(0.05, 0.06, 1.1, C.thep, sx * 0.92, 0.55, 0, undefined, 6);
+    denBao(m, sx * 0.92, 1.14, 0, level >= 5 ? KINH : DEN_DO, 0.05);
+    if (level >= 8) m.glow.add(new THREE.TorusGeometry(0.13, 0.018, 4, 16), 0xffd84a, sx * 0.58, 1.72, 0, [Math.PI / 2, 0, 0]);
   }
-  p.box(1.96, 0.09, 0.14, C.thepToi, 0, 1.08, 0);
-  p.box(1.48, 0.11, 0.16, C.red, 0, 1.48, 0);
-  // Bảng Hoành Phi Cổng Điện viền vàng
-  p.box(0.82, 0.26, 0.07, C.gold, 0, 1.3, 0.06);
-  m.band.box(0.74, 0.2, 0.08, C.red, 0, 1.3, 0.065);
-  boatRoof(m, roof, { length: 1.92, width: 0.66, lift: 0.26, drop: 0.22, thickness: 0.055 }, 0, 1.72, 0);
-  if (level >= 6) boatRoof(m, roof, { length: 1.22, width: 0.48, lift: 0.2, drop: 0.16, thickness: 0.045 }, 0, 2.02, 0, 0, true);
-  if (level >= 8) {
-    bird(m, 0.86, 1.98, 0, 1, 0.5);
-    bird(m, -0.86, 1.98, 0, -1, 0.5);
+  p.box(1.5, 0.12, 0.16, C.thepPhao, 0, 1.52, 0);
+  bienNgang(m, 0, 1.3, 0.06, 0.8, HONG, KINH);
+  if (level >= 6) {
+    p.box(1.9, 0.08, 0.12, C.thep, 0, 1.08, 0);
+    m.glow.box(1.8, 0.025, 0.02, SANG_LA, 0, 1.04, 0.07);
   }
 }
 
 /**
- * Bệ ngai ở đầu sân chầu (khối `V`): cấp 1–3 ụ đất nện trải chiếu cói; cấp 4 bệ đá ba bậc lùi dần về sau, thảm đỏ trên
- * mỗi bậc; cấp 6 mép bậc viền vàng; cấp 9 mặt bậc chạm dải hoa văn. Trả độ cao mặt bệ và tâm z của bậc trên cùng.
+ * Bệ ngai ở đầu sân (khối `V`): cấp 1–3 tấm bê tông thấp; từ cấp 4 bệ trắng ba bậc lùi dần về sau, dải sáng mép bậc; cấp 6
+ * dải sáng vàng; cấp 9 mặt bậc ánh kính. Trả độ cao mặt bệ và tâm z của bậc trên cùng.
  */
 function throneDais(m: ToonModel, v: Zone, level: number): { y: number; z: number } {
   const p = m.plain;
   const y0 = 0.05;
   if (level < 4) {
-    p.box(v.w - 0.06, 0.04, v.d - 0.06, C.earthDark, v.x, y0 + 0.02, v.z);
-    p.box(v.w - 0.16, 0.14, v.d - 0.16, C.earth, v.x, y0 + 0.07, v.z);
-    p.box(v.w - 0.5, 0.02, v.d - 0.46, C.maiTon, v.x, y0 + 0.15, v.z - 0.05);
+    p.box(v.w - 0.06, 0.04, v.d - 0.06, C.beTongToi, v.x, y0 + 0.02, v.z);
+    p.box(v.w - 0.16, 0.14, v.d - 0.16, C.beTong, v.x, y0 + 0.07, v.z);
+    p.box(v.w - 0.5, 0.02, v.d - 0.46, 0xf2c230, v.x, y0 + 0.15, v.z - 0.05);
     return daisTop(v, level);
   }
   const th = 0.13;
@@ -225,9 +211,9 @@ function throneDais(m: ToonModel, v: Zone, level: number): { y: number; z: numbe
     const w = v.w - i * 0.32;
     const d = v.d - i * 0.3;
     z = v.z - i * 0.1;
-    (level >= 9 ? m.band : p).box(w, th, d, i % 2 ? C.rockDark : C.rock, v.x, y0 + th * (i + 0.5), z);
-    p.box(0.52, 0.014, 0.16, C.red, v.x, y0 + th * (i + 1) + 0.007, z + d / 2 - 0.09);
-    if (level >= 6) p.box(w + 0.02, 0.03, 0.03, C.gold, v.x, y0 + th * (i + 1), z + d / 2);
+    p.box(w, th, d, i % 2 ? TRANG_TOI : TRANG, v.x, y0 + th * (i + 0.5), z);
+    if (level >= 9) m.band.box(w - 0.1, 0.012, d - 0.1, KINH, v.x, y0 + th * (i + 1) + 0.006, z);
+    m.glow.box(w + 0.02, 0.025, 0.025, level >= 6 ? 0xffd84a : KINH, v.x, y0 + th * (i + 1) - 0.02, z + d / 2);
   }
   return daisTop(v, level);
 }
@@ -250,76 +236,78 @@ export function ngaiCho(level: number): { y: number; z: number } {
 }
 
 /**
- * Ngai vàng (gốc ở giữa mặt bệ dưới ngai): chân đế son thếp vàng, đệm đỏ, tựa lưng cao gắn mặt trời trống đồng như
- * hào quang sau đầu vua, tay ngai đầu chim, bệ để chân; cấp 7 chim Lạc dang cánh trên đỉnh tựa. Trả độ cao mặt đệm.
+ * Ghế chỉ huy (gốc ở giữa mặt bệ dưới ghế): chân thép, đệm sẫm, tựa lưng trắng cao gắn mặt trời trống đồng viền sáng
+ * như hào quang sau đầu người ngồi, tay ghế có màn hình sáng, bệ để chân; cấp 7 vòng sáng vàng trên đỉnh tựa. Trả độ cao
+ * mặt đệm.
  */
 export function throne(m: ToonModel, y0: number, z: number, level: number): number {
   const p = m.plain;
   const seat = y0 + NGAI_SEAT;
-  p.box(0.82, 0.05, 0.6, C.gold, 0, y0 + 0.025, z);
-  m.band.box(0.74, 0.26, 0.52, C.red, 0, y0 + 0.18, z);
-  p.box(0.82, 0.06, 0.6, C.gold, 0, seat - 0.07, z);
-  p.box(0.66, 0.04, 0.5, C.red, 0, seat - 0.02, z + 0.02);
-  // Tựa lưng: khung vàng, lòng son hoa văn, mặt trời trống đồng viền vàng.
-  p.box(0.86, 1.2, 0.09, C.gold, 0, seat + 0.56, z - 0.32);
-  m.band.box(0.64, 0.92, 0.1, C.red, 0, seat + 0.5, z - 0.315);
-  m.drum.cyl(0.27, 0.27, 0.04, 0xffffff, 0, seat + 0.92, z - 0.26, [Math.PI / 2, 0, 0], 20);
-  p.add(new THREE.TorusGeometry(0.28, 0.028, 6, 22), C.gold, 0, seat + 0.92, z - 0.255);
+  p.box(0.82, 0.05, 0.6, C.thepToi, 0, y0 + 0.025, z);
+  p.box(0.6, 0.26, 0.4, C.thep, 0, y0 + 0.18, z);
+  p.box(0.8, 0.06, 0.58, TRANG, 0, seat - 0.07, z);
+  p.box(0.66, 0.05, 0.5, 0x2c3440, 0, seat - 0.02, z + 0.02);
+  // Tựa lưng trắng, lòng sẫm, mặt trời trống đồng viền sáng.
+  p.box(0.84, 1.2, 0.1, TRANG, 0, seat + 0.56, z - 0.32);
+  p.box(0.62, 0.92, 0.1, 0x2c3440, 0, seat + 0.5, z - 0.31);
+  m.drum.cyl(0.27, 0.27, 0.04, 0xffffff, 0, seat + 0.92, z - 0.25, [Math.PI / 2, 0, 0], 20);
+  m.glow.add(new THREE.TorusGeometry(0.29, 0.022, 6, 24), level >= 6 ? 0xffd84a : KINH, 0, seat + 0.92, z - 0.245);
   for (const sx of [-1, 1]) {
-    // Trụ tựa đầu tròn vàng, tay ngai, đầu chim nhìn ra trước.
-    p.cyl(0.05, 0.055, 1.28, C.gold, sx * 0.43, seat + 0.58, z - 0.32, undefined, 8);
-    p.sphere(0.075, C.gold, sx * 0.43, seat + 1.25, z - 0.32, [1, 1.15, 1], 8);
-    p.box(0.08, 0.06, 0.56, C.gold, sx * 0.4, seat + 0.2, z);
-    p.box(0.07, 0.22, 0.07, C.goldDark, sx * 0.4, seat + 0.08, z + 0.25);
-    p.sphere(0.055, C.gold, sx * 0.4, seat + 0.26, z + 0.29, [0.85, 1, 1.3], 7);
-    p.cone(0.022, 0.07, C.goldDark, sx * 0.4, seat + 0.25, z + 0.36, [Math.PI / 2, 0, 0], 5);
+    // Tay ghế thép, màn hình sáng nhỏ ở đầu tay.
+    p.box(0.1, 0.07, 0.56, C.thepPhao, sx * 0.4, seat + 0.2, z);
+    p.box(0.07, 0.22, 0.07, C.thepToi, sx * 0.4, seat + 0.08, z + 0.25);
+    m.glow.box(0.12, 0.015, 0.16, KINH, sx * 0.4, seat + 0.245, z + 0.16, [-0.4, 0, 0]);
+    p.cyl(0.045, 0.05, 1.28, C.thep, sx * 0.43, seat + 0.58, z - 0.32, undefined, 8);
+    denBao(m, sx * 0.43, seat + 1.26, z - 0.32, level >= 5 ? KINH : DEN_DO, 0.05);
   }
-  p.box(0.54, 0.1, 0.24, C.red, 0, y0 + 0.05, z + 0.44);
-  p.box(0.56, 0.025, 0.26, C.gold, 0, y0 + 0.1, z + 0.44);
-  if (level >= 7) birdSpread(m, 0, seat + 1.17, z - 0.32, 0.42);
+  p.box(0.54, 0.1, 0.24, C.thepToi, 0, y0 + 0.05, z + 0.44);
+  m.glow.box(0.5, 0.015, 0.02, KINH, 0, y0 + 0.105, z + 0.56);
+  if (level >= 7) m.glow.add(new THREE.TorusGeometry(0.36, 0.02, 4, 28), 0xffd84a, 0, seat + 1.3, z - 0.32, [Math.PI / 2, 0, 0]);
   return seat;
 }
 
-/** Lọng che sau ngai (từ cấp 3): cán gỗ, tán son (cấp 6 tán vàng), diềm hoa văn, núm vàng. Tán cao quá mũ lông chim của vua. */
+/** Tán che sau ghế (từ cấp 3): cột trắng, tán kính tròn viền sáng (cấp 6 viền vàng), đèn trên đỉnh. Tán cao hơn đầu người ngồi. */
 export function parasol(m: ToonModel, y0: number, z: number, level: number): void {
   const p = m.plain;
-  const gold = level >= 6;
   const h = 2.62;
-  p.cyl(0.03, 0.036, h, C.thepToi, 0, y0 + h / 2, z, undefined, 6);
-  p.cone(0.8, 0.34, gold ? C.gold : C.red, 0, y0 + h + 0.13, z, undefined, 16);
-  m.band.cyl(0.8, 0.8, 0.14, gold ? C.red : C.gold, 0, y0 + h - 0.1, z, undefined, 16);
-  p.sphere(0.06, C.gold, 0, y0 + h + 0.32, z, [1, 1.3, 1], 8);
+  p.cyl(0.03, 0.04, h, TRANG, 0, y0 + h / 2, z, undefined, 8);
+  m.band.cyl(0.8, 0.72, 0.06, KINH, 0, y0 + h + 0.02, z, undefined, 24);
+  m.glow.add(new THREE.TorusGeometry(0.8, 0.025, 4, 32), level >= 6 ? 0xffd84a : KINH, 0, y0 + h + 0.05, z, [Math.PI / 2, 0, 0]);
+  for (let i = 0; i < 6; i++) {
+    const a = (i * Math.PI) / 3;
+    rod(p, [0, y0 + h - 0.3, z], [Math.sin(a) * 0.7, y0 + h, z + Math.cos(a) * 0.7], 0.012, C.thep, 4);
+  }
+  m.glow.sphere(0.07, SANG_LA, 0, y0 + h + 0.14, z, [1, 1, 1], 8);
 }
 
-/** Đôi quạt lông chim cán dài đứng hai bên sau ngai (từ cấp 5). */
+/** Đôi màn hình nổi trên cột đứng hai bên sau ghế (từ cấp 5). */
 export function featherFans(m: ToonModel, y0: number, z: number): void {
   const p = m.plain;
   for (const sx of [-1, 1]) {
     const x = sx * 0.66;
-    p.cyl(0.022, 0.026, 1.95, C.thepToi, x, y0 + 0.98, z, undefined, 6);
-    p.cyl(0.32, 0.32, 0.03, C.cream, x, y0 + 2.0, z, [Math.PI / 2, 0, 0], 14);
-    m.band.cyl(0.21, 0.21, 0.036, C.red, x, y0 + 2.0, z + 0.005, [Math.PI / 2, 0, 0], 12);
-    p.sphere(0.05, C.gold, x, y0 + 2.0, z + 0.03, [1, 1, 0.7], 7);
+    p.cyl(0.022, 0.03, 1.7, C.thep, x, y0 + 0.85, z, undefined, 6);
+    p.box(0.62, 0.42, 0.04, C.thepToi, x, y0 + 1.95, z, [0, -sx * 0.25, 0]);
+    m.glow.box(0.54, 0.34, 0.02, KINH, x + sx * -0.006, y0 + 1.95, z + 0.025, [0, -sx * 0.25, 0]);
+    m.glow.box(0.3, 0.03, 0.022, HONG, x, y0 + 2.02, z + 0.04, [0, -sx * 0.25, 0]);
   }
 }
 
-/** Voi đá trên bệ, đầu quay ra cổng (từ cấp 5; cấp 8 phủ yên gấm vàng). */
+/** Tượng voi thép trên bệ bê tông, đầu quay ra cổng, mắt sáng (từ cấp 5; cấp 8 yên vàng sáng). */
 export function stoneElephant(m: ToonModel, x: number, z: number, level: number): void {
   const p = m.plain;
-  p.box(0.66, 0.14, 0.98, C.rockDark, x, 0.12, z);
-  p.box(0.7, 0.03, 1.02, C.rock, x, 0.2, z);
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) p.cyl(0.075, 0.085, 0.36, C.rock, x + sx * 0.15, 0.38, z + sz * 0.24, undefined, 7);
-  p.sphere(0.3, C.rock, x, 0.68, z, [0.9, 0.85, 1.35], 10);
-  p.sphere(0.2, C.rock, x, 0.82, z + 0.4, [1, 1, 0.95], 9);
+  p.box(0.66, 0.14, 0.98, C.beTongToi, x, 0.12, z);
+  p.box(0.7, 0.03, 1.02, C.beTong, x, 0.2, z);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) p.cyl(0.075, 0.085, 0.36, C.thepToi, x + sx * 0.15, 0.38, z + sz * 0.24, undefined, 7);
+  p.sphere(0.3, C.thep, x, 0.68, z, [0.9, 0.85, 1.35], 10);
+  p.sphere(0.2, C.thep, x, 0.82, z + 0.4, [1, 1, 0.95], 9);
   for (const sx of [-1, 1]) {
-    p.sphere(0.15, C.rockDark, x + sx * 0.18, 0.82, z + 0.33, [0.25, 1, 0.8], 7);
-    p.cone(0.028, 0.2, C.cream, x + sx * 0.08, 0.66, z + 0.56, [1.2, 0, 0], 5);
+    p.sphere(0.15, C.thepToi, x + sx * 0.18, 0.82, z + 0.33, [0.25, 1, 0.8], 7);
+    p.cone(0.028, 0.2, TRANG, x + sx * 0.08, 0.66, z + 0.56, [1.2, 0, 0], 5);
+    m.glow.sphere(0.025, KINH, x + sx * 0.1, 0.88, z + 0.56, [1, 1, 1], 6);
   }
-  rod(p, [x, 0.76, z + 0.55], [x, 0.36, z + 0.66], 0.048, C.rock, 6);
-  if (level >= 8) {
-    m.band.box(0.5, 0.06, 0.5, C.gold, x, 0.95, z - 0.04);
-    p.box(0.52, 0.22, 0.03, C.red, x, 0.84, z - 0.3);
-  } else m.band.box(0.46, 0.05, 0.46, C.red, x, 0.94, z - 0.04);
+  rod(p, [x, 0.76, z + 0.55], [x, 0.36, z + 0.66], 0.048, C.thep, 6);
+  if (level >= 8) m.glow.box(0.5, 0.04, 0.5, 0xffd84a, x, 0.95, z - 0.04);
+  else p.box(0.46, 0.05, 0.46, C.thepPhao, x, 0.94, z - 0.04);
 }
 
 /**
@@ -331,7 +319,6 @@ export function makeDien(level: number, ngai: NgaiAi = 'vuaHung'): THREE.Group {
   const m = new ToonModel();
   const p = m.plain;
   const L = DIEN_LOT;
-  const roof = roofFor(level);
 
   yard(m, 10);
   // Viền đá bao sân chầu từ cấp 2
@@ -342,12 +329,13 @@ export function makeDien(level: number, ngai: NgaiAi = 'vuaHung'): THREE.Group {
     }
   }
   if (level < 4) {
-    // Chưa có rào: bốn cọc mốc tre buộc vải đỏ ở bốn góc đánh dấu đất của Điện.
+    // Chưa có rào: bốn cọc mốc thép đèn đỏ ở bốn góc đánh dấu đất của Điện.
     for (const sx of [-1, 1]) {
       for (const sz of [-1, 1]) {
-        p.cyl(0.045, 0.055, 0.8, C.bamboo, sx * 4.6, 0.4, sz * 4.6, undefined, 6);
-        p.cyl(0.058, 0.058, 0.04, C.bronze, sx * 4.6, 0.76, sz * 4.6, undefined, 6);
-        m.band.box(0.05, 0.24, 0.16, C.red, sx * 4.6, 0.64, sz * 4.6 + 0.08);
+        p.box(0.16, 0.08, 0.16, C.beTongToi, sx * 4.6, 0.04, sz * 4.6);
+        p.cyl(0.035, 0.045, 0.8, C.thep, sx * 4.6, 0.4, sz * 4.6, undefined, 6);
+        p.box(0.08, 0.2, 0.02, 0xf2c230, sx * 4.6, 0.6, sz * 4.6 + 0.04);
+        denBao(m, sx * 4.6, 0.84, sz * 4.6, undefined, 0.04);
       }
     }
   }
@@ -367,24 +355,27 @@ export function makeDien(level: number, ngai: NgaiAi = 'vuaHung'): THREE.Group {
   if (level >= 6) for (let i = 0; i < 2; i++) pin(m, 4.4, 0.32, -1.5 + i * 0.75, 0.9, 0.55, 0.5, -Math.PI / 2);
   if (level >= 8) for (const sx of [-1, 1]) bon(m, sx * 4.4, -3.9, 0.28, 0.6, { dai: 2 });
 
-  // Lối Thần Đạo giữa sân từ chân bệ ngai ra cổng: đất nện viền gỗ tới cấp 3, lát đá xanh viền đồng/đỏ từ cấp 4.
+  // Lối giữa sân từ chân bệ ngai ra cổng: bê tông viền thép tới cấp 3, từ cấp 4 tấm lát trắng xen sẫm, dải đèn hai mép.
   const v = L.zone('V');
   const gate = L.zone('G');
   const pathZ0 = v.z + v.d / 2;
   const pathZ1 = gate.z + gate.d / 2 - 0.03;
   const mid = (pathZ0 + pathZ1) / 2;
   if (level < 4) {
-    p.box(0.92, 0.035, pathZ1 - pathZ0, C.earth, 0, 0.055, mid);
+    p.box(0.92, 0.035, pathZ1 - pathZ0, C.beTong, 0, 0.055, mid);
     for (const sx of [-1, 1]) p.box(0.05, 0.045, pathZ1 - pathZ0, C.thepToi, sx * 0.48, 0.06, mid);
   } else {
     const slabs = 8;
     const len = (pathZ1 - pathZ0) / slabs;
     for (let i = 0; i < slabs; i++) {
       const sz = pathZ0 + len * (i + 0.5);
-      p.box(1.0, 0.055, len - 0.03, i % 2 ? C.rock : C.rockDark, 0, 0.065, sz);
-      p.box(0.46, 0.06, len - 0.06, C.bronze, 0, 0.066, sz);
+      p.box(1.0, 0.055, len - 0.03, i % 2 ? TRANG : TRANG_TOI, 0, 0.065, sz);
+      p.box(0.46, 0.06, len - 0.06, C.beTongToi, 0, 0.066, sz);
     }
-    for (const sx of [-1, 1]) p.box(0.07, 0.07, pathZ1 - pathZ0, level >= 6 ? C.gold : C.red, sx * 0.53, 0.07, mid);
+    for (const sx of [-1, 1]) {
+      p.box(0.07, 0.06, pathZ1 - pathZ0, C.thepToi, sx * 0.53, 0.07, mid);
+      m.glow.box(0.03, 0.02, pathZ1 - pathZ0 - 0.1, level >= 6 ? 0xffd84a : KINH, sx * 0.53, 0.105, mid);
+    }
   }
 
   // Bệ ngai, ngai vàng, lọng, quạt lông chim. Vua Hùng ngồi trên ngai (thêm vào sau, xem cuối hàm).
@@ -403,22 +394,22 @@ export function makeDien(level: number, ngai: NgaiAi = 'vuaHung'): THREE.Group {
     const big = level >= 5;
     for (const d of big ? drums : drums.slice(1)) {
       for (const sx of [-1, 1]) {
-        p.box(0.07, 0.3, 0.08, C.red, d.x + sx * 0.32, 0.15, d.z);
-        p.box(0.09, 0.05, 0.12, C.bronze, d.x + sx * 0.32, 0.3, d.z);
+        p.box(0.07, 0.3, 0.08, C.thepPhao, d.x + sx * 0.32, 0.15, d.z);
+        p.box(0.09, 0.05, 0.12, C.thepToi, d.x + sx * 0.32, 0.3, d.z);
       }
       p.box(0.72, 0.065, 0.14, C.thepToi, d.x, 0.28, d.z);
       drum(m, d.x, d.z, big ? 1.08 : 0.88, 0.31);
     }
   }
   if (level >= 4) {
-    // Hàng rào cột chạm quanh móng, Cổng Nghi Môn giữa mặt trước.
-    postFence(m, 4.95, 1.3 * CONG_K);
-    scaled(m, 0, gate.z + 0.1, CONG_K, () => nghiMon(m, level, roof));
+    // Rào thép trụ bê tông quanh móng, cổng giữa mặt trước.
+    raoThep(m, 4.95, 1.3 * CONG_K, level);
+    scaled(m, 0, gate.z + 0.1, CONG_K, () => nghiMon(m, level));
   }
   if (level >= 5) for (const e of L.groups('v')) stoneElephant(m, e.x, e.z, level);
   if (level >= 6) {
-    // Hai lầu trống đồng ở hai góc trước sân.
-    for (const t of L.groups('L')) scaled(m, t.x, t.z, 1.25, () => drumTower(m, 0, 0, 0, roof, level >= 8));
+    // Hai tháp canh ở hai góc trước sân.
+    for (const t of L.groups('L')) scaled(m, t.x, t.z, 1.25, () => thapCanh(m, level));
   }
 
   const g = m.group();
@@ -435,6 +426,52 @@ export function makeDien(level: number, ngai: NgaiAi = 'vuaHung'): THREE.Group {
     g.add(statue);
   }
   return g;
+}
+
+/** Rào quanh móng (cạnh nửa `half`, chừa cổng rộng `gate` giữa mặt trước): trụ bê tông, hai thanh thép, từ cấp 7 dải sáng. */
+function raoThep(m: ToonModel, half: number, gate: number, level: number): void {
+  const p = m.plain;
+  const step = 0.62;
+  const n = Math.round((2 * half) / step);
+  const canh = (x0: number, z0: number, x1: number, z1: number) => {
+    const len = Math.hypot(x1 - x0, z1 - z0);
+    const ry = Math.atan2(x1 - x0, z1 - z0);
+    const cx = (x0 + x1) / 2;
+    const cz = (z0 + z1) / 2;
+    for (const y of [0.22, 0.42]) p.box(0.03, 0.03, len, C.thep, cx, y, cz, [0, ry, 0]);
+    if (level >= 7) m.glow.box(0.02, 0.02, len, KINH, cx, 0.5, cz, [0, ry, 0]);
+  };
+  const tru = (x: number, z: number) => {
+    p.box(0.11, 0.56, 0.11, C.beTong, x, 0.28, z);
+    p.box(0.14, 0.04, 0.14, C.beTongToi, x, 0.58, z);
+  };
+  for (let i = 0; i <= n; i++) {
+    const u = -half + (2 * half * i) / n;
+    tru(u, -half);
+    tru(-half, u);
+    tru(half, u);
+    if (Math.abs(u) >= gate / 2) tru(u, half);
+  }
+  canh(-half, -half, half, -half);
+  canh(-half, -half, -half, half);
+  canh(half, -half, half, half);
+  canh(-half, half, -gate / 2, half);
+  canh(gate / 2, half, half, half);
+}
+
+/** Tháp canh góc sân (gốc ở chân tháp): bốn chân thép trên đế bê tông, buồng kính sáng, mái bằng, đèn pha; cấp 8 đèn vàng. */
+function thapCanh(m: ToonModel, level: number): void {
+  const p = m.plain;
+  p.box(0.7, 0.12, 0.7, C.beTongToi, 0, 0.06, 0);
+  for (const dx of [-0.24, 0.24]) for (const dz of [-0.24, 0.24]) p.cyl(0.035, 0.045, 1.0, C.thepPhao, dx, 0.6, dz, undefined, 6);
+  p.box(0.7, 0.07, 0.7, C.thep, 0, 1.1, 0);
+  p.box(0.6, 0.42, 0.6, C.thepToi, 0, 1.35, 0);
+  m.band.box(0.62, 0.22, 0.62, KINH, 0, 1.4, 0);
+  p.box(0.8, 0.08, 0.8, C.thepPhao, 0, 1.6, 0);
+  vachCanhBao(m, 0, 1.6, 0.41, 0.76, 0, 0.06);
+  p.cyl(0.015, 0.015, 0.4, C.thep, 0.25, 1.84, 0.25, undefined, 4);
+  denBao(m, 0.25, 2.06, 0.25, level >= 8 ? 0xffd84a : DEN_DO, 0.045);
+  m.glow.sphere(0.07, 0xfff2b0, 0, 1.72, 0.32, [1.2, 0.7, 0.5], 8);
 }
 
 /**

@@ -364,7 +364,7 @@ function ngoaiKinhThanh(m: ToonModel): THREE.Object3D[] {
   const out: THREE.Object3D[] = [];
   const Z = SAN.d + 0.9;
   raoSan(m, 1.9);
-  scaled(m, 0, Z + 1.3, 1.9, () => nghiMon(m, 10, roofFor(10)));
+  scaled(m, 0, Z + 1.3, 1.9, () => nghiMon(m, 10));
   loiDa(m, SAN.d + 0.25, SAN.d + 13, 2.6);
   for (const sx of [-1, 1]) {
     scaled(m, sx * (SAN.w + 0.9), Z, 2.3, () => drumTower(m, 0, 0, 0, roofFor(10), true));
