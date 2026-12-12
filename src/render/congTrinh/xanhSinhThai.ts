@@ -66,7 +66,7 @@ export function ongTuoi(m: ToonModel, x0: number, z0: number, x1: number, z1: nu
   const dz = z1 - z0;
   const len = Math.hypot(dx, dz);
   const ry = Math.atan2(dx, dz);
-  m.plain.cyl(0.015, 0.015, len, TRANG, (x0 + x1) / 2, y, (z0 + z1) / 2, [Math.PI / 2, ry, 0], 5);
+  m.plain.cyl(0.015, 0.015, len, TRANG, (x0 + x1) / 2, y, (z0 + z1) / 2, [0, ry + Math.PI / 2, Math.PI / 2], 5);
   const n = Math.max(1, Math.floor(len / 0.4));
   for (let i = 1; i < n; i++) m.glow.sphere(0.018, KINH_XANH, x0 + (dx * i) / n, y + 0.02, z0 + (dz * i) / n, [1, 1, 1], 5);
 }

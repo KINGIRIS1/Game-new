@@ -22,9 +22,7 @@ const BRICK = [0xc8643a, 0xb4573a, 0xd47a4c];
 const BRICK_MORTAR = 0xa08a72;
 const LAWN = 0x8aa64a;
 const GRASS = [0x6f9a3e, 0x7fa845, 0x5f8a36, 0x93b452];
-const LATERITE = [0xa0583a, 0x8c4b32];
 const ROM = 0xdcb860;
-const ROM_LIGHT = 0xe9cb74;
 const ROM_DARK = 0xb8923e;
 const POND = 0x4f8f96;
 const LOTUS_LEAF = [0x4f7f34, 0x5f9040, 0x46722e];
@@ -220,39 +218,36 @@ function drawCau(b: ShapeBuilder, v: number): void {
   }
 }
 
-/** Đống rơm vàng quấn quanh cây cột, đỉnh úp nồi đất, rơm vương dưới chân. */
+/** Rơm cuộn (Đất Việt 2350): hai cuộn rơm bọc màng trắng nằm ngang, một cuộn rơm vàng dựng đứng, rơm vương dưới chân. */
 function drawRom(b: ShapeBuilder, v: number): void {
   const rand = seeded(v * 313 + 11);
-  b.cyl(0.42, 0.45, 0.04, ROM_DARK, 0, 0.02, 0, undefined, 12);
-  b.cyl(0.34, 0.38, 0.46, ROM, 0, 0.27, 0, undefined, 12);
-  b.cyl(0.355, 0.355, 0.05, ROM_DARK, 0, 0.47, 0, undefined, 12);
-  b.cone(0.37, 0.52, ROM_LIGHT, 0, 0.75, 0, undefined, 12);
-  b.cyl(0.024, 0.03, 1.3, C.woodDark, 0, 0.65, 0, undefined, 6);
-  b.cone(0.075, 0.08, C.earthDark, 0, 1.27, 0, [Math.PI, 0, 0], 8);
+  b.cyl(0.44, 0.46, 0.03, ROM_DARK, 0, 0.015, 0, undefined, 12);
+  for (const [x, z, ry] of [[-0.18, -0.12, 0.3], [0.2, -0.05, -0.2]] as const) {
+    b.cyl(0.2, 0.2, 0.36, 0xeef1ee, x, 0.22, z, [0, ry, Math.PI / 2], 14);
+    b.cyl(0.205, 0.205, 0.05, 0xc9d0cc, x, 0.22, z, [0, ry, Math.PI / 2], 14);
+  }
+  b.cyl(0.19, 0.19, 0.34, ROM, 0.02, 0.2, 0.26, undefined, 14);
+  b.cyl(0.192, 0.192, 0.03, ROM_DARK, 0.02, 0.37, 0.26, undefined, 14);
   for (let i = 0; i < 4; i++) {
     const a = rand() * Math.PI * 2;
     b.box(0.24, 0.012, 0.025, ROM, Math.cos(a) * 0.42, 0.03, Math.sin(a) * 0.42, [0, a + 0.8, 0]);
   }
 }
 
-/** Giếng làng: sân đá, thành giếng xây đá ong, nước trong lòng giếng, giá gỗ có ròng rọc và gàu, chum nước. */
+/** Trạm nước (Đất Việt 2350; thay giếng làng): sân bê tông, bồn nước trắng có đai, vòi thép, máng nước, tấm pin nhỏ. */
 function drawGieng(b: ShapeBuilder): void {
-  b.box(0.94, 0.05, 0.94, C.rock, 0, 0.025, 0);
-  const n = 12;
-  for (let i = 0; i < n; i++) {
-    const a = (i / n) * Math.PI * 2;
-    b.box(0.17, 0.3, 0.09, LATERITE[i % 2], Math.cos(a) * 0.28, 0.2, Math.sin(a) * 0.28, [0, -a - Math.PI / 2, 0]);
-    b.box(0.18, 0.04, 0.12, C.rockDark, Math.cos(a) * 0.285, 0.37, Math.sin(a) * 0.285, [0, -a - Math.PI / 2, 0]);
-  }
-  b.cyl(0.24, 0.24, 0.02, C.water[0], 0, 0.24, 0, undefined, 14);
-  for (const x of [-0.37, 0.37]) b.cyl(0.03, 0.036, 0.82, C.woodDark, x, 0.46, 0, undefined, 6);
-  b.cyl(0.024, 0.024, 0.8, C.wood, 0, 0.84, 0, [0, 0, Math.PI / 2], 6);
-  b.cyl(0.05, 0.05, 0.22, C.woodLight, 0, 0.84, 0, [0, 0, Math.PI / 2], 8);
-  b.cyl(0.008, 0.008, 0.3, 0xd8c8a0, 0.05, 0.67, 0, undefined, 4);
-  b.cyl(0.062, 0.045, 0.09, C.woodLight, 0.05, 0.5, 0, undefined, 8);
-  // Chum nước ở góc sân.
-  b.sphere(0.1, C.earthDark, 0.36, 0.14, 0.36, [1, 1.1, 1], 8);
-  b.cyl(0.055, 0.06, 0.05, C.earthDark, 0.36, 0.26, 0.36, undefined, 8);
+  b.box(0.94, 0.05, 0.94, C.beTong, 0, 0.025, 0);
+  b.cyl(0.26, 0.28, 0.6, 0xeef1ee, -0.1, 0.35, -0.1, undefined, 14);
+  for (const y of [0.22, 0.48]) b.cyl(0.285, 0.285, 0.03, 0x5aa6bc, -0.1, y, -0.1, undefined, 14);
+  b.cyl(0.27, 0.22, 0.08, 0xc9d0cc, -0.1, 0.69, -0.1, undefined, 14);
+  // Vòi thép uốn ra máng nước phía trước.
+  b.cyl(0.025, 0.025, 0.3, C.thep, 0.18, 0.4, -0.1, [0, 0, Math.PI / 2], 6);
+  b.cyl(0.022, 0.022, 0.14, C.thep, 0.32, 0.34, -0.1, undefined, 6);
+  b.box(0.3, 0.12, 0.22, 0xc9d0cc, 0.3, 0.11, 0.02);
+  b.box(0.24, 0.02, 0.16, C.water[0], 0.3, 0.17, 0.02);
+  // Tấm pin nhỏ nghiêng trên cột cạnh bồn.
+  b.cyl(0.02, 0.02, 0.6, C.thep, -0.35, 0.3, 0.3, undefined, 6);
+  b.box(0.3, 0.02, 0.22, 0x2f4c6c, -0.35, 0.62, 0.3, [-0.5, 0, 0]);
 }
 
 function smallBody(b: ShapeBuilder, type: BuildingType, v: number): void {
