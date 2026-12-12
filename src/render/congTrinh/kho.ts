@@ -9,6 +9,7 @@ import { C } from '../palette';
 import { ToonModel } from '../toon';
 import { type CongTrinh, type LotSpot, maiGon, partScale, yard } from './chung';
 import { DEN_DO, KINH, bangChuyen, bon, denBao, denLed, ong } from './mayMoc';
+import { AM, HONG, TIM, bienDoc, bienNgang, khoiNha, maiHien } from './phoNeon';
 
 export const KHO_LOT = new Lot(3, [
   'VVVV66',
@@ -61,6 +62,17 @@ export function makeKho(level: number): THREE.Group {
     const w = 1.3;
     p.box(w, 0.04, w, level >= 7 ? BRICK : DRY_YARD, 0.7, 0.06, 0.7);
     p.box(w - 0.24, 0.03, w - 0.24, C.ripe, 0.7, 0.085, 0.7);
+  }
+  // Kiểu Phố neon: vòng đèn neon quanh cổ silo, biển dọc trên thân (cấp 2); quầy cân hàng kính sáng có biển ngang ở
+  // góc trước bên trái (cấp 3).
+  m.glow.cyl(r * 1.03, r * 1.03, 0.05, HONG, VX, top - h * 0.12, VZ, undefined, 16);
+  if (level >= 2) bienDoc(m, VX + r * 0.72, top - h * 0.5, VZ + r * 0.72, h * 0.5, TIM, Math.PI / 4);
+  if (level >= 3) {
+    const qx = -0.95;
+    const qz = 0.95;
+    const yq = khoiNha(m, qx, qz, 0.7, 0.55, 0.05, 0.55, 1, { kinh: AM, cot: 2 });
+    bienNgang(m, qx, yq + 0.17, qz + 0.22, 0.62);
+    maiHien(m, qx, 0.55, qz + 0.275, 0.66, HONG, 0.3);
   }
   // Silo phụ góc sau bên phải, cao dần ở cấp 6–8.
   if (level >= 5) {

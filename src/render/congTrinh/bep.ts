@@ -10,6 +10,7 @@ import { C } from '../palette';
 import { saddleRoof } from '../shapes';
 import { ToonModel } from '../toon';
 import { type CongTrinh, type LotSpot, yard } from './chung';
+import { AM, bienNgang } from './phoNeon';
 
 export const BEP_LOT = new Lot(3, [
   'MMMMll',
@@ -90,6 +91,9 @@ export function makeBep(level: number): THREE.Group {
   const d = M.d - 0.2;
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) p.cyl(0.045, 0.05, h, C.thepToi, M.x + (sx * w) / 2, h / 2, M.z + (sz * d) / 2, undefined, 5);
   m.band.add(saddleRoof({ length: w + 0.4, width: d + 0.45, lift: 0.22, drop: 0.34, thickness: 0.05 }), C.maiTon, M.x, h + 0.26, M.z);
+  // Kiểu Phố neon: biển neon ngang trên diềm bếp, dải đèn lồng LED đỏ vàng dọc mép mái trước (giữ không khí Tết).
+  bienNgang(m, M.x, h + 0.7, M.z + d / 2 + 0.15, Math.min(1.3, w), C.red, AM);
+  for (let i = 0; i < 5; i++) m.glow.sphere(0.045, i % 2 ? AM : 0xff3a3a, M.x - w / 2 + (i * w) / 4, h - 0.08, M.z + d / 2 + 0.2, [1, 1.25, 1], 8);
   if (level >= 3) {
     hearth(m, g, NOI2.x, NOI2.z);
     khoiBep(g, NOI.x, 2.0, NOI.z, 0);

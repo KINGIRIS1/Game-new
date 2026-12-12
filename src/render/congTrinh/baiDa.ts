@@ -1,13 +1,16 @@
-// Bãi đất đá 3×3: hố đá bậc thang góc sau bên trái, lán chứa đá mái theo cấp góc sau bên phải, một chồng đá xẻ to
+// Bãi đất đá 3×3 (Đất Việt 2350, kiểu Phố neon: băng chuyền, cột đèn neon, cabin điều khiển): hố đá bậc thang góc sau
+// bên trái, cabin điều khiển góc sau bên phải, một chồng đá xẻ to
 // trước bên phải, đường xe đá ra mặt trước (giản lược kiểu 2: một mái chính, xem docs/thiet-ke.md mục Giản lược
 // công trình). Bản vẽ ở docs/bo-cuc-cong-trinh.md.
 
 import type * as THREE from 'three';
-import { above5, boatRoof } from '../buildings';
+import { above5 } from '../buildings';
 import { Lot } from '../lot';
 import { C } from '../palette';
 import { ToonModel } from '../toon';
 import { type CongTrinh, type LotSpot, maiGon, yard } from './chung';
+import { bangChuyen, mayLanh } from './mayMoc';
+import { AM, HONG, TIM, bienDoc, khoiNha } from './phoNeon';
 
 export const BAI_DA_LOT = new Lot(3, [
   'PPPPTT',
@@ -79,17 +82,21 @@ export function makeBaiDa(level: number): THREE.Group {
   const w = 0.42;
   for (let i = 0; i < n; i++) p.box(w, w * 0.6, w * 0.85, i % 2 ? C.rock : CUT, X.x + 0.05, 0.05 + w * 0.3 + i * w * 0.6, X.z);
 
-  // Lán chứa đá bốn cột mái thuyền góc sau bên phải từ cấp 3, to dần, cao dần ở cấp 6–8.
+  // Đất Việt 2350, kiểu Phố neon: băng chuyền đưa đá từ đáy hố lên chồng đá xẻ, cột đèn pha neon mép hố; từ cấp 3
+  // cabin điều khiển kính sáng có biển neon góc sau bên phải, to dần, cao dần ở cấp 6–8.
+  bangChuyen(m, (floorX0 + floorX1) / 2 + 0.3, (floorZ0 + floorZ1) / 2 + 0.25, X.x - 0.2, X.z - 0.05, 0.22 + 0.06 * up, 0.16);
+  p.cyl(0.025, 0.03, 1.3, C.thepToi, 0.62, 0.65, -0.1, undefined, 6);
+  m.glow.box(0.18, 0.08, 0.05, HONG, 0.62, 1.32, -0.1);
   if (level >= 3) {
     const T = BAI_DA_LOT.zone('T');
     const k = 0.85 + 0.05 * Math.min(level, 5);
     const lw = 0.55 * k;
     const ld = 0.62 * k;
     const h = 0.75 + 0.08 * up;
-    for (const dx of [-lw / 2, lw / 2]) for (const dz of [-ld / 2, ld / 2]) p.cyl(0.045, 0.052, h, C.thepToi, T.x + dx, h / 2, T.z + dz, undefined, 5);
-    boatRoof(m, roof, { length: lw + 0.3, width: ld + 0.24, lift: 0.14, drop: 0.18, thickness: 0.05 }, T.x, h + 0.2, T.z);
-    // Khối đá xẻ chất dưới lán.
-    p.box(0.3, 0.2, 0.26, CUT, T.x, 0.15, T.z);
+    const y = khoiNha(m, T.x, T.z, lw, ld, 0.04, h, 1, { kinh: AM, cot: 1, led: level >= 7 ? TIM : undefined });
+    p.box(lw + 0.1, 0.05, ld + 0.1, roof.main, T.x, y + 0.01, T.z);
+    bienDoc(m, T.x - lw / 2 - 0.04, h * 0.55, T.z + ld / 2 - 0.1, h * 0.7, level >= 5 ? TIM : HONG, Math.PI / 2);
+    mayLanh(m, T.x + lw / 2 + 0.06, h * 0.5, T.z - 0.1, 0.7, Math.PI / 2);
   }
   return m.group();
 }
