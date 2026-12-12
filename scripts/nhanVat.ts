@@ -266,6 +266,15 @@ export const NHOM: Record<string, Entry[]> = {
     { ten: 'Ngô Quyền', tao: () => makeNgoQuyen(), co: 2.3, cach: 2.1, cao: 420, cot: VK_COT },
     { ten: 'Lý Thường Kiệt', tao: () => makeLyThuongKiet(), co: 1.6, cach: 1.3, cao: 380, cot: VK_COT },
   ],
+  quanTa: [
+    { ten: 'Lính khiên bậc 0', tao: () => makeSoldier('giao', 0) },
+    { ten: 'Lính khiên bậc 3', tao: () => makeSoldier('giao', 3) },
+    { ten: 'Xạ thủ bậc 0', tao: () => makeSoldier('cung', 0) },
+    { ten: 'Xạ thủ bậc 3', tao: () => makeSoldier('cung', 3) },
+    { ten: 'Pháo thủ bậc 0', tao: () => makeSoldier('no', 0) },
+    { ten: 'Pháo thủ bậc 3', tao: () => makeSoldier('no', 3) },
+    { ten: 'Dân quân', tao: () => makeSoldier('nghiaBinh') },
+  ],
   linh: [
     { ten: 'Giáo binh bậc 2', tao: () => makeSoldier('giao', 2) },
     { ten: 'Giáo binh bậc 3', tao: () => makeSoldier('giao', 3) },
