@@ -17,6 +17,7 @@ import { bakeSoldier } from './soldier';
 import { ToonModel, inkThin, outlineOf, toon } from './toon';
 import { KINH, VANG, denBao, denLed } from './congTrinh/mayMoc';
 import { coPhanDoi, denPha, kheBan, vachCanhBao } from './congTrinh/phaoDai';
+import { cotCamBien, LA_TOI, ongTuoi, TRANG, TRANG_TOI, tuaBin } from './congTrinh/xanhSinhThai';
 
 /**
  * Kinh đô lớn: móng mỗi công trình nhiều ô to hơn mô hình một ô mỗi chiều (mô hình vẽ theo móng cũ, `w − 1` ô).
@@ -2608,8 +2609,6 @@ export function makeDenCuong(): THREE.Group {
 /** Bông lúa nếp chín màu ngà, thân lúa xanh. */
 const NEP = 0xecd9a0;
 const NEP_STALK = 0x7f9a44;
-/** Bờ ruộng nếp lát đá ong, cho khác bờ đất của ruộng lúa. */
-const LATERITE = 0xa8643c;
 /** Lá dong xanh thẫm, đậu xanh. */
 export const DONG = 0x3f7a3a;
 export const DAU = 0x6f9a3a;
@@ -2660,29 +2659,6 @@ export function nepClump(p: ShapeBuilder, x: number, z: number, h: number, seedA
   }
 }
 
-/** Bù nhìn rơm đội nón lá, mặc áo tơi rơm 3 tầng thắt đai đỏ, tay cầm dải lụa đỏ & mõ tre đuổi chim. Gốc ở chân cọc. */
-function scarecrow(m: ToonModel, x: number, z: number): void {
-  const p = m.plain;
-  // Cọc tre đứng & sào tre ngang
-  p.cyl(0.026, 0.032, 1.08, C.thepToi, x, 0.54, z, undefined, 5);
-  p.cyl(0.02, 0.02, 0.78, C.bamboo, x, 0.74, z, [0, 0, Math.PI / 2], 5);
-  // Áo tơi rơm bện 3 lớp xòe tua tủa + đai lưng vải đỏ
-  p.cone(0.22, 0.28, C.maiTonToi, x, 0.46, z, undefined, 8);
-  m.band.cyl(0.115, 0.165, 0.28, C.maiTon, x, 0.64, z, undefined, 8);
-  p.cone(0.18, 0.18, C.maiTon, x, 0.76, z, undefined, 8);
-  p.cyl(0.132, 0.138, 0.04, C.red, x, 0.56, z, undefined, 8);
-  // Hai ống tay rơm + dải lụa đỏ bay bên trái & ống mõ tre bên phải
-  for (const s of [-1, 1]) {
-    p.cone(0.055, 0.18, C.maiTonToi, x + s * 0.34, 0.72, z, [0, 0, s * 1.38], 6);
-  }
-  p.box(0.035, 0.24, 0.016, C.red, x - 0.41, 0.58, z + 0.02, [0.15, 0, 0.28]);
-  p.cyl(0.028, 0.028, 0.12, C.bamboo, x + 0.4, 0.6, z, [0, 0, -0.15], 5);
-  // Đầu rơm tròn & Nón lá truyền thống có vành tre + chóp nón
-  p.sphere(0.092, C.cream, x, 0.91, z, [1, 1.05, 1], 8);
-  p.cone(0.21, 0.16, C.cream, x, 1.05, z, undefined, 12);
-  p.add(new THREE.TorusGeometry(0.2, 0.012, 5, 14), C.bamboo, x, 0.975, z, [Math.PI / 2, 0, 0]);
-}
-
 /** Bó lúa nếp treo trên giàn phơi: cuống lúa xanh buộc lạt đỏ, chùm bông nếp vàng ngà trĩu hạt. */
 function nepBundle(p: ShapeBuilder, x: number, y: number, z: number): void {
   p.cyl(0.028, 0.046, 0.12, NEP_STALK, x, y - 0.03, z, undefined, 6);
@@ -2695,8 +2671,11 @@ export function makeRuongNep(level: number, boi = false): THREE.Group {
   const m = new ToonModel(inkThin);
   const p = m.plain;
   const bank = 0.16 + level * 0.015;
-  const LAT_DARK = 0x8a4c28;
-  const LAT_LIGHT = 0xc27a4e;
+  // Đất Việt 2350 (kiểu Xanh sinh thái): bờ bê tông trắng lát gạch cỏ, ống tưới, cột cảm biến thay bù nhìn, giàn thép
+  // phơi nếp, hòm trắng thay thúng, tua-bin gió từ cấp 4.
+  const LATERITE = TRANG_TOI;
+  const LAT_DARK = LA_TOI;
+  const LAT_LIGHT = TRANG;
 
   // Bờ đá ong bao quanh ruộng: thân bờ đá ong + các viên đá ong xếp nổi khối trên mặt bờ
   for (const s of [-1, 1]) {
@@ -2717,7 +2696,8 @@ export function makeRuongNep(level: number, boi = false): THREE.Group {
   for (let k = 0; k < 5; k++) {
     p.box(0.13, 0.025, 0.38, k % 2 === 0 ? LAT_LIGHT : LAT_DARK, 0, 0.125, -0.96 + k * 0.48);
   }
-  p.cyl(0.028, 0.028, 0.28, C.bamboo, 0, 0.065, 0.24, [0, 0, Math.PI / 2], 6);
+  p.cyl(0.028, 0.028, 0.28, C.thep, 0, 0.065, 0.24, [0, 0, Math.PI / 2], 6);
+  if (level >= 2) for (const s of [-1, 1]) ongTuoi(m, -1.22, s * 1.2, 1.22, s * 1.2, bank + 0.06);
   for (const [gx, gz] of [
     [-1.24, 1.24],
     [1.24, -1.22],
@@ -2744,32 +2724,34 @@ export function makeRuongNep(level: number, boi = false): THREE.Group {
       if (level >= 2 && Math.hypot(x + 0.55, z + 0.15) < 0.3) continue;
       // Cấp 3 chừa góc phải trước cho nong phơi thóc nếp & thúng nếp.
       if (level >= 3 && x > 0.72 && z > 0.72) continue;
+      if (level >= 4 && x < -0.8 && z > 0.75) continue;
       nepClump(p, x, z, h, (i * 5 + j * 11) * 0.45);
     }
   }
-  if (level >= 2) scarecrow(m, -0.55, -0.15);
+  if (level >= 2) cotCamBien(m, -0.55, -0.15, 0.75);
+  if (level >= 4) tuaBin(m, -1.0, 0.98, 1.1, 0.05);
   if (level >= 3) {
     // Giàn tre 2 tầng phơi bó nếp dọc bờ sau (-z).
     for (const x of [-1.2, 1.2]) {
       for (const dz of [-0.06, 0.06]) {
-        p.cyl(0.035, 0.042, 1.18, C.bamboo, x, 0.62, -1.32 + dz, [dz * 2, 0, 0], 5);
+        p.cyl(0.03, 0.036, 1.18, C.thep, x, 0.62, -1.32 + dz, [dz * 2, 0, 0], 5);
       }
       p.box(0.12, 0.04, 0.22, C.thepToi, x, 1.18, -1.32);
     }
-    for (const y of [1.1, 0.78]) p.cyl(0.03, 0.03, 2.54, C.bamboo, 0, y, -1.32, [0, 0, Math.PI / 2], 5);
+    for (const y of [1.1, 0.78]) p.cyl(0.025, 0.025, 2.54, C.thep, 0, y, -1.32, [0, 0, Math.PI / 2], 5);
     for (let i = 0; i < 9; i++) {
       const x = -1.0 + i * 0.25;
       nepBundle(p, x, i % 2 ? 0.78 : 1.1, -1.32);
     }
     // Góc sân đá ong góc trước phải (+x, +z): nong tre phơi thóc nếp vàng ngà & 2 thúng nếp đầy ắp
     p.box(0.56, bank, 0.56, LATERITE, 0.98, bank / 2, 0.98);
-    p.cyl(0.21, 0.2, 0.025, C.bamboo, 0.92, bank + 0.015, 0.95, undefined, 10);
+    p.cyl(0.21, 0.2, 0.025, TRANG, 0.92, bank + 0.015, 0.95, undefined, 10);
     p.sphere(0.17, NEP, 0.92, bank + 0.025, 0.95, [1, 0.22, 1], 8);
     for (const [bx, bz, r] of [
       [1.18, 0.82, 0.095],
       [1.14, 1.08, 0.082],
     ] as const) {
-      p.cyl(r, r * 0.78, 0.13, C.maiTonToi, bx, bank + 0.065, bz, undefined, 8);
+      p.box(r * 2, 0.13, r * 2, TRANG, bx, bank + 0.065, bz);
       p.sphere(r * 0.92, NEP, bx, bank + 0.13, bz, [1, 0.45, 1], 7);
     }
   }

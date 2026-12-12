@@ -1,19 +1,19 @@
-// Hồ Kim Quy 8×8: hồ lớn nơi thần Kim Quy trú ngụ. Giữa hồ có gò, trên gò là miếu thờ thần mái thuyền lợp ngói viền
-// đồng, chim Lạc hai đầu nóc; cầu gỗ son cong vồng nối gò với bờ trước; lối đá từ cầu ra cổng hai cột chim Lạc, hai
-// trống đồng trên giá, cờ đỏ cờ vàng. Cây đa cổ thụ góc sau bên trái xòe tán xuống mặt hồ, bụi tre góc sau bên phải,
-// lau sậy dọc bờ sau, sen nở ven bờ. Rùa Vàng bơi vòng quanh gò (`userData.swim`, World cho bơi). Bản vẽ ở
+// Hồ Kim Quy 8×8 (Đất Việt 2350, kiểu Xanh sinh thái): hồ lớn giữa khu sinh thái. Giữa hồ có gò, trên gò là nhà
+// kính tròn mái cỏ có vòm kính, đèn lá sáng; cầu trắng cong vồng nối gò với bờ trước; lối đá từ cầu ra cổng hai cột
+// trắng có vòng sáng, ghế đá trắng, cột đèn. Cây cổ thụ góc sau bên trái xòe tán xuống mặt hồ, bụi tre góc sau bên
+// phải, lau sậy dọc bờ sau, sen nở ven bờ. Rùa Vàng bơi vòng quanh gò (`userData.swim`, World cho bơi). Bản vẽ ở
 // docs/bo-cuc-cong-trinh.md. Một cấp, dựng một lần như các đền.
 // Bờ hồ vẽ theo đúng các ô con của mặt nước trong bản vẽ (`lakeOutline`), làm tròn cho mềm.
 
 import * as THREE from 'three';
 import { makeRuaVang } from '../beasts';
-import { banner, boatRoof, drum, lacBird, TILE, TILE_DARK, type Roof } from '../buildings';
 import { decorModel } from '../decor';
 import { CELL, Lot } from '../lot';
 import { C } from '../palette';
 import { ShapeBuilder, seeded } from '../shapes';
 import { ToonModel, toon } from '../toon';
 import { type CongTrinh, type LotSpot, rod } from './chung';
+import { KINH_XANH, LA, LA_TOI, SANG_LA, TRANG, TRANG_TOI, tuaBin, vomKinh } from './xanhSinhThai';
 
 export const HO_KIM_QUY_LOT = new Lot(8, [
   'TTTT.LLLLLLL.BBB',
@@ -53,8 +53,6 @@ const RIM_Y = 0.1;
 const MOUND_Y = 0.32;
 const BASE_Y = MOUND_Y + 0.14;
 
-/** Mái miếu thờ thần: ngói đất nung, sống và diềm bọc đồng vàng, chim Lạc hai đầu nóc. */
-const SHRINE_ROOF: Roof = { main: TILE, dark: TILE_DARK, trim: C.gold, lac: true };
 
 /**
  * Đường bờ hồ (tọa độ x, z của móng, chạy một vòng): viền ngoài của các ô con mặt hồ (ký tự trong `cells`) trong bản
@@ -189,52 +187,51 @@ function islet(m: ToonModel): void {
   // Nền đá cho miếu, viền đồng; bậc đá xuống phía cầu.
   const M = HO_KIM_QUY_LOT.zone('M');
   p.box(M.w + 0.1, BASE_Y - MOUND_Y + 0.12, M.d + 0.1, C.rockDark, M.x, MOUND_Y + (BASE_Y - MOUND_Y - 0.12) / 2 + 0.06, M.z);
-  p.box(M.w + 0.16, 0.04, M.d + 0.16, C.gold, M.x, BASE_Y + 0.01, M.z);
+  p.box(M.w + 0.16, 0.04, M.d + 0.16, TRANG, M.x, BASE_Y + 0.01, M.z);
   for (let i = 0; i < 3; i++) p.box(0.62 - i * 0.06, 0.06, 0.16, C.rock, M.x, BASE_Y - 0.05 - i * 0.07, M.z + M.d / 2 + 0.13 + i * 0.15);
 }
 
-/**
- * Miếu thờ thần Kim Quy trên gò: bốn cột son trên nền đá, vách gỗ có dải hoa văn, cửa giữa có mặt trống đồng trên
- * trán, mái thuyền lợp ngói viền đồng vàng, chim Lạc hai đầu nóc. Trước miếu: đỉnh đồng ba chân, hai cờ nhỏ.
- */
+/** Nhà kính tròn trên gò: chân trắng, vách kính sáng, mái cỏ thấp, vòm kính trên đỉnh, tua-bin nhỏ bên hông, chậu đèn lá trước cửa. */
 function shrine(m: ToonModel): void {
   const p = m.plain;
   const M = HO_KIM_QUY_LOT.zone('M');
   const x = M.x;
   const z = M.z - 0.08;
-  const w = 1.3;
-  const d = 0.86;
-  const colH = 0.62;
-  for (const cx of [-w / 2 + 0.08, w / 2 - 0.08]) {
-    for (const cz of [-d / 2 + 0.08, d / 2 - 0.08]) {
-      p.cyl(0.07, 0.08, 0.06, C.rockDark, x + cx, BASE_Y + 0.03, z + cz, undefined, 8);
-      p.cyl(0.05, 0.058, colH, C.red, x + cx, BASE_Y + colH / 2, z + cz, undefined, 8);
-    }
+  const r = 0.62;
+  const h = 0.5;
+  p.cyl(r + 0.08, r + 0.1, 0.06, TRANG_TOI, x, BASE_Y + 0.03, z, undefined, 20);
+  // Cột trắng quanh vách kính.
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    p.cyl(0.035, 0.035, h, TRANG, x + Math.cos(a) * r, BASE_Y + 0.06 + h / 2, z + Math.sin(a) * r, undefined, 6);
   }
-  p.box(w + 0.06, 0.06, d + 0.06, C.thep, x, BASE_Y + 0.05, z);
-  m.band.box(w - 0.24, colH - 0.1, d - 0.22, C.thepSang, x, BASE_Y + colH / 2 + 0.03, z);
-  // Cửa giữa tối, mặt trống đồng trên trán cửa.
-  p.box(0.32, 0.36, 0.03, 0x22140c, x, BASE_Y + 0.26, z + d / 2 - 0.1);
-  m.drum.cyl(0.11, 0.11, 0.03, 0xffffff, x, BASE_Y + colH - 0.06, z + d / 2 - 0.1, [Math.PI / 2, 0, 0], 14);
-  p.box(w + 0.08, 0.06, d + 0.08, C.red, x, BASE_Y + colH, z);
-  boatRoof(m, SHRINE_ROOF, { length: w + 0.55, width: d + 0.5, lift: 0.3, drop: 0.32, thickness: 0.06 }, x, BASE_Y + colH + 0.34, z);
-  // Đỉnh đồng ba chân trước miếu, khói hương là chấm sáng nhỏ.
+  m.band.cyl(r - 0.03, r - 0.03, h - 0.04, KINH_XANH, x, BASE_Y + 0.06 + h / 2, z, undefined, 20);
+  // Cửa tối phía trước, khung trắng.
+  p.box(0.3, 0.36, 0.04, 0x24343a, x, BASE_Y + 0.24, z + r - 0.01);
+  p.box(0.36, 0.04, 0.05, TRANG, x, BASE_Y + 0.44, z + r);
+  // Mái cỏ dày, mép trắng, vòm kính giữa mái.
+  const top = BASE_Y + 0.06 + h;
+  p.cyl(r + 0.16, r + 0.16, 0.05, TRANG, x, top + 0.02, z, undefined, 20);
+  p.cyl(r + 0.02, r + 0.14, 0.12, LA, x, top + 0.1, z, undefined, 20);
+  p.cyl(r - 0.12, r + 0.02, 0.06, LA_TOI, x, top + 0.19, z, undefined, 20);
+  vomKinh(m, x, top + 0.22, z, 0.32, 6);
+  m.glow.sphere(0.06, SANG_LA, x, top + 0.56, z, [1, 1, 1], 8);
+  tuaBin(m, x + r + 0.12, z - 0.3, 0.9, BASE_Y);
+  // Chậu đèn lá trước nhà: bệ trắng, ngọn sáng xanh lá.
   const fz = M.z + M.d / 2 - 0.12;
-  p.cyl(0.11, 0.08, 0.12, C.bronze, x, BASE_Y + 0.14, fz, undefined, 10);
-  p.cyl(0.125, 0.125, 0.02, C.bronzeLight, x, BASE_Y + 0.2, fz, undefined, 10);
-  for (let i = 0; i < 3; i++) {
-    const a = (i / 3) * Math.PI * 2;
-    p.cyl(0.014, 0.014, 0.1, C.bronzeDark, x + Math.cos(a) * 0.07, BASE_Y + 0.06, fz + Math.sin(a) * 0.07, undefined, 4);
-  }
-  m.glow.sphere(0.025, 0xffd04d, x, BASE_Y + 0.25, fz, [1, 1, 1], 6);
+  p.cyl(0.1, 0.12, 0.12, TRANG, x, BASE_Y + 0.08, fz, undefined, 10);
+  p.cyl(0.09, 0.09, 0.03, LA, x, BASE_Y + 0.15, fz, undefined, 10);
+  m.glow.sphere(0.05, SANG_LA, x, BASE_Y + 0.22, fz, [1, 1.3, 1], 8);
   for (const sx of [-1, 1]) {
-    p.cyl(0.018, 0.02, 0.9, C.thepToi, x + sx * (w / 2 + 0.12), BASE_Y + 0.45, z + d / 2 + 0.06, undefined, 5);
-    m.band.box(0.03, 0.42, 0.18, sx < 0 ? C.red : C.gold, x + sx * (w / 2 + 0.12), BASE_Y + 0.66, z + d / 2 + 0.16);
+    const lx = x + sx * (r + 0.1);
+    p.cyl(0.02, 0.024, 0.8, TRANG, lx, BASE_Y + 0.4, z + r + 0.08, undefined, 6);
+    m.glow.sphere(0.045, SANG_LA, lx, BASE_Y + 0.82, z + r + 0.08, [1, 1, 1], 6);
   }
 }
 
-/** Cầu gỗ son cong vồng từ chân gò ra bờ trước: ván lát theo vòm, cột chống xuống nước, lan can son. */
-function bridge(p: ShapeBuilder): void {
+/** Cầu trắng cong vồng từ chân gò ra bờ trước: mặt lát theo vòm, cột chống xuống nước, lan can trắng có đèn chân. */
+function bridge(m: ToonModel): void {
+  const p = m.plain;
   const Cz = HO_KIM_QUY_LOT.zone('C');
   const G = HO_KIM_QUY_LOT.zone('G');
   const z0 = G.z + G.d / 2 - 0.32;
@@ -248,7 +245,7 @@ function bridge(p: ShapeBuilder): void {
     const a = deckAt(i / n);
     const b = deckAt((i + 1) / n);
     const tilt = Math.atan2(b.y - a.y, b.z - a.z);
-    p.box(half * 2, 0.04, Math.hypot(b.z - a.z, b.y - a.y) + 0.01, i % 2 ? C.thepSang : C.thep, x, (a.y + b.y) / 2, (a.z + b.z) / 2, [-tilt, 0, 0]);
+    p.box(half * 2, 0.04, Math.hypot(b.z - a.z, b.y - a.y) + 0.01, i % 2 ? TRANG : TRANG_TOI, x, (a.y + b.y) / 2, (a.z + b.z) / 2, [-tilt, 0, 0]);
   }
   // Cột chống và lan can hai bên.
   for (const sx of [-1, 1]) {
@@ -257,10 +254,14 @@ function bridge(p: ShapeBuilder): void {
       const t = i / 6;
       const a = deckAt(t);
       rail.push(new THREE.Vector3(x + sx * half, a.y + 0.2, a.z));
-      p.cyl(0.018, 0.02, 0.22, C.red, x + sx * half, a.y + 0.1, a.z, undefined, 5);
-      if (i > 0 && i < 6) rod(p, [x + sx * (half - 0.04), a.y - 0.02, a.z], [x + sx * (half - 0.04), LAKE_WATER_Y - 0.05, a.z], 0.025, C.thepToi, 5);
+      p.cyl(0.018, 0.02, 0.22, TRANG, x + sx * half, a.y + 0.1, a.z, undefined, 5);
+      if (i > 0 && i < 6) rod(p, [x + sx * (half - 0.04), a.y - 0.02, a.z], [x + sx * (half - 0.04), LAKE_WATER_Y - 0.05, a.z], 0.025, TRANG_TOI, 5);
     }
-    p.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rail), 16, 0.018, 5), C.red, 0, 0, 0);
+    p.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rail), 16, 0.018, 5), TRANG, 0, 0, 0);
+    for (const t of [0.2, 0.5, 0.8]) {
+      const a = deckAt(t);
+      m.glow.sphere(0.022, SANG_LA, x + sx * half, a.y + 0.23, a.z, [1, 1, 1], 6);
+    }
   }
 }
 
@@ -274,23 +275,27 @@ function path(p: ShapeBuilder): void {
   }
 }
 
-/** Cổng hai cột chim Lạc ở hai ô `7` của bản vẽ: cột gỗ đai đồng, xà son, chim Lạc dang cánh trên đầu cột. */
+/** Cổng hai cột ở hai ô `7` của bản vẽ: cột trắng thon, đai lá xanh, vòng sáng trên đầu cột; xà trắng có dải kính sáng. */
 export function gate(m: ToonModel, lot: Lot = HO_KIM_QUY_LOT): void {
   const p = m.plain;
   const posts = lot.groups('7');
   const h = 1.15;
   for (const g of posts) {
-    p.cyl(0.08, 0.1, 0.08, C.rockDark, g.x, 0.08, g.z, undefined, 8);
-    p.cyl(0.06, 0.07, h, C.thepToi, g.x, h / 2 + 0.08, g.z, undefined, 8);
-    for (const y of [0.4, 0.8]) p.cyl(0.072, 0.072, 0.05, C.bronze, g.x, y, g.z, undefined, 8);
-    lacBird(m, g.x, h + 0.1, g.z, 0, 0.36);
+    p.cyl(0.09, 0.11, 0.08, TRANG_TOI, g.x, 0.04, g.z, undefined, 10);
+    p.cyl(0.055, 0.075, h, TRANG, g.x, h / 2 + 0.08, g.z, undefined, 10);
+    for (const y of [0.4, 0.8]) p.cyl(0.08, 0.08, 0.04, LA, g.x, y, g.z, undefined, 10);
+    p.add(new THREE.TorusGeometry(0.13, 0.025, 6, 16), TRANG, g.x, h + 0.2, g.z);
+    m.glow.add(new THREE.TorusGeometry(0.13, 0.012, 6, 16), SANG_LA, g.x, h + 0.2, g.z + 0.02);
   }
   const [a, b] = posts;
   const span = Math.abs(b.x - a.x);
-  p.box(span + 0.2, 0.07, 0.09, C.red, (a.x + b.x) / 2, h - 0.08, a.z);
-  // Biển gỗ giữa xà, mặt trống đồng nhỏ.
-  p.box(0.4, 0.22, 0.04, C.thep, (a.x + b.x) / 2, h - 0.25, a.z + 0.02);
-  m.drum.cyl(0.07, 0.07, 0.02, 0xffffff, (a.x + b.x) / 2, h - 0.25, a.z + 0.05, [Math.PI / 2, 0, 0], 12);
+  const cx = (a.x + b.x) / 2;
+  p.box(span + 0.2, 0.07, 0.09, TRANG, cx, h - 0.08, a.z);
+  m.glow.box(span - 0.1, 0.02, 0.02, SANG_LA, cx, h - 0.12, a.z + 0.05);
+  // Biển kính giữa xà, chiếc lá sáng.
+  p.box(0.42, 0.22, 0.04, TRANG_TOI, cx, h - 0.27, a.z + 0.02);
+  m.band.box(0.36, 0.16, 0.02, KINH_XANH, cx, h - 0.27, a.z + 0.045);
+  m.glow.sphere(0.05, SANG_LA, cx, h - 0.27, a.z + 0.06, [1.4, 0.7, 0.3], 8);
 }
 
 /** Bụi tre góc sau: thân tre mọc chụm hơi xòe, ngọn rủ lá. */
@@ -345,7 +350,7 @@ export function lotus(p: ShapeBuilder, lot: Lot = HO_KIM_QUY_LOT): void {
   }
 }
 
-/** Người chơi thấy một thầy cúng đứng khấn trước miếu. */
+/** Một người giữ hồ đứng trước nhà kính trên gò. */
 export function hoKimQuySpots(): LotSpot[] {
   const M = HO_KIM_QUY_LOT.zone('M');
   return [{ job: 'lacHau', x: M.x + 0.32, y: BASE_Y + 0.03, z: M.z + M.d / 2 + 0.05, ry: Math.PI + 0.2 }];
@@ -371,20 +376,26 @@ export function makeHoKimQuy(): THREE.Group {
   lake(m, flat);
   islet(m);
   shrine(m);
-  bridge(p);
+  bridge(m);
   path(p);
   gate(m);
   bamboo(p);
   reeds(p);
   lotus(p);
   for (const D of HO_KIM_QUY_LOT.groups('D')) {
-    // Trống đồng trên giá gỗ thấp.
-    for (const dx of [-0.26, 0.26]) p.box(0.06, 0.24, 0.06, C.thepToi, D.x + dx, 0.12, D.z);
-    p.box(0.66, 0.05, 0.14, C.thep, D.x, 0.22, D.z);
-    drum(m, D.x, D.z, 0.85, 0.24);
+    // Ghế đá trắng bo tròn, bồn cây nhỏ cạnh ghế.
+    for (const dx of [-0.24, 0.24]) p.box(0.08, 0.16, 0.22, TRANG_TOI, D.x + dx, 0.08, D.z);
+    p.box(0.66, 0.05, 0.26, TRANG, D.x, 0.18, D.z);
+    p.box(0.66, 0.2, 0.04, TRANG, D.x, 0.3, D.z - 0.12);
+    p.cyl(0.1, 0.12, 0.14, TRANG_TOI, D.x + 0.48, 0.07, D.z, undefined, 10);
+    p.sphere(0.13, LA, D.x + 0.48, 0.22, D.z, [1, 0.9, 1], 8);
   }
-  const flags = HO_KIM_QUY_LOT.groups('F');
-  flags.forEach((F, i) => banner(m, F.x - 0.1, F.z, 1.5, i ? C.gold : C.red));
+  for (const F of HO_KIM_QUY_LOT.groups('F')) {
+    // Cột đèn trắng, chụp đèn hình lá.
+    p.cyl(0.03, 0.04, 1.3, TRANG, F.x, 0.65, F.z, undefined, 8);
+    p.cyl(0.08, 0.06, 0.06, TRANG_TOI, F.x, 1.32, F.z, undefined, 10);
+    m.glow.sphere(0.07, SANG_LA, F.x, 1.4, F.z, [1, 1.2, 1], 8);
+  }
 
   const g = m.group();
   g.add(flat.mesh(toon));

@@ -1060,6 +1060,31 @@ export function makeSonTinh(opts: { rock?: boolean; glow?: boolean; anh?: boolea
   return anhNeu(finish(group, (a) => poseSon(bones as unknown as Human, a)), shape, 'sonTinh', opts.anh);
 }
 
+/** Tượng Gióng cưỡi ngựa sắt giơ roi, bản tĩnh, cho Đài Bé Sắt (Đền Phù Đổng cũ). */
+export function bakeGiongTuong(): THREE.Group {
+  const r = new RigBuilder({ ...BASE, ...ironHorse(K_HORSE), ...bigHuman('qBody', GIONG_AT, K_GIONG) });
+  drawIronHorse(r, K_HORSE);
+  drawBig(r, GIONG_AT, K_GIONG, (h) => drawGiongRider(h, false));
+  return bakeRig(r.build(), (b) => {
+    poseGiongRider(b as unknown as Human, { act: 'stand' });
+    poseIronHorse(b, { act: 'stand' }, 0);
+  });
+}
+
+/** Tượng An Dương Vương cầm nỏ thần, bản tĩnh, cho Đài Kim Quang (Đền Cổ Loa cũ). */
+export function bakeAnDuongTuong(): THREE.Group {
+  const r = new RigBuilder({ ...BASE, ...bigHuman('base', [0, 0, 0], K_ADV) });
+  drawBig(r, [0, 0, 0], K_ADV, (h) => drawAdv(h, true));
+  return bakeRig(r.build(), (b) => poseAdv(b as unknown as Human, { act: 'stand' }, true));
+}
+
+/** Tượng Cao Lỗ cầm nỏ liên châu, bản tĩnh, cho Đài Kỹ sư Lãm (Đền Cuông cũ). */
+export function bakeCaoLoTuong(): THREE.Group {
+  const r = new RigBuilder(caoLoDefs());
+  drawBig(r, [0, 0, 0], K_CAO, drawCaoLo);
+  return bakeRig(r.build(), (b) => poseCaoLo(b, { act: 'stand' }));
+}
+
 /** Tượng Sơn Tinh bản tĩnh, cho Đền Tản Viên. */
 export function bakeSonTinh(): THREE.Group {
   const r = new RigBuilder(sonDefs(false));
@@ -1789,6 +1814,26 @@ function standingBa(draw: (h: HumanRig) => void, kind: 'trungTrac' | 'trungNhi' 
   });
   if (glow) addHalo(group, kind === 'trungTrac' ? 'trongDo' : 'trongVang', 1.5, -0.38);
   return anhNeu(group, shape, kind, anh);
+}
+
+/** Tượng Hai Bà đứng (dáng đứng chầu), bản tĩnh, cho Đài Song sinh (Đền Hát Môn cũ). */
+export function bakeHaiBaTuong(kind: 'trungTrac' | 'trungNhi'): THREE.Group {
+  const r = new RigBuilder({ ...BASE, ...bigHuman('base', [0, 0, 0], K_LAC) });
+  drawBig(r, [0, 0, 0], K_LAC, kind === 'trungTrac' ? drawTrungTrac : drawTrungNhi);
+  return bakeRig(r.build(), (bones) => {
+    const b = bones as unknown as Human;
+    beginPose(b, 0);
+    if (kind === 'trungTrac') {
+      b.armR.rotation.set(-0.35, 0, 0.18);
+      b.hand.rotation.set(0.35, 0, -0.1);
+      b.armL.rotation.set(-0.1, 0, -0.18);
+    } else {
+      b.armL.rotation.set(-0.35, 0, -0.25);
+      b.handL.rotation.set(0.35, 0, 0.1);
+      b.armR.rotation.set(-0.05, 0, 0.2);
+    }
+    gripHands(b, ARM * K_LAC);
+  });
 }
 
 // ---------- Bà Triệu (tướng dã ngoại, map 6 Núi Nưa) ----------
