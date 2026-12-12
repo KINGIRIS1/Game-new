@@ -218,6 +218,49 @@ function sungRay(s: Parts, tier: number, k = 0.95): void {
   if (tier >= 2) p.cyl(0.025 * k, 0.025 * k, 0.16 * k, TA_TOI, 0, 0.08 * k, 0.02 * k, [Math.PI / 2, 0, 0], 8);
 }
 
+/** Súng trường của giặc (báng dọc +z như nỏ): thân màu `than`, nòng thép, rãnh sáng màu `sang`. */
+function sungGiac(s: Parts, k: number, than: number, sang: number): void {
+  const p = s.plain;
+  p.box(0.08 * k, 0.09 * k, 0.5 * k, than, 0, 0, 0);
+  p.box(0.07 * k, 0.12 * k, 0.16 * k, than, 0, -0.02 * k, -0.32 * k);
+  p.cyl(0.022 * k, 0.022 * k, 0.4 * k, C.thep, 0, 0.01 * k, 0.42 * k, [Math.PI / 2, 0, 0], 8);
+  s.glow.box(0.02 * k, 0.015 * k, 0.36 * k, sang, 0, 0.05 * k, 0.04 * k);
+  p.box(0.03 * k, 0.1 * k, 0.05 * k, than, 0, -0.08 * k, -0.06 * k);
+}
+
+/** Cung máy của giặc (thân dọc +y trong tay trái): cánh màu `than`, dây sáng màu `sang`. */
+function cungGiac(s: Parts, than: number, sang: number): void {
+  const p = s.plain;
+  p.box(0.04, 0.22, 0.04, than, 0, 0, 0.02);
+  for (const k of [-1, 1]) p.box(0.034, 0.22, 0.034, than, 0, k * 0.2, -0.03, [-k * 0.5, 0, 0]);
+  s.glow.box(0.008, 0.6, 0.008, sang, 0, 0, -0.085);
+}
+
+/** Tên cầm tay phải của giặc: thân sẫm, mũi sáng màu `sang`. */
+function tenGiac(s: Parts, sang: number): void {
+  s.plain.cyl(0.009, 0.009, 0.5, 0x2a2e33, 0, 0.22, 0, undefined, 4);
+  s.glow.cone(0.022, 0.09, sang, 0, 0.5, 0, undefined, 4);
+}
+
+/** Dao rựa của hải tặc (lưỡi dọc +y từ chỗ tay nắm): cán quấn đỏ, lưỡi thép bản rộng, sống lưỡi đen. */
+function daoRua(s: Parts): void {
+  const p = s.plain;
+  p.cyl(0.02, 0.02, 0.18, QUA_DO, 0, 0.02, 0, undefined, 6);
+  p.box(0.06, 0.03, 0.05, QUA_DEN, 0, 0.12, 0);
+  p.box(0.012, 0.46, 0.09, C.thepSang, 0, 0.36, 0.02);
+  p.box(0.016, 0.46, 0.02, QUA_DEN, 0, 0.36, -0.03);
+}
+
+/** Rìu máy cán dài của giặc (dáng như rìu lớn cũ): cán thép, đầu rìu thép bản rộng, mép lưỡi sáng màu `sang`. */
+function riuMay(s: Parts, sang: number): void {
+  const p = s.plain;
+  p.cyl(0.024, 0.024, 1.25, 0x2a2e33, 0, 0.38, 0, undefined, 6);
+  p.box(0.08, 0.18, 0.14, 0x3a3f46, 0, 0.82, 0.02);
+  p.box(0.05, 0.42, 0.28, C.thep, 0, 0.82, 0.18);
+  s.glow.box(0.06, 0.44, 0.03, sang, 0, 0.82, 0.33);
+  p.cone(0.035, 0.18, C.thep, 0, 1.1, 0, undefined, 4);
+}
+
 /** Bộ pin đeo lưng (thay bao tên): hộp sẫm, dải đèn; bậc 3 viền vàng. */
 function pinLung(r: HumanRig, tier: number): void {
   r.local('chest', [0, 0.5, -0.17], null, (s) => {
@@ -227,21 +270,38 @@ function pinLung(r: HumanRig, tier: number): void {
   });
 }
 
-/** Giặc Ân: khố sẫm, áo đỏ sẫm, giáp vai đồng, mày xếch, mũ trụ đồng chóp nhọn có tua đỏ dựng cao. */
+/** Màu ba phe giặc truyện (Đất Việt 2350). */
+const QUA_DEN = 0x26242a;
+const QUA_DO = 0xb8302a;
+const HD_AO = 0x2e2838;
+const HD_GIAP = 0x433a52;
+const HD_TIM = 0xb06bff;
+const VC_TRANG = 0xe6e8ea;
+const VC_XAM = 0x9aa2aa;
+const VC_DO = 0xd8343a;
+
+/** Hải tặc Quạ Đen (thay giặc Ân): áo khoác đen, khăn đỏ thắt lưng, quần sẫm, mặt nạ mỏ quạ đen, khăn bịt đầu đỏ. */
 function anSoldier(r: HumanRig): void {
-  humanBody(r, { cloth: C.enemyCloth, top: C.enemyRed, belt: C.bronzeDark, armband: C.bronzeDark });
+  humanBody(r, { legs: 0x3a3438, cloth: QUA_DEN, pattern: false, top: QUA_DEN, sleeves: QUA_DEN, belt: QUA_DO, wristband: 0x4a4048 });
   humanHead(r, { brows: true });
-  pauldrons(r, { color: C.bronzeDark, trim: C.bronzeLight });
-  helmet(r, { color: C.bronze, band: C.bronzeDark, bandH: 0.03, top: { kind: 'spike', color: C.bronzeDark, h: 0.13 }, tuft: { color: C.red, len: 0.15, lean: 0.12, r: 0.026 } });
+  khan(r, { color: QUA_DO, rolls: 1, knot: true, tails: 0.12 });
+  matNaQua(r);
 }
 
-/** Quân Triệu: quần đen, áo dài đen hoa văn, áo trong đỏ, mũ vải đen búi tóc có trâm cài, dải buộc đỏ. */
+/** Mặt nạ mỏ quạ: tấm đen che nửa trên mặt, mỏ nhọn chĩa ra trước, hai mắt đỏ. */
+function matNaQua(r: HumanRig): void {
+  const h = r.on('head');
+  h.plain.box(0.3, 0.09, 0.06, QUA_DEN, 0, 0.72, 0.2);
+  h.plain.cone(0.05, 0.18, 0x3a3438, 0, 0.68, 0.3, [Math.PI / 2, 0, 0], 5);
+  for (const sx of [-1, 1]) h.glow.sphere(0.018, 0xff4a3a, sx * 0.065, 0.735, 0.235, [1, 0.7, 1], 6);
+}
+
+/** Lính đánh thuê Hắc Diệu (thay quân Triệu): đồ tác chiến tím than, áo giáp nhẹ, mũ trụ đen kính tím. */
 function trieuSoldier(r: HumanRig): void {
-  humanBody(r, { legs: C.trieuCloth, cloth: C.trieuCloth, long: true, top: C.trieuRed, sleeves: C.trieuCloth, belt: C.trieuRed, collar: C.trieuCloth });
-  humanHead(r, { brows: true, hairPin: C.bronze });
-  helmet(r, { color: C.trieuCloth, cloth: true, lift: 0, puff: 0.014 });
-  bun(r, { color: C.trieuCloth, at: [0, 0.99, -0.05], size: 0.07, tie: C.trieuRed });
-  streamer(r, { from: [0.05, 0.8, -0.2], dir: [0.35, -1, -0.45], len: 0.16, width: 0.035, color: C.trieuRed });
+  humanBody(r, { legs: HD_AO, cloth: HD_AO, pattern: false, top: HD_AO, sleeves: HD_AO, belt: 0x1e1a24, greaves: 0x1e1a24, wristband: 0x1e1a24 });
+  armor(r, { color: HD_GIAP, trim: 0x1e1a24, y0: 0.42, y1: 0.58, thick: 0.016 });
+  humanHead(r, { brows: true });
+  helmet(r, { color: 0x1e1a24, rim: 0.8, band: HD_GIAP, bandH: 0.024, neck: 0.04, brow: HD_TIM });
 }
 
 /** Quân Lương (map dã ngoại Đầm Dạ Trạch): dáng quân Triệu, áo dài vàng đất, áo trong và quần nâu sẫm, mũ vải đen búi tóc. */
@@ -278,13 +338,16 @@ function tongSoldier(r: HumanRig, giap: boolean): void {
   streamer(r, { from: [0, 0.9, -0.17], dir: [0, 1, -0.5], len: 0.12, width: 0.15, color: C.tongRed });
 }
 
-/** Quân Hán: quần đỏ sẫm, áo dài đỏ son quá gối, giáp (`vest`: lá sắt hay da) che ngực, khăn đen viền đỏ, vạt khăn dựng sau gáy. */
+/** Người máy Vô Cực (thay quân Hán): thân giáp trắng sọc đỏ, khớp xám, đầu mũ kín có khe mắt đỏ, ăng-ten nhỏ. */
 function hanSoldier(r: HumanRig, vest: number, dark: number): void {
-  humanBody(r, { legs: C.hanRedDark, cloth: C.hanRed, pattern: false, long: true, top: C.hanRed, sleeves: C.hanRed, belt: dark, hem: C.hanRedDark });
-  armor(r, { color: vest, trim: dark, rows: 3, y0: 0.4, y1: 0.585 });
-  humanHead(r, { brows: true });
-  helmet(r, { color: HAN_BLACK, cloth: true, lift: 0, puff: 0.014, band: C.hanRed, bandH: 0.026 });
-  streamer(r, { from: [0, 0.9, -0.17], dir: [0, 1, -0.5], len: 0.12, width: 0.15, color: HAN_BLACK });
+  humanBody(r, { legs: VC_XAM, cloth: VC_TRANG, pattern: false, top: VC_TRANG, sleeves: VC_XAM, belt: dark, greaves: VC_TRANG, wristband: VC_DO, skin: VC_XAM });
+  armor(r, { color: vest, trim: VC_DO, rows: 2, y0: 0.42, y1: 0.585 });
+  humanHead(r, { skin: VC_XAM });
+  helmet(r, { color: VC_TRANG, rim: 0.66, lift: 0.01, band: VC_DO, bandH: 0.03, cheek: 0.1, neck: 0.06, guard: VC_TRANG });
+  const h = r.on('head');
+  h.glow.box(0.22, 0.03, 0.02, 0xff2a2a, 0, 0.73, 0.215);
+  h.plain.cyl(0.008, 0.008, 0.14, VC_XAM, 0.12, 0.98, -0.05, undefined, 4);
+  h.glow.sphere(0.016, VC_DO, 0.12, 1.05, -0.05, [1, 1, 1], 5);
 }
 
 /** Lính Ngô (map dã ngoại Núi Nưa): dáng như lính Hán nhưng áo xanh chàm, khăn đen, dải khăn xanh. */
@@ -358,32 +421,31 @@ const SPECS: Record<SoldierKind, Spec> = {
     style: 'chop',
     draw: (r) => {
       anSoldier(r);
-      r.local('hand', GRIP_R, null, qua);
+      r.local('hand', GRIP_R, null, daoRua);
     },
   },
   cungAn: {
     style: 'bow',
     draw: (r) => {
       anSoldier(r);
-      r.local('handL', GRIP_L, null, (s) => bow(s));
-      r.local('hand', GRIP_R, null, (s) => arrow(s));
-      backQuiver(r, C.enemyRed, false);
+      r.local('handL', GRIP_L, null, (s) => cungGiac(s, QUA_DEN, 0xff4a3a));
+      r.local('hand', GRIP_R, null, (s) => tenGiac(s, 0xff4a3a));
     },
   },
   phoTuong: {
     style: 'chop',
     heavy: true,
     draw: (r) => {
-      // Phó tướng Ân: giáp nặng, giáp vai lớn có gai nhọn, áo choàng chiến bào đỏ tung bay, mũ trụ chùm lông đỏ dài, đại phủ
-      humanBody(r, { cloth: C.enemyCloth, top: C.enemyRed, belt: C.bronze, greaves: C.bronzeDark, wristband: C.bronze });
-      armor(r, { color: C.enemyRed, trim: C.bronze, pattern: true, y0: 0.4, y1: 0.585 });
-      cloak(r, { color: C.enemyRed, trim: C.bronzeDark, clasp: C.bronzeLight, hem: 0.12 });
-      // Giáp vai lớn có gai nhọn uy hiếp.
-      pauldrons(r, { color: C.bronzeDark, trim: C.bronzeLight, layers: 2, size: 1.1, spike: C.bronzeLight });
+      // Thuyền phó Quạ Đen: áo khoác đen dài, giáp ngực đen viền đỏ, giáp vai gai, áo choàng đỏ, mặt nạ mỏ quạ, mũ trụ
+      // đen chùm lông quạ đen, rìu lớn.
+      humanBody(r, { legs: 0x3a3438, cloth: QUA_DEN, pattern: false, long: true, top: QUA_DEN, sleeves: QUA_DEN, belt: QUA_DO, greaves: 0x3a3438, wristband: QUA_DO });
+      armor(r, { color: 0x3a3438, trim: QUA_DO, y0: 0.4, y1: 0.585 });
+      cloak(r, { color: QUA_DO, trim: QUA_DEN, clasp: C.thep, hem: 0.12 });
+      pauldrons(r, { color: QUA_DEN, trim: QUA_DO, layers: 2, size: 1.1, spike: C.thep });
       humanHead(r, { brows: true, beard: C.hair, beardLen: 0.12 });
-      // Mũ trụ đồng, bờm lông đỏ dài ngả về sau.
-      helmet(r, { color: C.bronze, band: C.bronzeDark, neck: 0.07, guard: C.bronze, guardTrim: C.bronzeDark, top: { kind: 'tube', color: C.bronzeDark, h: 0.05 }, tuft: { color: C.red, len: 0.38, lean: 0.55, r: 0.042 } });
-      r.local('hand', GRIP_R, null, bigAxe);
+      matNaQua(r);
+      helmet(r, { color: QUA_DEN, band: QUA_DO, neck: 0.07, top: { kind: 'tube', color: QUA_DEN, h: 0.05 }, tuft: { color: FEATHER_BLACK, len: 0.38, lean: 0.55, r: 0.042 } });
+      r.local('hand', GRIP_R, null, (s) => riuMay(s, 0xff4a3a));
     },
   },
   linhTrieu: {
@@ -392,14 +454,16 @@ const SPECS: Record<SoldierKind, Spec> = {
     short: true,
     draw: (r) => {
       trieuSoldier(r);
-      // Khiên chữ nhật sơn đỏ, lòng đen viền đồng; kiếm thẳng
+      // Khiên chống bạo động chữ nhật tím than, ô kính, viền đèn tím; dùi cui điện.
       r.local('armL', [-0.2, 0.4, 0.07], null, (s) => {
-        s.plain.box(0.32, 0.46, 0.035, C.trieuRed, 0, 0, 0);
-        s.plain.box(0.24, 0.36, 0.045, C.trieuCloth, 0, 0, 0);
-        s.plain.box(0.34, 0.04, 0.042, C.bronze, 0, 0.18, 0);
-        s.plain.box(0.34, 0.04, 0.042, C.bronze, 0, -0.18, 0);
+        s.plain.box(0.32, 0.46, 0.035, HD_GIAP, 0, 0, 0);
+        s.band.box(0.2, 0.1, 0.045, 0x8a7aa8, 0, 0.12, 0);
+        s.glow.box(0.33, 0.015, 0.04, HD_TIM, 0, -0.2, 0);
       });
-      r.local('hand', GRIP_R, null, (s) => sword(s));
+      r.local('hand', GRIP_R, null, (s) => {
+        s.plain.cyl(0.02, 0.02, 0.42, 0x1e1a24, 0, 0.16, 0, undefined, 6);
+        s.glow.cyl(0.024, 0.024, 0.08, HD_TIM, 0, 0.36, 0, undefined, 6);
+      });
     },
   },
   // Thủy quân Nam Hán ở map dã ngoại Bạch Đằng: dáng thủy binh Triệu, áo tím than viền đỏ sẫm.
@@ -505,46 +569,48 @@ const SPECS: Record<SoldierKind, Spec> = {
     style: 'crossbow',
     draw: (r) => {
       trieuSoldier(r);
-      r.local('hand', GRIP_R, null, (s) => crossbowParts(s, false, 0.85));
+      r.local('hand', GRIP_R, null, (s) => sungGiac(s, 0.9, 0x1e1a24, HD_TIM));
     },
   },
   // Thủy binh Triệu đội lốt cướp sông.
   linhThuy: {
     style: 'spear',
     draw: (r) => {
-      // Cởi trần xăm trổ hình thuồng luồng / sóng nước Đông Sơn, khố đen viền đỏ, khăn đỏ quấn đầu, giáo ngắn
-      humanBody(r, { cloth: C.trieuCloth, belt: C.trieuRed, armband: C.bronze, tattoo: true });
+      // Lính đổ bộ Hắc Diệu: áo phao chiến thuật tím than, khăn tím quấn đầu, kính lặn, giáo điện ngắn.
+      humanBody(r, { legs: HD_AO, cloth: HD_AO, pattern: false, top: HD_GIAP, belt: 0x1e1a24, wristband: 0x1e1a24 });
       humanHead(r, { brows: true });
       hairCap(r);
-      headband(r, C.trieuRed);
-      streamer(r, { from: [0.06, 0.8, -0.2], dir: [0.35, -1, -0.5], len: 0.15, width: 0.032, color: C.trieuRed });
-      r.local('hand', GRIP_R, null, (s) => spear(s, 1, 1.05));
+      headband(r, HD_TIM);
+      r.on('head').glow.box(0.24, 0.04, 0.02, 0x8fe0ff, 0, 0.78, 0.21);
+      r.local('hand', GRIP_R, null, (s) => {
+        s.plain.cyl(0.018, 0.018, 1.05, 0x1e1a24, 0, 0.27, 0, undefined, 6);
+        s.glow.sphere(0.04, HD_TIM, 0, 0.88, 0, [1, 2.2, 0.5], 8);
+      });
     },
   },
   cungThuyen: {
     style: 'bow',
     draw: (r) => {
-      // Nón rộng vành đen viền đỏ, áo ngắn đen, cung dài
-      humanBody(r, { cloth: C.trieuCloth, top: C.trieuCloth, belt: C.trieuRed });
+      // Xạ thủ tàu Hắc Diệu: mũ rộng vành tím than, áo ngắn sẫm, cung máy dây tím.
+      humanBody(r, { legs: HD_AO, cloth: HD_AO, pattern: false, top: HD_AO, belt: 0x1e1a24 });
       humanHead(r, { brows: true });
       hairCap(r);
-      hat(r, { kind: 'wide', color: C.trieuCloth, trim: C.trieuRed, y: 0.9, r: 0.31, h: 0.15 });
-      r.local('handL', GRIP_L, null, (s) => bow(s));
-      r.local('hand', GRIP_R, null, (s) => arrow(s));
-      backQuiver(r, C.trieuRed, false);
+      hat(r, { kind: 'wide', color: 0x1e1a24, trim: HD_TIM, y: 0.9, r: 0.31, h: 0.15 });
+      r.local('handL', GRIP_L, null, (s) => cungGiac(s, 0x1e1a24, HD_TIM));
+      r.local('hand', GRIP_R, null, (s) => tenGiac(s, HD_TIM));
     },
   },
   linhRiu: {
     style: 'chop',
     heavy: true,
     draw: (r) => {
-      // Giáp mây đan dày nhiều tầng phủ ngực và vai, mũ mây bện đai sắt, đại rìu
-      humanBody(r, { cloth: C.trieuCloth, top: RATTAN, belt: RATTAN_DARK, greaves: RATTAN_DARK });
-      armor(r, { color: RATTAN, trim: RATTAN_DARK, rows: 3, thick: 0.022, y0: 0.39, y1: 0.59 });
-      pauldrons(r, { color: RATTAN, trim: RATTAN_DARK, layers: 2, size: 1.15 });
+      // Lính giáp nặng Hắc Diệu: giáp tấm dày nhiều lớp phủ ngực và vai, mũ trụ kín kính tím, rìu lớn.
+      humanBody(r, { legs: HD_AO, cloth: HD_AO, pattern: false, top: HD_GIAP, belt: 0x1e1a24, greaves: HD_GIAP });
+      armor(r, { color: HD_GIAP, trim: 0x1e1a24, rows: 3, thick: 0.022, y0: 0.39, y1: 0.59 });
+      pauldrons(r, { color: HD_GIAP, trim: 0x1e1a24, layers: 2, size: 1.15 });
       humanHead(r, { brows: true });
-      helmet(r, { color: RATTAN, band: RATTAN_DARK, bandH: 0.03, ridge: RATTAN_DARK, puff: 0.022 });
-      r.local('hand', GRIP_R, null, bigAxe);
+      helmet(r, { color: HD_GIAP, band: 0x1e1a24, bandH: 0.03, ridge: 0x1e1a24, puff: 0.022, cheek: 0.08, brow: HD_TIM });
+      r.local('hand', GRIP_R, null, (s) => riuMay(s, HD_TIM));
     },
   },
   tuongThuy: {
@@ -777,7 +843,7 @@ const SPECS: Record<SoldierKind, Spec> = {
     style: 'spear',
     draw: (r) => {
       // Lính kích: giáp lá sắt, kích sắt lưỡi ngang.
-      hanSoldier(r, C.hanIron, C.hanIronDark);
+      hanSoldier(r, VC_TRANG, 0x5a6068);
       r.local('hand', GRIP_R, null, kich);
     },
   },
@@ -785,9 +851,8 @@ const SPECS: Record<SoldierKind, Spec> = {
     style: 'crossbow',
     draw: (r) => {
       // Nỏ thủ: giáp da, nỏ lớn lẫy đồng, đứng bắn; bao tên đỏ sẫm sau lưng.
-      hanSoldier(r, LEATHER, C.woodDark);
-      r.local('hand', GRIP_R, null, (s) => crossbowParts(s, false, 0.92));
-      backQuiver(r, C.hanRedDark, true);
+      hanSoldier(r, VC_XAM, 0x5a6068);
+      r.local('hand', GRIP_R, null, (s) => sungGiac(s, 0.95, VC_TRANG, 0xff2a2a));
     },
   },
   giapHan: {
@@ -795,39 +860,16 @@ const SPECS: Record<SoldierKind, Spec> = {
     shield: true,
     short: true,
     draw: (r) => {
-      // Giáp sĩ: giáp lá sắt phủ tới gối, giáp vai, mũ sắt che gáy và má, chóp tua đỏ; khiên chữ nhật lớn sơn đỏ viền
-      // đen núm sắt; đao vòng.
-      humanBody(r, {
-        legs: C.hanRedDark,
-        cloth: C.hanIron,
-        pattern: false,
-        long: true,
-        top: C.hanIron,
-        sleeves: C.hanRed,
-        belt: C.hanRedDark,
-        greaves: C.hanIronDark,
-        wristband: C.hanIronDark,
-      });
-      skirtArmor(r, { color: C.hanIron, trim: C.hanIronDark, rows: 3, to: 0.12 });
-      armor(r, { color: C.hanIron, trim: C.hanIronDark, rows: 3, y0: 0.4, y1: 0.59 });
-      pauldrons(r, { color: C.hanIron, trim: C.hanIronDark, layers: 2 });
-      humanHead(r, { brows: true });
-      helmet(r, {
-        color: C.hanIron,
-        band: C.hanIronDark,
-        neck: 0.1,
-        cheek: 0.09,
-        guard: C.hanIron,
-        guardTrim: C.hanIronDark,
-        top: { kind: 'tube', color: C.hanIronDark, h: 0.05 },
-        tuft: { color: C.hanRed, len: 0.13, lean: 0.1, r: 0.03 },
-      });
+      // Người máy giáp nặng Vô Cực: giáp trắng phủ tới gối sọc đỏ, giáp vai hai lớp, mũ kín khe mắt đỏ; khiên năng lượng
+      // chữ nhật trắng mặt đỏ; đao vòng.
+      hanSoldier(r, VC_TRANG, 0x5a6068);
+      skirtArmor(r, { color: VC_TRANG, trim: VC_DO, rows: 2, to: 0.12 });
+      pauldrons(r, { color: VC_TRANG, trim: VC_DO, layers: 2 });
       r.local('armL', [-0.21, 0.38, 0.07], null, (s) => {
-        s.plain.box(0.38, 0.56, 0.03, HAN_BLACK, 0, 0, 0);
-        s.plain.box(0.32, 0.5, 0.04, C.hanRed, 0, 0, 0);
-        s.plain.box(0.32, 0.03, 0.046, HAN_BLACK, 0, 0.12, 0);
-        s.plain.box(0.32, 0.03, 0.046, HAN_BLACK, 0, -0.12, 0);
-        s.plain.sphere(0.055, C.hanIron, 0, 0, 0.03, [1, 1, 0.6], 8);
+        s.plain.box(0.38, 0.56, 0.03, VC_TRANG, 0, 0, 0);
+        s.band.box(0.3, 0.46, 0.04, 0x8a3038, 0, 0, 0);
+        s.glow.box(0.3, 0.02, 0.046, 0xff2a2a, 0, 0.12, 0);
+        s.glow.box(0.3, 0.02, 0.046, 0xff2a2a, 0, -0.12, 0);
       });
       r.local('hand', GRIP_R, null, daoVong);
     },
