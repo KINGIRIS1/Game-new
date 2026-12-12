@@ -1816,6 +1816,26 @@ function standingBa(draw: (h: HumanRig) => void, kind: 'trungTrac' | 'trungNhi' 
   return anhNeu(group, shape, kind, anh);
 }
 
+/** Tượng Hai Bà đứng (dáng đứng chầu), bản tĩnh, cho Đài Song sinh (Đền Hát Môn cũ). */
+export function bakeHaiBaTuong(kind: 'trungTrac' | 'trungNhi'): THREE.Group {
+  const r = new RigBuilder({ ...BASE, ...bigHuman('base', [0, 0, 0], K_LAC) });
+  drawBig(r, [0, 0, 0], K_LAC, kind === 'trungTrac' ? drawTrungTrac : drawTrungNhi);
+  return bakeRig(r.build(), (bones) => {
+    const b = bones as unknown as Human;
+    beginPose(b, 0);
+    if (kind === 'trungTrac') {
+      b.armR.rotation.set(-0.35, 0, 0.18);
+      b.hand.rotation.set(0.35, 0, -0.1);
+      b.armL.rotation.set(-0.1, 0, -0.18);
+    } else {
+      b.armL.rotation.set(-0.35, 0, -0.25);
+      b.handL.rotation.set(0.35, 0, 0.1);
+      b.armR.rotation.set(-0.05, 0, 0.2);
+    }
+    gripHands(b, ARM * K_LAC);
+  });
+}
+
 // ---------- Bà Triệu (tướng dã ngoại, map 6 Núi Nưa) ----------
 
 /** Voi trắng một ngà của Bà Triệu: da trắng ngà, đệm đỏ viền vàng, không lọng. */

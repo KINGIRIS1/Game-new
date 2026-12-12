@@ -4,13 +4,13 @@
 // - Vũ Sơn: núi đê bậc thang: ba bậc đá phủ cỏ, núi đá sau lưng có thác đổ xuống hồ trước, đê kè đá hai bên.
 // - Kim Quang: thành xoắn vàng: vòng thành trắng viền vàng xoắn ốc có lỗ châu mai, cổng trước, vòm sườn sáng vàng.
 // - Kỹ sư Lãm: bến cảng: nửa sau là nước, cầu tàu ván thép, cần cẩu, hải đăng, cọc neo, mũi tàu.
-// - Song sinh: Phố neon: sân tối, hai tháp mảnh dải neon hồng tím nối vòm sáng, bồn hoa.
-// Bốn đài đầu có tượng tướng trên bệ (Gióng cưỡi ngựa sắt, Sơn Tinh, An Dương Vương cầm nỏ thần, Cao Lỗ), dựng từ chính
-// dáng tướng (`heroes.ts`) nên tướng đổi dáng thì tượng đổi theo; Đài Song sinh giữ tượng đài trừu tượng.
+// - Song sinh: Phố neon: sân tối, hai tháp mảnh dải neon hồng tím nối vòm sáng, bồn hoa; tượng Hai Bà trước hai tháp.
+// Đài nào cũng có tượng tướng trên bệ (Gióng cưỡi ngựa sắt, Sơn Tinh, An Dương Vương cầm nỏ thần, Cao Lỗ, Hai Bà đứng),
+// dựng từ chính dáng tướng (`heroes.ts`) nên tướng đổi dáng thì tượng đổi theo.
 // Gốc tọa độ là tâm móng, mặt trước +z, đơn vị là ô đất.
 
 import * as THREE from 'three';
-import { bakeAnDuongTuong, bakeCaoLoTuong, bakeGiongTuong, bakeSonTinh } from '../heroes';
+import { bakeAnDuongTuong, bakeCaoLoTuong, bakeGiongTuong, bakeHaiBaTuong, bakeSonTinh } from '../heroes';
 import { C } from '../palette';
 import { seeded } from '../shapes';
 import { ToonModel } from '../toon';
@@ -194,40 +194,42 @@ function songSinh(m: ToonModel): number {
   }
   p.add(new THREE.TorusGeometry(0.95, 0.05, 6, 24, Math.PI), 0x3c3a50, 0, 2.2, TZ - 0.2);
   g.add(new THREE.TorusGeometry(0.95, 0.02, 4, 24, Math.PI), HONG, 0, 2.2, TZ - 0.13);
-  // Tượng đài trừu tượng giữa: hai trụ mảnh xoắn vào nhau, đốm sáng trên đỉnh.
-  for (const s of [-1, 1]) {
-    p.cyl(0.05, 0.08, 1.2, TRANG, s * 0.14, 0.82, TZ, [0, 0, s * 0.12], 8);
-    g.sphere(0.08, s < 0 ? HONG : TIM, s * 0.21, 1.45, TZ, [1, 1, 1], 8);
+  // Hai bệ tối viền neon trước hai tháp, mỗi bệ một bà.
+  for (const sx of [-1, 1]) {
+    p.cyl(0.3, 0.34, 0.3, 0x23222e, sx * 0.5, 0.26, TZ + 0.15, undefined, 16);
+    g.cyl(0.31, 0.31, 0.025, sx < 0 ? HONG : TIM, sx * 0.5, 0.3, TZ + 0.15, undefined, 16);
   }
-  p.cyl(0.35, 0.4, 0.2, 0x23222e, 0, 0.22, TZ, undefined, 16);
   // Bồn hoa bốn góc.
   for (const [x, z] of [[-1.5, 1.4], [1.5, 1.4], [-1.55, -1.5], [1.55, -1.5]] as const) {
     p.box(0.5, 0.2, 0.5, 0x23222e, x, 0.2, z);
     p.sphere(0.24, LA, x, 0.38, z, [1, 0.7, 1], 8);
     for (const k of [-1, 1]) p.sphere(0.05, k < 0 ? HONG : 0xffe07a, x + k * 0.1, 0.5, z + 0.06, [1, 1, 1], 6);
   }
-  return 0;
+  return 0.41;
 }
 
 const VE: Record<KieuDai, Ve> = { beSat, vuSon, kimQuang, kySu, songSinh };
 
-/** Tượng tướng của đài (bản tĩnh từ dáng tướng) và cỡ tượng; Đài Song sinh không có. */
-const TUONG: Partial<Record<KieuDai, [() => THREE.Group, number]>> = {
-  beSat: [bakeGiongTuong, 0.72],
-  vuSon: [bakeSonTinh, 0.92],
-  kimQuang: [bakeAnDuongTuong, 0.9],
-  kySu: [bakeCaoLoTuong, 0.92],
+/** Tượng tướng của đài (bản tĩnh từ dáng tướng): hàm dựng, cỡ, chỗ x, lệch z so với tâm tượng. */
+const TUONG: Record<KieuDai, [() => THREE.Group, number, number, number][]> = {
+  beSat: [[bakeGiongTuong, 0.72, 0, 0]],
+  vuSon: [[bakeSonTinh, 0.92, 0, 0]],
+  kimQuang: [[bakeAnDuongTuong, 0.9, 0, 0]],
+  kySu: [[bakeCaoLoTuong, 0.92, 0, 0]],
+  songSinh: [
+    [() => bakeHaiBaTuong('trungTrac'), 0.95, -0.5, 0.15],
+    [() => bakeHaiBaTuong('trungNhi'), 0.95, 0.5, 0.15],
+  ],
 };
 
 export function makeDai(kieu: KieuDai): THREE.Group {
   const m = new ToonModel();
   const beY = VE[kieu](m);
   const g = m.group();
-  const tuong = TUONG[kieu];
-  if (tuong) {
-    const t = tuong[0]();
-    t.scale.setScalar(tuong[1]);
-    t.position.set(0, beY, TZ);
+  for (const [dung, co, x, dz] of TUONG[kieu]) {
+    const t = dung();
+    t.scale.setScalar(co);
+    t.position.set(x, beY, TZ + dz);
     g.add(t);
   }
   return g;
