@@ -761,16 +761,35 @@ const SPECS: Record<MonsterKind, Spec> = {
 /** Quái đông trên màn hình (mùa lũ, đêm yêu tinh): bớt độ chi tiết như lính. */
 const DETAIL = 0.75;
 
-function shapeOf(spec: Spec) {
+/**
+ * Vòng cấy điều khiển của quái đột biến (Đất Việt 2350), gắn ở khớp đầu: [xương, bán kính, xoay]. Cá sấu, rắn, trăn
+ * đầu chúc về trước nên vòng dựng theo cổ.
+ */
+const VONG_CAY: Partial<Record<MonsterKind, [string, number]>> = {
+  caSau: ['head', 0.15],
+  ranHo: ['head', 0.07],
+  tranGam: ['head', 0.12],
+  daiBang: ['qHead', 0.1],
+};
+
+function shapeOf(spec: Spec, kind?: MonsterKind) {
   const r = new RigBuilder(spec.defs, DETAIL);
   spec.draw(r);
+  const v = kind && VONG_CAY[kind];
+  if (v) {
+    const [bone, rad] = v;
+    const at = (spec.defs as Record<string, { at: readonly number[] }>)[bone].at;
+    const h = r.on(bone);
+    h.plain.add(new THREE.TorusGeometry(rad, rad * 0.18, 5, 14), C.hanIronDark, at[0], at[1], at[2]);
+    h.glow.add(new THREE.TorusGeometry(rad * 1.02, rad * 0.07, 4, 14), 0x9dff5a, at[0], at[1], at[2]);
+  }
   return r.build();
 }
 
 /** Thủy quái, yêu tinh có xương cho trận đánh: `userData.pose(a)` mỗi khung hình. */
 export function makeMonster(kind: MonsterKind): THREE.Group {
   const spec = SPECS[kind];
-  const { group, bones } = skinRig(shapeFor(`quai:${kind}`, () => shapeOf(spec)));
+  const { group, bones } = skinRig(shapeFor(`quai:${kind}`, () => shapeOf(spec, kind)));
   const pose: Poser = (a) => spec.pose(bones, a);
   pose({ act: 'stand' });
   group.userData.pose = pose;
@@ -781,5 +800,5 @@ export function makeMonster(kind: MonsterKind): THREE.Group {
 /** Bản tĩnh ở một tư thế. */
 export function bakeMonster(kind: MonsterKind, a: Act = { act: 'stand' }): THREE.Group {
   const spec = SPECS[kind];
-  return bakeRig(shapeOf(spec), (b) => spec.pose(b, a));
+  return bakeRig(shapeOf(spec, kind), (b) => spec.pose(b, a));
 }

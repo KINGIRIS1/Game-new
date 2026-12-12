@@ -1044,14 +1044,33 @@ const SPECS: Record<BeastKind, Spec> = {
 /** Thú và người cưỡi trong trận: bớt số mặt cho nhẹ máy (xem `ShapeBuilder.detail`). */
 const DETAIL = 0.75;
 
-function shapeOf(spec: Spec, tier: number) {
+/**
+ * Vòng cấy điều khiển (Đất Việt 2350: thú hoang đột biến sau Đại Thủy): vòng thép quanh cổ có dải sáng xanh độc, gắn ở
+ * khớp đầu `qHead`; số là bán kính vòng theo cỡ cổ mỗi loài.
+ */
+const VONG_CAY: Partial<Record<BeastKind, number>> = {
+  hoTinh: 0.18, baoGam: 0.17, lonRung: 0.17, gauNgua: 0.25, voiRung: 0.26, trauRung: 0.2, soiDo: 0.12, teGiac: 0.22,
+  raiCa: 0.1, naiRung: 0.12, boTot: 0.21,
+};
+
+function vongCay(r: Rig, defs: Defs, rad: number): void {
+  const at = (defs as Record<string, { at: readonly number[] }>).qHead.at;
+  const h = r.on('qHead');
+  h.plain.add(new THREE.TorusGeometry(rad, rad * 0.18, 5, 14), C.hanIronDark, at[0], at[1], at[2] - 0.02);
+  h.glow.add(new THREE.TorusGeometry(rad * 1.02, rad * 0.07, 4, 14), 0x9dff5a, at[0], at[1], at[2] - 0.02);
+  h.glow.sphere(rad * 0.22, 0x9dff5a, at[0], at[1] + rad * 0.95, at[2] - 0.02, [1, 1, 1], 6);
+}
+
+function shapeOf(spec: Spec, tier: number, kind?: BeastKind) {
   const r = new RigBuilder(spec.defs, DETAIL);
   spec.draw(r, tier);
+  const rad = kind && VONG_CAY[kind];
+  if (rad) vongCay(r, spec.defs, rad);
   return r.build();
 }
 
 function rigged(key: string, spec: Spec, tier: number): THREE.Group {
-  const { group, bones } = skinRig(shapeFor(`thu:${key}:${tier}`, () => shapeOf(spec, tier)));
+  const { group, bones } = skinRig(shapeFor(`thu:${key}:${tier}`, () => shapeOf(spec, tier, key as BeastKind)));
   const pose: Poser = (a) => spec.pose(bones, a);
   pose({ act: 'stand' });
   group.userData.pose = pose;
@@ -1068,7 +1087,7 @@ export function makeBeast(kind: BeastKind, tier = 0): THREE.Group {
 /** Thú bản tĩnh ở một tư thế, cho công trình. */
 export function bakeBeast(kind: BeastKind, tier = 0, a: Act = { act: 'stand' }): THREE.Group {
   const spec = SPECS[kind];
-  return bakeRig(shapeOf(spec, tier), (b) => spec.pose(b, a));
+  return bakeRig(shapeOf(spec, tier, kind), (b) => spec.pose(b, a));
 }
 
 // ---------- Rùa Vàng ----------
