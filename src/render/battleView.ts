@@ -242,12 +242,13 @@ const mauYeu = (battle: Battle) => MAU_YEU[battle.yeu ?? 'chanTinh'];
 const VOLLEY_RISE = 0.3;
 const VOLLEY_AIM = 0.9;
 const boltGeo = new THREE.BoxGeometry(0.07, 0.07, 0.75);
-const goldMat = new THREE.MeshBasicMaterial({ color: C.ember });
+const goldMat = new THREE.MeshBasicMaterial({ color: 0xffe27a });
 const skyBoltGeo = new THREE.BoxGeometry(0.1, 0.1, 1.1);
 const ghostBallGeo = new THREE.SphereGeometry(0.13, 8, 6);
 const ghostBallMat = new THREE.MeshBasicMaterial({ color: C.ghost });
 const darkBoltGeo = new THREE.BoxGeometry(0.035, 0.035, 0.36);
-const darkBoltMat = new THREE.MeshBasicMaterial({ color: C.ink });
+// Đất Việt 2350: đạn năng lượng đỏ của súng phe giặc.
+const darkBoltMat = new THREE.MeshBasicMaterial({ color: 0xff5a4a });
 /** Vòng lục giác như mai rùa dưới chân lính ta khi Rùa Vàng che chở. */
 const shellGeo = new THREE.RingGeometry(0.34, 0.5, 6).rotateX(-Math.PI / 2);
 const shellMat = new THREE.MeshBasicMaterial({ color: 0xd8e060, transparent: true, opacity: 0.7, depthWrite: false });
@@ -396,10 +397,11 @@ function chuThoTex(chu: string): THREE.Texture | null {
   return tex;
 }
 const arrowGeo = new THREE.BoxGeometry(0.03, 0.03, 0.45);
-const arrowMat = new THREE.MeshBasicMaterial({ color: C.arrow });
+// Đất Việt 2350: tên năng lượng sáng xanh (cung, súng ray quân ta; cung giặc).
+const arrowMat = new THREE.MeshBasicMaterial({ color: 0x9ff3ff });
 /** Tên đồng của Cao Lỗ (đòn thường và Nỏ liên châu). */
 const bronzeBoltGeo = new THREE.BoxGeometry(0.05, 0.05, 0.6);
-const bronzeBoltMat = new THREE.MeshBasicMaterial({ color: C.bronzeLight });
+const bronzeBoltMat = new THREE.MeshBasicMaterial({ color: 0xffa040 });
 /** Lệnh bắn: vòng sáng đỏ đồng dưới chân lính nỏ trong lúc có lệnh. Dùng chung một chất liệu, nhấp nháy theo nhịp. */
 const orderGeo = new THREE.RingGeometry(0.22, 0.36, 4).rotateX(-Math.PI / 2);
 /** Đấu thành: vòng tròn đặc dưới chân, đồng cho quân đánh thành, đỏ son cho quân giữ thành. */
@@ -2152,20 +2154,20 @@ export class BattleView {
         const hero = battle.fighters.find((f) => f.kind === 'giong');
         const view = hero && this.fighters.get(hero.id);
         if (view) view.smash = SMASH_TIME;
-        // Bụi tre quét một vòng: hai vệt quét ngang xanh vàng, sóng đất, lá tre và tia tóe ra.
+        // Quét plasma (Đất Việt 2350; mã cũ quét tre): hai vệt quét ngang xanh lam trắng, sóng plasma, tia tóe ra.
         const sc = this.scale;
         const R = (e.r ?? SMASH.radius) * this.geo;
         const face = hero?.face ?? 0;
         const hit = SMASH_TIME * 0.38;
         for (const [k, mau] of [
-          [0, C.fxVang],
+          [0, 0x7fe9ff],
           [Math.PI, C.fxTrang],
         ] as const) {
           this.hu.chem(this.at(e.x, e.z, 0.6 * sc), { mau, r: R * 0.85, yaw: face + k, nam: true, quet: 3.2, delay: hit - 0.08, life: 0.45 });
         }
-        this.hu.soc(this.at(e.x, e.z), { mau: C.bamboo, r: R * 1.1, delay: hit, life: 0.6 });
-        this.hu.tia(this.at(e.x, e.z, 0.6 * sc), { mau: C.fxVang, n: 22, toc: 9, len: 0.5, up: 0.5, delay: hit, life: 0.55 });
-        this.hu.tia(this.at(e.x, e.z, 0.6 * sc), { mau: C.fxXanh, n: 14, toc: 7, len: 0.3, day: 0.09, up: 0.8, delay: hit, life: 0.8 });
+        this.hu.soc(this.at(e.x, e.z), { mau: 0x7fe9ff, r: R * 1.1, delay: hit, life: 0.6 });
+        this.hu.tia(this.at(e.x, e.z, 0.6 * sc), { mau: 0x7fe9ff, n: 22, toc: 9, len: 0.5, up: 0.5, delay: hit, life: 0.55 });
+        this.hu.tia(this.at(e.x, e.z, 0.6 * sc), { mau: 0xc79bff, n: 14, toc: 7, len: 0.3, day: 0.09, up: 0.8, delay: hit, life: 0.8 });
       }
       if (e.kind === 'hill' && e.tx !== undefined && e.tz !== undefined) {
         // Đồi to theo vùng đánh của luật (đủ bốn món bộ Tản Viên thì rộng hơn).
@@ -2186,7 +2188,7 @@ export class BattleView {
       }
       // Trống trận vẽ bằng sóng trống theo từng nhịp (xem syncRally), không cần vòng ở đây.
       if (e.kind === 'smash') {
-        const color = C.bamboo;
+        const color = 0x7fe9ff;
         const mesh = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color, transparent: true, depthWrite: false }));
         mesh.position.set(e.x + ox, this.heightAt(e.x, e.z) + 0.08, e.z + oz);
         mesh.renderOrder = 3;
