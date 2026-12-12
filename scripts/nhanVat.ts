@@ -274,6 +274,10 @@ export const NHOM: Record<string, Entry[]> = {
     { ten: 'Pháo thủ bậc 0', tao: () => makeSoldier('no', 0) },
     { ten: 'Pháo thủ bậc 3', tao: () => makeSoldier('no', 3) },
     { ten: 'Dân quân', tao: () => makeSoldier('nghiaBinh') },
+    { ten: 'Cỗ máy bốn chân bậc 0', tao: () => makeBeast('voi', 0), co: 1.5, cach: 1.5 },
+    { ten: 'Cỗ máy bốn chân bậc 1', tao: () => makeBeast('voi', 1), co: 1.5, cach: 1.5 },
+    { ten: 'Cỗ máy bốn chân bậc 2', tao: () => makeBeast('voi', 2), co: 1.6, cach: 1.5 },
+    { ten: 'Cỗ máy bốn chân bậc 3', tao: () => makeBeast('voi', 3), co: 1.7, cach: 1.5 },
   ],
   linh: [
     { ten: 'Giáo binh bậc 2', tao: () => makeSoldier('giao', 2) },

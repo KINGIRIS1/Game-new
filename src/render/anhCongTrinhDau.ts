@@ -16,7 +16,7 @@ export const ANH_DAU: Record<string, string> = {
   cayDa: '3223d035',
   choiCanh: '12ff3738',
   chuongLon: '09e6245e',
-  chuongVoi: '702bed70',
+  chuongVoi: 'a96fea4a',
   co: '310ce01b',
   congDe: '1280bdda',
   congThanh: 'a0fdfb74',

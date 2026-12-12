@@ -190,6 +190,81 @@ function drawElephant(r: Rig, tier: number, look: { pad?: number | null; tusks?:
   }
 }
 
+/**
+ * Cỗ máy bốn chân (Đất Việt 2350, thay voi chiến; dùng chung khung xương và động tác của voi): thân hộp giáp xanh xám có
+ * dải đèn, bốn chân máy (đùi, khớp gối, cẳng, bàn chân), đầu cảm biến có kính sáng, hai tấm ra-đa (tai), nòng pháo
+ * (vòi) giơ lên khi bắn, cần ăng-ten (đuôi). Người lái đứng trên sàn lưng. Bậc 1 thêm giáp sườn, bậc 2 hai ống tên lửa
+ * và lan can sàn, bậc 3 viền vàng và vòng khiên sáng trên đỉnh.
+ */
+function drawCoMay(r: Rig, tier: number): void {
+  const MAY = 0x74886a;
+  const MAY_TOI = 0x4f6046;
+  const SAT = 0x2a2e33;
+  const SANG = 0x7fe9ff;
+  const vien = tier >= 3 ? C.gold : SAT;
+  const body = r.on('qBody');
+  const p = body.plain;
+  // Thân: khối giáp chính, nắp lưng phẳng làm sàn người lái, mũi giáp vát trước, dải đèn hai sườn.
+  p.box(0.6, 0.3, 0.98, MAY, 0, 0.68, -0.02);
+  p.box(0.64, 0.05, 1.0, MAY_TOI, 0, 0.84, -0.02);
+  for (const sx of [-1, 1]) p.box(0.03, 0.055, 1.02, vien, sx * 0.32, 0.84, -0.02);
+  for (const sz of [-1, 1]) p.box(0.66, 0.055, 0.03, vien, 0, 0.84, -0.02 + sz * 0.5);
+  p.box(0.52, 0.22, 0.22, MAY_TOI, 0, 0.66, 0.52, [0.35, 0, 0]);
+  p.box(0.62, 0.08, 0.9, SAT, 0, 0.5, -0.02);
+  for (const sx of [-1, 1]) {
+    body.glow.box(0.02, 0.025, 0.7, SANG, sx * 0.305, 0.72, -0.02);
+    p.cyl(0.09, 0.09, 0.08, SAT, sx * 0.3, 0.5, 0.28, [0, 0, Math.PI / 2], 10);
+    p.cyl(0.09, 0.09, 0.08, SAT, sx * 0.3, 0.5, -0.28, [0, 0, Math.PI / 2], 10);
+    if (tier >= 1) {
+      p.box(0.05, 0.24, 0.7, MAY_TOI, sx * 0.34, 0.66, -0.02, [0, 0, sx * 0.12]);
+      p.box(0.055, 0.03, 0.72, vien, sx * 0.36, 0.79, -0.02, [0, 0, sx * 0.12]);
+    }
+  }
+  // Bốn chân: đùi chéo, khớp gối, cẳng thẳng, bàn chân to.
+  for (const [bone, x, z] of [['qFL', -0.2, 0.28], ['qFR', 0.2, 0.28], ['qBL', -0.2, -0.28], ['qBR', 0.2, -0.28]] as const) {
+    const leg = r.on(bone).plain;
+    const sx = x < 0 ? -1 : 1;
+    const kx = x + sx * 0.1;
+    leg.box(0.11, 0.26, 0.13, MAY, (x + kx) / 2, 0.38, z, [0, 0, sx * 0.35]);
+    leg.sphere(0.07, SAT, kx, 0.26, z, [1, 1, 1], 8);
+    leg.box(0.1, 0.22, 0.12, MAY_TOI, kx, 0.14, z);
+    leg.box(0.17, 0.05, 0.2, SAT, kx, 0.025, z + 0.02);
+    r.on(bone).glow.box(0.02, 0.06, 0.02, SANG, kx + sx * 0.055, 0.18, z + 0.04);
+  }
+  // Đầu cảm biến: hộp vát, kính sáng ngang, hai đèn nhỏ.
+  const head = r.on('qHead');
+  head.plain.box(0.3, 0.2, 0.24, MAY, 0, 0.82, 0.64);
+  head.plain.box(0.32, 0.04, 0.26, tier >= 3 ? C.gold : MAY_TOI, 0, 0.93, 0.64);
+  head.glow.box(0.24, 0.05, 0.02, SANG, 0, 0.84, 0.765);
+  for (const sx of [-1, 1]) head.glow.sphere(0.022, 0xfff2b0, sx * 0.11, 0.76, 0.77, [1, 1, 1], 6);
+  // Tai: hai tấm ra-đa nhỏ hai bên đầu.
+  for (const [bone, sx] of [['qEarL', -1], ['qEarR', 1]] as const) {
+    r.on(bone).plain.box(0.03, 0.14, 0.18, SAT, sx * 0.18, 0.9, 0.6);
+    r.on(bone).glow.box(0.01, 0.1, 0.02, SANG, sx * 0.196, 0.9, 0.66);
+  }
+  // Vòi: nòng pháo hai khúc, miệng nòng sáng.
+  r.on('qTrunk').plain.cyl(0.05, 0.055, 0.32, SAT, 0, 0.66, 0.71, [0.2, 0, 0], 10);
+  r.on('qTrunk').plain.cyl(0.07, 0.07, 0.05, vien, 0, 0.78, 0.69, [0.2, 0, 0], 10);
+  r.on('qTrunk2').plain.cyl(0.04, 0.045, 0.26, C.thep, 0, 0.38, 0.76, [0.1, 0, 0], 10);
+  r.on('qTrunk2').glow.cyl(0.03, 0.03, 0.02, SANG, 0, 0.25, 0.775, [0.1, 0, 0], 10);
+  // Đuôi: cần ăng-ten có đèn đỏ.
+  r.on('qTail').plain.cyl(0.012, 0.012, 0.36, SAT, 0, 0.98, -0.5, [-0.4, 0, 0], 5);
+  r.on('qTail').glow.sphere(0.025, 0xff4a3a, 0, 1.15, -0.57, [1, 1, 1], 6);
+  if (tier >= 2) {
+    // Hai ống tên lửa hai bên sàn, lan can thấp quanh chỗ người lái.
+    for (const sx of [-1, 1]) {
+      p.box(0.14, 0.14, 0.34, MAY_TOI, sx * 0.25, 0.94, -0.32);
+      for (const dy of [-0.03, 0.03]) for (const dx of [-0.03, 0.03]) body.glow.cyl(0.018, 0.018, 0.01, 0xff8a3a, sx * 0.25 + dx, 0.94 + dy, -0.145, [Math.PI / 2, 0, 0], 6);
+      p.box(0.025, 0.12, 0.5, SAT, sx * 0.24, 0.92, 0.12);
+    }
+  }
+  if (tier >= 3) {
+    // Vòng khiên sáng trên cột giữa sàn sau.
+    p.cyl(0.02, 0.02, 0.5, SAT, 0, 1.1, -0.42, undefined, 6);
+    body.glow.add(new THREE.TorusGeometry(0.16, 0.015, 4, 20), 0xffd84a, 0, 1.36, -0.42, [Math.PI / 2, 0, 0]);
+  }
+}
+
 /** Voi đi chậm, vòi đung đưa, tai quạt; khi Lạc tướng đâm giáo thì voi giơ vòi, dậm chân trước. */
 function poseElephant(b: B, a: Act, e: number): void {
   const t = a.time ?? 0;
@@ -846,7 +921,7 @@ function riderSpec(mount: Defs, parent: string, at: V3, kind: RiderKind, seat: '
 }
 
 const SPECS: Record<BeastKind, Spec> = {
-  voi: riderSpec(ELEPHANT, 'qBody', [0, 0.86, -0.1], 'lacTuong', 'ride', drawElephant, poseElephant),
+  voi: riderSpec(ELEPHANT, 'qBody', [0, 0.86, -0.1], 'lacTuong', 'ride', drawCoMay, poseElephant),
   chienXa: riderSpec(CHARIOT, 'cart', [0, 0.5, -0.2], 'anXa', 'stand', drawChariot, poseHorse),
   daiTuong: riderSpec(CHARIOT, 'cart', [0, 0.5, -0.2], 'daiTuong', 'stand', drawChariot, poseHorse),
   kyBinh: riderSpec(HORSE, 'qBody', [0, 0.92, -0.08], 'kyBinh', 'ride', (r) => drawHorse(r, C.horse, C.trieuRed), poseHorse),
