@@ -8,7 +8,6 @@ import {
   GRIP_R,
   HUMAN,
   beginPose,
-  featherCrown,
   gripHands,
   hairCap,
   headband,
@@ -19,10 +18,10 @@ import {
   type Human,
   type HumanRig,
 } from './body';
-import { apron, basket, buckle, bun, diadem, hairDown, hat, khan, necklace, sack, sash, stoneBlock, streamer, studs, yem } from './nanDo';
+import { apron, basket, buckle, bun, hairDown, helmet, hat, khan, necklace, sack, sash, stoneBlock, streamer, studs, yem } from './nanDo';
 import { C } from './palette';
 import { RigBuilder, skinRig, type Act, type Poser } from './rig';
-import { spear, type Parts } from './weapons';
+import type { Parts } from './weapons';
 
 /** Dân làng đông và nhỏ trên màn hình: bớt số mặt cho nhẹ máy (xem `ShapeBuilder.detail`). */
 const DETAIL = 0.6;
@@ -36,7 +35,9 @@ interface Look {
   shirt?: number;
   /** Váy dài thay cho khố. */
   skirt?: boolean;
-  hair: 'nonLa' | 'khanXep' | 'khanTho' | 'daiTran' | 'tocBuiNu' | 'miengHoang' | 'longChim';
+  hair: 'nonLa' | 'khanXep' | 'khanTho' | 'tocBuiNu' | 'muBaoHo' | 'muLinh' | 'taiNghe';
+  /** Quần dài (Đất Việt 2350: dân mặc quần, không còn chân trần). */
+  legs?: number;
   headColor?: number;
   drumPlate?: boolean;
   crossStrap?: number;
@@ -45,24 +46,26 @@ interface Look {
   earrings?: number;
 }
 
+// Đất Việt 2350: dân thành phố mặc đồ bảo hộ, áo đồng phục, quần dài; thợ đội mũ bảo hộ, lính gác đội mũ trụ, cố vấn
+// Sao Mai đeo tai nghe. Nón lá, khăn vấn, tóc búi giữ làm nét Việt.
 const LOOKS: Record<Job, Look> = {
-  nong: { cloth: 0x7a5232, pattern: false, hair: 'nonLa' },
-  buon: { cloth: C.indigo, shirt: 0x4f6ea0, hair: 'khanXep' },
-  thoDa: { cloth: 0x6f6a63, pattern: false, hair: 'khanTho', headColor: 0x55504a, wristband: 0x5a483a },
-  thoRen: { cloth: 0x3f3229, pattern: false, hair: 'daiTran', headColor: C.red, wristband: 0x4a3424 },
-  giuKho: { cloth: C.woodLight, shirt: C.cream, hair: 'khanTho', headColor: 0xd4b882 },
-  phuNu: { cloth: C.red, shirt: 0xc85a3a, skirt: true, hair: 'tocBuiNu', earrings: C.bronzeLight },
-  lacHau: { cloth: C.cream, shirt: C.cream, skirt: true, hair: 'miengHoang' },
-  linhGac: { cloth: C.red, hair: 'longChim', drumPlate: true, crossStrap: C.woodDark, greaves: C.bronze, wristband: C.bronze },
-  // Thợ xưởng mộc: khăn thợ màu gỗ, khố nâu; thợ xẻ kéo cưa xẻ của xưởng (tay không), thợ mộc cầm rìu đẽo.
-  thoXe: { cloth: 0x6a4a2c, pattern: false, hair: 'khanTho', headColor: 0x8a6a44, wristband: 0x5a3f28 },
-  thoMoc: { cloth: 0x5a4030, pattern: false, hair: 'khanTho', headColor: 0xc49a62, wristband: 0x5a3f28 },
-  // Ngư dân: nón lá, khố chàm bạc màu nước sông, cầm chài, giỏ cá bên hông.
-  nguDan: { cloth: 0x4f6a78, pattern: false, hair: 'nonLa', wristband: 0x5a483a },
-  // Lang y nhà thuốc nam: áo dài nâu sồng, khăn xếp nâu, cầm chày giã thuốc.
-  langY: { cloth: 0x6a4a2e, shirt: 0x7a5a38, skirt: true, hair: 'khanTho', headColor: 0x5a3f28 },
-  // Người hái thuốc: nón lá, áo nâu đất, gùi tre sau lưng, dao quắm phát lá.
-  haiThuoc: { cloth: 0x6f5636, shirt: 0x8a6c44, hair: 'nonLa', wristband: 0x5a483a },
+  nong: { cloth: 0x4f6a4a, pattern: false, shirt: 0x6f8f5a, hair: 'nonLa', legs: 0x3f4a3a },
+  buon: { cloth: 0x2f3a5a, pattern: false, shirt: 0x4a5fa0, hair: 'khanXep', legs: 0x2f3440 },
+  thoDa: { cloth: 0x8a5a2a, pattern: false, shirt: 0xd07a2a, hair: 'muBaoHo', headColor: 0xf2c230, wristband: 0x3a3f46, legs: 0x4a3f36 },
+  thoRen: { cloth: 0x2f3439, pattern: false, shirt: 0x4a5058, hair: 'muBaoHo', headColor: 0x7d8b95, wristband: 0x2a2e33, legs: 0x2a2e33 },
+  giuKho: { cloth: 0x3a4f6a, pattern: false, shirt: 0x8fb4d8, hair: 'khanTho', headColor: 0x3a4f6a, legs: 0x2f3a4a },
+  phuNu: { cloth: 0xb04a6a, pattern: false, shirt: 0xd86a8a, skirt: true, hair: 'tocBuiNu', earrings: 0x7fe9ff },
+  lacHau: { cloth: 0xdfe6ea, pattern: false, shirt: 0xf2f5f6, skirt: true, hair: 'taiNghe' },
+  linhGac: { cloth: 0x4a5a3a, pattern: false, shirt: 0x5d6b45, hair: 'muLinh', headColor: 0x4a5a3a, greaves: 0x2f3439, wristband: 0x2f3439, legs: 0x3f4a32 },
+  // Thợ xưởng mộc: đồ bảo hộ nâu, mũ bảo hộ cam; thợ xẻ kéo cưa của xưởng (tay không), thợ mộc cầm rìu.
+  thoXe: { cloth: 0x5a4a3a, pattern: false, shirt: 0x8a6a46, hair: 'muBaoHo', headColor: 0xe8792b, wristband: 0x3a3f46, legs: 0x4a3f36 },
+  thoMoc: { cloth: 0x5a4a3a, pattern: false, shirt: 0x9a7a52, hair: 'muBaoHo', headColor: 0xe8792b, wristband: 0x3a3f46, legs: 0x4a3f36 },
+  // Ngư dân: nón lá, áo phao cam, quần lội nước xanh, cầm lưới, thùng cá bên hông.
+  nguDan: { cloth: 0x2f5a6a, pattern: false, shirt: 0xe8792b, hair: 'nonLa', wristband: 0x2f3439, legs: 0x2f5a6a },
+  // Y sĩ trạm y tế: áo blouse trắng dài, khăn xanh lá, cầm máy quét.
+  langY: { cloth: 0xdfe6ea, pattern: false, shirt: 0xf2f5f6, skirt: true, hair: 'khanTho', headColor: 0x4f9a5a },
+  // Người hái thuốc: nón lá, áo xanh lá, gùi sau lưng, dao phát lá.
+  haiThuoc: { cloth: 0x3f5a3a, pattern: false, shirt: 0x5f8f4a, hair: 'nonLa', wristband: 0x2f3439, legs: 0x3f4a3a },
 };
 
 function hair(r: HumanRig, look: Look): void {
@@ -84,27 +87,29 @@ function hair(r: HumanRig, look: Look): void {
       khan(r, { color: look.headColor ?? 0x55504a, rolls: 1, knot: true, tails: 0.1 });
       break;
     }
-    case 'daiTran': {
-      headband(r, look.headColor ?? C.red);
-      // Dải vải buộc trán có 2 đuôi vải bay sau gáy
-      for (const s of [-1, 1]) streamer(r, { from: [s * 0.03, 0.81, -0.205], dir: [s * 0.3, -1, -0.45], len: 0.15, width: 0.04, color: look.headColor ?? C.red });
-      break;
-    }
     case 'tocBuiNu': {
       // Tóc búi cao quý phái của phụ nữ Lạc Việt, cài trâm đồng, đuôi tóc buông sau lưng.
       bun(r, { color: C.hair, at: [0, 0.975, -0.04], size: 0.1, pin: { color: C.bronzeLight, len: 0.32 } });
       hairDown(r, { color: C.hair, to: 0.5, width: 0.075 });
       break;
     }
-    case 'miengHoang': {
-      // Mũ miện lông chim hồng hoàng của Lạc hầu: đai vàng ròng chạm mặt trời
-      diadem(r, { color: C.gold, pattern: true, y: 0.808, h: 0.055, disc: C.bronzeLight });
-      featherCrown(r, [C.gold, C.red, C.cream], { count: 9, len: 0.44, spread: 0.24, tier2: true });
+    case 'muBaoHo': {
+      // Mũ bảo hộ cứng có vành trước, sống mũ, đèn nhỏ trước trán.
+      helmet(r, { color: look.headColor ?? 0xf2c230, rim: 0.82, lift: 0.01, band: 0x3a3f46, bandH: 0.02, ridge: look.headColor ?? 0xf2c230, brow: 0xfff2b0 });
       break;
     }
-    case 'longChim': {
-      headband(r, C.red);
-      featherCrown(r, [C.red, C.cream], { count: 7, len: 0.38, bronzeRim: true });
+    case 'muLinh': {
+      // Mũ trụ lính gác: vỏ cứng che gáy, kính che mắt sáng xanh trước trán.
+      helmet(r, { color: look.headColor ?? 0x4a5a3a, rim: 0.8, band: 0x2f3439, bandH: 0.025, neck: 0.05, brow: 0x7fe9ff });
+      break;
+    }
+    case 'taiNghe': {
+      // Tóc ngắn, tai nghe một bên có cần mic, đèn nhỏ sáng xanh.
+      headband(r, 0x3a3f46, 0.025);
+      const h = r.on('head');
+      h.plain.cyl(0.045, 0.045, 0.03, 0x3a3f46, 0.2, 0.78, 0, [0, 0, Math.PI / 2], 10);
+      h.plain.cyl(0.006, 0.006, 0.14, 0x3a3f46, 0.17, 0.72, 0.08, [0.9, 0, 0.3], 4);
+      h.glow.sphere(0.014, 0x7fe9ff, 0.13, 0.68, 0.14, [1, 1, 1], 5);
       break;
     }
   }
@@ -112,82 +117,88 @@ function hair(r: HumanRig, look: Look): void {
 
 // Dụng cụ cầm tay phải, dựng từ chỗ tay nắm.
 
-/** Cuốc đồng: cán gỗ, nẹp đồng, lưỡi đồng chữ U xòe sắc sảo thời Đông Sơn. */
+/** Cuốc thép: cán bọc cao su, lưỡi thép bản rộng. */
 function hoe(s: Parts): void {
-  s.plain.cyl(0.016, 0.016, 0.65, C.woodDark, 0, 0.2, 0, undefined, 6);
-  s.plain.cyl(0.024, 0.024, 0.05, C.bronzeDark, 0, 0.5, 0, undefined, 6);
-  s.plain.box(0.15, 0.026, 0.16, C.bronze, 0, 0.51, 0.08, [0.15, 0, 0]);
-  s.plain.box(0.16, 0.02, 0.04, C.bronzeLight, 0, 0.49, 0.15, [0.15, 0, 0]);
+  s.plain.cyl(0.016, 0.016, 0.65, 0x3a3f46, 0, 0.2, 0, undefined, 6);
+  s.plain.cyl(0.022, 0.022, 0.12, 0xf2c230, 0, 0.05, 0, undefined, 6);
+  s.plain.box(0.15, 0.026, 0.16, C.thep, 0, 0.51, 0.08, [0.15, 0, 0]);
+  s.plain.box(0.16, 0.02, 0.04, C.thepSang, 0, 0.49, 0.15, [0.15, 0, 0]);
 }
 
-/** Đòn cân đồng của thương nhân. */
+/** Máy quét hàng cầm tay của thương nhân: thân sẫm, màn hình sáng. */
 function scaleTool(s: Parts): void {
-  s.plain.cyl(0.01, 0.01, 0.42, C.bronzeDark, 0, 0.14, 0, undefined, 5);
-  s.plain.box(0.006, 0.14, 0.006, C.cream, 0, 0.26, 0.08);
-  s.plain.cyl(0.055, 0.045, 0.012, C.bronzeLight, 0, 0.18, 0.08, undefined, 8);
-  s.plain.sphere(0.022, C.bronze, 0, 0.32, -0.06);
+  s.plain.box(0.07, 0.16, 0.035, 0x2f3439, 0, 0.12, 0.02);
+  s.glow.box(0.05, 0.08, 0.01, 0x7fe9ff, 0, 0.15, 0.04);
+  s.glow.box(0.04, 0.01, 0.01, 0xff4fb8, 0, 0.05, 0.04);
 }
 
-/** Cuốc chim / búa đục đá: lưỡi sắt hai đầu nhọn. */
+/** Cuốc chim thép: lưỡi hai đầu nhọn, cán bọc vàng. */
 function pick(s: Parts): void {
-  s.plain.cyl(0.018, 0.018, 0.58, C.woodDark, 0, 0.18, 0, undefined, 6);
-  s.plain.box(0.05, 0.05, 0.32, C.iron, 0, 0.46, 0.02);
-  s.plain.cone(0.025, 0.09, C.iron, 0, 0.46, 0.21, [Math.PI / 2, 0, 0], 4);
-  s.plain.cone(0.025, 0.09, C.iron, 0, 0.46, -0.17, [-Math.PI / 2, 0, 0], 4);
+  s.plain.cyl(0.018, 0.018, 0.58, 0x3a3f46, 0, 0.18, 0, undefined, 6);
+  s.plain.box(0.05, 0.05, 0.32, C.thep, 0, 0.46, 0.02);
+  s.plain.cone(0.025, 0.09, C.thepSang, 0, 0.46, 0.21, [Math.PI / 2, 0, 0], 4);
+  s.plain.cone(0.025, 0.09, C.thepSang, 0, 0.46, -0.17, [-Math.PI / 2, 0, 0], 4);
 }
 
-/** Búa rèn kim khí nặng chắc. */
+/** Búa rèn đầu thép, cán bọc cao su đỏ. */
 function hammer(s: Parts): void {
-  s.plain.cyl(0.018, 0.018, 0.4, C.woodDark, 0, 0.14, 0, undefined, 6);
-  s.plain.box(0.1, 0.09, 0.14, C.iron, 0, 0.33, 0.02);
-  s.plain.box(0.11, 0.04, 0.05, C.bronzeDark, 0, 0.33, 0.08);
+  s.plain.cyl(0.018, 0.018, 0.4, 0x3a3f46, 0, 0.14, 0, undefined, 6);
+  s.plain.cyl(0.022, 0.022, 0.12, 0xd04040, 0, 0.02, 0, undefined, 6);
+  s.plain.box(0.1, 0.09, 0.14, C.thep, 0, 0.33, 0.02);
 }
 
-/** Rìu đẽo của thợ mộc: cán gỗ cong, lưỡi đồng xòe lệch một bên như rìu xéo Đông Sơn. */
+/** Rìu thép của thợ mộc: cán sợi tổng hợp, lưỡi thép sáng. */
 function adze(s: Parts): void {
-  s.plain.cyl(0.017, 0.02, 0.46, C.woodDark, 0, 0.17, 0, [0.12, 0, 0], 6);
-  s.plain.box(0.04, 0.07, 0.05, C.bronzeDark, 0, 0.4, 0.04);
-  s.plain.box(0.025, 0.16, 0.13, C.bronze, 0, 0.38, 0.12, [0.35, 0, 0]);
-  s.plain.box(0.028, 0.14, 0.02, C.bronzeLight, 0, 0.34, 0.18, [0.35, 0, 0]);
+  s.plain.cyl(0.017, 0.02, 0.46, 0x3a3f46, 0, 0.17, 0, [0.12, 0, 0], 6);
+  s.plain.box(0.04, 0.07, 0.05, 0xe8792b, 0, 0.4, 0.04);
+  s.plain.box(0.025, 0.16, 0.13, C.thep, 0, 0.38, 0.12, [0.35, 0, 0]);
+  s.plain.box(0.028, 0.14, 0.02, C.thepSang, 0, 0.34, 0.18, [0.35, 0, 0]);
 }
 
-/** Chài của ngư dân: tay nắm dây giềng, lưới chụm buông xuống như cái nón úp, chì đồng lấm tấm ở mép. */
+/** Lưới của ngư dân: tay nắm dây, lưới chụm buông như cái nón úp, phao cam ở mép. */
 function castNet(s: Parts): void {
-  s.plain.cyl(0.012, 0.012, 0.12, 0x8a7350, 0, 0.04, 0, undefined, 4);
-  s.plain.cone(0.13, 0.36, 0xb8a27a, 0, -0.12, 0.02, [Math.PI, 0, 0], 8);
+  s.plain.cyl(0.012, 0.012, 0.12, 0x3a3f46, 0, 0.04, 0, undefined, 4);
+  s.plain.cone(0.13, 0.36, 0x9fb8c0, 0, -0.12, 0.02, [Math.PI, 0, 0], 8);
   for (let i = 0; i < 6; i++) {
     const a = (i / 6) * Math.PI * 2;
-    s.plain.sphere(0.014, C.bronzeDark, Math.cos(a) * 0.12, -0.3, 0.02 + Math.sin(a) * 0.12, [1, 1, 1], 4);
+    s.plain.sphere(0.014, 0xe8792b, Math.cos(a) * 0.12, -0.3, 0.02 + Math.sin(a) * 0.12, [1, 1, 1], 4);
   }
 }
 
-/** Thẻ bài kiểm kê kho thóc/kho vũ khí bằng gỗ bịt đồng. */
+/** Máy tính bảng kiểm kê kho: khung sẫm, màn hình sáng. */
 function inventoryTablet(s: Parts): void {
-  s.plain.box(0.06, 0.28, 0.015, C.woodLight, 0, 0.16, 0.02);
-  s.plain.box(0.065, 0.04, 0.02, C.bronze, 0, 0.28, 0.02);
-  s.plain.box(0.01, 0.1, 0.01, C.red, 0, 0.04, 0.02);
+  s.plain.box(0.12, 0.17, 0.015, 0x2f3439, 0, 0.12, 0.02);
+  s.glow.box(0.1, 0.14, 0.006, 0x7fe9ff, 0, 0.12, 0.03);
 }
 
-/** Quyền trượng của Lạc hầu: gỗ quý, cổ bịt vàng, đầu chạm chim Lạc vỗ cánh. */
+/** Gậy chỉ huy của cố vấn Sao Mai: thân trắng, đầu là quả cầu sáng xanh trong vòng thép. */
 function royalStaff(s: Parts): void {
-  s.plain.cyl(0.018, 0.018, 1.05, C.woodDark, 0, 0.22, 0, undefined, 6);
-  s.band.cyl(0.025, 0.025, 0.12, C.gold, 0, 0.72, 0, undefined, 8);
-  s.plain.sphere(0.05, C.gold, 0, 0.78, 0, [1, 1.2, 1], 8);
-  s.plain.cone(0.03, 0.12, C.gold, 0, 0.84, 0.04, [Math.PI / 4, 0, 0], 4);
-  s.plain.box(0.14, 0.025, 0.06, C.gold, 0, 0.78, 0);
+  s.plain.cyl(0.016, 0.016, 1.05, 0xeef1ee, 0, 0.22, 0, undefined, 6);
+  s.plain.cyl(0.024, 0.024, 0.08, C.thep, 0, 0.7, 0, undefined, 8);
+  s.glow.sphere(0.045, 0x7fe9ff, 0, 0.8, 0, [1, 1, 1], 8);
+  s.plain.add(new THREE.TorusGeometry(0.07, 0.01, 4, 14), C.thep, 0, 0.8, 0);
 }
 
-/** Chày giã thuốc của lang y: chày gỗ tròn, đầu chày to. */
+/** Máy quét y tế của y sĩ: tay cầm trắng, đầu quét sáng xanh lá. */
 function pestle(s: Parts): void {
-  s.plain.cyl(0.022, 0.022, 0.42, C.wood, 0, 0.12, 0, undefined, 6);
-  s.plain.cyl(0.04, 0.035, 0.1, C.woodDark, 0, -0.1, 0, undefined, 7);
+  s.plain.cyl(0.02, 0.02, 0.16, 0xeef1ee, 0, 0.06, 0, undefined, 6);
+  s.plain.box(0.08, 0.05, 0.03, 0xeef1ee, 0, 0.16, 0.02);
+  s.glow.box(0.06, 0.012, 0.02, 0x7dff9a, 0, 0.16, 0.04);
 }
 
-/** Dao quắm phát lá của người hái thuốc: cán gỗ ngắn, lưỡi sắt cong như mỏ quạ. */
+/** Dao phát lá: cán cao su, lưỡi thép cong. */
 function billhook(s: Parts): void {
-  s.plain.cyl(0.017, 0.017, 0.2, C.woodDark, 0, 0.05, 0, undefined, 6);
-  s.plain.box(0.016, 0.18, 0.05, C.iron, 0, 0.23, 0.02);
-  s.plain.box(0.016, 0.05, 0.07, C.iron, 0, 0.31, 0.06, [0.5, 0, 0]);
+  s.plain.cyl(0.017, 0.017, 0.2, 0x3a3f46, 0, 0.05, 0, undefined, 6);
+  s.plain.box(0.016, 0.18, 0.05, C.thep, 0, 0.23, 0.02);
+  s.plain.box(0.016, 0.05, 0.07, C.thep, 0, 0.31, 0.06, [0.5, 0, 0]);
+}
+
+/** Súng trường lính gác: thân sẫm, nòng dài, đèn ngắm xanh. */
+function sungGac(s: Parts): void {
+  s.plain.box(0.04, 0.6, 0.05, 0x2f3439, 0, 0.2, 0.02);
+  s.plain.cyl(0.012, 0.012, 0.3, C.thep, 0, 0.62, 0.02, undefined, 5);
+  s.plain.box(0.035, 0.1, 0.08, 0x2f3439, 0, 0.05, 0.05);
+  s.glow.box(0.02, 0.02, 0.02, 0x7fe9ff, 0, 0.38, 0.06);
 }
 
 const TOOLS: Partial<Record<Job, (s: Parts) => void>> = {
@@ -201,7 +212,7 @@ const TOOLS: Partial<Record<Job, (s: Parts) => void>> = {
   nguDan: castNet,
   giuKho: inventoryTablet,
   lacHau: royalStaff,
-  linhGac: (s) => spear(s, 0, 1.25),
+  linhGac: sungGac,
 };
 
 function drawWorker(r: HumanRig, job: Job, sitting: boolean): void {
@@ -216,6 +227,7 @@ function drawWorker(r: HumanRig, job: Job, sitting: boolean): void {
     crossStrap: look.crossStrap,
     greaves: look.greaves,
     wristband: look.wristband,
+    legs: look.legs,
   });
   humanHead(r, { earrings: look.earrings });
   hair(r, look);
@@ -224,6 +236,11 @@ function drawWorker(r: HumanRig, job: Job, sitting: boolean): void {
   const chest = r.on('chest');
 
   // Đồ mang theo trên người và đạo cụ đặc trưng theo nghề.
+  if (job === 'linhGac') {
+    // Áo giáp chống đạn sẫm có dải đèn xanh trước ngực.
+    yem(r, { color: 0x3a4430, top: 0.6, bottom: 0.3, half: 0.62, trim: 0x2f3439 });
+    chest.glow.box(0.1, 0.012, 0.01, 0x7fe9ff, 0, 0.52, 0.13);
+  }
   if (job === 'nong') {
     // Bình bầu hồ lô đựng nước đeo bên hông, dây vắt chéo.
     gourd(r, [-0.165, 0.38, 0.03]);
@@ -231,24 +248,22 @@ function drawWorker(r: HumanRig, job: Job, sitting: boolean): void {
   }
   if (job === 'buon') {
     const head = r.on('head').plain;
-    // Khay mây sơn then đựng các cuộn vải lụa tơ tằm quý
-    head.box(0.36, 0.04, 0.26, C.woodDark, 0, 1.04, 0);
-    head.box(0.38, 0.06, 0.28, C.bronzeDark, 0, 1.03, 0);
-    head.cyl(0.035, 0.035, 0.2, C.red, -0.09, 1.08, 0, [Math.PI / 2, 0, 0], 8);
-    head.cyl(0.035, 0.035, 0.2, C.gold, 0, 1.08, 0, [Math.PI / 2, 0, 0], 8);
-    head.cyl(0.035, 0.035, 0.2, C.indigo, 0.09, 1.08, 0, [Math.PI / 2, 0, 0], 8);
-    // Túi gấm bên hông
-    sack(r, { color: C.red, at: [0.165, 0.37, 0.03], size: [0.05, 0.055, 0.04], neck: 0.025, tie: C.gold, bone: 'hips' });
+    // Thùng hàng nhựa đội trên đầu, nắp có dải đèn hồng.
+    head.box(0.34, 0.12, 0.24, 0x4a5fa0, 0, 1.08, 0);
+    head.box(0.36, 0.03, 0.26, 0x2f3439, 0, 1.15, 0);
+    r.on('head').glow.box(0.3, 0.015, 0.01, 0xff4fb8, 0, 1.08, 0.125);
+    // Túi đeo hông
+    sack(r, { color: 0x2f3439, at: [0.165, 0.37, 0.03], size: [0.05, 0.055, 0.04], neck: 0.025, tie: 0xff4fb8, bone: 'hips' });
   }
   if (job === 'thoDa') {
-    // Khối sa thạch góc cạnh vác trên vai, tạp dề da thợ đục đá.
+    // Khối đá góc cạnh vác trên vai, áo phản quang có dải sáng.
     stoneBlock(r, { color: C.rock, dark: C.rockDark, at: [-0.22, 0.68, -0.02], size: [0.24, 0.17, 0.2], rot: [0, 0.2, 0.25] });
-    yem(r, { color: 0x5a483a, top: 0.54, bottom: 0.27, half: 0.55 });
+    yem(r, { color: 0xf2c230, top: 0.54, bottom: 0.27, half: 0.55, trim: 0xdfe6ea });
   }
   if (job === 'thoRen') {
     // Tạp dề da chống lửa có quai da, đinh đồng.
-    yem(r, { color: 0x4a3424, top: 0.6, bottom: 0.25, half: 0.6, trim: 0x3a2516 });
-    studs(r, { color: C.bronze, at: [-0.08, 0.08].map((x): [number, number] => [x, 0.46]), thick: 0.012 });
+    yem(r, { color: 0x3a3f46, top: 0.6, bottom: 0.25, half: 0.6, trim: 0x2a2e33 });
+    studs(r, { color: C.thep, at: [-0.08, 0.08].map((x): [number, number] => [x, 0.46]), thick: 0.012 });
     // Tay trái kẹp phôi đồng đỏ lửa rực sáng
     r.local('handL', GRIP_L, null, (s) => {
       s.plain.cyl(0.012, 0.012, 0.32, C.iron, 0, 0.1, 0, undefined, 4);
@@ -259,13 +274,13 @@ function drawWorker(r: HumanRig, job: Job, sitting: boolean): void {
   }
   if (job === 'nguDan') {
     // Giỏ cá đan tre đeo bên hông trái, đuôi cá thò lên miệng giỏ, dây đeo chéo.
-    basket(r, { color: C.thatch, dark: C.thatchDark, at: [-0.175, 0.31, 0.03], r0: 0.05, r1: 0.06, h: 0.15, bulge: 0.45, rim: C.thatchDark, bone: 'hips' });
+    basket(r, { color: 0xdfe6ea, dark: 0x9fb8c0, at: [-0.175, 0.31, 0.03], r0: 0.05, r1: 0.06, h: 0.15, bulge: 0.1, rim: 0x5aa6bc, bone: 'hips' });
     chest.plain.cone(0.03, 0.08, C.fish, -0.155, 0.42, 0.03, [0, 0, 0.3], 4);
     sash(r, { color: 0x5a3720, side: 1, width: 0.02 });
   }
   if (job === 'thoXe' || job === 'thoMoc') {
     // Yếm vải thô che bụi gỗ có viền da, đai lưng có ống mực (thợ mộc) hay túi đinh tre (thợ xẻ).
-    yem(r, { color: 0x8a6a46, top: 0.57, bottom: 0.27, half: 0.55, trim: 0x4a3424 });
+    yem(r, { color: 0xe8792b, top: 0.57, bottom: 0.27, half: 0.55, trim: 0xdfe6ea });
     if (job === 'thoMoc') {
       chest.plain.cyl(0.035, 0.035, 0.06, C.woodLight, 0.15, 0.38, 0.06, [0, 0, Math.PI / 2], 8);
       chest.plain.sphere(0.012, C.ink, 0.19, 0.38, 0.06);
@@ -274,10 +289,9 @@ function drawWorker(r: HumanRig, job: Job, sitting: boolean): void {
     }
   }
   if (job === 'giuKho') {
-    // Bao thóc đầy ắp cột miệng dây thừng, quàng sau lưng.
-    sack(r, { color: 0xd4b882, at: [0, 0.64, -0.2], size: [0.21, 0.15, 0.16], neck: 0.06, tie: C.woodDark });
-    // Cuộn trúc giản (sách thẻ tre) kẹp bên sườn trái
-    chest.plain.cyl(0.035, 0.035, 0.24, C.woodLight, -0.16, 0.45, 0, [0.3, 0, 0], 8);
+    // Bao gạo đầy cột miệng quàng sau lưng, máy đọc mã kẹp bên sườn trái.
+    sack(r, { color: 0xdfe6ea, at: [0, 0.64, -0.2], size: [0.21, 0.15, 0.16], neck: 0.06, tie: 0x3a4f6a });
+    chest.plain.box(0.05, 0.14, 0.03, 0x2f3439, -0.17, 0.45, 0.02, [0.3, 0, 0]);
   }
   if (job === 'phuNu') {
     if (!sitting) {
@@ -301,16 +315,17 @@ function drawWorker(r: HumanRig, job: Job, sitting: boolean): void {
     for (const [dx, dz] of [[-0.04, -0.17], [0.04, -0.19], [0, -0.22]] as const) chest.plain.sphere(0.04, 0x5f8f3a, dx, 0.72, dz, [1, 1.3, 0.6], 6);
   }
   if (job === 'langY') {
-    // Túi thuốc vải chàm bên hông, chuỗi hạt gỗ trước ngực.
-    sack(r, { color: C.indigo, at: [0.165, 0.37, 0.03], size: [0.05, 0.06, 0.04], neck: 0.025, tie: C.woodDark, bone: 'hips' });
-    necklace(r, { color: C.woodDark, r: 0.08, y: 0.56, z: 0.05, tilt: 0.35, thick: 0.012 });
+    // Túi cứu thương trắng có chữ thập xanh bên hông, ống nghe quàng cổ.
+    sack(r, { color: 0xeef1ee, at: [0.165, 0.37, 0.03], size: [0.05, 0.06, 0.04], neck: 0.025, tie: 0x4f9a5a, bone: 'hips' });
+    necklace(r, { color: 0x3a3f46, r: 0.08, y: 0.56, z: 0.05, tilt: 0.35, thick: 0.01 });
+    chest.glow.box(0.05, 0.015, 0.01, 0x7dff9a, 0.09, 0.5, 0.12);
+    chest.glow.box(0.015, 0.05, 0.01, 0x7dff9a, 0.09, 0.5, 0.12);
   }
   if (job === 'lacHau') {
-    // Chuỗi ngọc bích quý phái trước ngực, mặt ngọc vàng; dải lụa đỏ thắm buông từ thắt lưng, khóa vàng.
-    necklace(r, { color: 0x3a7d65, r: 0.08, y: 0.56, z: 0.05, tilt: 0.35, thick: 0.013 });
-    chest.plain.sphere(0.025, C.gold, 0, 0.505, 0.125);
-    apron(r, { color: C.red, to: 0.12, half: 0.2 });
-    buckle(r, { color: C.gold, w: 0.035, h: 0.03 });
+    // Huy hiệu sáng trên ngực áo khoác trắng; dải xanh lam buông từ thắt lưng, khóa thép.
+    chest.glow.sphere(0.022, 0x7fe9ff, 0.07, 0.52, 0.12, [1, 1, 0.4], 6);
+    apron(r, { color: 0x3a6ea8, to: 0.12, half: 0.2 });
+    buckle(r, { color: C.thep, w: 0.035, h: 0.03 });
   }
 }
 
@@ -479,15 +494,15 @@ export const DAN_RUT: readonly DanRut[] = [
 /** Người lái đò: khố đỏ hoa văn, hình xăm sóng nước, mũ lông chim 5 nhánh, mái chèo gỗ lớn chạm khắc. */
 export function makeRower(): THREE.Group {
   const r = new RigBuilder(HUMAN, DETAIL);
-  humanBody(r, { cloth: C.red, pattern: true, armband: C.bronze, tattoo: true, wristband: C.bronze });
+  // Đất Việt 2350: người lái đò mặc áo phao cam, quần lội nước, đội nón lá, cầm sào sợi tổng hợp.
+  humanBody(r, { cloth: 0x2f5a6a, pattern: false, top: 0xe8792b, sleeves: 0x2f5a6a, legs: 0x2f5a6a, wristband: 0x2f3439 });
   humanHead(r);
   hairCap(r);
-  headband(r, C.red);
-  featherCrown(r, [C.red, C.cream], { count: 5, len: 0.36, bronzeRim: true });
+  hat(r, { kind: 'non', color: C.thatch, trim: 0xcfa560, r: 0.3, y: 0.885, h: 0.16, tilt: 0.08 });
   r.local('hand', GRIP_R, null, (s) => {
-    s.plain.cyl(0.018, 0.018, 1.05, C.woodDark, 0, 0.05, 0, undefined, 6);
-    s.plain.box(0.022, 0.36, 0.14, C.wood, 0, -0.4, 0);
-    s.band.box(0.026, 0.16, 0.145, C.bronze, 0, -0.38, 0);
+    s.plain.cyl(0.018, 0.018, 1.05, 0x3a3f46, 0, 0.05, 0, undefined, 6);
+    s.plain.box(0.022, 0.36, 0.14, 0xdfe6ea, 0, -0.4, 0);
+    s.band.box(0.026, 0.16, 0.145, 0xe8792b, 0, -0.38, 0);
   });
   const { group, bones } = skinRig(r.build());
   const pose: Poser = (a) => {
