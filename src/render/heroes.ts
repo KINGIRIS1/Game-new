@@ -148,6 +148,33 @@ function sungLienThanh(s: Parts, k: number): void {
   s.glow.box(0.085 * k, 0.2 * k, 0.012 * k, 0xffa040, 0, 0.12 * k, 0.055 * k);
 }
 
+/** Phụ kiện tương lai cho tướng Thám hiểm, anh hùng mô phỏng (Đất Việt 2350), vẽ trên xương đầu. */
+function kinhMat(h: HumanRig, mau: number): void {
+  h.on('head').glow.box(0.24, 0.035, 0.02, mau, 0, 0.75, 0.215);
+}
+function taiNghe(h: HumanRig): void {
+  const p = h.on('head').plain;
+  for (const sx of [-1, 1]) p.cyl(0.045, 0.045, 0.03, 0x2a2e33, sx * 0.21, 0.74, 0.02, [0, 0, Math.PI / 2], 10);
+  h.on('head').glow.sphere(0.015, 0x7fe9ff, 0.23, 0.74, 0.02, [1, 1, 1], 6);
+}
+function denTran(h: HumanRig): void {
+  h.on('head').plain.box(0.08, 0.05, 0.04, 0x2a2e33, 0, 0.86, 0.2);
+  h.on('head').glow.sphere(0.03, 0xfff2c0, 0, 0.86, 0.225, [1, 1, 0.6], 8);
+}
+function kinhLan(h: HumanRig): void {
+  for (const sx of [-1, 1]) {
+    h.on('head').plain.cyl(0.05, 0.05, 0.03, 0x2a2e33, sx * 0.065, 0.86, 0.19, [Math.PI / 2 - 0.3, 0, 0], 10);
+    h.on('head').glow.cyl(0.04, 0.04, 0.032, 0x7fe0ff, sx * 0.065, 0.86, 0.195, [Math.PI / 2 - 0.3, 0, 0], 10);
+  }
+}
+function kinhTron(h: HumanRig): void {
+  for (const sx of [-1, 1]) h.on('head').glow.add(new THREE.TorusGeometry(0.04, 0.008, 4, 12), 0xffe27a, sx * 0.065, 0.75, 0.215);
+}
+function kinhNgam(h: HumanRig): void {
+  h.on('head').plain.cyl(0.03, 0.03, 0.06, 0x2a2e33, 0.07, 0.75, 0.22, [Math.PI / 2, 0, 0], 8);
+  h.on('head').glow.cyl(0.024, 0.024, 0.01, 0xff4a3a, 0.07, 0.75, 0.255, [Math.PI / 2, 0, 0], 8);
+}
+
 /** Bé Sắt (T-07, mã cũ Gióng): vỏ kim loại bạc xanh, mắt kính sáng xanh (Đất Việt 2350). */
 const VO_SAT = 0xb8c6d0;
 const MAT_SAT = 0x7fe9ff;
@@ -1854,6 +1881,8 @@ function drawBaTrieu(h: HumanRig, thay: ThayDo = {}): void {
   if (!thay.than) giapVayDong(h);
   drawBaHead(h, C.baTrieu, !thay.dau);
   if (!thay.tay) h.vuKhi(() => h.local('hand', GRIP_R, null, guomNuiNua));
+  // Hạ Vy (Đất Việt 2350): dải kính sáng ngang mắt.
+  kinhMat(h, 0x7fe9ff);
 }
 
 /**
@@ -2002,6 +2031,9 @@ function drawTrieuQuangPhuc(h: HumanRig, thay: ThayDo = {}): void {
   if (!thay.dau) mienTqp(h);
   // Hình tướng ở túi đồ: giáo ngắn hơn cho vừa khung.
   if (!thay.tay) h.vuKhi(() => h.local('hand', GRIP_R, null, (s) => giaoDaTrach(s, thay.hinh ? 1.05 : 1.25)));
+  // Bóng, trinh sát tàng hình: kính đêm xanh ngọc, tai nghe.
+  kinhMat(h, 0x5fffc8);
+  taiNghe(h);
 }
 
 /**
@@ -2122,6 +2154,8 @@ function drawMaiThucLoan(h: HumanRig, thay: ThayDo = {}): void {
   if (!thay.dau) mienMtl(h);
   // Hình tướng ở túi đồ: đao ngắn hơn cho vừa khung.
   if (!thay.tay) h.vuKhi(() => h.local('hand', GRIP_R, null, (s) => daoVanAn(s, thay.hinh ? 0.95 : 1.25)));
+  // Thợ mỏ Cường: đèn mỏ trước trán.
+  denTran(h);
 }
 
 /**
@@ -2247,6 +2281,8 @@ function drawNgoQuyen(h: HumanRig, thay: ThayDo = {}): void {
   if (!thay.dau) mienNq(h);
   // Giáo dài cầm gần giữa cán; hình tướng ở túi đồ: giáo ngắn cho vừa khung.
   if (!thay.tay) h.vuKhi(() => h.local('hand', GRIP_R, null, (s) => (thay.hinh ? giaoBachDang(s, 1.1, 0.3) : giaoBachDang(s, thay.dung ? 1.45 : 1.7, thay.dung ? 0.3 : 0.5))));
+  // Thuyền trưởng Hải: kính lặn đẩy lên trán.
+  kinhLan(h);
 }
 
 /**
@@ -2451,6 +2487,8 @@ function drawLyThuongKiet(h: HumanRig, thay: ThayDo = {}): void {
   // Cuộn thơ đeo chéo bên hông trái.
   if (!thay.hinh) h.local('hips', [-0.2, 0.3, 0.02], [0, 0.3, 1.2], (s) => cuonTho(s, 0.22, 0.032));
   if (!thay.tay) h.vuKhi(() => h.local('hand', GRIP_R, null, kiemNhuNguyet));
+  // Giáo sư Minh Triết: kính gọng tròn sáng.
+  kinhTron(h);
 }
 
 /**
@@ -2746,6 +2784,8 @@ function drawLacLongQuan(h: HumanRig, thay: ThayDo = {}): void {
   if (!thay.dau) mienLlq(h);
   else bun(h, { color: C.hair, at: [0, 0.985, -0.01], size: 0.08, tie: C.gold });
   if (!thay.tay) h.vuKhi(() => h.local('hand', GRIP_R, null, guomDong));
+  // Long Vệ, người máy hình rồng: dải mắt sáng.
+  kinhMat(h, 0x7fe9ff);
 }
 
 /** Giáp vảy rồng của Lạc Long Quân: giáp vảy xanh lục ba hàng viền vàng, hộ tâm mặt trống đồng, giáp vai vảy rồng. */
@@ -2775,6 +2815,8 @@ function drawAuCo(h: HumanRig, thay: ThayDo = {}, tran = false): void {
   bun(h, { color: C.hair, at: [0, 0.84, -0.245], size: 0.085, pin: { color: C.gold, len: 0.28, tilt: 0.25, ends: C.red } });
   if (!thay.dau) bupLa(h, AU_CO_PINK, 2);
   if (tran && !thay.tay) h.vuKhi(() => h.local('hand', GRIP_R, null, longChimTien));
+  // Phượng Vệ, người máy hình phượng: dải mắt sáng hồng.
+  kinhMat(h, 0xff9ad0);
 }
 
 /** Áo choàng lông chim của Âu Cơ: trắng lông chim buông tới gót, viền vàng. */
@@ -2854,6 +2896,8 @@ function drawThachSanh(h: HumanRig, thay: ThayDo = {}): void {
   // Đàn thần cầm tay trái (giấu đi trừ lúc gảy): cần đàn trong tay, thùng đàn chếch về bên phải trước bụng.
   if (!thay.hinh) h.local('handL', [GRIP_L[0] + 0.3, GRIP_L[1], GRIP_L[2] + 0.1], [0, 0, Math.PI / 2], danThan);
   if (!thay.tay) h.vuKhi(() => h.local('hand', GRIP_R, null, buaThachSanh));
+  // Thợ săn Khôi: kính ngắm một mắt sáng đỏ.
+  kinhNgam(h);
 }
 
 /**
@@ -2954,6 +2998,8 @@ function drawCoTam(h: HumanRig, thay: ThayDo = {}): void {
   else bun(h, { color: C.hair, at: [0, 0.84, -0.245], size: 0.085, tie: C.yemDo });
   h.local('chest', [-0.17, 0.605, -0.02], [0, -0.35, 0], (s) => chimVangAnh(s, 0.95));
   if (!thay.tay) h.vuKhi(() => h.local('hand', GRIP_R, null, canhXoanDao));
+  // Bé Sẻ: tai nghe nuôi chim máy.
+  taiNghe(h);
 }
 
 /**
@@ -3044,6 +3090,8 @@ function drawChuDongTu(h: HumanRig, thay: ThayDo = {}): void {
   if (!thay.dau) nonThan(h);
   else bun(h, { color: C.hair, at: [0, 0.985, -0.01], size: 0.075, tie: C.luaXanhDark });
   if (!thay.tay) h.vuKhi(() => h.local('hand', GRIP_R, null, gayChuDongTu));
+  // Lão Ngư: kính lặn đẩy lên trán.
+  kinhLan(h);
 }
 
 /**
@@ -3131,6 +3179,8 @@ function drawLieuHanh(h: HumanRig, thay: ThayDo = {}): void {
   if (!thay.dau) khanChau(h);
   else bun(h, { color: C.hair, at: [0, 0.84, -0.245], size: 0.085, pin: { color: C.gold, len: 0.28, tilt: 0.25, ends: C.red } });
   if (!thay.tay) h.vuKhi(() => h.local('hand', GRIP_R, null, quatTien));
+  // Y sĩ Thanh Lam: kính y tế sáng xanh.
+  kinhMat(h, 0x8fe0ff);
 }
 
 /** Liễu Hạnh cầm quạt tiên. */

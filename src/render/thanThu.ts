@@ -228,6 +228,9 @@ export function makeThanThu(kind: ThanThuId, dang: 0 | 1 | 2): THREE.Group {
   if (dang === 2) {
     if (bay) g.add(domSang(HAO[kind], (kind === 'thuRong' ? 1.0 : 0.8) * k, 1.0 * k));
     else g.add(quangChan(HAO[kind], 0.9 * k));
+  } else if (!bay) {
+    // Đất Việt 2350: bạn đồng hành là thú máy sinh học, có vòng định vị sáng nhỏ dưới chân ở mọi dáng.
+    g.add(quangChan(HAO[kind], (dang === 1 ? 0.6 : 0.45) * k));
   }
   return g;
 }
