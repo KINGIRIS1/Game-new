@@ -13,7 +13,6 @@ import {
   HUMAN,
   beginPose,
   fallPose,
-  featherCrown,
   gripHands,
   hairCap,
   headband,
@@ -28,7 +27,7 @@ import {
   type Human,
   type HumanRig,
 } from './body';
-import { armor, bun, chestDisc, cloak, hat, helmet, khan, pauldrons, plumes, sash, skirtArmor, streamer, studs } from './nanDo';
+import { armor, bun, chestDisc, cloak, hat, helmet, khan, pauldrons, plumes, sash, skirtArmor, streamer } from './nanDo';
 import { C } from './palette';
 import { RigBuilder, bakeRig, skinRig, type Act, type BoneDef, type Bones, type Poser, type RigShape } from './rig';
 import {
@@ -42,14 +41,13 @@ import {
   crossbowParts,
   daiDao,
   daoVong,
-  drumShield,
-  giaoTre,
   kich,
   longDao,
   qua,
   quiver,
   spear,
   sword,
+  type Parts,
 } from './weapons';
 
 /** Lính đông trong trận (tới vài chục): bớt số mặt cho nhẹ máy (xem `ShapeBuilder.detail`). */
@@ -140,27 +138,92 @@ export const isSoldier = (k: FighterKind): k is SoldierKind => KINDS.includes(k)
 
 // ---------- Dáng ----------
 
-/** Quân ta: chân trần, khố đỏ hoa văn chim Lạc, đai đồng, mũ lông chim Đông Sơn, hộ tâm gương đồng. */
+/** Màu quân ta (Đất Việt 2350): quân phục xanh lá đậm, giáp sẫm, đèn xanh lam; bậc rèn 3 viền vàng. */
+const TA_AO = 0x4f6a4a;
+const TA_QUAN = 0x2f3a2f;
+const TA_GIAP = 0x3a4430;
+const TA_TOI = 0x2a2e33;
+const TA_SANG = 0x7fe9ff;
+
+/**
+ * Quân ta: quân phục xanh, quần dài, ủng, mũ trụ có kính sáng trước trán, giáp ngực (lính khiên) có dải đèn. Bậc rèn 1
+ * thêm xà cạp, bao cổ tay; bậc 2 mũ có che gáy; bậc 3 viền mũ vàng.
+ */
 function lacViet(r: HumanRig, plate: boolean, tier = 0): void {
   humanBody(r, {
-    cloth: C.red,
-    pattern: true,
-    drumPlate: plate,
-    crossStrap: plate ? C.woodDark : undefined,
-    armband: C.bronze,
-    greaves: plate || tier >= 1 ? C.bronze : undefined,
-    wristband: tier >= 1 ? C.bronze : undefined,
+    cloth: TA_QUAN,
+    pattern: false,
+    top: TA_AO,
+    sleeves: TA_AO,
+    legs: TA_QUAN,
+    belt: TA_TOI,
+    greaves: plate || tier >= 1 ? TA_TOI : undefined,
+    wristband: tier >= 1 ? TA_TOI : undefined,
   });
   humanHead(r);
-  hairCap(r);
-  headband(r, C.red);
-  // Bậc 3: lông chim vàng xen giữa, cao hơn, vành mũ đồng vàng.
-  featherCrown(r, tier >= 3 ? [C.red, C.gold, C.cream] : [C.red, C.cream], {
-    count: tier >= 2 ? 9 : 7,
-    len: tier >= 3 ? 0.47 : tier >= 2 ? 0.42 : 0.36,
-    bronzeRim: true,
-    rim: tier >= 3 ? C.gold : undefined,
-    tier2: tier >= 2,
+  helmet(r, { color: TA_AO, rim: 0.8, band: tier >= 3 ? C.gold : TA_TOI, bandH: 0.026, neck: tier >= 2 ? 0.05 : undefined, brow: TA_SANG });
+  if (plate) {
+    armor(r, { color: TA_GIAP, trim: tier >= 3 ? C.gold : TA_TOI, y0: 0.43, y1: 0.58, thick: 0.016 });
+    chestDisc(r, { color: TA_SANG, r: 0.025, y: 0.51, thick: 0.012, glow: true });
+  }
+}
+
+/** Dùi điện cán dài của lính khiên (cán dọc +y từ chỗ tay nắm): cán thép, cuộn dây đồng, mũi sáng; bậc 3 đai vàng. */
+function dungDien(s: Parts, tier = 0, len = 1.3): void {
+  const p = s.plain;
+  p.cyl(0.018, 0.018, len, TA_TOI, 0, len / 2 - 0.25, 0, undefined, 6);
+  const top = len - 0.25;
+  for (const k of [0, 1, 2]) p.cyl(0.026, 0.026, 0.02, tier >= 3 ? C.gold : C.bronze, 0, top - 0.08 + k * 0.04, 0, undefined, 8);
+  p.cyl(0.022, 0.014, 0.1, C.thep, 0, top + 0.08, 0, undefined, 6);
+  s.glow.sphere(tier >= 2 ? 0.05 : 0.042, TA_SANG, 0, top + 0.2, 0, [1, 2.4, 0.5], 8);
+  if (tier >= 1) s.glow.cyl(0.03, 0.03, 0.012, TA_SANG, 0, top + 0.02, 0, undefined, 8);
+}
+
+/** Khiên năng lượng lục giác ở cẳng tay trái: khung thép, mặt sáng xanh, viền đèn; bậc 2 to hơn, bậc 3 viền vàng. */
+function khienNangLuong(s: Parts, tier: number): void {
+  const r = tier >= 3 ? 0.19 : tier >= 2 ? 0.18 : 0.165;
+  s.plain.cyl(r + 0.014, r + 0.014, 0.03, tier >= 3 ? C.gold : TA_TOI, 0, 0, -0.004, [Math.PI / 2, 0, 0], 6);
+  s.band.cyl(r - 0.01, r - 0.01, 0.034, 0x5aa6bc, 0, 0, 0, [Math.PI / 2, 0, 0], 6);
+  s.glow.add(new THREE.TorusGeometry(r - 0.01, 0.008, 4, 6), TA_SANG, 0, 0, 0.02, [0, 0, Math.PI / 6]);
+  s.plain.sphere(0.035, TA_TOI, 0, 0, 0.02, [1, 1, 0.6], 8);
+}
+
+/** Cung năng lượng của xạ thủ (thân dọc +y trong tay trái): cánh thép, bánh xe ròng rọc hai đầu, dây sáng. */
+function cungNangLuong(s: Parts, tier: number): void {
+  const p = s.plain;
+  p.box(0.04, 0.22, 0.04, TA_TOI, 0, 0, 0.02);
+  for (const k of [-1, 1]) {
+    p.box(0.035, 0.22, 0.035, C.thep, 0, k * 0.2, -0.03, [-k * 0.5, 0, 0]);
+    p.cyl(0.032, 0.032, 0.02, tier >= 3 ? C.gold : TA_TOI, 0, k * 0.3, -0.08, [0, 0, Math.PI / 2], 10);
+  }
+  s.glow.box(0.008, 0.6, 0.008, TA_SANG, 0, 0, -0.085);
+  if (tier >= 2) s.glow.box(0.012, 0.06, 0.03, TA_SANG, 0, 0, 0.045);
+}
+
+/** Tên năng lượng cầm tay phải: thân sẫm, mũi sáng. */
+function tenNangLuong(s: Parts): void {
+  s.plain.cyl(0.009, 0.009, 0.5, TA_TOI, 0, 0.22, 0, undefined, 4);
+  s.glow.cone(0.022, 0.09, TA_SANG, 0, 0.5, 0, undefined, 4);
+}
+
+/** Súng ray của pháo thủ (báng dọc +z như nỏ): thân sẫm, hai thanh ray, cuộn từ, rãnh sáng; bậc 2 ống ngắm, bậc 3 viền vàng. */
+function sungRay(s: Parts, tier: number, k = 0.95): void {
+  const p = s.plain;
+  p.box(0.09 * k, 0.09 * k, 0.5 * k, TA_TOI, 0, 0, -0.05 * k);
+  p.box(0.08 * k, 0.12 * k, 0.16 * k, TA_GIAP, 0, -0.02 * k, -0.34 * k);
+  for (const sx of [-1, 1]) p.box(0.02 * k, 0.05 * k, 0.6 * k, C.thep, sx * 0.04 * k, 0.01 * k, 0.38 * k);
+  s.glow.box(0.03 * k, 0.02 * k, 0.56 * k, TA_SANG, 0, 0.01 * k, 0.38 * k);
+  for (const z of [0.18, 0.32, 0.46]) p.cyl(0.07 * k, 0.07 * k, 0.03 * k, tier >= 3 ? C.gold : C.bronze, 0, 0.01 * k, z * k, [Math.PI / 2, 0, 0], 10);
+  p.box(0.03 * k, 0.1 * k, 0.05 * k, TA_TOI, 0, -0.08 * k, -0.08 * k);
+  if (tier >= 2) p.cyl(0.025 * k, 0.025 * k, 0.16 * k, TA_TOI, 0, 0.08 * k, 0.02 * k, [Math.PI / 2, 0, 0], 8);
+}
+
+/** Bộ pin đeo lưng (thay bao tên): hộp sẫm, dải đèn; bậc 3 viền vàng. */
+function pinLung(r: HumanRig, tier: number): void {
+  r.local('chest', [0, 0.5, -0.17], null, (s) => {
+    s.plain.box(0.17, 0.2, 0.08, TA_GIAP, 0, 0, 0);
+    s.plain.box(0.18, 0.03, 0.09, tier >= 3 ? C.gold : TA_TOI, 0, 0.1, 0);
+    s.glow.box(0.12, 0.02, 0.01, TA_SANG, 0, -0.03, -0.042);
   });
 }
 
@@ -262,57 +325,33 @@ const SPECS: Record<SoldierKind, Spec> = {
     style: 'spear',
     shield: true,
     draw: (r, tier) => {
+      // Lính khiên: dùi điện cán dài, khiên năng lượng lục giác ở cẳng tay trái.
       lacViet(r, true, tier);
-      r.local('hand', GRIP_R, null, (s) => spear(s, tier));
-      // Khiên tròn mặt trống đồng ở cẳng tay trái; bậc 2 viền sắt và tua đỏ; bậc 3 to hơn, viền đồng vàng, hai tua.
-      r.local('armL', [-0.2, 0.39, 0.06], null, (s) => drumShield(s, tier >= 2, tier >= 3 ? 0.185 : 0.165, tier >= 3));
+      r.local('hand', GRIP_R, null, (s) => dungDien(s, tier));
+      r.local('armL', [-0.2, 0.39, 0.06], null, (s) => khienNangLuong(s, tier));
     },
   },
   cung: {
     style: 'bow',
     draw: (r, tier) => {
+      // Xạ thủ: cung năng lượng, tên sáng, pin đeo lưng; bậc 1 giáp ngực nhẹ, bậc 3 viền vàng.
       lacViet(r, false, tier);
-      if (tier >= 1) {
-        // Giáp ngực da thuộc nẹp đinh đồng; bậc 3 giáp ngực đồng có núm vàng.
-        armor(r, { color: tier >= 3 ? C.bronze : LEATHER, trim: tier >= 3 ? C.gold : C.woodDark, y0: 0.43, y1: 0.575, thick: 0.014 });
-        if (tier >= 3) chestDisc(r, { color: C.gold, r: 0.03, y: 0.5, thick: 0.014, boss: C.goldDark });
-        else studs(r, { color: C.bronzeLight, thick: 0.014, at: [[0, 0.5], [-0.05, 0.535], [0.05, 0.535], [-0.06, 0.465], [0.06, 0.465]] });
-      }
-      // Bậc 1 mũi tên sắt, bao tên da; bậc 2 cung sừng, bao tên đồng; bậc 3 cung bịt vàng, bao tên đồng vàng.
-      r.local('handL', GRIP_L, null, (s) => bow(s, tier >= 2, tier >= 3));
-      r.local('hand', GRIP_R, null, (s) => arrow(s, tier >= 1));
-      backQuiver(r, tier >= 3 ? C.gold : tier >= 2 ? C.bronze : tier >= 1 ? LEATHER : C.woodLight, tier >= 1);
+      if (tier >= 1) armor(r, { color: TA_GIAP, trim: tier >= 3 ? C.gold : TA_TOI, y0: 0.43, y1: 0.575, thick: 0.014 });
+      r.local('handL', GRIP_L, null, (s) => cungNangLuong(s, tier));
+      r.local('hand', GRIP_R, null, tenNangLuong);
+      pinLung(r, tier);
     },
   },
   no: {
     style: 'crossbow',
     kneel: true,
     draw: (r, tier) => {
-      // Lính nỏ Cổ Loa: mũ đồng che thái dương, 3 chóp lông vũ, giáp da nẹp đinh đồng, xà cạp đồng, nỏ Cổ Loa lẫy đồng
-      humanBody(r, {
-        cloth: C.red,
-        pattern: true,
-        top: LEATHER,
-        belt: C.bronze,
-        armband: C.bronze,
-        greaves: C.bronze,
-        wristband: C.bronze,
-      });
+      // Pháo thủ: áo giáp sẫm, mũ trụ che má có kính sáng, súng ray, pin đeo lưng; quỳ một gối khi bắn.
+      humanBody(r, { cloth: TA_QUAN, pattern: false, top: TA_GIAP, sleeves: TA_AO, legs: TA_QUAN, belt: TA_TOI, greaves: TA_TOI, wristband: TA_TOI });
       humanHead(r);
-      // Mũ đồng che thái dương; 3 chóp lông vũ biểu tượng chim thần; bậc 3 năm chóp, hai chóp ngoài lông vàng, vành mũ
-      // đồng vàng hoa văn.
-      helmet(r, { color: C.bronze, band: tier >= 3 ? C.gold : C.bronzeDark, bandH: 0.034, bandPattern: tier >= 3, cheek: 0.05, guard: C.bronze });
-      plumes(r, [C.red, C.cream, C.gold], { count: tier >= 3 ? 5 : 3, len: 0.3, spread: 0.3, y: 0.97, z: -0.05, tilt: -0.12, width: 0.065 });
-      r.local('hand', GRIP_R, null, (s) => {
-        crossbowParts(s, false, 0.95);
-        // Bậc 2 cánh nỏ bọc sừng; bậc 3 đầu cánh bịt đồng vàng, đai vàng quấn cổ nỏ.
-        if (tier >= 2) for (const sx of [-1, 1]) s.plain.box(0.2, 0.035, 0.035, 0xe6d6a8, sx * 0.2, 0, 0.32, [0, sx * 0.25, 0]);
-        if (tier >= 3) {
-          for (const sx of [-1, 1]) s.plain.sphere(0.035, C.gold, sx * 0.39, 0, 0.27, [1, 1, 1], 6);
-          s.band.box(0.09, 0.09, 0.06, C.gold, 0, 0, 0.3);
-        }
-      });
-      backQuiver(r, tier >= 3 ? C.gold : tier >= 2 ? C.bronze : LEATHER, tier >= 1);
+      helmet(r, { color: TA_GIAP, band: tier >= 3 ? C.gold : TA_TOI, bandH: 0.03, cheek: 0.05, guard: TA_GIAP, brow: TA_SANG });
+      r.local('hand', GRIP_R, null, (s) => sungRay(s, tier));
+      pinLung(r, tier);
     },
   },
   giaoAn: {
@@ -797,12 +836,11 @@ const SPECS: Record<SoldierKind, Spec> = {
   nghiaBinh: {
     style: 'spear',
     draw: (r) => {
-      // Áo nâu, khố nâu, chân đất, thắt lưng vải; khăn nâu vấn hai vòng, mối buộc sau gáy; giáo tre tầm vông.
-      humanBody(r, { cloth: C.aoNau, pattern: false, top: C.aoNau, sleeves: C.aoNau, belt: C.khanNau, collar: C.khanNau });
+      // Dân quân (Đất Việt 2350): áo công nhân xanh xám, quần dài, khăn đỏ vấn đầu, cầm thanh thép đầu sáng.
+      humanBody(r, { cloth: 0x3a4450, pattern: false, top: 0x5a6a7a, sleeves: 0x5a6a7a, legs: 0x3a4450, belt: TA_TOI, collar: C.red });
       humanHead(r);
-      // Khăn trùm kín đỉnh đầu, quấn hai lớp sát trán, mối buộc sau gáy.
-      khan(r, { color: C.khanNau, roll: C.aoNau, rolls: 2, knot: true, tails: 0.12 });
-      r.local('hand', GRIP_R, null, giaoTre);
+      khan(r, { color: C.red, roll: 0xa83030, rolls: 2, knot: true, tails: 0.12 });
+      r.local('hand', GRIP_R, null, (s) => dungDien(s, 0, 1.2));
     },
   },
   // Thái thú Tô Định: trùm màn 36.
@@ -1086,7 +1124,7 @@ const RIDERS: Record<RiderKind, Spec> = {
     style: 'spear',
     draw: (r) => {
       lacViet(r, true);
-      r.local('hand', GRIP_R, null, (s) => spear(s, 0));
+      r.local('hand', GRIP_R, null, (s) => dungDien(s, 0));
     },
   },
   anXa: {
