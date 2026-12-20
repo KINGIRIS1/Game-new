@@ -2,13 +2,11 @@
 // (giản lược kiểu 2: một mái chính, xem docs/thiet-ke.md mục Giản lược công trình). Bản vẽ ở docs/bo-cuc-cong-trinh.md.
 
 import * as THREE from 'three';
-import { above5, type Roof } from '../buildings';
+import { above5, lacBird, type Roof } from '../buildings';
 import { Lot } from '../lot';
 import { C } from '../palette';
 import { ToonModel, inkThin } from '../toon';
 import { type CongTrinh, type LotSpot, type V3, maiGon, partScale, yard } from './chung';
-import { DEN_DO, KINH, NONG, mayLanh, bangChuyen, denBao, ongGap, ongKhoi, tayRobot } from './mayMoc';
-import { HONG, TIM, TUONG_TOI, bienNgang, khoiNha } from './phoNeon';
 
 export const LO_REN_LOT = new Lot(3, [
   'NNNWWW',
@@ -47,36 +45,29 @@ function smoke(g: THREE.Object3D[], color: number, x: number, y: number, z: numb
 }
 
 /**
- * Lò điện luyện hợp kim cỡ `s` (Đất Việt 2350; trước là lò nón đất sét): bệ thép, thân trụ thép gân, đai chịu nhiệt,
- * chụp hút khói hình nón, ống khói thép, cửa lò quay hướng `face` có khe sáng nóng và lửa. `tall`: cao thêm (cấp 6–8),
- * thêm ống dẫn khí. Trả đỉnh ống khói.
+ * Lò nung hình nón bằng đất sét cỡ `s`, chân lò có hoa văn, miệng lò quay hướng `face` có lửa.
+ * `tall`: cao thêm (cấp 6–8), có đai đất và ống lò cao. Trả đỉnh ống lò.
  */
 function coneKiln(m: ToonModel, g: THREE.Object3D[], x: number, z: number, s: number, face: number, tall = 1): V3 {
   const p = m.plain;
   const fx = Math.sin(face);
   const fz = Math.cos(face);
-  const r = 0.4 * s;
-  const bodyH = 0.62 * s * tall;
-  p.cyl(r * 1.15, r * 1.2, 0.1 * s, C.rockDark, x, 0.05 * s, z, undefined, 14);
-  p.cyl(r, r, bodyH, C.thepToi, x, 0.1 * s + bodyH / 2, z, undefined, 14);
-  for (const t of [0.25, 0.55, 0.85]) p.cyl(r * 1.04, r * 1.04, 0.04 * s, C.thep, x, 0.1 * s + bodyH * t, z, undefined, 14);
-  m.band.cyl(r * 1.05, r * 1.05, 0.08 * s, 0x9a4a2a, x, 0.1 * s + bodyH * 0.4, z, undefined, 14);
-  const hoodY = 0.1 * s + bodyH;
-  p.cone(r * 1.02, 0.34 * s, C.thep, x, hoodY + 0.17 * s, z, undefined, 14);
-  const chim = ongKhoi(m, x, hoodY + 0.25 * s, z, 0.07 * s, 0.45 * s * tall);
-  // Cửa lò thép, khe sáng nóng.
-  p.box(0.3 * s, 0.26 * s, 0.08 * s, C.thep, x + fx * r, 0.26 * s, z + fz * r, [0, face, 0]);
-  m.glow.box(0.22 * s, 0.05 * s, 0.03, NONG, x + fx * (r + 0.045 * s), 0.3 * s, z + fz * (r + 0.045 * s), [0, face, 0]);
-  m.glow.box(0.16 * s, 0.1 * s, 0.03, NONG, x + fx * (r + 0.045 * s), 0.2 * s, z + fz * (r + 0.045 * s), [0, face, 0]);
-  flame(g, 0.06 * s, 0.14 * s, C.fire, x + fx * (r + 0.09 * s), 0.24 * s, z + fz * (r + 0.09 * s));
-  // Bảng điều khiển bên hông lò, đèn báo.
-  const bx = x + Math.sin(face + 1.1) * (r + 0.05);
-  const bz = z + Math.cos(face + 1.1) * (r + 0.05);
-  p.box(0.16 * s, 0.24 * s, 0.06 * s, C.thepSang, bx, 0.25 * s, bz, [0, face + 1.1, 0]);
-  denBao(m, bx + Math.sin(face + 1.1) * 0.03, 0.31 * s, bz + Math.cos(face + 1.1) * 0.03, KINH, 0.025);
-  denBao(m, bx + Math.sin(face + 1.1) * 0.03, 0.24 * s, bz + Math.cos(face + 1.1) * 0.03, DEN_DO, 0.025);
-  if (tall > 1) ongGap(m, [[x - r * 0.9, hoodY - 0.1, z - r * 0.4], [x - r * 1.35, hoodY - 0.1, z - r * 0.4], [x - r * 1.35, 0.12, z - r * 0.4]], 0.04 * s);
-  return chim;
+  m.band.cyl(0.42 * s, 0.5 * s, 0.25 * s, C.soil, x, 0.125 * s, z, undefined, 12);
+  const coneH = 0.95 * s * tall;
+  const base = 0.25 * s;
+  p.cone(0.45 * s, coneH, C.earth, x, base + coneH / 2, z, undefined, 12);
+  if (tall > 1) {
+    // Đai đất quấn thân lò.
+    for (const t of [0.3, 0.6]) p.add(new THREE.TorusGeometry(0.45 * s * (1 - t) + 0.005, 0.028, 5, 18), C.earthDark, x, base + t * coneH, z, [Math.PI / 2, 0, 0]);
+  }
+  const chimH = 0.28 * s * tall;
+  const top = base + coneH * 0.92;
+  p.cyl(0.08 * s, 0.1 * s, chimH, C.earthDark, x, top + chimH / 2, z, undefined, 8);
+  const r = 0.45 * s;
+  p.box(0.24 * s, 0.22 * s, 0.12 * s, 0x2a1d12, x + fx * r, 0.2 * s, z + fz * r, [0, face, 0]);
+  flame(g, 0.1 * s, 0.24 * s, C.fire, x + fx * (r + 0.05 * s), 0.24 * s, z + fz * (r + 0.05 * s));
+  flame(g, 0.06 * s, 0.16 * s, C.ember, x + fx * (r + 0.07 * s), 0.22 * s, z + fz * (r + 0.07 * s));
+  return [x, top + chimH, z];
 }
 
 /** Bốn thợ rèn: quai búa bên đe dưới mép lán, canh miệng lò, hai người giữa sân. */
@@ -89,22 +80,34 @@ export function loRenSpots(): LotSpot[] {
   ];
 }
 
-/**
- * Xưởng hợp kim kiểu Phố neon (thay lán đe): khối nhà hộp góc sau bên phải, cửa cuốn kính sáng cam nóng, biển neon
- * ngang trên mái, máy lạnh, gờ mái theo màu mái cấp; cấp 6–8 cao lên; cấp 8 thêm tầng kính.
- */
+/** Lán đe mái một dốc theo cấp, cao ở trước cho thấy trong lán; cấp 6–8 cao lên; cấp 10 chim Lạc hai góc diềm trước. */
 function shed(m: ToonModel, level: number, roof: Roof): void {
   const p = m.plain;
   const up = above5(level);
-  const x = 0.75;
-  const z = -1.02;
-  const w = 1.38;
-  const d = 0.72;
-  let y = khoiNha(m, x, z, w, d, 0.04, 0.9 + 0.1 * up, 1, { kinh: NONG, cot: 2, led: level >= 7 ? HONG : undefined });
-  if (level >= 8) y = khoiNha(m, x - 0.1, z - 0.05, w * 0.8, d * 0.8, y, 0.5, 1, { mau: TUONG_TOI, kinh: KINH });
-  p.box(w + 0.1, 0.05, d + 0.1, roof.main, x, y + 0.01, z);
-  bienNgang(m, x, y + 0.2, z + d / 2 - 0.05, w * 0.7, level >= 5 ? TIM : HONG, NONG);
-  mayLanh(m, x + w / 2 + 0.06, 0.6, z, 0.8, Math.PI / 2);
+  const x0 = 0.06;
+  const x1 = 1.44;
+  const hb = 0.95 + 0.1 * up;
+  const hf = hb + 0.3;
+  const zb = -1.38;
+  const zf = -0.62;
+  for (const x of [x0, (x0 + x1) / 2, x1]) {
+    p.cyl(0.045, 0.055, hb, C.woodDark, x, hb / 2, zb, undefined, 6);
+    p.cyl(0.045, 0.055, hf, C.woodDark, x, hf / 2, zf, undefined, 6);
+  }
+  p.box(x1 - x0 + 0.08, 0.06, 0.06, C.wood, (x0 + x1) / 2, hb, zb);
+  p.box(x1 - x0 + 0.08, 0.06, 0.06, C.wood, (x0 + x1) / 2, hf, zf);
+  // Mái một dốc qua hai xà, chìa ra trước và sau.
+  const k = (hf - hb) / (zf - zb);
+  const zr0 = -1.47;
+  const zr1 = -0.46;
+  const y0 = hb + 0.06 + k * (zr0 - zb);
+  const y1 = hb + 0.06 + k * (zr1 - zb);
+  const rx0 = x0 - 0.1;
+  const rx1 = 1.52;
+  const len = Math.hypot(zr1 - zr0, y1 - y0);
+  m.band.box(rx1 - rx0, 0.05, len, roof.main, (rx0 + rx1) / 2, (y0 + y1) / 2, (zr0 + zr1) / 2, [-Math.atan(k), 0, 0]);
+  if (roof.trim !== null) for (const [y, z] of [[y0, zr0], [y1, zr1]] as const) p.box(rx1 - rx0 + 0.04, 0.07, 0.07, roof.trim, (rx0 + rx1) / 2, y + 0.02, z);
+  if (roof.lac) for (const [x, ry] of [[rx0 + 0.05, -Math.PI / 2], [rx1 - 0.05, Math.PI / 2]] as const) lacBird(m, x, y1 + 0.05, zr1, ry, 0.3);
 }
 
 export function makeLoRen(level: number): THREE.Group {
@@ -129,14 +132,10 @@ export function makeLoRen(level: number): THREE.Group {
   // Lán đe góc sau bên phải từ cấp 2 (mái theo cấp).
   if (level >= 2) shed(m, level, maiGon(level));
 
-  // Tay robot quai búa bên đe từ cấp 4; cấp 7 băng chuyền đưa phôi từ lò ra lán.
-  if (level >= 4) tayRobot(m, 1.25, -0.05, 0.85 + 0.05 * up, -2.4);
-  if (level >= 7) bangChuyen(m, N.x + 0.55, N.z + 0.45, 1.25, -0.75, 0.3, 0.16);
-
   // Đe sắt trên gốc gỗ trước lán, thanh sắt nung đỏ trên đe.
   const A = L.zone('A');
   const q = n.plain;
-  q.cyl(0.1, 0.12, 0.22, C.thepToi, A.x, 0.11, A.z + 0.05, undefined, 8);
+  q.cyl(0.1, 0.12, 0.22, C.woodDark, A.x, 0.11, A.z + 0.05, undefined, 8);
   q.box(0.3, 0.1, 0.14, C.iron, A.x, 0.27, A.z + 0.05);
   q.cone(0.05, 0.14, C.iron, A.x + 0.21, 0.29, A.z + 0.05, [0, 0, -Math.PI / 2], 6);
   n.glow.box(0.16, 0.025, 0.04, C.ember, A.x - 0.02, 0.335, A.z + 0.05);

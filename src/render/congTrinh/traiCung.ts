@@ -1,15 +1,14 @@
-// Trại cung 4×4 (bản lưu 26; Đất Việt 2350: trường bắn của xạ thủ, kiểu Pháo đài): cùng kiểu khuôn viên với doanh
-// trại: rào thép, tháp gác cổng giữa mặt trước, buồng bắn bê tông mái tôn ở góc sau bên trái, trường bắn chạy ngang sân:
-// hai xạ thủ đứng sau vạch bắn bên phải bắn sang hai bia điện tử ở mép trái. Dựng một lần. Bản vẽ ở docs/bo-cuc-cong-trinh.md.
+// Trại cung 4×4 (bản lưu 26): nơi ở của cung thủ, cùng kiểu khuôn viên với doanh trại: rào cọc vót nhọn, lầu cổng
+// giữa mặt trước, lán một mái ở góc sau bên trái, trường bắn chạy ngang sân: hai cung thủ đứng sau vạch bắn bên phải bắn
+// sang hai bia rơm ở mép trái. Dựng một lần, mái tranh. Bản vẽ ở docs/bo-cuc-cong-trinh.md.
 
 import * as THREE from 'three';
+import { archeryTarget, banner } from '../buildings';
 import { Lot } from '../lot';
 import { C } from '../palette';
 import { ToonModel } from '../toon';
 import type { CongTrinh, LotOpts } from './chung';
-import { KINH, denLed } from './mayMoc';
-import { baoCat, coPhanDoi, hom, kheBan, sanBeTong, vachCanhBao } from './phaoDai';
-import { biaDien, gopLinh, khuonVien, noiOSpots, quiver } from './trai';
+import { gopLinh, khuonVien, noiOSpots, quiver } from './trai';
 
 export const TRAI_CUNG_LOT = new Lot(4, [
   'LLLLL.f.',
@@ -22,38 +21,39 @@ export const TRAI_CUNG_LOT = new Lot(4, [
   '...CC...',
 ]);
 
-/**
- * Buồng bắn: vách sau và hai vách hông bê tông, mái tôn một mái dốc ra trước trên khung thép, sàn bê tông; dưới mái giá
- * súng dựng dọc mép trước, hòm đạn.
- */
+/** Lán một mái: cột sau cao tựa vách phên, cột trước thấp, mái tranh dốc ra trước; giá cung, bao tên dưới mái. */
 function lanMotMai(m: ToonModel, x: number, z0: number, z1: number, w: number): void {
   const p = m.plain;
-  const back = 1.45;
+  const back = 1.55;
   const front = 1.0;
+  const xs = [x - w / 2 + 0.1, x, x + w / 2 - 0.1];
+  for (const px of xs) {
+    p.cyl(0.045, 0.055, back, C.woodDark, px, back / 2, z0, undefined, 6);
+    p.cyl(0.045, 0.055, front, C.woodDark, px, front / 2, z1, undefined, 6);
+  }
+  // Xà dọc hai đầu cột, mái tranh dốc ra trước.
+  p.box(w - 0.1, 0.06, 0.06, C.wood, x, back - 0.03, z0);
+  p.box(w - 0.1, 0.06, 0.06, C.wood, x, front - 0.03, z1);
   const run = z1 - z0;
-  // Vách sau, hai vách hông (hông thấp dần theo mái).
-  p.box(w, back, 0.14, C.beTong, x, back / 2, z0 + 0.04);
-  for (const s of [-1, 1]) p.box(0.12, front, run * 0.7, C.beTong, x + s * (w / 2 - 0.06), front / 2, z0 + run * 0.38);
-  kheBan(m, x - w * 0.25, back * 0.72, z0 + 0.12, 0.4);
-  kheBan(m, x + w * 0.25, back * 0.72, z0 + 0.12, 0.4);
-  for (const px of [x - w / 2 + 0.1, x, x + w / 2 - 0.1]) p.box(0.07, front, 0.07, C.thepPhao, px, front / 2, z1);
-  p.box(w - 0.1, 0.06, 0.06, C.thepPhao, x, front - 0.03, z1);
   const tilt = Math.atan2(back - front, run);
   const len = Math.hypot(back - front, run) + 0.3;
-  m.band.box(w + 0.04, 0.06, len, C.maiTon, x, (back + front) / 2 + 0.05, (z0 + z1) / 2 + 0.02, [tilt, 0, 0]);
-  denLed(m, x, front - 0.1, z1 + 0.05, w - 0.3);
-  p.box(w - 0.3, 0.02, run - 0.35, C.beTongToi, x - 0.05, 0.07, (z0 + z1) / 2 - 0.08);
-  // Giá súng: thanh ngang, ba khẩu súng dựng nghiêng.
-  const rackZ = z1 - 0.12;
+  m.band.box(w + 0.04, 0.08, len, C.thatch, x, (back + front) / 2 + 0.06, (z0 + z1) / 2 + 0.02, [tilt, 0, 0]);
+  p.box(w + 0.06, 0.05, 0.05, C.thatchDark, x, back + 0.12, z0 - 0.12);
+  // Vách phên sau (dưới mái nên khuất); giá cung đứng và bao tên ngay dưới mép mái trước, ra chỗ dễ thấy.
+  p.box(w - 0.14, 0.95, 0.04, C.woodLight, x, 0.52, z0 + 0.02);
+  p.box(w - 0.3, 0.02, run - 0.35, C.cream, x - 0.05, 0.07, (z0 + z1) / 2 - 0.08);
+  const rackZ = z1 - 0.1;
   const rx = x - 0.12;
-  p.box(0.74, 0.05, 0.08, C.thepToi, rx, 0.62, rackZ);
-  p.box(0.74, 0.05, 0.12, C.thepToi, rx, 0.1, rackZ);
-  for (let i = 0; i < 3; i++) {
-    const gx = rx - 0.22 + i * 0.22;
-    p.box(0.05, 0.62, 0.06, C.sonDen, gx, 0.42, rackZ - 0.02, [-0.12, 0, 0]);
-    m.glow.box(0.02, 0.3, 0.02, KINH, gx, 0.48, rackZ + 0.02, [-0.12, 0, 0]);
-  }
+  for (const s of [-1, 1]) p.cyl(0.025, 0.03, 0.72, C.woodDark, rx + s * 0.32, 0.38, rackZ, undefined, 5);
+  p.box(0.74, 0.04, 0.04, C.woodDark, rx, 0.7, rackZ);
+  for (let i = 0; i < 3; i++) p.add(new THREE.TorusGeometry(0.15, 0.013, 3, 8, Math.PI), C.wood, rx - 0.2 + i * 0.2, 0.55, rackZ + 0.03, [0, 0, -Math.PI / 2]);
   quiver(p, x + 0.38, rackZ - 0.02);
+}
+
+/** Bó rơm nằm dọc trục x, có lạt buộc giữa. */
+function boRom(p: ToonModel['plain'], x: number, y: number, z: number): void {
+  p.cyl(0.1, 0.1, 0.44, C.thatch, x, y, z, [0, 0, Math.PI / 2], 6);
+  p.cyl(0.104, 0.104, 0.05, C.thatchDark, x, y, z, [0, 0, Math.PI / 2], 6);
 }
 
 /** `tier`: bậc binh khí đã rèn của cung thủ (mũi tên sắt, bao tên da, cung sừng). */
@@ -63,30 +63,32 @@ export function makeTraiCung(tier = 0): THREE.Group {
   const L = TRAI_CUNG_LOT;
   khuonVien(m);
 
-  // Buồng bắn góc sau bên trái.
+  // Lán một mái góc sau bên trái, dài hơn lán 3×3 chừng 70%.
   const Lz = L.zone('L');
   lanMotMai(m, Lz.x - 0.05, -1.85, -0.75, 2.3);
 
-  // Trường bắn: sàn bê tông chạy ngang, hai bia điện tử ở mép trái quay mặt sang phải, vạch bắn sọc vàng đen trước chỗ
-  // xạ thủ đứng, hòm đạn bên cạnh; vách bao cát sau bia đỡ đạn.
-  sanBeTong(m, 0, 0.25, 3.6, 1.8);
+  // Trường bắn: sân đất nện chạy ngang, hai bia rơm ở mép trái quay mặt sang phải, vạch bắn là khúc gỗ nằm dọc trước
+  // chỗ cung thủ đứng, bao tên bên cạnh; mấy mũi tên trượt găm xuống đất quanh bia.
+  p.box(3.6, 0.02, 1.8, C.earth, 0, 0.06, 0.25);
   const B = L.zone('B');
   const b = L.zone('b');
-  biaDien(m, B.x + 0.1, B.z, Math.PI / 2);
-  biaDien(m, b.x + 0.1, b.z, Math.PI / 2);
-  baoCat(m, -1.72, 0.25, 1.7, Math.PI / 2);
+  archeryTarget(m, B.x + 0.1, B.z, Math.PI / 2);
+  archeryTarget(m, b.x + 0.1, b.z, Math.PI / 2);
+  for (const [x, z, a] of [[-1.3, 0.3, 0.5], [-1.15, 1.1, -0.4], [-1.45, -0.7, 0.3], [-1.2, 0.05, -0.6], [-1.35, 0.6, 0.2]] as const) {
+    p.cyl(0.008, 0.008, 0.3, C.woodLight, x, 0.15, z, [a * 0.6, 0, 0.7], 3);
+  }
   const v = L.zone('v');
-  vachCanhBao(m, v.x, 0.08, v.z, v.d + 0.2, Math.PI / 2, 0.04);
+  p.cyl(0.05, 0.05, v.d + 0.2, C.wood, v.x, 0.1, v.z, [Math.PI / 2, 0, 0], 6);
   const c = L.cells('c');
   quiver(p, c[0].x + 0.4, (c[0].z + c[1].z) / 2);
 
-  // Góc sau bên phải: cờ phân đội cao; trước buồng bắn, hòm đạn xếp chồng.
+  // Góc sau bên phải: cờ đỏ cao; trước lán, đống bó rơm làm bia.
   const f = L.zone('f');
-  coPhanDoi(m, f.x, f.z, 2.2);
+  banner(m, f.x, f.z, 2.2, C.red);
   const r = L.zone('r');
-  hom(p, r.x, r.z);
-  hom(p, r.x + 0.05, r.z + 0.24, 0.2);
-  hom(p, r.x + 0.02, r.z + 0.1, -0.1, 0.21);
+  boRom(p, r.x, 0.15, r.z);
+  boRom(p, r.x, 0.15, r.z + 0.2);
+  boRom(p, r.x + 0.03, 0.32, r.z + 0.1);
 
   const out = m.group();
   // Hai cung thủ quay sang bia: một người giương cung, một người vừa buông dây.

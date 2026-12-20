@@ -2,7 +2,7 @@
 
 Game xây dựng chiến thuật chạy trên trình duyệt điện thoại (TypeScript + Vite + Three.js). Chủ dự án làm việc bằng tiếng Việt.
 
-**Đang đổi sang Đất Việt 2350** (khoa học viễn tưởng, Việt Nam năm 2350; `docs/thiet-ke.md` mục Kế hoạch: đổi sang Việt Nam tương lai, bản đầy đủ `docs/de-xuat/vien-tuong.md`). Tên lịch sử trong tài liệu này (Gióng, Sơn Tinh, An Dương Vương, quân Hán, Cổ Loa…) là **mã trong code**, giữ nguyên cho bản lưu và máy chủ; chữ hiển thị và hình đã đổi theo thế giới mới (Bé Sắt, Vũ Sơn, Vân Phong, Vô Cực, Thành Khiên…). Chữ mới, hình mới không được dùng người có thật, nhân vật lịch sử, truyền thuyết được thờ.
+**Bản Đất Việt 2350 (khoa học viễn tưởng) đã cất sang nhánh `dat-viet-2350`** (20/12/2026): `main` giữ bản Văn Lang. Việc của Đất Việt 2350 thì làm trên nhánh ấy, PR mở vào `dat-viet-2350`, không vào `main`; chỉ đưa lại vào `main` khi chủ dự án bảo.
 
 - Thiết kế đã chốt nằm ở `docs/thiet-ke.md`. Đọc trước khi đổi luật chơi. Muốn đổi một quyết định thì hỏi chủ dự án, rồi sửa tài liệu cùng lúc với code.
 - `src/game/`: luật chơi thuần, không dùng DOM hay Three.js, có test Vitest.
